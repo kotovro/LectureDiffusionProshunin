@@ -1,0 +1,2560 @@
+% !TeX program = xelatex
+% Для сборки нужна папка fig32 рядом с файлом TeX.
+% Два прохода XeLaTeX. Исходная преамбула курса включена для отдельной сборки.
+\documentclass[11pt,a4paper,openany]{book}
+% ================================================================
+%  Общая преамбула курса «Математическая теория глубокого обучения»
+%  Компилируется XeLaTeX / LuaLaTeX (рекомендуется) или pdfLaTeX.
+% ================================================================
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[english,russian]{babel}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{cmunrm.otf}{%
+    \setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf,SlantedFont=cmunsl.otf]
+    \setsansfont{cmunss.otf}[BoldFont=cmunsx.otf,ItalicFont=cmunsi.otf]
+    \setmonofont{cmuntt.otf}}{%
+  \IfFontExistsTF{CMU Serif}{%
+    \setmainfont{CMU Serif}\setsansfont{CMU Sans Serif}\setmonofont{CMU Typewriter Text}}{%
+  \IfFontExistsTF{FreeSerif}{%
+    \setmainfont{FreeSerif}\setsansfont{FreeSans}\setmonofont{DejaVu Sans Mono}[Scale=0.85]}{%
+    \setmainfont{Times New Roman}}}}
+  \usepackage[english]{babel}
+  \babelprovide[import,main]{russian}
+\fi
+
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\emergencystretch=3em
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------- индикатор ----------
+\IfFileExists{dsfont.sty}{\usepackage{dsfont}\newcommand{\1}{\mathds{1}}}{\newcommand{\1}{\mathbf{1}}}
+
+% ---------- окружения ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Теорема}[chapter]
+\newtheorem{lemma}[theorem]{Лемма}
+\newtheorem{proposition}[theorem]{Предложение}
+\newtheorem{corollary}[theorem]{Следствие}
+\newtheorem{claim}[theorem]{Утверждение}
+\newtheorem{fact}[theorem]{Факт}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Определение}
+\newtheorem{example}[theorem]{Пример}
+\newtheorem{exercise}[theorem]{Упражнение}
+\newtheorem{assumption}[theorem]{Предположение}
+\newtheorem{algorithm}[theorem]{Алгоритм}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Замечание}
+\newtheorem{openproblem}[theorem]{Открытый вопрос}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\numberwithin{equation}{chapter}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+\crefname{theorem}{теорема}{теоремы}\Crefname{theorem}{Теорема}{Теоремы}
+\crefname{lemma}{лемма}{леммы}\Crefname{lemma}{Лемма}{Леммы}
+\crefname{proposition}{предложение}{предложения}\Crefname{proposition}{Предложение}{Предложения}
+\crefname{corollary}{следствие}{следствия}\Crefname{corollary}{Следствие}{Следствия}
+\crefname{definition}{определение}{определения}\Crefname{definition}{Определение}{Определения}
+\crefname{remark}{замечание}{замечания}\Crefname{remark}{Замечание}{Замечания}
+\crefname{example}{пример}{примеры}\Crefname{example}{Пример}{Примеры}
+\crefname{fact}{факт}{факты}\Crefname{fact}{Факт}{Факты}
+\crefname{claim}{утверждение}{утверждения}\Crefname{claim}{Утверждение}{Утверждения}
+\crefname{exercise}{упражнение}{упражнения}\Crefname{exercise}{Упражнение}{Упражнения}
+\crefname{assumption}{предположение}{предположения}\Crefname{assumption}{Предположение}{Предположения}
+\crefname{algorithm}{алгоритм}{алгоритмы}\Crefname{algorithm}{Алгоритм}{Алгоритмы}
+\crefname{equation}{}{}\Crefname{equation}{}{}
+\crefname{chapter}{лекция}{лекции}\Crefname{chapter}{Лекция}{Лекции}
+\crefname{section}{раздел}{разделы}\Crefname{section}{Раздел}{Разделы}
+\crefname{subsection}{пункт}{пункты}\Crefname{subsection}{Пункт}{Пункты}
+
+% «Главы» называются лекциями
+\AtBeginDocument{\renewcommand{\chaptername}{Лекция}\renewcommand{\contentsname}{Содержание}\renewcommand{\proofname}{Доказательство}\renewcommand{\figurename}{Рис.}\renewcommand{\tablename}{Таблица}}
+
+% ---------- рамка «Новые результаты» ----------
+\newenvironment{newresults}{\par\medskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip\noindent\textbf{Современное состояние (2021--2026).}\ }{\smallskip\hrule\end{minipage}\par\medskip}
+% Для длинных текстов, которые могут переноситься через страницу:
+\newenvironment{survey}[1][Обзор новых результатов]{\par\medskip\noindent\textbf{#1.}\ }{\par\medskip}
+
+% ---------- литература к лекции ----------
+\newenvironment{lecturebib}{\section*{Литература к лекции}\begin{list}{}{\setlength{\leftmargin}{2.2em}\setlength{\itemindent}{0pt}\setlength{\itemsep}{2pt}\small}}{\end{list}}
+% ключи уникальны в пределах лекции (к метке автоматически добавляется номер лекции)
+\newcommand{\bibentry}[2]{\item[{[#1]}]\label{bib:\thechapter:#1}#2}
+\newcommand{\citebLink}[1]{\hyperref[bib:\thechapter:#1]{#1}}
+\ExplSyntaxOn
+\seq_new:N \l__lcb_keys_seq
+\NewDocumentCommand{\citeb}{O{}m}{
+  \seq_set_from_clist:Nn \l__lcb_keys_seq {#2}
+  \seq_set_map:NNn \l__lcb_keys_seq \l__lcb_keys_seq { \citebLink{##1} }
+  [\seq_use:Nn \l__lcb_keys_seq {,~}\tl_if_empty:nF{#1}{,~#1}]
+}
+\ExplSyntaxOff
+
+% ---------- обозначения ----------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathbb{V}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\Risk}{\mathcal{R}}
+\newcommand{\ERisk}{\widehat{\mathcal{R}}}
+\newcommand{\Rad}{\mathfrak{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\relu}{\varrho_R}
+\newcommand{\sigm}{\varrho_\sigma}
+\newcommand{\act}{\varrho}
+\newcommand{\T}{\top}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\opnorm}[1]{\lVert #1\rVert_{\mathrm{op}}}
+\newcommand{\fro}[1]{\lVert #1\rVert_{F}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\VC}{VCdim}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator{\growth}{growth}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\KL}{KL}
+\newcommand{\Nparams}{P}  % число параметров P(N)
+
+% колонтитулы
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\thepage\quad\leftmark}
+\fancyhead[RO]{\small\rightmark\quad\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Рисунки задаются непосредственно в TeX. Единицы на обеих панелях каждой пары совпадают по оси абсцисс.
+\pgfplotsset{astraxis/.style={
+  scale only axis, axis lines=left, axis line style={black!65,thin},
+  tick align=outside, tick style={black!65}, tick label style={font=\footnotesize},
+  label style={font=\small}, title style={font=\small}, every axis plot/.append style={no marks},
+  scaled ticks=false, /pgf/number format/use comma, ticklabel shift=1pt}}
+\newcommand{\corrplot}{%
+\begin{tikzpicture}
+\begin{axis}[astraxis,width=7.6cm,height=3.35cm,xmin=0,xmax=3.8,ymin=0,ymax=1.19,
+  xtick={0,1,2,3},ytick={0,0.5,1},xlabel={лаг $h$},title={Корреляция $Y_t$ и $Y_{t+h}$}]
+  \addplot[black,thick,domain=0:3,samples=2] {1};
+  \addplot[black,thick,dashed,domain=0:3] {exp(-x/4)};
+  \addplot[black,thick,dotted,domain=0:3] {exp(-x)};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,1) {$\lambda=0$};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,0.47) {$\lambda=\frac12$};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,0.075) {$\lambda=1$};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\mixtureplot}{%
+\begin{tikzpicture}
+\pgfplotsset{mixaxis/.style={astraxis,width=5.8cm,height=3.05cm,
+  xmin=-3,xmax=3,xtick={-3,0,3},xlabel={$x$},domain=-3:3,samples=121},
+  /pgf/declare function={
+    mixv(\u)=1-exp(-2*\u);
+    mixm(\u)=2*exp(-\u);
+    astrgauss(\z,\v)=exp(-(\z)^2/(2*\v))/sqrt(2*pi*\v);
+    mixq(\z,\u)=(astrgauss(\z-mixm(\u),mixv(\u))+astrgauss(\z+mixm(\u),mixv(\u)))/2;
+    mixg(\z,\u)=mixm(\u)*tanh(mixm(\u)*\z/mixv(\u))-\z;
+  }}
+\begin{axis}[mixaxis,ymin=0,ymax=0.43,ytick={0,0.2,0.4},title={Плотность $q_t(x)$}]
+  \addplot[black,thick] {mixq(x,0.25)};
+  \addplot[black,thick,dashed] {mixq(x,ln(5)/2)};
+  \addplot[black,thick,dotted] {mixq(x,1.4)};
+\end{axis}
+\begin{axis}[at={(7.2cm,0)},anchor=south west,mixaxis,ymin=-3,ymax=3,
+  ytick={-2,0,2},title={Поле $\sigma_t^2\,\partial_x\log q_t(x)$}]
+  \addplot[black!35,thin] coordinates {(-3,0) (3,0)};
+  \addplot[black,thick] {mixg(x,0.25)};
+  \addplot[black,thick,dashed] {mixg(x,ln(5)/2)};
+  \addplot[black,thick,dotted] {mixg(x,1.4)};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\mixkey}{%
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick] (0,0)--(.55,0);\end{tikzpicture}\ $t=0{,}25$\qquad
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick,dashed] (0,0)--(.55,0);\end{tikzpicture}\ $t=t_\ast$\qquad
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick,dotted] (0,0)--(.55,0);\end{tikzpicture}\ $t=1{,}4$}
+\newcommand{\flowplot}{%
+\begin{tikzpicture}
+\pgfplotsset{flowaxis/.style={astraxis,width=5.75cm,height=3.0cm,
+  xmin=0,xmax=1,ymin=-2.9,ymax=2.9,xtick={0,0.5,1},ytick={-2,0,2},
+  xlabel={$t$},domain=0:1,samples=45}}
+\begin{axis}[flowaxis,title={Отрезки интерполянта $I_t$}]
+  \foreach \a/\b in {-2.6/1.5,-1.85/2.5,-1.32/0.1,-.82/1.95,-.31/0.6,.5/-.4}{
+    \addplot[black!80,semithick,samples=2] {(1-x)*\a+x*\b};}
+\end{axis}
+\begin{axis}[at={(7.2cm,0)},anchor=south west,flowaxis,title={Траектории потока $Z_t$}]
+  \foreach \a in {-2.6,-1.85,-1.32,-.82,-.31,.5}{
+    \addplot[black!80,semithick] {2*x-1+(\a+1)*sqrt((1-x)^2+x^2)};}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\bridgeplot}{%
+\begin{tikzpicture}
+\begin{axis}[astraxis,width=7.6cm,height=3.35cm,
+  xmin=0,xmax=1,ymin=0.96,ymax=1.8,xtick={0,0.5,1},ytick={1,1.25,1.5,1.75},
+  xlabel={$t$},title={Дисперсия промежуточного распределения},
+  domain=0:1,samples=61]
+  \addplot[black,thick] {1+x*(1-x)*(sqrt(20)-2)};
+  \addplot[black,thick,dashed] {1+x*(1-x)*(sqrt(8)-2)};
+  \addplot[black,thick,dotted] {1};
+\end{axis}
+\end{tikzpicture}}
+
+\hypersetup{pdftitle={Лекция 32. Диффузионные модели и стохастическое исчисление}}
+\geometry{hmargin=21mm}
+\tolerance=3000
+\raggedbottom
+\input{fig32/theorems.tex}
+\begin{document}
+\setcounter{chapter}{31}
+% !TEX root = ../main.tex
+% ================================================================
+%  Лекция 32. Диффузионные модели и стохастическое исчисление
+% ================================================================
+\chapter{Диффузионные модели и стохастическое исчисление}\label{lec:32}
+\emergencystretch=3em
+
+В лекции~16 (раздел <<Диффузионные генеративные модели>>) мы ввели прямой процесс
+Орнштейна--Уленбека, записали (как факт) обратное во времени уравнение, доказали формулу Твиди и
+тождество денойзингового score matching Винсента и сформулировали без доказательства оценку сходимости
+DDPM Чэня--Чеви--Ли--Ли--Салима--Чжана. Настоящая лекция, заключительная в курсе, превращает эти
+формулировки в теоремы. Мы увидим, что теория диффузионных моделей~--- естественная точка встречи почти
+всех сюжетов второго семестра: стохастического исчисления и уравнений Фоккера--Планка (лекция~20),
+оптимального транспорта и уравнения непрерывности (лекция~21), нейронных ОДУ и потоков (лекция~31),
+минимаксной статистики (лекция~25) и теории информации (лекции~23, 26).
+
+Главный идейный сдвиг по сравнению с ланжевеновскими методами лекции~20 таков. Ланжевеновская динамика
+$\dd X=\nabla\log\pi(X)\dd t+\sqrt2\dd B$ сходится к $\pi$ со скоростью, определяемой константой
+логарифмического неравенства Соболева, которая для многомодальных $\pi$ экспоненциально плоха. Диффузионная
+модель вместо этого \emph{обращает во времени} процесс, превращающий данные в шум: вся информация о
+данных записана в семействе score-функций $\nabla\log q_t$, $t\in(0,T]$, и если эти функции выучены в
+$L^2$, то генерация становится \emph{задачей интегрирования}, а не задачей перемешивания. Никаких
+функциональных неравенств для $q$ не требуется~--- требуется только стохастическое исчисление.
+
+\paragraph{План лекции.}
+\begin{enumerate}[label=\arabic*.,itemsep=1pt]
+\item \emph{Инструменты стохастического исчисления} (\S\ref{sec:L32:calc}): формула Ито, сильные решения,
+  формула Дынкина и слабое уравнение Фоккера--Планка, явное решение для процесса Орнштейна--Уленбека и его
+  полугруппа, дивергенция Кульбака--Лейблера на пространстве путей, теорема Гирсанова.
+\item \emph{Обращение времени} (\S\ref{sec:L32:reversal}): \textbf{теорема Андерсона--Хаусманна--Пардо}
+  с полным доказательством через двойственность с обратным уравнением Колмогорова; проверка условий для
+  процесса ОУ; ОДУ потока вероятностей и однопараметрическое семейство процессов с теми же маргиналами.
+\item \emph{Score matching} (\S\ref{sec:L32:sm}): неявный score matching Хюваринена, денойзинговый
+  score matching и точный минимизатор эмпирического функционала.
+\item \emph{Сходимость через Гирсанова} (\S\ref{sec:L32:conv}): разложение ошибки
+  (Чэнь--Чеви--Ли--Ли--Салим--Чжан), тождества стохастической локализации,
+  \textbf{почти линейная по $d$ оценка Бентона--Де Бортоли--Дусе--Делиянидиса} с полным доказательством.
+\item \emph{Статистика и меморизация} (\S\ref{sec:L32:stat}): минимаксность (Око--Акияма--Судзуки),
+  оптимальное оценивание score, \textbf{теорема о меморизации} для точного эмпирического минимизатора,
+  динамические режимы.
+\item \emph{Flow matching и стохастические интерполянты} (\S\ref{sec:L32:flow}): поле скоростей
+  $b(t,x)=\E[\dot I_t\mid I_t=x]$ переносит маргиналы, регрессионная характеризация, устойчивость в $W_2$,
+  \textbf{выпрямленный поток не увеличивает транспортную стоимость}.
+\item \emph{Мост Шрёдингера} (\S\ref{sec:L32:sb}): динамическая и статическая задачи, энтропийный
+  оптимальный транспорт, IPF/Синкхорн и пифагорово тождество, диффузионный мост Шрёдингера.
+\item Обзор 2021--2026 и \emph{заключение курса} с открытыми вопросами (\S\ref{sec:L32:concl}).
+\end{enumerate}
+
+\paragraph{Обозначения.} $\gamma=\gamma_d=\cN(0,\Id_d)$; $q$~--- распределение данных на $\R^d$;
+$m_2^2:=\E_q\norm{X}^2$, $V:=\Tr\operatorname{Cov}(q)\le m_2^2$. Прямой процесс~--- Орнштейн--Уленбек
+(ОУ) $\dd X_t=-X_t\dd t+\sqrt2\dd B_t$, $X_0\sim q$; $q_t:=\mathrm{Law}(X_t)$,
+$\sigma_t^2:=1-e^{-2t}$. Для двух вероятностных мер $\KL(\mu\,\|\,\nu)=\int\log\frac{\dd\mu}{\dd\nu}\dd\mu$ при
+$\mu\ll\nu$ и $+\infty$ иначе, $\mathrm{TV}(\mu,\nu)=\sup_A\abs{\mu(A)-\nu(A)}$. $C_c^\infty=C_c^\infty(\R^d)$.
+Через $\Omega_S=C([0,S];\R^d)$ обозначаем пространство путей с борелевской $\sigma$-алгеброй (порождённой
+координатными отображениями $\omega\mapsto\omega_t$).
+
+При обращении времени удобно обозначать через $u$ время зашумления. В момент $t$ обратного процесса имеем $u=T-t$.
+В разделе о flow matching значения $t=0$ и $t=1$ отвечают соответственно исходному и целевому распределениям $\rho_0$ и $\rho_1$.
+
+
+% ================================================================
+\section{Инструменты стохастического исчисления}\label{sec:L32:calc}
+% ================================================================
+
+Этот раздел~--- сжатая сводка. Подробное изложение~--- в монографиях Эксендаля \citeb{Oks03} и
+Каратзаса--Шрива \citeb{KS91}; ланжевеновская динамика и уравнение Фоккера--Планка обсуждались в
+лекции~20. Всё, что здесь не доказывается, оформлено как факты.
+
+\subsection{Интеграл Ито, формула Ито, сильные решения}
+
+Пусть $(\Omega,\cF,(\cF_t),\P)$~--- фильтрованное вероятностное пространство, удовлетворяющее обычным
+условиям, $B$~--- $d$-мерное $(\cF_t)$-броуновское движение. Для прогрессивно измеримого процесса $H$ со
+значениями в $\R^{d\times d}$ с $\E\int_0^T\fro{H_s}^2\dd s<\infty$ определён интеграл Ито
+$\int_0^tH_s\dd B_s$; это непрерывный квадратично интегрируемый мартингал с изометрией
+$\E\norm{\int_0^tH_s\dd B_s}^2=\E\int_0^t\fro{H_s}^2\dd s$ {\citeb[гл.~3]{Oks03}}.
+\emph{Процессом Ито} называется $X_t=X_0+\int_0^t\beta_s\dd s+\int_0^tH_s\dd B_s$.
+
+\begin{fact}[формула Ито~{\citeb[\S4.2]{Oks03}}, {\citeb[\S3.3]{KS91}}]\label{fact:L32:ito}
+Пусть $X$~--- процесс Ито, как выше, и $h\in C^{1,2}([0,T]\times\R^d)$. Тогда почти наверное при всех $t\le T$
+\[
+h(t,X_t)=h(0,X_0)+\int_0^t\Bigl(\partial_sh+\ip{\nabla h}{\beta_s}+\tfrac12\Tr\bigl(H_sH_s^\T\nabla^2h\bigr)\Bigr)(s,X_s)\dd s
++\int_0^t\ip{\nabla h(s,X_s)}{H_s\dd B_s}.
+\]
+\emph{Идея доказательства:} разложение Тейлора второго порядка на мелком разбиении и сходимость
+$\sum(\Delta B^i)(\Delta B^j)\to\delta_{ij}t$ в $L^2$ (квадратичная вариация).
+\end{fact}
+
+\begin{fact}[существование и единственность сильных решений~{\citeb[\S5.2]{Oks03}}]\label{fact:L32:strong}
+Пусть $f\colon[0,T]\times\R^d\to\R^d$ и $\Sigma\colon[0,T]\times\R^d\to\R^{d\times d}$ измеримы,
+$\norm{f(t,x)}+\fro{\Sigma(t,x)}\le C(1+\norm x)$ и
+$\norm{f(t,x)-f(t,y)}+\fro{\Sigma(t,x)-\Sigma(t,y)}\le C\norm{x-y}$. Тогда для любого $X_0\in L^2$, не
+зависящего от $B$, уравнение $\dd X_t=f(t,X_t)\dd t+\Sigma(t,X_t)\dd B_t$ имеет единственное (с точностью до
+неразличимости) непрерывное сильное решение, $\E\sup_{t\le T}\norm{X_t}^2<\infty$, и $X$~--- марковский
+процесс. \emph{Идея:} итерации Пикара в пространстве непрерывных процессов с нормой
+$\bigl(\E\sup_{t\le T}\norm{X_t}^2\bigr)^{1/2}$, неравенство Дуба и лемма Грёнуолла.
+\end{fact}
+
+Ниже рассматриваются диффузии со скалярным коэффициентом диффузии
+\begin{equation}\label{eq:L32:sde}
+\dd X_t=f(t,X_t)\dd t+g(t)\dd B_t,\qquad g\colon[0,T]\to(0,\infty)\ \text{непрерывна},
+\end{equation}
+с генератором
+\begin{equation}\label{eq:L32:gen}
+L_t\varphi(x)=\ip{f(t,x)}{\nabla\varphi(x)}+\frac{g(t)^2}{2}\Delta\varphi(x).
+\end{equation}
+
+\begin{proposition}[формула Дынкина и слабое уравнение Фоккера--Планка; ср.~{\citeb[\S7.4]{Oks03}}, {\citeb[гл.~6]{BKRS15}}]\label{prop:L32:dynkin}
+Пусть $X$~--- непрерывное решение \eqref{eq:L32:sde} с непрерывным $f$, $0\le a<b\le T$, и
+$h\in C^{1,2}([a,b]\times\R^d)$ таково, что $h(t,\cdot)$ обращается в нуль вне фиксированного компакта
+$K$ при всех $t\in[a,b]$. Тогда
+\begin{equation}\label{eq:L32:dynkin}
+\E h(b,X_b)-\E h(a,X_a)=\int_a^b\E\bigl[(\partial_t h+L_th)(t,X_t)\bigr]\dd t.
+\end{equation}
+В частности, при $h(t,x)=\varphi(x)$, $\varphi\in C_c^\infty$, маргиналы $p_t=\mathrm{Law}(X_t)$ являются
+слабым решением уравнения Фоккера--Планка $\partial_tp_t=L_t^*p_t$:
+$\int\varphi\dd p_b-\int\varphi\dd p_a=\int_a^b\int L_t\varphi\dd p_t\dd t$. Если $p_t$ имеет плотность
+класса $C^1$ по $x$, то $\int\Delta\varphi\,p_t\dd x=-\int\ip{\nabla\varphi}{\nabla\log p_t}p_t\dd x$, и
+уравнение принимает вид уравнения непрерывности
+\begin{equation}\label{eq:L32:FPcont}
+\partial_tp_t+\operatorname{div}\bigl(p_t\,v_t\bigr)=0,\qquad v_t:=f(t,\cdot)-\frac{g(t)^2}{2}\nabla\log p_t
+\end{equation}
+(в слабом смысле: $\frac{\dd}{\dd t}\int\varphi\dd p_t=\int\ip{\nabla\varphi}{v_t}\dd p_t$ почти всюду по $t$).
+\end{proposition}
+
+\begin{proof}
+По формуле Ито (факт~\ref{fact:L32:ito} с $H_s=g(s)\Id$ и началом отсчёта $a$)
+$h(b,X_b)-h(a,X_a)=\int_a^b(\partial_th+L_th)(t,X_t)\dd t+\int_a^bg(t)\ip{\nabla h(t,X_t)}{\dd B_t}$.
+Функции $\partial_th$, $\nabla h$, $\nabla^2h$ непрерывны на компакте $[a,b]\times K$ и равны нулю вне
+него, а $f,g$ непрерывны; поэтому подынтегральные выражения ограничены. Стохастический интеграл с
+ограниченным подынтегральным процессом~--- мартингал с нулевым средним; беря математическое ожидание и
+применяя теорему Фубини к ограниченной функции, получаем \eqref{eq:L32:dynkin}. Формула с $\Delta\varphi$~---
+интегрирование по частям: $\int\Delta\varphi\,p_t=-\int\ip{\nabla\varphi}{\nabla p_t}$ (граничных членов нет,
+так как $\varphi$ финитна), и $\nabla p_t=p_t\nabla\log p_t$ там, где $p_t>0$; на множестве $\{p_t=0\}$
+имеем $\nabla p_t=0$ (минимум $C^1$-функции), так что правую часть можно понимать как интеграл по $\{p_t>0\}$.
+Функция $t\mapsto\int L_t\varphi\dd p_t$ ограничена и измерима, поэтому $t\mapsto\int\varphi\dd p_t$
+абсолютно непрерывна и дифференцируема почти всюду с указанной производной.
+\end{proof}
+
+\begin{remark}
+Представление \eqref{eq:L32:FPcont} является ключом ко всей лекции: \emph{маргиналы диффузии
+совпадают с маргиналами детерминированного потока} с полем $v_t$, зависящим от score. Это та же
+<<эйлерова>> точка зрения, что и в лекции~21 (уравнение непрерывности, формула Бенаму--Бренье) и
+лекции~31 (нейронные ОДУ как поток мер).
+\end{remark}
+
+\subsection{Процесс Орнштейна--Уленбека}
+
+\begin{proposition}[явное решение ОУ; ср.~{\citeb[упр.~5.5]{Oks03}}, {\citeb[\S2.7]{BGL14}}]\label{prop:L32:ou}
+Пусть $X_0$ не зависит от $B$. Сильное решение уравнения $\dd X_t=-X_t\dd t+\sqrt2\dd B_t$ имеет вид
+\begin{equation}\label{eq:L32:ousol}
+X_t=e^{-(t-s)}X_s+\sqrt2\int_s^te^{-(t-r)}\dd B_r,\qquad 0\le s\le t .
+\end{equation}
+Стохастический интеграл не зависит от $\cF_s$ и распределён как $\cN(0,\sigma_{t-s}^2\Id)$. Следовательно,
+$X_t\overset{d}{=}e^{-t}X_0+\sigma_tZ$ с $Z\sim\cN(0,\Id)$, независимым от $X_0$, и для любой
+ограниченной измеримой $\psi$
+\begin{equation}\label{eq:L32:mehler}
+\E[\psi(X_t)\mid\cF_s]=(P_{t-s}\psi)(X_s),\qquad
+P_\tau\psi(x):=\E\,\psi\bigl(e^{-\tau}x+\sigma_\tau\xi\bigr),\ \ \xi\sim\cN(0,\Id)
+\end{equation}
+(формула Мелера). Если $\psi\in C_c^\infty$, то $(\tau,x)\mapsto P_\tau\psi(x)$ непрерывна на
+$[0,\infty)\times\R^d$, принадлежит $C^{1,2}((0,\infty)\times\R^d)$ и удовлетворяет уравнению
+$\partial_\tau P_\tau\psi=LP_\tau\psi$, где $L\varphi=\Delta\varphi-\ip{x}{\nabla\varphi}$.
+\end{proposition}
+
+\begin{proof}
+При $X_0\in L^2$ коэффициенты липшицевы, так что сильное решение существует и единственно
+(факт~\ref{fact:L32:strong}). При общем $X_0$ формула \eqref{eq:L32:ousol} с $s=0$ задаёт решение, а
+единственность следует из того, что разность двух решений удовлетворяет $\dot\Delta=-\Delta$, $\Delta_0=0$;
+дальнейшие вычисления от $L^2$ не зависят.
+Применим формулу Ито к $h(t,x)=e^{t}x_i$: $\dd(e^tX_t)=e^tX_t\dd t+e^t\dd X_t=\sqrt2e^t\dd B_t$, откуда
+$e^tX_t=e^sX_s+\sqrt2\int_s^te^r\dd B_r$, т.\,е.~\eqref{eq:L32:ousol}. Интеграл Ито от детерминированной
+функции есть предел в $L^2$ сумм $\sum e^{-(t-r_j)}(B_{r_{j+1}}-B_{r_j})$~--- гауссовских векторов, не
+зависящих от $\cF_s$; поэтому он гауссовский, не зависит от $\cF_s$, центрирован и по изометрии Ито имеет
+ковариацию $2\int_s^te^{-2(t-r)}\dd r\,\Id=\sigma_{t-s}^2\Id$. Отсюда \eqref{eq:L32:mehler}: условное
+распределение $X_t$ при данном $\cF_s$ есть $\cN(e^{-(t-s)}X_s,\sigma_{t-s}^2\Id)$.
+
+Пусть $\psi\in C_c^\infty$ и $y=e^{-\tau}x+\sigma_\tau\xi$. Все производные $\psi$ ограничены, поэтому
+дифференцирование под знаком $\E$ законно, и $P_\tau\psi$ непрерывна по $(\tau,x)$ (по теореме о
+мажорированной сходимости). Имеем $\nabla P_\tau\psi(x)=e^{-\tau}\E\nabla\psi(y)$,
+$\Delta P_\tau\psi(x)=e^{-2\tau}\E\Delta\psi(y)$ и при $\tau>0$
+\[
+\partial_\tau P_\tau\psi(x)=\E\ip{\nabla\psi(y)}{-e^{-\tau}x+\dot\sigma_\tau\xi}
+=-e^{-\tau}\ip{x}{\E\nabla\psi(y)}+\dot\sigma_\tau\sigma_\tau\E\Delta\psi(y),
+\]
+где во втором слагаемом использована гауссовская формула интегрирования по частям (лемма Стейна)
+$\E[\xi_i\,u(\xi)]=\E[\partial_iu(\xi)]$ для $u(\xi)=\partial_i\psi(e^{-\tau}x+\sigma_\tau\xi)$, т.\,е.
+$\E[\xi_i\partial_i\psi(y)]=\sigma_\tau\E\partial_{ii}\psi(y)$. Так как
+$\dot\sigma_\tau\sigma_\tau=\frac12\frac{\dd}{\dd\tau}\sigma_\tau^2=e^{-2\tau}$, получаем
+$\partial_\tau P_\tau\psi=\Delta P_\tau\psi-\ip{x}{\nabla P_\tau\psi}=LP_\tau\psi$. Непрерывность
+$\partial_\tau P_\tau\psi$, $\nabla P_\tau\psi$, $\nabla^2 P_\tau\psi$ по $(\tau,x)$ при $\tau>0$ следует из тех же
+формул и мажорированной сходимости ($\dot\sigma_\tau=e^{-2\tau}/\sigma_\tau$ непрерывна при $\tau>0$).
+\end{proof}
+
+\begin{remark}
+При $\tau\downarrow0$ множитель $\dot\sigma_\tau\sim(2\tau)^{-1/2}$ неограничен, но
+$\dot\sigma_\tau\sigma_\tau=e^{-2\tau}$ ограничено; поэтому формула $\partial_\tau P_\tau\psi=LP_\tau\psi$
+продолжается непрерывно и в $\tau=0$. Мы не будем этим пользоваться.
+\end{remark}
+
+\subsection{Дивергенция Кульбака--Лейблера и теорема Гирсанова}
+
+\begin{fact}[свойства KL; см.~{\citeb[гл.~2, 7]{PW25}}]\label{fact:L32:kl}
+Пусть $\cX,\cY$~--- польские пространства.
+\begin{enumerate}[label=(\alph*)]
+\item (\emph{обработка данных}) Для измеримого $F\colon\cX\to\cY$:
+$\KL(F_\#\mu\,\|\,F_\#\nu)\le\KL(\mu\,\|\,\nu)$.
+\item (\emph{цепное правило}) Если $\mu,\nu$~--- меры на $\cX\times\cY$ с дезинтеграциями
+$\mu(\dd x\dd y)=\mu_1(\dd x)\mu^x(\dd y)$, $\nu(\dd x\dd y)=\nu_1(\dd x)\nu^x(\dd y)$, то
+$\KL(\mu\,\|\,\nu)=\KL(\mu_1\,\|\,\nu_1)+\int\KL(\mu^x\,\|\,\nu^x)\,\mu_1(\dd x)$.
+\item (\emph{совместная выпуклость}) $\KL\bigl(\int\mu_\theta\,\lambda(\dd\theta)\,\big\|\int\nu_\theta\,\lambda(\dd\theta)\bigr)
+\le\int\KL(\mu_\theta\,\|\,\nu_\theta)\,\lambda(\dd\theta)$ для измеримых семейств $\theta\mapsto\mu_\theta,\nu_\theta$.
+\item (\emph{неравенство Пинскера}) $\mathrm{TV}(\mu,\nu)\le\sqrt{\KL(\mu\,\|\,\nu)/2}$
+{\citeb[лемма~2.5]{Tsy09}}.
+\end{enumerate}
+\emph{Идея:} (a) и (c) следуют из (b) и неотрицательности KL: (c) есть (a) для проекции
+$(\theta,x)\mapsto x$, применённой к $\lambda\otimes\mu_\theta$ и $\lambda\otimes\nu_\theta$.
+\end{fact}
+
+На рис.~\ref{fig:astr:tvkl} показана совместная область значений $\mathrm{TV}$ и $\KL$: неравенство
+Пинскера задаёт лишь нижнюю границу (касательную в нуле), а сверху $\KL$ через $\mathrm{TV}$ не ограничивается.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.42\linewidth]{fig32/pw25-tvkl.png}
+\caption{Совместная область значений $\mathrm{TV}$ и $\KL$. Сплошная кривая~--- точная нижняя граница,
+красная пунктирная~--- граница Пинскера $\KL\ge2\,\mathrm{TV}^2$; сверху $\KL$ через $\mathrm{TV}$ не
+ограничивается. PW25, \href{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf\#page=153}{рис.~7.1, с.~128}
+(авторский препринт, с.~153).}
+\label{fig:astr:tvkl}
+\end{figure}
+
+\begin{lemma}[KL гауссовских мер; стандартное вычисление, см.~{\citeb[гл.~2]{PW25}}]\label{lem:L32:gaussKL}
+Для $a\in\R^d$ и $s>0$
+\[
+\KL\bigl(\cN(a,s^2\Id_d)\,\|\,\cN(0,\Id_d)\bigr)=\frac12\bigl(\norm a^2+d(s^2-1-\log s^2)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Отношение плотностей равно $s^{-d}\exp\bigl(-\frac{\norm{x-a}^2}{2s^2}+\frac{\norm x^2}2\bigr)$. Для
+$x\sim\cN(a,s^2\Id)$ имеем $\E\norm{x-a}^2=ds^2$, $\E\norm x^2=\norm a^2+ds^2$, откуда
+$\KL=-\frac d2\log s^2-\frac d2+\frac12(\norm a^2+ds^2)$.
+\end{proof}
+
+\begin{lemma}[скорость зашумления; ср.~{\citeb[предложения~4, 5]{BDDD24}}]\label{lem:L32:qT}
+Если $m_2<\infty$, то для всех $T\ge\frac12$
+\[
+\KL(q_T\,\|\,\gamma)\le\frac12e^{-2T}\Bigl(m_2^2+\frac{d\,e^{-2T}}{2(1-e^{-2T})}\Bigr)\le\frac{m_2^2+d}{2}\,e^{-2T}.
+\]
+\end{lemma}
+
+\begin{proof}
+По предложению~\ref{prop:L32:ou} $q_T=\int\cN(e^{-T}x_0,\sigma_T^2\Id)\,q(\dd x_0)$ и
+$\gamma=\int\gamma\,q(\dd x_0)$. По совместной выпуклости (факт~\ref{fact:L32:kl}(c)) и
+лемме~\ref{lem:L32:gaussKL} с $u:=e^{-2T}$, $s^2=\sigma_T^2=1-u$:
+$\KL(q_T\|\gamma)\le\frac12\bigl(e^{-2T}m_2^2+d(-u-\log(1-u))\bigr)$. Далее
+$-u-\log(1-u)=\sum_{j\ge2}u^j/j\le\frac12\sum_{j\ge2}u^j=\frac{u^2}{2(1-u)}$. При $T\ge\frac12$ имеем
+$u\le e^{-1}$ и $\frac{u}{2(1-u)}\le\frac{e^{-1}}{2(1-e^{-1})}<1$, откуда второе неравенство.
+\end{proof}
+
+Лемма~\ref{lem:L32:qT} использует лишь второй момент; более тонкая оценка
+$\KL(q_T\|\gamma)\le e^{-2T}\KL(q\|\gamma)$ следует из логарифмического неравенства Соболева для $\gamma$
+(лекция~20), но требует $\KL(q\|\gamma)<\infty$, что неверно, например, для эмпирической меры.
+
+\paragraph{Зависимость скорости зашумления от среднего.}
+У двух распределений на рис.~\ref{fig:astr:noiserate} один и тот же второй момент $m_2^2=2$.
+Положим $r=e^{-2T}$. Процесс Орнштейна--Уленбека переводит
+$q^A=\cN(1,1)$ в $\cN(\sqrt r,1)$, а $q^B=\cN(0,2)$ в $\cN(0,1+r)$.
+По лемме~\ref{lem:L32:gaussKL}
+\[
+ \KL(q_T^A\|\gamma)=\frac r2,\qquad
+ \KL(q_T^B\|\gamma)=\frac{r-\log(1+r)}2
+                  =\frac{r^2}{4}+O(r^3),\qquad r\to0.
+\]
+Первый пример даёт точный порядок в лемме~\ref{lem:L32:qT}
+(см. также~{\citeb[приложение~C, предложение~5]{BDDD24}}).
+Во втором примере среднее уже равно нулю, а отклонение дисперсии от единицы
+входит в разложение KL лишь со второй степени.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.94\linewidth}{!}{\astrNoise}
+\caption{Зашумление сдвинутого (сплошная линия) и центрированного (штриховая линия)
+гауссовских распределений. Справа по вертикали взята логарифмическая шкала.}
+\label{fig:astr:noiserate}
+\end{figure}
+
+Пусть $S>0$, и на $\Omega_S$ заданы законы $\mathbf P$, $\widehat{\mathbf P}$ двух процессов с одним и тем же
+коэффициентом диффузии $\sqrt2$:
+\begin{equation}\label{eq:L32:twoSDE}
+\dd Y_t=\beta_t(Y)\dd t+\sqrt2\dd W_t,\qquad \dd\widehat Y_t=\hat\beta_t(\widehat Y)\dd t+\sqrt2\dd\widehat W_t,
+\end{equation}
+где $\beta_t(\omega),\hat\beta_t(\omega)$ зависят лишь от $(\omega_r)_{r\le t}$ (прогрессивно измеримые
+функционалы пути).
+
+\begin{fact}[теорема Гирсанова~{\citeb[\S8.6]{Oks03}}, {\citeb[\S3.5]{KS91}}; форма для KL~\citeb{CCL+23}, {\citeb[предложение~3]{BDDD24}}, \citeb{Leo12}]\label{fact:L32:girsanov}
+(i) Пусть $\theta$~--- прогрессивно измеримый процесс с $\E\exp\bigl(\frac12\int_0^S\norm{\theta_t}^2\dd t\bigr)<\infty$
+(условие Новикова). Тогда
+$\mathcal E_S:=\exp\bigl(\int_0^S\ip{\theta_t}{\dd W_t}-\frac12\int_0^S\norm{\theta_t}^2\dd t\bigr)$~--- плотность
+вероятностной меры $\mathbb Q$, и относительно $\mathbb Q$ процесс $W_t-\int_0^t\theta_r\dd r$~--- броуновское
+движение.
+
+(ii) (\emph{KL-форма без условия Новикова.}) Пусть $\mathbf P$~--- закон процесса, получаемого обращением
+времени прямого процесса ОУ на $[0,S]$, $S=T-\delta$, с $\beta_t(\omega)=\omega_t+2\nabla\log q_{T-t}(\omega_t)$
+(теорема~\ref{thm:L32:reversal} и предложение~\ref{prop:L32:OUreg} ниже), а $\widehat{\mathbf P}$~--- закон
+решения второго уравнения \eqref{eq:L32:twoSDE} с тем же начальным распределением $q_T$ и
+$\hat\beta_t(\omega)=\omega_t+2\hat s(T-t_k,\omega_{t_k})$ при $t\in[t_k,t_{k+1})$, где
+$0=t_0<\dots<t_N=S$ и $\hat s$ измерима (экспоненциальный интегратор, \S\ref{sec:L32:conv}). Если
+$\E_{\mathbf P}\int_0^S\norm{\beta_t-\hat\beta_t}^2\dd t<\infty$, то
+\begin{equation}\label{eq:L32:girsKL}
+\KL(\mathbf P\,\|\,\widehat{\mathbf P})\le\frac14\,\E_{\mathbf P}\int_0^S\norm{\beta_t(Y)-\hat\beta_t(Y)}^2\dd t .
+\end{equation}
+\emph{Идея.} При выполнении условия Новикова для $\theta=(\hat\beta-\beta)/\sqrt2$ часть (i) даёт
+$\frac{\dd\widehat{\mathbf P}}{\dd\mathbf P}=\mathcal E_S$ и
+$\KL(\mathbf P\|\widehat{\mathbf P})=-\E_{\mathbf P}\log\mathcal E_S=\frac12\E_{\mathbf P}\int\norm{\theta_t}^2\dd t$ (стохастический
+интеграл имеет нулевое среднее), что совпадает с \eqref{eq:L32:girsKL}. В общем случае
+Чэнь--Чеви--Ли--Ли--Салим--Чжан~\citeb{CCL+23} локализуют: применяют (i) к остановленным дрейфам, для которых
+условие Новикова выполнено, и переходят к пределу, пользуясь полунепрерывностью снизу KL; в результате
+равенство превращается в неравенство \eqref{eq:L32:girsKL}. Общая теория~--- у Леонара~\citeb{Leo12}.
+\end{fact}
+
+\paragraph{Переход от закона траекторий к маргиналу.}
+Пусть $Y_t=\sqrt2 W_t+m(t)$, где $m(t)=\int_0^t a(s)\dd s$, а $a$~--- ограниченная
+детерминированная функция. Обозначим через $\mathbf P^a_{[0,t]}$ закон траектории до
+момента $t$, через $p_t^a$~--- закон $Y_t$. Сравним с процессом при $a\equiv0$.
+По факту~\ref{fact:L32:girsanov}(i) с $\theta_s=a(s)/\sqrt2$ и по формуле для
+$p_t^a=\cN(m(t),2t)$ при $t>0$ получаем
+\[
+ \underbrace{\KL(\mathbf P^a_{[0,t]}\|\mathbf P^0_{[0,t]})
+              -\KL(p_t^a\|p_t^0)}_{\displaystyle\Delta_t}
+ =\frac14\int_0^t a(s)^2\dd s-\frac{m(t)^2}{4t}
+ =\frac14\int_0^t\left(a(s)-\frac{m(t)}t\right)^2\dd s.
+\]
+Таким образом, при переходе к конечной точке KL сохраняется в точности для
+постоянного почти всюду дрейфа. Во втором опыте на рис.~\ref{fig:astr:path}
+дрейф меняет знак. Тогда $p_1^a=p_1^0=\cN(0,2)$, хотя KL на пространстве траекторий равна единице.
+Ср. применение теоремы Гирсанова к ошибке генерации в~{\citeb[\S5.1]{CCL+23}}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.92\linewidth}{!}{\astrPath}
+\caption{В обоих опытах $a=2$ до $t=1/2$. Затем дрейф сохраняется (сплошная линия)
+или меняет знак (штриховая). Справа прямая также задаёт KL на траекториях в обоих опытах.
+Высота серой области равна $\Delta_t$ во втором опыте.}
+\label{fig:astr:path}
+\end{figure}
+
+% ================================================================
+\section{Обращение времени диффузий}\label{sec:L32:reversal}
+% ================================================================
+
+\subsection{Теорема об обращении времени}
+
+Рассмотрим \eqref{eq:L32:sde} на $[0,T]$ с маргиналами $p_t$. Зафиксируем $0<\delta<T$.
+
+\begin{assumption}\label{ass:L32:R}
+(a) $f$ непрерывна, \eqref{eq:L32:sde} имеет непрерывное решение $X$ на $[0,T]$, являющееся марковским
+процессом относительно своей естественной фильтрации $\cF_t^X$.
+(b) При $t\in[\delta,T]$ распределение $p_t$ имеет положительную плотность класса $C^1$ по $x$, и
+$(t,x)\mapsto\nabla\log p_t(x)$ непрерывно на $[\delta,T]\times\R^d$.
+(c) Для любых $\psi\in C_c^\infty$ и $b\in(\delta,T]$ существует ограниченная функция
+$w\in C([\delta,b]\times\R^d)\cap C^{1,2}([\delta,b)\times\R^d)$ с $w(b,\cdot)=\psi$,
+$\partial_tw+L_tw=0$ на $[\delta,b)\times\R^d$ и $\E[\psi(X_b)\mid\cF^X_t]=w(t,X_t)$ п.\,н. при $t\in[\delta,b]$.
+\end{assumption}
+
+Условие (c)~--- существование гладкого решения обратного уравнения Колмогорова; для липшицевых гладких
+$f$ оно классично (ср.~{\citeb[\S8.1]{Oks03}}), а для ОУ проверяется явно
+(предложение~\ref{prop:L32:OUreg}). Определим для $t\in[\delta,T]$ <<обратный генератор>>
+\begin{equation}\label{eq:L32:revgen}
+\bar L^{(t)}\varphi(x)=\bigl\langle -f(t,x)+g(t)^2\nabla\log p_t(x),\,\nabla\varphi(x)\bigr\rangle+\frac{g(t)^2}{2}\Delta\varphi(x).
+\end{equation}
+
+\begin{lemma}[тождество двойственности; ср.~\citeb{HP86}]\label{lem:L32:duality}
+При предположении~\ref{ass:L32:R} для всех $\delta\le a<b\le T$ и $\varphi,\psi\in C_c^\infty$
+\begin{equation}\label{eq:L32:duality}
+\E\bigl[\psi(X_b)\bigl(\varphi(X_a)-\varphi(X_b)\bigr)\bigr]=\int_a^b\E\bigl[\psi(X_b)\,(\bar L^{(t)}\varphi)(X_t)\bigr]\dd t .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Пусть $w$~--- функция из предположения~\ref{ass:L32:R}(c) для $\psi$ и $b$. Зафиксируем $b'\in(a,b)$ и
+положим $h=w\varphi$ на $[a,b']\times\R^d$. Тогда $h\in C^{1,2}$ и $h(t,\cdot)$ обращается в нуль вне
+$\supp\varphi$. По предложению~\ref{prop:L32:dynkin}
+\[
+\E[w(b',X_{b'})\varphi(X_{b'})]-\E[w(a,X_a)\varphi(X_a)]=\int_a^{b'}\E\bigl[(\partial_th+L_th)(t,X_t)\bigr]\dd t .
+\]
+По правилу Лейбница $L_t(w\varphi)=\varphi L_tw+wL_t\varphi+g^2\ip{\nabla w}{\nabla\varphi}$, а
+$\partial_tw+L_tw=0$; значит, $\partial_th+L_th=wL_t\varphi+g(t)^2\ip{\nabla w}{\nabla\varphi}$. Интегрируя по
+частям с плотностью $p_t\in C^1$ (граничных членов нет: $\varphi$ финитна),
+\[
+\int\ip{\nabla w}{\nabla\varphi}p_t\dd x=-\int w\,\operatorname{div}(p_t\nabla\varphi)\dd x
+=-\int w\bigl(\Delta\varphi+\ip{\nabla\log p_t}{\nabla\varphi}\bigr)p_t\dd x .
+\]
+Следовательно,
+$\E[(\partial_th+L_th)(t,X_t)]=\E\bigl[w\bigl(L_t\varphi-g^2\Delta\varphi-g^2\ip{\nabla\log p_t}{\nabla\varphi}\bigr)(t,X_t)\bigr]
+=-\E[(w\,\bar L^{(t)}\varphi)(t,X_t)]$, так как
+$L_t\varphi-g^2\Delta\varphi-g^2\ip{\nabla\log p_t}{\nabla\varphi}=\ip{f-g^2\nabla\log p_t}{\nabla\varphi}-\frac{g^2}2\Delta\varphi=-\bar L^{(t)}\varphi$.
+Функция $F_t:=\bar L^{(t)}\varphi$ ограничена на $[\delta,T]\times\R^d$: она равна нулю вне $\supp\varphi$, а на
+компакте $[\delta,T]\times\supp\varphi$ непрерывна по предположению~\ref{ass:L32:R}(b). Поэтому
+$\E[w(t,X_t)F_t(X_t)]=\E\bigl[\E[\psi(X_b)\mid\cF^X_t]F_t(X_t)\bigr]=\E[\psi(X_b)F_t(X_t)]$. Точно так же
+$\E[w(a,X_a)\varphi(X_a)]=\E[\psi(X_b)\varphi(X_a)]$. Итак,
+\[
+\E[w(b',X_{b'})\varphi(X_{b'})]-\E[\psi(X_b)\varphi(X_a)]=-\int_a^{b'}\E[\psi(X_b)F_t(X_t)]\dd t .
+\]
+Устремим $b'\uparrow b$: $w$ непрерывна и ограничена, $X$ непрерывен, поэтому по теореме о
+мажорированной сходимости левая и правая части стремятся соответственно к
+\[
+\E[\psi(X_b)\varphi(X_b)]-\E[\psi(X_b)\varphi(X_a)]\quad\text{и}\quad-\int_a^b\E[\psi(X_b)F_t(X_t)]\dd t .
+\]
+Это и есть \eqref{eq:L32:duality}.
+\end{proof}
+
+\begin{fact}[мартингальная задача и слабые решения~{\citeb[\S5.4]{KS91}}]\label{fact:L32:mgpb}
+Пусть $\beta\colon[0,S]\times\R^d\to\R^d$ непрерывна, $\varsigma\colon[0,S]\to(0,\infty)$ непрерывна, а
+непрерывный процесс $Y$ таков, что для всякой $\varphi\in C_c^\infty$ процесс
+$\varphi(Y_t)-\varphi(Y_0)-\int_0^t\bigl(\ip{\beta(r,Y_r)}{\nabla\varphi(Y_r)}+\frac{\varsigma(r)^2}2\Delta\varphi(Y_r)\bigr)\dd r$~---
+мартингал относительно $\cF^Y$. Тогда на расширении вероятностного пространства существует броуновское
+движение $\bar B$, для которого $\dd Y_t=\beta(t,Y_t)\dd t+\varsigma(t)\dd\bar B_t$ (слабое решение).
+\emph{Идея:} с помощью локализации переходят к $\varphi(y)=y_i$ и $\varphi(y)=y_iy_j$, получают непрерывный
+локальный мартингал $M_t=Y_t-Y_0-\int_0^t\beta\dd r$ с квадратичной ковариацией $\int_0^t\varsigma^2\dd r\,\Id$ и
+применяют характеризацию Леви броуновского движения.
+\end{fact}
+
+\begin{theorem}[обращение времени: Андерсон~\citeb{And82}, Хаусманн--Пардо~{\citeb[теорема~2.1]{HP86}}; частный случай скалярной диффузии]\label{thm:L32:reversal}
+При предположении~\ref{ass:L32:R} процесс $Y_t:=X_{T-t}$, $t\in[0,T-\delta]$, является слабым решением
+уравнения
+\begin{equation}\label{eq:L32:revSDE}
+\dd Y_t=\Bigl(-f(T-t,Y_t)+g(T-t)^2\,\nabla\log p_{T-t}(Y_t)\Bigr)\dd t+g(T-t)\dd\bar B_t,\qquad Y_0\sim p_T .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Шаг 1: обращённый процесс марковский.} Обозначим $\cG_b:=\sigma(X_s:s\ge b)$ (<<будущее>>) и
+$\cF^X_b=\sigma(X_s:s\le b)$ (<<прошлое>>). Марковость $X$ означает $\E[G\mid\cF^X_b]=\E[G\mid X_b]$ для
+ограниченных $\cG_b$-измеримых $G$. Покажем, что тогда $\E[F\mid\cG_b]=\E[F\mid X_b]$ для ограниченных
+$\cF^X_b$-измеримых $F$. Для ограниченной $\cG_b$-измеримой $G$:
+\[
+\E[FG]=\E\bigl[F\,\E[G\mid\cF^X_b]\bigr]=\E\bigl[F\,\E[G\mid X_b]\bigr]=\E\bigl[\E[F\mid X_b]\,\E[G\mid X_b]\bigr]
+=\E\bigl[\E[F\mid X_b]\,G\bigr],
+\]
+где в третьем и четвёртом равенствах мы условились на $X_b$. Так как $\E[F\mid X_b]$ является
+$\cG_b$-измеримой, а $G$ произвольна, $\E[F\mid\cG_b]=\E[F\mid X_b]$. Естественная фильтрация $Y$ есть
+$\cF^Y_r=\cG_{T-r}$, так что $Y$~--- марковский процесс: для $u\ge r$ и ограниченной измеримой $\chi$
+имеем $\E[\chi(Y_u)\mid\cF^Y_r]=\E[\chi(Y_u)\mid Y_r]$.
+
+\emph{Шаг 2: мартингальная задача.} Положим $\beta(r,y):=-f(T-r,y)+g(T-r)^2\nabla\log p_{T-r}(y)$,
+$\varsigma(r)=g(T-r)$; $\beta$ непрерывна на $[0,T-\delta]\times\R^d$ по предположению~\ref{ass:L32:R}(a,b).
+Генератор уравнения \eqref{eq:L32:revSDE} в момент $r$ есть $\bar L^{(T-r)}$. Фиксируем $\varphi\in C_c^\infty$,
+$0\le r<u\le T-\delta$ и положим
+$H:=\varphi(Y_u)-\varphi(Y_r)-\int_r^u(\bar L^{(T-v)}\varphi)(Y_v)\dd v$. Надо доказать $\E[H\mid\cF^Y_r]=0$. По
+построению $H$ ограничена (функция $\bar L^{(t)}\varphi$ ограничена, см. доказательство
+леммы~\ref{lem:L32:duality}) и измерима относительно $\cF^X_{T-r}$, поэтому по шагу~1
+$\E[H\mid\cF^Y_r]=\E[H\mid\cG_{T-r}]=\E[H\mid X_{T-r}]=\E[H\mid Y_r]$. С заменой $a=T-u$, $b=T-r$, $t=T-v$ для
+$\psi\in C_c^\infty$ по лемме~\ref{lem:L32:duality}
+\[
+\E[\psi(Y_r)H]=\E\bigl[\psi(X_b)\bigl(\varphi(X_a)-\varphi(X_b)\bigr)\bigr]-\int_a^b\E\bigl[\psi(X_b)(\bar L^{(t)}\varphi)(X_t)\bigr]\dd t=0 .
+\]
+Класс ограниченных борелевских $\psi$ с $\E[\psi(Y_r)H]=0$~--- векторное пространство, замкнутое
+относительно ограниченной поточечной сходимости и содержащее $C_c^\infty$; по теореме о монотонных
+классах он содержит все ограниченные борелевские функции. Значит, $\E[H\mid Y_r]=0$. Итак, $Y$ решает
+мартингальную задачу для $(\beta,\varsigma)$, и по факту~\ref{fact:L32:mgpb} является слабым решением
+\eqref{eq:L32:revSDE}. Наконец, $Y_0=X_T\sim p_T$.
+\end{proof}
+
+\begin{remark}[об общности и истории]\label{rem:L32:revhist}
+Андерсон~\citeb{And82} получил \eqref{eq:L32:revSDE} (для общего матричного коэффициента диффузии
+$\Sigma(t,x)$, со сносом $-f+\operatorname{div}(\Sigma\Sigma^\T p_t)/p_t$) формальным вычислением через
+уравнения Колмогорова. Строгую теорию построили Хаусманн и Пардо~\citeb{HP86} при условиях регулярности коэффициентов и
+локальной интегрируемости $\nabla p_t$; наше доказательство повторяет их схему <<двойственность с обратным уравнением Колмогорова
+$+$ мартингальная задача>>, но с более жёстким предположением~\ref{ass:L32:R}(c), которое позволяет
+обойтись без аппроксимаций. Современная версия при условии конечной относительной энтропии $H(P\mid R)<\infty$ относительно подходящей
+референсной диффузии $R$ (например, обратимой колмогоровской) принадлежит
+Каттио, Конфорти, Жантилю и Леонару~\citeb{CCGL23}.
+\end{remark}
+
+\begin{proposition}[условия теоремы~\ref{thm:L32:reversal} для ОУ; стандартная проверка, ср.~{\citeb[гл.~2]{BGL14}}]\label{prop:L32:OUreg}
+Пусть $f(t,x)=-x$, $g\equiv\sqrt2$, $X_0\sim q$~--- произвольное вероятностное распределение. Тогда
+предположение~\ref{ass:L32:R} выполнено при любом $\delta\in(0,T)$. Следовательно, $Y_t=X_{T-t}$ решает
+\begin{equation}\label{eq:L32:revOU}
+\dd Y_t=\bigl(Y_t+2\nabla\log q_{T-t}(Y_t)\bigr)\dd t+\sqrt2\dd\bar B_t,\qquad Y_0\sim q_T,\quad t\in[0,T-\delta].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+(a) Формула \eqref{eq:L32:ousol} с $s=0$ задаёт решение при любом $X_0$ (не обязательно из $L^2$); оно
+единственно, так как разность $\Delta$ двух решений удовлетворяет $\dot\Delta=-\Delta$, $\Delta_0=0$.
+Решение марковское: по
+\eqref{eq:L32:mehler} $\E[\psi(X_t)\mid\cF_s]=P_{t-s}\psi(X_s)$, а $\cF^X_s\subset\cF_s$; повторное применение
+(индукцией по $n$: условное математическое ожидание $\prod_{j\le n}\psi_j(X_{t_j})$, $s\le t_1<\dots<t_n$,
+сначала при данном $\cF_{t_{n-1}}$, затем при данном $\cF_{t_{n-2}}$ и т.\,д.) показывает, что
+$\E[\prod_j\psi_j(X_{t_j})\mid\cF_s]$ есть функция от $X_s$; по теореме о монотонных классах то же верно для
+всех ограниченных $\cG_s$-измеримых величин. (b) Пусть $g_t(u)=(2\pi\sigma_t^2)^{-d/2}e^{-\norm u^2/(2\sigma_t^2)}$. Тогда
+$q_t(x)=\int g_t(x-e^{-t}x_0)q(\dd x_0)>0$, и, как в доказательстве формулы Твиди в лекции~16, производные
+любого порядка по $x$ функции $(t,x,x_0)\mapsto g_t(x-e^{-t}x_0)$ непрерывны и ограничены равномерно по
+$x,x_0$ и $t\in[\delta,T]$. По теореме о мажорированной сходимости $q_t(x)$ и $\nabla q_t(x)$ непрерывны по
+$(t,x)$, откуда непрерывность $\nabla\log q_t=\nabla q_t/q_t$ на $[\delta,T]\times\R^d$. (c) По
+предложению~\ref{prop:L32:ou} функция $w(t,x):=P_{b-t}\psi(x)$ ограничена ($\abs w\le\norm\psi_\infty$),
+непрерывна на $[\delta,b]\times\R^d$, принадлежит $C^{1,2}([\delta,b)\times\R^d)$ и
+$\partial_tw=-(\partial_\tau P_\tau\psi)|_{\tau=b-t}=-Lw$, т.\,е. $\partial_tw+Lw=0$; наконец,
+$\E[\psi(X_b)\mid\cF^X_t]=P_{b-t}\psi(X_t)$ по \eqref{eq:L32:mehler} и включению $\cF^X_t\subset\cF_t$.
+\end{proof}
+
+Уравнение \eqref{eq:L32:revOU}~--- то самое уравнение из лекции~16, теперь с доказательством. Важно, что
+$q$ произвольно: например, $q$ может быть эмпирической мерой или мерой, сосредоточенной на
+низкоразмерном многообразии; сглаживание при $t\ge\delta>0$ обеспечивает всю нужную регулярность.
+Предельный момент $t=T$ (т.\,е. $X_0$) исключён: вблизи него score, вообще говоря, не существует.
+
+\paragraph{Условный закон обратного шага.}
+Пусть $X_0$ с равными вероятностями принимает значения $-2$ и $2$.
+Как распределена точка $X_{1-h}$ при известном $X_1=0$, если $0<h<1$?
+По симметрии оба значения $X_0$ остаются равновероятными. При фиксированном
+$X_0$ пара $(X_{1-h},X_1)$ гауссовская с условной ковариацией
+$e^{-h}\sigma_{1-h}^2$ между координатами. Отсюда, как в~{\citeb[формулы~(6), (7)]{HJA20}},
+\[
+ X_{1-h}\mid(X_1=0,\,X_0=\pm2)\sim\cN(\pm m_h,v_h),\qquad
+ m_h=\frac{2e^{-(1-h)}\sigma_h^2}{\sigma_1^2},\qquad
+ v_h=\frac{\sigma_h^2\sigma_{1-h}^2}{\sigma_1^2}.
+\]
+Усреднение по $X_0$ даёт смесь двух нормальных законов. В то же время в точке
+$x=0$ дрейф в~\eqref{eq:L32:revOU} равен нулю, и один шаг Эйлера--Маруямы
+даёт $\cN(0,2h)$. На рис.~\ref{fig:astr:backstep} дисперсии компонент при
+$h=0{,}2$ и $h=0{,}8$ одинаковы, а расстояние между их средними возрастает
+более чем вчетверо. При большем шаге максимум приближённой плотности
+приходится на локальный минимум точной.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.92\linewidth}{!}{\astrBackStep}
+\caption{Плотность $X_{1-h}$ при условии $X_1=0$ (сплошная линия)
+и её приближение одним шагом Эйлера--Маруямы (штриховая линия).
+При $h\downarrow0$ имеем $m_h=O(h)$ и $v_h=2h+O(h^2)$, поэтому расстояние между
+средними мало по сравнению с $\sqrt{v_h}$.}
+\label{fig:astr:backstep}
+\end{figure}
+
+\subsection{ОДУ потока вероятностей и семейство процессов с общими маргиналами}
+
+\begin{proposition}[маргиналы обращённых процессов; {\citeb[\S3.2, \S4.3, прил.~D]{SSK+21}}]\label{prop:L32:pfode}
+Пусть выполнено предположение~\ref{ass:L32:R}, $\lambda\ge0$, и
+$\beta^\lambda(t,y):=-f(T-t,y)+\frac{1+\lambda^2}{2}g(T-t)^2\nabla\log p_{T-t}(y)$. Тогда кривая
+$\mu_t:=p_{T-t}$, $t\in[0,T-\delta]$, является слабым решением уравнения Фоккера--Планка для
+\begin{equation}\label{eq:L32:lambda}
+\dd Y^\lambda_t=\beta^\lambda(t,Y^\lambda_t)\dd t+\lambda g(T-t)\dd\bar B_t,
+\end{equation}
+т.\,е. $\frac{\dd}{\dd t}\int\varphi\dd\mu_t=\int\bigl(\ip{\beta^\lambda(t,\cdot)}{\nabla\varphi}+\frac{\lambda^2g(T-t)^2}{2}\Delta\varphi\bigr)\dd\mu_t$
+для $\varphi\in C_c^\infty$ и почти всех $t$. При $\lambda=1$ это \eqref{eq:L32:revSDE}; при $\lambda=0$~---
+\emph{ОДУ потока вероятностей} $\dot y=-f(T-t,y)+\frac12g(T-t)^2\nabla\log p_{T-t}(y)$, т.\,е. обращённое во
+времени уравнение непрерывности \eqref{eq:L32:FPcont}. Если, кроме того, для данного $\lambda$ уравнение
+Фоккера--Планка для \eqref{eq:L32:lambda} имеет единственное слабо непрерывное решение с началом $p_T$
+(например, при $\lambda=0$ и глобально липшицевом по $y$ поле $\beta^0$, факт~\ref{fact:L32:ce}
+ниже), то $\mathrm{Law}(Y^\lambda_t)=p_{T-t}$ для любого решения \eqref{eq:L32:lambda} с $Y^\lambda_0\sim p_T$.
+\end{proposition}
+
+Случаи $\lambda=1$ и $\lambda=0$~--- это обратная СДУ и ОДУ потока вероятностей из~\citeb[\S3.2, \S4.3]{SSK+21};
+общее $\lambda$~--- элементарная интерполяция этих двух концов.
+
+\begin{proof}
+По предложению~\ref{prop:L32:dynkin} для $\varphi\in C_c^\infty$ почти всюду
+$\frac{\dd}{\dd t}\int\varphi\dd p_{T-t}=-\int L_{T-t}\varphi\dd p_{T-t}=\int\bigl(-\ip{f}{\nabla\varphi}-\frac{g^2}2\Delta\varphi\bigr)\dd p_{T-t}$
+(аргументы $f,g$ берутся в момент $T-t$). С другой стороны, интегрируя по частям,
+$\int\Delta\varphi\dd p_{T-t}=-\int\ip{\nabla\log p_{T-t}}{\nabla\varphi}\dd p_{T-t}$, поэтому
+\[
+\int\Bigl(\ip{\beta^\lambda}{\nabla\varphi}+\frac{\lambda^2g^2}{2}\Delta\varphi\Bigr)\dd p_{T-t}
+=\int\Bigl(-\ip f{\nabla\varphi}-\frac{1+\lambda^2}{2}g^2\Delta\varphi+\frac{\lambda^2g^2}{2}\Delta\varphi\Bigr)\dd p_{T-t},
+\]
+что совпадает с предыдущим выражением. Последнее утверждение~--- определение единственности, поскольку
+маргиналы любого решения \eqref{eq:L32:lambda} являются слабым решением того же уравнения
+(предложение~\ref{prop:L32:dynkin} применимо и к \eqref{eq:L32:lambda}, так как $\beta^\lambda$ непрерывна; при
+$\lambda=0$ вместо формулы Ито используется формула Ньютона--Лейбница).
+\end{proof}
+
+\begin{fact}[единственность для уравнения непрерывности~{\citeb[\S8.1]{AGS08}}]\label{fact:L32:ce}
+Пусть $v\colon[0,S]\times\R^d\to\R^d$ непрерывно и $\norm{v(t,x)-v(t,y)}\le\Lambda\norm{x-y}$. Тогда поток
+$\Phi_t$ ОДУ $\dot y=v(t,y)$ определён глобально, и для любой вероятностной меры $\rho_0$ единственным
+слабо непрерывным решением $(\rho_t)$ уравнения $\partial_t\rho_t+\operatorname{div}(\rho_tv_t)=0$ с
+$\int_0^S\int\norm{v_t}\dd\rho_t\dd t<\infty$ является $\rho_t=(\Phi_t)_\#\rho_0$. \emph{Идея:} то, что
+$(\Phi_t)_\#\rho_0$~--- решение, проверяется дифференцированием $\varphi(\Phi_t(y))$; единственность~---
+метод двойственности: для решения $\rho_t$ и финитной $\varphi$ функция $u(s,x)=\varphi(\Phi_{s\to t}(x))$ решает
+сопряжённое транспортное уравнение, откуда $\int\varphi\dd\rho_t=\int u(0,\cdot)\dd\rho_0$ (подробнее~--- лекция~21).
+\end{fact}
+
+\begin{example}[процесс ОУ]\label{ex:L32:OUflows}
+Для ОУ $f=-x$, $g^2=2$ и семейство \eqref{eq:L32:lambda} имеет вид
+$\dd Y=\bigl(Y+(1+\lambda^2)\nabla\log q_{T-t}(Y)\bigr)\dd t+\lambda\sqrt2\dd\bar B$. При $\lambda=0$ это ОДУ
+$\dot y=y+\nabla\log q_{T-t}(y)$; по формуле Твиди (лекция~16)
+$y+\nabla\log q_s(y)=\bigl(\sigma_s^2y+e^{-s}\mathsf D_s(y)-y\bigr)/\sigma_s^2$, где $\mathsf D_s(y)=\E[X_0\mid X_s=y]$~---
+MMSE-денойзер, так что непрерывный предел детерминированного семплера (DDIM) целиком выражается через денойзер.
+Если $q=\cN(0,\Id)$, то $q_s=\gamma$ и $\nabla\log q_s(y)=-y$: поток вероятностей неподвижен, а обратная
+СДУ при $\lambda=1$~--- снова стационарный процесс ОУ, как и должно быть.
+\end{example}
+
+Связь дискретных схем зашумления DDPM и SMLD с непрерывными SDE показана на
+рис.~\ref{fig:astr:kernels}: процесс ОУ из этого раздела~--- частный случай VP-SDE.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{fig32/ssk21-kernels-gray.png}
+\caption{Дисперсия и масштаб средних ядер зашумления DDPM и SMLD и их непрерывные аналоги~--- VP- и VE-SDE.
+Процесс ОУ из §\ref{sec:L32:calc}~--- частный случай VP-SDE с $\beta(t)\equiv2$. Сонг и др.~\citeb{SSK+21},
+\href{https://arxiv.org/pdf/2011.13456v2\#page=16}{рис.~5, с.~16}.}
+\label{fig:astr:kernels}
+\end{figure}
+
+\paragraph{Корреляция вдоль траектории.}
+В примере~\ref{ex:L32:OUflows} возьмём $d=1$ и $Y_0^\lambda\sim\gamma$.
+Подставив $\partial_y\log\gamma(y)=-y$ в~\eqref{eq:L32:lambda}, получим
+\[
+  \dd Y_t^\lambda=-\lambda^2Y_t^\lambda\dd t+\lambda\sqrt{2}\dd\bar B_t,\qquad
+  \E[Y_{t+h}^\lambda\mid Y_t^\lambda]=e^{-\lambda^2 h}Y_t^\lambda .
+\]
+Второе равенство следует из первого, если проинтегрировать уравнение на $[t,t+h]$
+по переменной $s$ с множителем $e^{\lambda^2 s}$ и учесть независимость будущих приращений $\bar B$ от $Y_t^\lambda$.
+Умножим обе части второго равенства на $Y_t^\lambda$ и возьмём ожидание.
+В силу стационарности $\E Y_t^\lambda=0$ и $\E (Y_t^\lambda)^2=1$,
+поэтому корреляция двух наблюдений равна $e^{-\lambda^2h}$.
+При $\lambda=0$ траектория постоянна. При $\lambda>0$ корреляция убывает в $e$ раз
+за время $\lambda^{-2}$ (рис.~\ref{fig:astr:corr}).
+
+\begin{figure}[htbp]
+\centering\corrplot
+\caption{Корреляция в стационарном процессе Орнштейна--Уленбека в зависимости от промежутка между наблюдениями.
+Ср. схему обратной СДУ и потока вероятностей на рис.~2 в~\citeb{SSK+21}.}
+\label{fig:astr:corr}
+\end{figure}
+
+\begin{remark}
+Разные $\lambda$ дают одинаковые маргиналы, но разные \emph{совместные} распределения траекторий; при
+ошибках score они ведут себя по-разному. Стохастический шум ($\lambda>0$) <<прощает>> ошибки: как мы
+увидим в \S\ref{sec:L32:conv}, KL-оценка для $\lambda=1$ требует лишь $L^2$-точности score, тогда как для
+детерминированного семплера ($\lambda=0$) нужна дополнительная точность производной score: в LWCC24
+контролируется ошибка якобиана $\varepsilon_{\mathrm{Jacobi}}$, а в CCH+23~--- $L$-липшицевость оценки
+$s_t$ (ОДУ там используется вместе с корректором Ланжевена); см.~\citeb{CCH+23,LWCC24} и обзор в
+\S\ref{sec:L32:convsurvey}.
+\end{remark}
+
+% ================================================================
+\section{Score matching}\label{sec:L32:sm}
+% ================================================================
+
+Теорема~\ref{thm:L32:reversal} сводит генерацию к оценке $\nabla\log q_t$. Плотность $q_t$ неизвестна, но
+существуют функционалы, минимизируемые истинным score и вычислимые по выборке.
+
+\begin{proposition}[неявный score matching; Хюваринен~{\citeb[теорема~1]{Hyv05}}; упрощённая версия]\label{prop:L32:hyv}
+Пусть $p$~--- положительная плотность класса $C^1$ с $\E_p\norm{\nabla\log p}^2<\infty$, и
+$s\in C^1_c(\R^d;\R^d)$. Тогда
+\[
+\E_p\norm{s-\nabla\log p}^2=\E_p\bigl[\norm{s}^2+2\operatorname{div}s\bigr]+\E_p\norm{\nabla\log p}^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Раскрываем квадрат; перекрёстный член равен
+$\E_p\ip s{\nabla\log p}=\int\ip{s}{\nabla p}\dd x=-\int p\operatorname{div}s\dd x$ по формуле Гаусса--Остроградского
+для финитного поля $ps$.
+\end{proof}
+
+У Хюваринена вместо финитности $s$ предполагается $p(x)s(x)\to0$ при $\norm x\to\infty$ и
+интегрируемость; суть та же. Функционал справа требует вычисления дивергенции (следа якобиана), что
+дорого в высокой размерности. \emph{Денойзинговый} вариант Винсента (лекция~16, предложение о
+денойзинговом score matching) обходит это: для $X_t=e^{-t}X_0+\sigma_tZ$
+\begin{equation}\label{eq:L32:dsm}
+\E\norm{s(X_t)-\nabla\log q_t(X_t)}^2=\E\Bigl\|s(X_t)+\frac{Z}{\sigma_t}\Bigr\|^2-C_t,\qquad
+C_t=\frac d{\sigma_t^2}-\E\norm{\nabla\log q_t(X_t)}^2\ge0 .
+\end{equation}
+На практике минимизируют взвешенный по времени функционал
+$\int_\delta^T\lambda(t)\,\E\norm{\hat s(t,X_t)+Z/\sigma_t}^2\dd t$ по классу нейросетей $\hat s$, заменяя
+$\E_{X_0\sim q}$ эмпирическим средним по обучающей выборке. Следующее наблюдение показывает, что делает
+эта замена, если класс функций не ограничен.
+
+\begin{proposition}[минимизатор эмпирического DSM; фольклор, ср.~\citeb{BBDM24}]\label{prop:L32:empdsm}
+Пусть $x_1,\dots,x_n\in\R^d$, $\hat q=\frac1n\sum_{i}\delta_{x_i}$, $t>0$, и
+\[
+\hat\ell_t(s):=\frac1n\sum_{i=1}^n\E_Z\Bigl\|s(e^{-t}x_i+\sigma_tZ)+\frac Z{\sigma_t}\Bigr\|^2,\qquad Z\sim\cN(0,\Id).
+\]
+Среди измеримых $s$ с $\hat\ell_t(s)<\infty$ минимизатор единственен с точностью до множества лебеговой
+меры нуль и равен score гауссовской смеси $\hat q_t:=\frac1n\sum_i\cN(e^{-t}x_i,\sigma_t^2\Id)$:
+\begin{equation}\label{eq:L32:empscore}
+s^\star_t(x)=\nabla\log\hat q_t(x)=\sum_{i=1}^n\omega_i(x)\,\frac{e^{-t}x_i-x}{\sigma_t^2},\qquad
+\omega_i(x)=\frac{\exp\bigl(-\norm{x-e^{-t}x_i}^2/(2\sigma_t^2)\bigr)}{\sum_j\exp\bigl(-\norm{x-e^{-t}x_j}^2/(2\sigma_t^2)\bigr)} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Функционал $\hat\ell_t$~--- это правая часть \eqref{eq:L32:dsm} для распределения данных $q=\hat q$ (формула
+Винсента в лекции~16 доказана для произвольного $q$), и при этом $q_t=\hat q_t$. Значит,
+$\hat\ell_t(s)=\E_{\hat q_t}\norm{s-\nabla\log\hat q_t}^2+C_t$, и минимум (равный $C_t$) достигается ровно на тех $s$,
+которые совпадают с $\nabla\log\hat q_t$ $\hat q_t$-почти всюду; так как плотность $\hat q_t$ всюду положительна,
+это то же, что лебегово почти всюду. Формула \eqref{eq:L32:empscore}~--- прямое дифференцирование
+логарифма суммы гауссовских плотностей. (Условие $\E\norm{s(X_t)}^2<\infty$ из лекции~16 здесь следует из
+$\hat\ell_t(s)<\infty$ и неравенства $\norm{s}^2\le2\norm{s+Z/\sigma_t}^2+2\norm Z^2/\sigma_t^2$.)
+\end{proof}
+
+Эмпирический score \eqref{eq:L32:empscore}~--- ядерная оценка (Надарая--Ватсон) условного среднего с
+гауссовским ядром ширины $\sigma_t$. В \S\ref{sec:L32:stat} мы увидим, что генерация с ним
+\emph{воспроизводит обучающую выборку}; обобщение, таким образом, возможно лишь благодаря
+неполной минимизации или индуктивному смещению архитектуры.
+
+% ================================================================
+\section{Сходимость диффузионных моделей через теорему Гирсанова}\label{sec:L32:conv}
+% ================================================================
+
+\subsection{Алгоритм и разложение ошибки}
+
+Фиксируем $T\ge1$, параметр ранней остановки $\delta\in(0,1)$ и сетку $0=t_0<t_1<\dots<t_N=T-\delta$ в
+\emph{обратном} времени; соответствующие моменты прямого времени $b_k:=T-t_k$ убывают от $b_0=T$ до
+$b_N=\delta$, шаги $\gamma_k:=t_{k+1}-t_k=b_k-b_{k+1}$. Пусть $\hat s(b,x)$~--- оценка score. Экспоненциальный
+интегратор (<<DDPM>>) заменяет в \eqref{eq:L32:revOU} score его замороженным в узле значением:
+\begin{equation}\label{eq:L32:EI}
+\dd\widehat Y_t=\bigl(\widehat Y_t+2\hat s(b_k,\widehat Y_{t_k})\bigr)\dd t+\sqrt2\dd\widehat W_t,\qquad t\in[t_k,t_{k+1}],\qquad \widehat Y_0\sim\gamma .
+\end{equation}
+Это линейное уравнение с постоянным на шаге сносом решается явно:
+$\widehat Y_{t_{k+1}}=e^{\gamma_k}\widehat Y_{t_k}+2(e^{\gamma_k}-1)\hat s(b_k,\widehat Y_{t_k})+\sqrt{e^{2\gamma_k}-1}\,\xi_k$ с
+независимыми $\xi_k\sim\cN(0,\Id)$ (упражнение~\ref{ex:L32:EI}). Выход алгоритма~--- $\hat p:=\mathrm{Law}(\widehat Y_{t_N})$.
+\emph{Ошибка оценки score}:
+\begin{equation}\label{eq:L32:epsscore}
+\eps_{\mathrm{sc}}^2:=\sum_{k=0}^{N-1}\gamma_k\,\E\norm{\hat s(b_k,X_{b_k})-\nabla\log q_{b_k}(X_{b_k})}^2 .
+\end{equation}
+Это ровно то, что контролирует обучение: взвешенный $L^2(q_{b_k})$-риск, т.\,е. (по \eqref{eq:L32:dsm})
+избыточный риск функционала DSM на узлах сетки.
+
+\paragraph{Вес ошибки при предсказании шума.}
+Обозначим через $\epsilon_\theta(u,X_u)$ предсказание шума в DDPM
+\citeb[\S\S3.2, 3.4]{HJA20}. В обозначениях лекции $\hat s(u,x)=-\epsilon_\theta(u,x)/\sigma_u$.
+Положим $Z=(X_u-e^{-u}X_0)/\sigma_u$ и $R_u(e)=\E\norm{e(X_u)-Z}^2$.
+Минимум $R_u$ достигается на $e_u^\star(x)=\E[Z\mid X_u=x]$.
+Остаток $Z-e_u^\star(X_u)$ ортогонален в $L^2$ любой квадратично интегрируемой функции от $X_u$.
+Поэтому из~\eqref{eq:L32:dsm} и~\eqref{eq:L32:epsscore} следует
+\[
+  \eps_{\rm sc}^2=\sum_{k=0}^{N-1}\frac{\gamma_k}{\sigma_{b_k}^2}
+  \bigl(R_{b_k}(\epsilon_\theta(b_k,\cdot))-R_{b_k}(e_{b_k}^\star)\bigr).
+\]
+Пусть при обучении узел $b_k$ выбирается с вероятностью $p_k>0$.
+Если умножить квадрат ошибки предсказания шума на $\gamma_k/(p_k\sigma_{b_k}^2)$
+и усреднить по узлам, получим $\eps_{\rm sc}^2$ с точностью до константы, не зависящей от $\theta$.
+Можно обойтись и без множителя, выбрав $p_k$ пропорционально $\gamma_k/\sigma_{b_k}^2$.
+В этом случае для восстановления исходного масштаба риска достаточно умножить среднюю ошибку на $\sum_k\gamma_k/\sigma_{b_k}^2$.
+
+
+\begin{lemma}[разложение ошибки через Гирсанова; Чэнь--Чеви--Ли--Ли--\allowbreak Салим--Чжан~\citeb{CCL+23}, в форме~{\citeb[предложение~3 и лемма~8]{BDDD24}}]\label{lem:L32:decomp}
+Пусть $m_2<\infty$, и
+\begin{equation}\label{eq:L32:Ddef}
+\mathcal D:=\sum_{k=0}^{N-1}\int_{b_{k+1}}^{b_k}\E\norm{\nabla\log q_u(X_u)-\nabla\log q_{b_k}(X_{b_k})}^2\dd u<\infty .
+\end{equation}
+Тогда
+\[
+\KL(q_\delta\,\|\,\hat p)\le\KL(q_T\,\|\,\gamma)+2\eps_{\mathrm{sc}}^2+2\mathcal D .
+\]
+\end{lemma}
+
+\begin{proof}
+Пусть $\mathbf P$~--- закон на $\Omega_{T-\delta}$ процесса $Y_t=X_{T-t}$; по
+предложению~\ref{prop:L32:OUreg} это слабое решение \eqref{eq:L32:revOU}, т.\,е. первого уравнения
+\eqref{eq:L32:twoSDE} со сносом $\beta_t(\omega)=\omega_t+2\nabla\log q_{T-t}(\omega_t)$. Пусть $\widehat{\mathbf P}^\mu$~---
+закон решения \eqref{eq:L32:EI} с $\widehat Y_0\sim\mu$; при $\widehat Y_0=y$ решение строится явно шаг за шагом,
+так что $\widehat{\mathbf P}^\mu=\int\widehat{\mathbf P}^y\mu(\dd y)$ для измеримого ядра $y\mapsto\widehat{\mathbf P}^y$.
+На отрезке $[t_k,t_{k+1})$ разность сносов на одной и той же траектории равна
+$\beta_t-\hat\beta_t=2\bigl(\nabla\log q_{T-t}(\omega_t)-\hat s(b_k,\omega_{t_k})\bigr)$~--- линейные части
+сокращаются. Под $\mathbf P$ пара $(\omega_t,\omega_{t_k})$ распределена как $(X_{T-t},X_{b_k})$, поэтому
+\[
+\frac14\E_{\mathbf P}\int_0^{T-\delta}\norm{\beta_t-\hat\beta_t}^2\dd t=\sum_k\int_{b_{k+1}}^{b_k}\E\norm{\nabla\log q_u(X_u)-\hat s(b_k,X_{b_k})}^2\dd u
+\le2\mathcal D+2\eps_{\mathrm{sc}}^2,
+\]
+где мы вставили $\pm\nabla\log q_{b_k}(X_{b_k})$ и применили $\norm{a+b}^2\le2\norm a^2+2\norm b^2$. Правая часть
+конечна, и по факту~\ref{fact:L32:girsanov}(ii) $\KL(\mathbf P\,\|\,\widehat{\mathbf P}^{q_T})\le2\mathcal D+2\eps_{\mathrm{sc}}^2$.
+Далее, по цепному правилу (факт~\ref{fact:L32:kl}(b)), применённому к разложению по начальной точке
+$\omega_0$, и так как $\mathbf P$ и $\widehat{\mathbf P}^{q_T}$ имеют одно начальное распределение $q_T$,
+\[
+\KL(\mathbf P\,\|\,\widehat{\mathbf P}^{\gamma})=\KL(q_T\,\|\,\gamma)+\int\KL(\mathbf P^y\,\|\,\widehat{\mathbf P}^y)\,q_T(\dd y)
+=\KL(q_T\,\|\,\gamma)+\KL(\mathbf P\,\|\,\widehat{\mathbf P}^{q_T}),
+\]
+где $\mathbf P^y$~--- условный закон $\mathbf P$ при $\omega_0=y$. Наконец, отображение $\omega\mapsto\omega_{T-\delta}$
+переводит $\mathbf P$ в $\mathrm{Law}(X_\delta)=q_\delta$, а $\widehat{\mathbf P}^\gamma$~--- в $\hat p$; по неравенству обработки
+данных (факт~\ref{fact:L32:kl}(a)) $\KL(q_\delta\|\hat p)\le\KL(\mathbf P\|\widehat{\mathbf P}^\gamma)$.
+\end{proof}
+
+Три слагаемых~--- три источника ошибки: \emph{инициализация} (старт из $\gamma$ вместо $q_T$; по
+лемме~\ref{lem:L32:qT} экспоненциально мал), \emph{обучение} ($\eps_{\mathrm{sc}}$) и \emph{дискретизация}
+($\mathcal D$). Существенно, что ошибка score входит в $L^2$ \emph{относительно истинных маргиналов}~--- именно в
+той норме, в которой её контролирует обучение. Это следствие направления KL: мы сравниваем
+$\mathbf P$ с $\widehat{\mathbf P}$, а не наоборот, и математическое ожидание в формуле Гирсанова берётся по истинному
+процессу. Вся трудность теперь~--- в оценке $\mathcal D$ без предположений о гладкости $q$.
+
+\subsection{Тождества стохастической локализации}
+
+Для $u>0$ положим (версии условных математических ожиданий задаются формулой Байеса, как в формуле
+Твиди, и потому определены при всех $x$)
+\[
+m_u(x)=\E[X_0\mid X_u=x],\quad \Sigma_u(x)=\operatorname{Cov}(X_0\mid X_u=x),\quad G_u:=\nabla\log q_u(X_u),
+\]
+\[
+J(u):=\E\norm{G_u}^2,\qquad M(u):=\E\Tr\Sigma_u(X_u)=\E\norm{X_0-m_u(X_u)}^2 .
+\]
+$J(u)$~--- информация Фишера распределения $q_u$, $M(u)$~--- минимальная среднеквадратичная ошибка
+(MMSE) восстановления $X_0$ по $X_u$. По формуле Твиди (лекция~16)
+\begin{equation}\label{eq:L32:tweedie}
+G_u=\frac{e^{-u}m_u(X_u)-X_u}{\sigma_u^2}=-\frac{\E[Z_u\mid X_u]}{\sigma_u},\qquad Z_u:=\frac{X_u-e^{-u}X_0}{\sigma_u}\sim\cN(0,\Id).
+\end{equation}
+
+\paragraph{Восстановление точки дискретной выборки.}
+Пусть $X_0$ равновероятно принимает значения $x_i\in\{-2,0,2\}$.
+Перейдём в~\eqref{eq:L32:tweedie} к наблюдению $Y=e^u X_u=X_0+rZ_u$,
+где $r^2=e^{2u}-1$. Тогда веса из~\eqref{eq:L32:empscore} принимают вид
+$w_i(y)=\omega_i(e^{-u}y)\propto\exp(-(y-x_i)^2/(2r^2))$,
+$\sum_iw_i(y)=1$. Для $m(y)=\E[X_0\mid Y=y]=\sum_i x_i w_i(y)$ имеем
+\[
+ w_i'(y)=\frac{x_i-m(y)}{r^2}\,w_i(y),\qquad
+ m'(y)=\frac{\sum_i x_i^2w_i(y)-m(y)^2}{r^2}
+      =\frac{V(y)}{r^2},\qquad V(y):=\Var(X_0\mid Y=y).
+\]
+Это одномерная форма тождества из~{\citeb[лемма~5]{BDDD24}}.
+Вблизи $y=1$ наблюдение почти одинаково правдоподобно для точек $0$ и $2$.
+Здесь малое изменение $y$ заметно меняет $m(y)$. На рис.~\ref{fig:astr:posterior}
+каждому крутому участку графика $m$ соответствует пик условной дисперсии.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.92\linewidth}{!}{\astrPosterior}
+\caption{Условное среднее и условная дисперсия при $r=1/2$.
+Штриховая линия слева соответствует выбору ближайшей точки.
+Вертикальные линии проходят через середины промежутков между соседними точками.}
+\label{fig:astr:posterior}
+\end{figure}
+
+Название раздела объясняется так. Процесс $\mathfrak m_t:=m_{T-t}(Y_t)=\E[X_0\mid\cG_{T-t}]$ (где
+$\cG_b=\sigma(X_s:s\ge b)$) является мартингалом Дуба в обратном времени; его квадратичная вариация
+описывается условными ковариациями $\Sigma$, и он <<локализует>> распределение $q$ в точку
+$X_0$ при $t\to T$. Это в точности \emph{стохастическая локализация} Эльдана~\citeb{Eld13}; эквивалентность
+диффузионных моделей и стохастической локализации (после замены времени) подробно разобрана
+Монтанари~\citeb{Mon23}, см. также~\citeb{EAM22,EAMS22,CE22}. Нам понадобятся лишь следующие
+элементарные тождества.
+
+\begin{lemma}[тождества локализации; ср.~{\citeb[леммы~1, 3, 5, 6]{BDDD24}}]\label{lem:L32:loc}
+Пусть $m_2<\infty$ и $0<u\le b$. Тогда:
+\begin{enumerate}[label=(\roman*)]
+\item $\E[X_0\mid X_u,X_b]=m_u(X_u)$ и $\E[m_u(X_u)\mid X_b]=m_b(X_b)$ п.\,н.;
+\item $\E[G_u\mid X_b]=e^{-(b-u)}G_b$ п.\,н.;
+\item $J(u)=\dfrac{d}{\sigma_u^2}-\dfrac{e^{-2u}}{\sigma_u^4}M(u)$; в частности, $J(u)\le d/\sigma_u^2$;
+\item функция $M$ не убывает, и $M(u)\le\min\{V,\ d(e^{2u}-1)\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Все величины интегрируемы с квадратом: $\E\norm{X_0}^2=m_2^2$, $\E\norm{X_u}^2\le m_2^2+d$, а
+$\E\norm{G_u}^2\le d/\sigma_u^2$ (лекция~16).
+
+(i) По \eqref{eq:L32:ousol} $X_b=e^{-(b-u)}X_u+\xi$, где $\xi\sim\cN(0,\sigma^2_{b-u}\Id)$ не зависит от
+$\cF_u\supset\sigma(X_0,X_u)$. Для ограниченной борелевской $h$ по теореме Фубини
+\[
+\E[X_0h(X_u,X_b)]=\E\bigl[X_0\,\tilde h(X_u)\bigr]=\E\bigl[m_u(X_u)\tilde h(X_u)\bigr]=\E[m_u(X_u)h(X_u,X_b)],
+\]
+где $\tilde h(x)=\E h(x,e^{-(b-u)}x+\xi)$; это и означает $\E[X_0\mid X_u,X_b]=m_u(X_u)$. Беря условное
+математическое ожидание при $X_b$, получаем $m_b(X_b)=\E[X_0\mid X_b]=\E[m_u(X_u)\mid X_b]$.
+
+(ii) Пара $(X_u,X_b)$ распределена как пара (данные, зашумлённые данные) для процесса ОУ, стартующего
+из $q_u$ и работающего время $b-u$. Формула Твиди для этого процесса даёт, с $c:=e^{-(b-u)}$,
+$G_b=\bigl(c\,\E[X_u\mid X_b]-X_b\bigr)/\sigma_{b-u}^2$, т.\,е. $\E[X_u\mid X_b]=(X_b+\sigma_{b-u}^2G_b)/c$. С другой
+стороны, по \eqref{eq:L32:tweedie} и (i)
+\[
+\E[G_u\mid X_b]=\frac{e^{-u}m_b(X_b)-\E[X_u\mid X_b]}{\sigma_u^2},\qquad e^{-u}m_b(X_b)=\frac{e^{-b}m_b(X_b)}{c}=\frac{X_b+\sigma_b^2G_b}{c}.
+\]
+Подставляя, $\E[G_u\mid X_b]=\dfrac{(\sigma_b^2-\sigma_{b-u}^2)G_b}{c\,\sigma_u^2}$, и так как
+$\sigma_b^2-\sigma_{b-u}^2=e^{-2(b-u)}-e^{-2b}=c^2\sigma_u^2$, получаем $\E[G_u\mid X_b]=cG_b$.
+
+(iii) По \eqref{eq:L32:tweedie} $\sigma_u^2J(u)=\E\norm{\E[Z_u\mid X_u]}^2=\E\norm{Z_u}^2-\E\norm{Z_u-\E[Z_u\mid X_u]}^2$
+(теорема Пифагора для ортогональной проекции в $L^2$). Здесь $\E\norm{Z_u}^2=d$, а
+$Z_u-\E[Z_u\mid X_u]=-\frac{e^{-u}}{\sigma_u}\bigl(X_0-m_u(X_u)\bigr)$, откуда
+$\E\norm{Z_u-\E[Z_u\mid X_u]}^2=\frac{e^{-2u}}{\sigma_u^2}M(u)$.
+
+(iv) Условное среднее~--- ортогональная проекция в $L^2$, а $\sigma(X_b)\subset\sigma(X_u,X_b)$; по (i)
+$M(u)=\E\norm{X_0-\E[X_0\mid X_u,X_b]}^2\le\E\norm{X_0-m_b(X_b)}^2=M(b)$. Далее, $M(u)$ не превосходит
+среднеквадратичной ошибки любой оценки: константы $\E X_0$ (это даёт $V$) и оценки $e^{u}X_u$, для которой
+$\E\norm{X_0-e^uX_u}^2=e^{2u}\sigma_u^2\E\norm{Z_u}^2=(e^{2u}-1)d$.
+\end{proof}
+
+Тождество (ii) говорит, что $e^{-(T-t)}\nabla\log q_{T-t}(Y_t)$ есть мартингал в обратном времени
+(в естественной фильтрации будущего прямого процесса): score вдоль истинной обратной траектории
+меняется <<без сноса>>. Мерой его изменения служит информация Фишера:
+
+\begin{lemma}[точная ошибка одного шага; ср.~{\citeb[леммы~3, 4]{BDDD24}}, где это соотношение записано в дифференциальной форме через гессиан]\label{lem:L32:onestep}
+При $m_2<\infty$ и $0<u\le b$
+\[
+\E\norm{G_u-G_b}^2=J(u)-J(b)+2\bigl(1-e^{-(b-u)}\bigr)J(b).
+\]
+\end{lemma}
+
+\begin{proof}
+$\E\norm{G_u-G_b}^2=J(u)+J(b)-2\E\ip{G_u}{G_b}$ и, по лемме~\ref{lem:L32:loc}(ii),
+$\E\ip{G_u}{G_b}=\E\ip{\E[G_u\mid X_b]}{G_b}=e^{-(b-u)}J(b)$.
+\end{proof}
+
+\begin{fact}[дифференциальное тождество стохастической локализации~{\citeb[лемма~1]{BDDD24}}]\label{fact:L32:locODE}
+При $m_2<\infty$ функция $t\mapsto\E\Sigma_t(X_t)$ дифференцируема на $(0,\infty)$ и
+\[
+\frac{\dd}{\dd t}\E\,\Sigma_t(X_t)=\frac{2e^{-2t}}{\sigma_t^4}\,\E\bigl[\Sigma_t(X_t)^2\bigr]\succeq0 .
+\]
+\emph{Идея:} после замены времени $s=(e^{2t}-1)^{-1}$ наблюдение $X_t$ эквивалентно наблюдению
+$\mathcal Y_s=sX_0+W_s$ (броуновское движение $W$); для процесса стохастической локализации
+$A_s=\operatorname{Cov}(X_0\mid\mathcal Y_s)$ известно $\frac{\dd}{\dd s}\E A_s=-\E A_s^2$ (следствие представления
+$\dd\,\E[X_0\mid\mathcal Y_s]=A_s\dd\bar W_s$ с инновационным броуновским движением $\bar W$), а
+$\Sigma_t=A_{s(t)}$.
+\end{fact}
+
+Факт~\ref{fact:L32:locODE}~--- дифференциальная форма монотонности из леммы~\ref{lem:L32:loc}(iv), которая
+нам только и нужна; в исходной работе он используется для оценки $\E\fro{\nabla^2\log q_t}^2$ через
+производную $\E\Tr\Sigma_t$. Наш путь через точное тождество леммы~\ref{lem:L32:onestep} позволяет обойтись
+без гессиана и без формулы Ито для score.
+
+\subsection{Почти линейная по размерности оценка}
+
+\begin{lemma}[ошибка дискретизации; вариант~{\citeb[лемма~2]{BDDD24}} с явными константами, при $m_2<\infty$ вместо $\operatorname{Cov}(q)=\Id$; доказательство отличается от оригинального]\label{lem:L32:disc}
+Пусть $m_2<\infty$, $T\ge1$, и шаги удовлетворяют условию
+\begin{equation}\label{eq:L32:schedule}
+\gamma_k\le\kappa\min\{1,\,b_{k+1}\},\qquad k=0,\dots,N-1,
+\end{equation}
+с некоторым $\kappa>0$. Тогда
+\[
+\mathcal D\le3\kappa^2dN+\kappa T(2d+V).
+\]
+\end{lemma}
+
+В~\citeb{BDDD24} соответствующая оценка (лемма~2 там) выводится иначе: через формулу Ито для
+$\nabla\log q_{T-t}(Y_t)$, оценку $\E\fro{\nabla^2\log q_t}^2$ и факт~\ref{fact:L32:locODE}. Приводимое ниже
+доказательство использует вместо этого точное тождество леммы~\ref{lem:L32:onestep} и монотонность $M$; схема
+суммирования (геометрическая сетка вблизи $u=0$, преобразование Абеля по $M$) та же.
+
+\begin{proof}
+Будем пользоваться элементарными оценками: $1-e^{-x}\ge x/(1+x)$ при $x\ge0$ (так как $e^x\ge1+x$), откуда
+$\sigma_u^{-2}\le1+\frac1{2u}$; функция $w(u):=e^{-2u}\sigma_u^{-4}=(4\sinh^2u)^{-1}$ убывает и $w(u)\le\frac1{4u^2}$;
+$\frac{\dd}{\dd u}\sigma_u^{-2}=-2w(u)$.
+
+\emph{Шаг 1.} По лемме~\ref{lem:L32:loc}(iii) $J(u)=d\sigma_u^{-2}-w(u)M(u)$. При $u\le b$ имеем $w(u)\ge w(b)$ и
+$M(u)\ge0$, поэтому
+\[
+J(u)-J(b)=d(\sigma_u^{-2}-\sigma_b^{-2})-w(u)M(u)+w(b)M(b)\le d(\sigma_u^{-2}-\sigma_b^{-2})+w(b)\bigl(M(b)-M(u)\bigr).
+\]
+Подставим это и $J(b)\le d\sigma_b^{-2}$, $1-e^{-x}\le x$ в лемму~\ref{lem:L32:onestep} и проинтегрируем по
+$u\in[b_{k+1},b_k]$. Так как $\sigma_u^{-2}$ убывает, а $M$ не убывает (лемма~\ref{lem:L32:loc}(iv)),
+\[
+\int_{b_{k+1}}^{b_k}\E\norm{G_u-G_{b_k}}^2\dd u\le
+\underbrace{d\gamma_k\bigl(\sigma_{b_{k+1}}^{-2}-\sigma_{b_k}^{-2}\bigr)}_{=:A_k}
++\underbrace{\gamma_kw(b_k)\bigl(M(b_k)-M(b_{k+1})\bigr)}_{=:B_k}
++\underbrace{\gamma_k^2\,d\,\sigma_{b_k}^{-2}}_{=:C_k},
+\]
+где в $C_k$ использовано $\int_{b_{k+1}}^{b_k}2(b_k-u)\dd u=\gamma_k^2$.
+
+\emph{Шаг 2: $\sum A_k$.} $\sigma_{b_{k+1}}^{-2}-\sigma_{b_k}^{-2}=2\int_{b_{k+1}}^{b_k}w(u)\dd u\le2\gamma_kw(b_{k+1})\le\frac{\gamma_k}{2b_{k+1}^2}$,
+и по \eqref{eq:L32:schedule} $A_k\le\frac{d\gamma_k^2}{2b_{k+1}^2}\le\frac{d\kappa^2}{2}$. Итого $\sum_kA_k\le\frac12\kappa^2dN$.
+
+\emph{Шаг 3: $\sum C_k$.} $C_k\le d\gamma_k^2\bigl(1+\frac1{2b_k}\bigr)\le d\kappa\gamma_k+\frac{d\gamma_k\kappa b_{k+1}}{2b_k}\le\frac32d\kappa\gamma_k$,
+так что $\sum_kC_k\le\frac32\kappa dT$.
+
+\emph{Шаг 4: $\sum B_k$.} Так как $\gamma_k\le\kappa b_{k+1}\le\kappa b_k$ и $w(b_k)\le\frac1{4b_k^2}$, имеем
+$\gamma_kw(b_k)\le\frac{\kappa}{4b_k}$, а $M(b_k)-M(b_{k+1})\ge0$. Обозначим $M_k=M(b_k)$ и применим
+преобразование Абеля:
+\[
+\sum_{k=0}^{N-1}\frac{M_k-M_{k+1}}{b_k}=\frac{M_0}{b_0}+\sum_{k=1}^{N-1}M_k\Bigl(\frac1{b_k}-\frac1{b_{k-1}}\Bigr)-\frac{M_N}{b_{N-1}}
+\le\frac{V}{T}+\sum_{k=1}^{N-1}\frac{M_k}{b_k}\cdot\frac{\gamma_{k-1}}{b_{k-1}} .
+\]
+Если $b_k\le1$, то по лемме~\ref{lem:L32:loc}(iv) и выпуклости $u\mapsto e^{2u}-1$ имеем
+$M_k/b_k\le d(e^{2b_k}-1)/b_k\le(e^2-1)d<6.4\,d$, а $\gamma_{k-1}/b_{k-1}\le\kappa b_k/b_{k-1}\le\kappa$; вклад таких
+$k$ не больше $6.4\,\kappa dN$. Если $b_k>1$, то $M_k/b_k\le V$ и $\gamma_{k-1}/b_{k-1}\le\gamma_{k-1}$; вклад не больше
+$VT$. С учётом $V/T\le V\le VT$ получаем $\sum_kB_k\le\frac\kappa4(2VT+6.4\,\kappa dN)=\frac12\kappa VT+1.6\,\kappa^2dN$.
+
+Складывая, $\mathcal D\le2.1\,\kappa^2dN+\kappa T(\tfrac32d+\tfrac12V)$, что сильнее утверждения.
+\end{proof}
+
+\begin{theorem}[Бентон--Де Бортоли--Дусе--Делиянидис~{\citeb[вариант теоремы~1]{BDDD24}}; явные константы]\label{thm:L32:BDDD}
+Пусть $m_2<\infty$, $T\ge1$, $\delta\in(0,1)$ и сетка удовлетворяет \eqref{eq:L32:schedule}. Тогда выход
+$\hat p$ экспоненциального интегратора \eqref{eq:L32:EI} удовлетворяет
+\[
+\KL(q_\delta\,\|\,\hat p)\le\frac{m_2^2+d}{2}\,e^{-2T}+2\eps_{\mathrm{sc}}^2+6\kappa^2dN+2\kappa T(2d+V).
+\]
+\end{theorem}
+
+\begin{proof}
+Лемма~\ref{lem:L32:disc} гарантирует $\mathcal D<\infty$; остаётся объединить леммы~\ref{lem:L32:decomp},
+\ref{lem:L32:qT} и~\ref{lem:L32:disc}.
+\end{proof}
+
+\begin{corollary}[сложность; ср.~{\citeb[следствие~1]{BDDD24}}]\label{cor:L32:steps}
+Пусть $\kappa\in(0,1]$. Выберем сетку так: на $[1,T]$ (в прямом времени)~--- $\lceil(T-1)/\kappa\rceil$ равных шагов,
+а далее $b_{k+1}=\max\{b_k/(1+\kappa),\delta\}$ до достижения $\delta$. Тогда \eqref{eq:L32:schedule} выполнено,
+$N\le(T+2\log(1/\delta))/\kappa+2$, и
+\[
+\KL(q_\delta\,\|\,\hat p)\le\frac{m_2^2+d}{2}\,e^{-2T}+2\eps_{\mathrm{sc}}^2+2\kappa(11d+V)\bigl(T+\log(1/\delta)\bigr).
+\]
+В частности, при $\eps^2\le\min\{d,(m_2^2+d)e^{-2}\}$, $T=\frac12\log\frac{m_2^2+d}{\eps^2}$ и
+$\kappa=\frac{\eps^2}{(11d+V)(T+\log(1/\delta))}$ получаем $\KL(q_\delta\|\hat p)\le\frac92\eps^2$ при
+$\eps_{\mathrm{sc}}\le\eps$ и числе шагов
+\[
+N\le\frac{2(11d+V)\bigl(T+\log(1/\delta)\bigr)^2}{\eps^2}+2
+=O\Bigl(\frac{(d+m_2^2)\log^2\bigl((m_2^2+d)/(\eps^2\delta^2)\bigr)}{\eps^2}\Bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+На первом участке $b_{k+1}\ge1$ и $\gamma_k\le\kappa$. На втором: если $b_{k+1}=b_k/(1+\kappa)$, то
+$\gamma_k=\kappa b_{k+1}$; если $b_{k+1}=\delta>b_k/(1+\kappa)$, то $\gamma_k<b_k-b_k/(1+\kappa)=\kappa b_k/(1+\kappa)<\kappa b_{k+1}$;
+при этом $b_{k+1}\le1$. Второй участок занимает не более $\lceil\log(1/\delta)/\log(1+\kappa)\rceil\le2\log(1/\delta)/\kappa+1$ шагов,
+так как $\log(1+\kappa)\ge\kappa\log2\ge\kappa/2$ при $\kappa\le1$ (вогнутость). Итак, $N\le(T+2\log(1/\delta))/\kappa+2$ и
+$6\kappa^2dN\le6\kappa d(T+2\log(1/\delta))+12\kappa^2d$. Подставляя в теорему~\ref{thm:L32:BDDD} и используя
+$\kappa\le1\le T$, получаем $6\kappa^2dN+2\kappa T(2d+V)\le\kappa\bigl(10dT+2VT+12d\log(1/\delta)+12d\bigr)\le2\kappa(11d+V)(T+\log(1/\delta))$.
+При указанных $T$ и $\kappa$ первое слагаемое равно $\eps^2/2$, последнее~--- $2\eps^2$.
+\end{proof}
+
+На рис.~\ref{fig:astr:grid} время $t_k$ отсчитывается от начала обратного процесса.
+В узле $t_M=T-1$ остаётся единица прямого времени, то есть $b_M=1$.
+При $M+j<N$ имеем $b_{M+j}=(1+\kappa)^{-j}$.
+На этой части сетки для уменьшения $b_k$ вдвое требуется $\lceil\log 2/\log(1+\kappa)\rceil$ шагов, если $b_k\ge 2\delta$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{.94\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp]{fig32/benton.png}};
+% Бентон и др., рис. 1. Индексы и шаги сетки сохранены.
+\fill[white] (0,35) rectangle (129,101);
+\fill[white] (720,35) rectangle (850,101);
+\node[align=center] at (63,70) {Зашумлённые\\данные $q_T$};
+\node[align=center] at (786,70) {Данные\\$q$};
+\end{tikzpicture}}
+\caption{Сетка с постоянным шагом до $t_M$ и геометрически убывающим шагом после $t_M$.
+Интегрирование заканчивается в $t_N=T-\delta$. Схема из~\citeb{BDDD24},
+\href{https://arxiv.org/pdf/2308.03686v3\#page=5}{рис.~1, с.~5}.}
+\label{fig:astr:grid}
+\end{figure}
+
+\begin{remark}[что именно доказано]\label{rem:L32:what}
+(1) Оценка относится к $q_\delta$, а не к $q$; но $W_2(q_\delta,q)^2\le\E\norm{X_\delta-X_0}^2=(1-e^{-\delta})^2m_2^2+\sigma_\delta^2d\le\delta^2m_2^2+2\delta d$,
+так что ранняя остановка добавляет лишь логарифмический множитель: в числе шагов появляется
+$(T+\log(1/\delta))^2$ (при фиксированных $T,\eps$ это $\log^2(1/\delta)$). Для сингулярного $q$
+(например, для $q$ на многообразии) без ранней остановки сходимость в KL невозможна: $\hat p$ абсолютно
+непрерывна, а $q$~--- нет. Напротив, при конечной относительной информации Фишера~\citeb{CDG25} или при
+гладкости $\nabla\log p_0$~{\citeb[теорема~5]{CLL23}} ранняя остановка не нужна.
+(2) Никаких предположений о липшицевости score, лог-вогнутости или функциональных неравенствах для $q$ не
+требуется~--- только $m_2<\infty$. По неравенству Пинскера $\mathrm{TV}(q_\delta,\hat p)\le\sqrt{\KL/2}$.
+(3) Для нормированных данных ($V\le m_2^2\lesssim d$) получаем $\widetilde O(d\log^2(1/\delta)/\eps^2)$ шагов~---
+улучшение оценки $\widetilde O(d^2\log^2(1/\delta)/\eps^2)$ Чэня--Ли--Лу~\citeb{CLL23} до почти линейной по $d$.
+В основной теореме~\citeb{BDDD24} предполагается $\operatorname{Cov}(q)=\Id$; в приложении~C та же схема
+обобщена на общее $\operatorname{Cov}$ (предложение~5, теорема~2) с $M_2=\E\norm{X_0}^2$ и слагаемым
+$\kappa M_2$. Наша формулировка~--- явный вариант их оценки: неравенство $M(u)\le V$ позволяет обойтись без
+$\kappa M_2$, но появляется $2\kappa T(2d+V)$; константы явные.
+(4) Сравним с оценкой Чэнь--Чеви--Ли--Ли--Салим--Чжан (лекция~16, факт о сходимости DDPM): при $L$-липшицевом
+score и постоянном шаге $h$ ошибка дискретизации там имеет порядок $L^2dhT$ (в квадрате TV), что даёт
+$\widetilde O(L^2d/\eps^2)$ шагов, но без ранней остановки. Доказательство~\citeb{CCL+23} следует той же схеме
+(лемма~\ref{lem:L32:decomp}), а слагаемое $\mathcal D$ оценивается через липшицевость:
+$\norm{G_u-G_b}\le L\norm{X_u-X_b}+\norm{\nabla\log q_u(X_b)-\nabla\log q_b(X_b)}$ и отдельная лемма о гладкости score по времени.
+\end{remark}
+
+\paragraph{Ранняя остановка для данных на прямой.}
+В пункте~(1) замечания~\ref{rem:L32:what} выбор метрики существенен
+даже для одномерного подпространства (ср.~{\citeb[\S3.2]{CCL+23}}).
+Пусть $X_0=(Z,0)$, где $Z\sim\cN(0,1)$, а $L=\{x_2=0\}$.
+Первая координата процесса Орнштейна--Уленбека стационарна, и при $\delta>0$
+\[
+ q_\delta=\cN(0,1)\otimes\cN(0,\sigma_\delta^2),\qquad
+ \mathrm{TV}(q_\delta,q)=1,\qquad
+ W_2(q_\delta,q)=\sigma_\delta=\sqrt{1-e^{-2\delta}} .
+\]
+Действительно, $q(L)=1$ и $q_\delta(L)=0$.
+В любом каплинге точку $x$ приходится перемещать хотя бы на $|x_2|$.
+Ортогональная проекция на $L$ переводит $q_\delta$ в $q$ и достигает этой
+нижней границы для каждого $x$ (рис.~\ref{fig:astr:subspace}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.94\linewidth}{!}{\astrSubspace}
+\caption{Эллипсы $x_1^2+x_2^2/\sigma_\delta^2=c$ при $c=1$ и $c=4$ задают линии
+уровня плотности $q_\delta$. Стрелки показывают оптимальный
+перенос на прямую $L$. При каждом переходе вправо расстояние $W_2$ уменьшается вдвое.}
+\label{fig:astr:subspace}
+\end{figure}
+
+\begin{example}[гауссовские данные]
+Пусть $q=\cN(0,s^2\Id)$. Тогда $q_u=\cN(0,v_u\Id)$, $v_u=e^{-2u}s^2+\sigma_u^2$, $G_u=-X_u/v_u$, $J(u)=d/v_u$ и
+$\Sigma_u=\frac{s^2\sigma_u^2}{v_u}\Id$. Прямая проверка: $d\sigma_u^{-2}-w(u)M(u)=\frac d{\sigma_u^2}\bigl(1-\frac{e^{-2u}s^2}{v_u}\bigr)=\frac d{v_u}$,
+в согласии с леммой~\ref{lem:L32:loc}(iii). При $s\to0$ ($q\to\delta_0$) $J(u)\to d/\sigma_u^2\sim d/(2u)$: вблизи
+данных score имеет масштаб $u^{-1/2}$, и именно поэтому шаг вблизи $u=0$ должен быть пропорционален $u$
+(геометрическая сетка в следствии~\ref{cor:L32:steps}); тогда суммарная ошибка на участке $[\delta,1]$ растёт
+лишь как $\log(1/\delta)$.
+\end{example}
+
+\paragraph{Точная ошибка интегратора в стационарном случае.}
+Вычислим ошибку дискретизации в частном случае теоремы~\ref{thm:L32:BDDD}.
+Пусть $q=\gamma=\cN(0,1)$, $\hat s(u,x)=-x$, $T=3/2$, $\delta=1/2$ и
+$h=1/N$ (условие~\eqref{eq:L32:schedule} выполнено при $\kappa=2/N$).
+Из~\eqref{eq:L32:EI} следует, что после $k$ шагов закон имеет вид
+$\cN(0,v_k)$, где $v_0=1$ и
+\[
+ v_{k+1}=(2-e^h)^2 v_k+e^{2h}-1,\qquad
+ v_N-1=2(e^h-1)^2\sum_{j=0}^{N-1}(2-e^h)^{2j}\sim\frac{1-e^{-2}}{N}.
+\]
+Обозначим через $\hat p_N$ выход схемы. Линейные по $v_N-1$ члены в формуле для KL
+сокращаются, поэтому
+\[
+ \KL(\gamma\|\hat p_N)
+ =\tfrac12\bigl(\log v_N+v_N^{-1}-1\bigr)
+ \sim\frac{(1-e^{-2})^2}{4N^2}.
+\]
+Сравним с леммой~\ref{lem:L32:decomp}. Здесь $J(u)=1$, и по лемме~\ref{lem:L32:onestep}
+подынтегральная функция в~\eqref{eq:L32:Ddef} равна $2(1-e^{-(b_k-u)})$.
+Отсюда $\mathcal D_N=2N(h-1+e^{-h})\sim1/N$.
+Таким образом, оценка через $2\mathcal D_N$ теряет один порядок по $N$
+(рис.~\ref{fig:astr:integrator}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.60\linewidth}{!}{\astrIntegrator}
+\caption{Экспоненциальный интегратор~{\citeb[формула~(4)]{BDDD24}} при точном score.
+При удвоении числа шагов точная ошибка асимптотически уменьшается вчетверо,
+верхняя оценка из леммы~\ref{lem:L32:decomp} вдвое.}
+\label{fig:astr:integrator}
+\end{figure}
+
+\subsection{Обзор: скорости сходимости 2022--2026}\label{sec:L32:convsurvey}
+
+\begin{survey}[Современное состояние (2021--2026): теория сходимости]
+\emph{Полиномиальные оценки.} Первые оценки, полиномиальные по $d$ при $L^2$-точном score, получили
+Ли, Лу и Тан~\citeb{LLT22}, ещё в предположении логарифмического неравенства Соболева и гладкости данных/score.
+От функциональных неравенств избавились
+Чэнь--Чеви--Ли--Ли--Салим--Чжан~\citeb{CCL+23} (Гирсанов, $L^2$-ошибка, липшицев score) и Чэнь--Ли--Лу~\citeb{CLL23}
+(ранняя остановка, только второй момент, $\widetilde O(d^2)$ шагов). Бентон--Де Бортоли--Дусе--Делиянидис~\citeb{BDDD24}
+(теорема~\ref{thm:L32:BDDD}) довели зависимость до почти линейной. Конфорти, Дюрмюс и Джентилони
+Сильвери~\citeb{CDG25} получили KL-оценки \emph{без ранней остановки} при конечной информации Фишера
+данных относительно стандартной гауссовской меры.
+
+\emph{Скорость по числу шагов.} Лучшие из оценок выше (CCL+23 при ограниченном $L$; BDDD24) дают
+$\KL(q_\delta\|\hat p)\lesssim d\log^2(\cdot)/N$, т.\,е. $\mathrm{TV}(q_\delta,\hat p)\lesssim\sqrt{d/N}$ с
+точностью до логарифмов; у CLL23~--- $d^2\log^2(1/\delta)/N$. Ли, Вэй, Чэнь и Чи~\citeb{LWCC24} предложили неасимптотический анализ, не
+опирающийся на Гирсанова, и получили для детерминированного семплера (ОДУ потока вероятностей) скорость
+порядка $1/N$ по TV, а для стохастического~--- порядка $1/\sqrt N$ (с полиномиальной зависимостью от $d$ и с
+учётом ошибки якобиана score для ОДУ). Ли и Ян~\citeb{LY24} доказали оценку $\mathrm{TV}\lesssim d/N$ (с
+точностью до логарифмов и вклада ошибки score) для стохастического семплера при конечном первом моменте
+данных. Для ОДУ с корректором ланжевеновского типа полиномиальные оценки получили Чэнь и
+соавт.~\citeb{CCH+23}.
+
+\emph{Внутренняя размерность.} Если $q$ сосредоточена на $k$-мерном многообразии в $\R^d$, число шагов
+может зависеть от $k$, а не от $d$: Потапчик, Азангулов и Делиянидис~\citeb{PAD25} показали, что
+необходимое число шагов для сходимости в KL линейно (с точностью до логарифмов) по внутренней
+размерности, и что эта линейная зависимость \emph{неулучшаема} в рамках их схемы дискретизации и класса
+тензорных мер. Де Бортоли, Эли, Казейкина, Рен и
+Чжан~\citeb{DEKRZ26} получили оценку, не зависящую от размерности, в подходящей функциональной
+метрике (задаваемой гладкими тестовыми функционалами с ограниченными первой и второй производными) и вывели оптимальное расписание шагов из вариационной задачи (сравнение расписаний для гауссовской модели — на рис.~\ref{fig:astr:dekr}).
+
+\emph{Итог.} Проблема <<генерация при известном score>> в значительной мере решена: сложность
+$\widetilde O(d/\eps^2)$ шагов при одном лишь условии на моменты (BDDD24; LY24~--- при конечном первом
+моменте), а для внутренней размерности $k$~--- $\widetilde O(k/\eps^2)$ при дополнительных геометрических
+или энтропийных условиях на носитель (PAD25; LY24, теорема~2). Центр тяжести теории сместился к статистике:
+\emph{насколько хорошо и в какой норме можно выучить score по конечной выборке}.
+\end{survey}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{fig32/dekr26-schedule.png}
+\caption{Ошибка математического ожидания в гауссовской модели при $\sigma=0{,}1;0{,}5;1;2$ и трёх
+расписаниях: линейном (lin), косинусном (cos) и оптимальном (opt) из оценки DEKRZ26; по горизонтали~---
+размер шага $h$. Оптимальность понимается в смысле оценки дискретизационной ошибки из этой работы.
+Де Бортоли и др.~\citeb{DEKRZ26}, \href{https://arxiv.org/pdf/2512.01820v1\#page=8}{рис.~1, с.~8}.}
+\label{fig:astr:dekr}
+\end{figure}
+
+\paragraph{Геометрические условия в оценке через внутреннюю размерность.}
+На рис.~\ref{fig:astr:manifold} слева изображены ломаные, приближающие кривую
+Гильберта. Каждая ломаная одномерна, но при увеличении её порядка она проходит
+сколь угодно близко к любой точке квадрата. Длина ломаной при этом растёт.
+Этот пример поясняет роль ограничений на объём, масштаб и плотность.
+
+Пусть $M\subset\R^d$~--- гладкое компактное многообразие размерности $k$,
+$p_M$~--- плотность данных относительно меры объёма на $M$.
+В~{\citeb[\S2.2, предположения~1--3; детали~--- приложение~A]{PAD25}} при $\operatorname{diam}M\le1$
+и $0\in M$ для некоторой константы $C>0$ предполагается
+\[
+  \operatorname{Vol}_k(M)\le e^{Ck},\qquad
+  e^{-Ck}\le p_M\le e^{Ck},\qquad r>e^{-C}.
+\]
+Здесь $r$ задаёт масштаб локальных параметризаций многообразия.
+На правой части рисунка видно, как шум сглаживает близкие изгибы.
+Для выбора времени остановки авторы предлагают ориентир
+$\sqrt{\delta}\lesssim r$ (замечание~4 в~\citeb{PAD25}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.98\linewidth}{!}{\astrManifold}
+\caption{Приближения кривой Гильберта порядков $2$, $4$ и $6$ и пример
+сглаживания кривой при ранней остановке. Потапчик, Азангулов
+и Делиянидис~\citeb{PAD25}, \href{https://arxiv.org/pdf/2410.09046v2\#page=3}{рис.~1, с.~3}.}
+\label{fig:astr:manifold}
+\end{figure}
+
+% ================================================================
+\section{Статистика: минимаксность, меморизация, обобщение}\label{sec:L32:stat}
+% ================================================================
+
+\subsection{Минимаксные скорости}
+
+Теорема~\ref{thm:L32:BDDD} переводит ошибку оценки score в ошибку генерации. Сколько данных нужно,
+чтобы выучить score? Для распределений на $\R^d$ естественный эталон~--- минимаксные скорости
+оценивания плотности (лекция~25): для плотностей гладкости $s$ в полной вариации
+$\inf_{\hat q}\sup_q\E\,\mathrm{TV}(\hat q,q)\asymp n^{-s/(d+2s)}$.
+
+\begin{fact}[Око--Акияма--Судзуки~\citeb{OAS23}]\label{fact:L32:oko}
+Пусть плотность $q$ сосредоточена на $[-1,1]^d$, ограничена сверху и отделена от нуля на своём носителе,
+принадлежит шару фиксированного радиуса в пространстве Бесова $B^s_{p,p'}([-1,1]^d)$ с
+$s>\max\{d(1/p-1/2),0\}$ и дополнительно гладкая вблизи границы куба. Пусть $\hat s$~--- минимизатор
+эмпирического DSM-риска (усреднённого по $t\in[\underline T,\overline T]$ с полиномиально малым $\underline T$ и
+$\overline T\asymp\log n$) по классу разреженных глубоких ReLU-сетей подходящего размера. Для TV-оценки
+$\hat q_{\mathrm{TV}}$ используется один такой ERM; для $W_1$-оценки $\hat q_{W_1}$~--- отдельная сеть на каждом
+временном интервале (см. ниже). Тогда
+\[
+\E\,\mathrm{TV}(\hat q_{\mathrm{TV}},q)\lesssim n^{-\frac{s}{d+2s}}\,\mathrm{polylog}(n),\qquad
+\E\,W_1(\hat q_{W_1},q)\lesssim n^{-\frac{s+1-\eta}{d+2s}}\ \ (\forall\eta>0),
+\]
+что совпадает (с точностью до логарифмов и $\eta$) с минимаксными нижними оценками. \emph{Идея:}
+аппроксимация score нейросетями с явными оценками размера (через разложения по B-сплайнам и
+аппроксимацию диффузионного ядра, ср. лекции~4--5), оценка обобщения для ERM через числа покрытия и
+равномерную сходимость с зависящей от времени оценкой sup-нормы (для $W_1$~--- переключение сетей по
+интервалам), а затем теорема сходимости типа теоремы~\ref{thm:L32:BDDD}.
+\end{fact}
+
+
+\paragraph{Условия минимаксных оценок.}
+В~\citeb[предположение~2.6]{OAS23} ограничение плотности на полосу
+$[-1,1]^d\setminus[-1+a_0,1-a_0]^d$ принадлежит заданному шару $C^\infty$.
+Ширину полосы $a_0$ авторы берут зависящей от размера сети: $a_0=N^{-(1-\delta)/d}$ в анализе
+аппроксимации и $a_0\approx n^{-1/(d+2s)}$ в теореме~5.1 (здесь $N$~--- размер сети, $n$~--- объём выборки).
+
+Для нижней оценки в TV Око, Акияма и Судзуки предполагают $s>\max\{d(1/p-1/2),0\}$
+\citeb[предложение~5.2]{OAS23}. Нижняя оценка в $W_1$ относится к случаю $d\ge2$ и $p,p'\ge1$
+\citeb[предложение~5.3]{OAS23}; она принадлежит Нилу-Уиду и Берте (Niles-Weed--Berthet) и цитируется там.
+Для получения верхней оценки в $W_1$ авторы разбивают время на интервалы и на каждом
+обучают отдельную сеть. Чем больше время зашумления, тем меньшей сети достаточно для
+аппроксимации score \citeb[\S5.2, теорема~5.4]{OAS23}.
+
+\paragraph{Полная вариация и расстояние Вассерштейна.}
+Для сравнения метрик из факта~\ref{fact:L32:oko} возьмём на кубе $[-1,1]^d$
+плотность $q=2^{-d}$ и её возмущение $q_k(x)=q(x)(1+a\sin(\pi k(x_1+1)))$,
+где $0<a<1$ и $k\ge1$ целое.
+
+Интеграл положительной части $q_k-q$ равен $a/\pi$.
+Сдвинем избыток массы вправо на $1/k$, оставив общую часть на месте
+(рис.~\ref{fig:astr:waves}). Синус меняет знак, и избыток в точности восполняет
+нехватку массы. Все перемещения сонаправлены, поэтому средняя длина переноса
+равна разности средних первых координат. Это нижняя граница стоимости
+для любого каплинга. Следовательно,
+\[
+    \mathrm{TV}(q_k,q)=\frac a\pi,\qquad
+    W_1(q_k,q)=\frac{a}{\pi k}.
+\]
+\begin{figure}[!htbp]
+\centering
+\resizebox{.86\linewidth}{!}{\astrWaves}
+\caption{Отношение плотностей $q_k/q$ при $a=0{,}6$. Суммарная площадь серых областей
+одинакова, а расстояние переноса справа вчетверо меньше.}
+\label{fig:astr:waves}
+\end{figure}
+
+При $a=a_0k^{-s}$ получаются порядки $k^{-s}$ и $k^{-(s+1)}$.
+Подстановка $k\asymp n^{1/(2s+d)}$ даёт те же степени $n$, что и в нижних оценках: для TV~---
+{\citeb[предложение~5.2]{OAS23}}, для $W_1$~--- {\citeb[предложение~5.3]{OAS23}} (Niles-Weed--Berthet).
+Для доказательства этих оценок нужно ещё
+выяснить, насколько хорошо две плотности можно различить по $n$ наблюдениям.
+
+\begin{fact}[Вибисоно--У--Ян~\citeb{WWY24}]\label{fact:L32:wwy}
+Для $\alpha$-субгауссовских распределений $q$ на $\R^d$ с $L$-липшицевым score (при фиксированных
+$d,\alpha,L$ и $\alpha^2L\ge1$) оптимальная (минимаксная) скорость оценивания score по $n$ наблюдениям для
+квадрата ошибки в $L^2(q)$ есть $\widetilde\Theta\bigl(n^{-2/(d+4)}\bigr)$; она достигается регуляризованной
+оценкой по гауссовскому ядерному сглаживанию эмпирической меры (эмпирический Байес). Верхняя оценка~---
+{\citeb[теорема~1]{WWY24}}, нижняя~--- {\citeb[теорема~3]{WWY24}}.
+\end{fact}
+
+Оба результата содержат проклятие размерности: без структурных предположений (низкая внутренняя
+размерность, композиционность, ср. лекции~7 и~25) ни одна процедура не может выучить $q$ быстро.
+Совместимость с эмпирическим успехом диффузионных моделей обеспечивается структурой данных;
+в частности, в~\citeb{OAS23} показано, что при сосредоточении $q$ на низкоразмерном линейном
+подпространстве скорость в $W_1$ определяется внутренней размерностью
+({\citeb[теорема~6.4]{OAS23}}).
+
+\subsection{Меморизация точного эмпирического минимизатора}
+
+Процедура в факте~\ref{fact:L32:oko} минимизирует эмпирический риск по \emph{ограниченному} классу сетей.
+Что будет, если класс достаточно богат, чтобы достичь минимума по всем функциям?
+
+\begin{theorem}[меморизация; формализация наблюдения из~\citeb{FRDD26}, ср.~\citeb{BBDM24}; простое следствие варианта теоремы~1 (и теоремы~2 для общей ковариации) из~\citeb{BDDD24}]\label{thm:L32:memo}
+Пусть $x_1,\dots,x_n\in\R^d$, $\hat q=\frac1n\sum_i\delta_{x_i}$, $R^2:=\frac1n\sum_i\norm{x_i}^2$,
+$R_\infty:=\max_i\norm{x_i}$. Пусть оценка score равна точному минимизатору эмпирического DSM-функционала на
+каждом узле: $\hat s(b_k,\cdot)=\nabla\log\hat q_{b_k}$ (предложение~\ref{prop:L32:empdsm}), и $\hat p$~--- выход
+экспоненциального интегратора \eqref{eq:L32:EI} с сеткой из следствия~\ref{cor:L32:steps}. Тогда при
+$T\ge1$, $\delta\in(0,1)$, $\kappa\in(0,1]$ и любом $r\ge0$
+\[
+\P_{\widehat Y\sim\hat p}\Bigl(\min_{i\le n}\norm{\widehat Y-x_i}>\delta R_\infty+\sqrt{2\delta}\,(\sqrt d+r)\Bigr)
+\le e^{-r^2/2}+\sqrt{\tfrac12\Bigl(\tfrac{R^2+d}{2}e^{-2T}+2\kappa(11d+R^2)\bigl(T+\log\tfrac1\delta\bigr)\Bigr)} .
+\]
+Иными словами, при $\delta\to0$, $T\to\infty$ и $\kappa\to0$, $\kappa(T+\log(1/\delta))\to0$
+генерируемые точки с вероятностью, стремящейся к единице, лежат в сколь угодно малой окрестности обучающей
+выборки; кроме того,
+$W_2(\hat q_\delta,\hat q)^2\le\delta^2R^2+2\delta d$.
+\end{theorem}
+
+\begin{proof}
+Применим следствие~\ref{cor:L32:steps} к распределению данных $\hat q$ (все утверждения
+\S\ref{sec:L32:conv} доказаны для произвольного $q$ с $m_2<\infty$); здесь $m_2^2=R^2$, $V\le R^2$ и
+$\eps_{\mathrm{sc}}=0$ по предложению~\ref{prop:L32:empdsm}, так как $\hat q_{b}$~--- маргиналы прямого процесса,
+стартующего из $\hat q$. Получаем $\KL(\hat q_\delta\|\hat p)\le\frac{R^2+d}{2}e^{-2T}+2\kappa(11d+R^2)(T+\log\frac1\delta)$, и по
+неравенству Пинскера $\mathrm{TV}(\hat q_\delta,\hat p)$ не превосходит квадратного корня в утверждении. Далее,
+$\hat q_\delta$~--- закон $\hat X_\delta=e^{-\delta}x_I+\sigma_\delta Z$, где $I$ равномерно на $\{1,\dots,n\}$ и $Z\sim\cN(0,\Id)$. Так как
+$\norm{e^{-\delta}x_I-x_I}\le\delta R_\infty$ и $\sigma_\delta^2\le2\delta$,
+\[
+\min_i\norm{\hat X_\delta-x_i}\le\delta R_\infty+\sqrt{2\delta}\,\norm Z .
+\]
+Функция $z\mapsto\norm z$ $1$-липшицева и $\E\norm Z\le\sqrt d$, поэтому по гауссовскому неравенству
+концентрации (Цирельсон--Ибрагимов--Судаков, {\citeb[гл.~5]{BLM13}}) $\P(\norm Z>\sqrt d+r)\le e^{-r^2/2}$.
+Вероятность события из утверждения под $\hat p$ не больше его вероятности под $\hat q_\delta$ плюс
+$\mathrm{TV}(\hat q_\delta,\hat p)$. Наконец, $W_2(\hat q_\delta,\hat q)^2\le\E\norm{\hat X_\delta-x_I}^2=(1-e^{-\delta})^2R^2+\sigma_\delta^2d\le\delta^2R^2+2\delta d$.
+\end{proof}
+
+
+\paragraph{Шаг сетки и время остановки.}
+Зафиксируем выборку и размерность $d$. В оценке теоремы~\ref{thm:L32:memo}
+под корнем стоит произведение $\kappa$ на растущую величину $T+\log(1/\delta)$.
+Для предельного перехода достаточно, чтобы
+\[
+   T\longrightarrow\infty,\qquad \delta\downarrow0,\qquad
+   \kappa\bigl(T+\log(1/\delta)\bigr)\longrightarrow0 .
+\]
+Например, при $T=\log(1/\delta)$ и $\kappa=T^{-2}$ это произведение равно $2/T$.
+Остаётся выбрать $r$ так, чтобы к нулю стремились и радиус окрестности выборки, и вероятность
+выхода за её пределы. При $r=\sqrt{2\log(1/\delta)}$ имеем $e^{-r^2/2}=\delta$
+и $\sqrt{2\delta}\,r=2\sqrt{\delta\log(1/\delta)}\to0$.
+
+\begin{remark}[смысл теоремы]\label{rem:L32:memo}
+Теорема~\ref{thm:L32:memo}~--- строгая форма наблюдения, что <<при идеальном обучении и идеальном семплировании
+диффузионная модель запоминает обучающую выборку>> (см.~\citeb{FRDD26}, где это служит отправной точкой).
+Она не противоречит минимаксности: $\hat q_\delta$ есть ядерная оценка плотности с шириной
+$\sigma_\delta$, и при $\delta\to0$ она переобучается, как и любая ядерная оценка с нулевой шириной окна.
+Следовательно, реальные модели \emph{не} минимизируют эмпирический DSM-риск до конца, и их
+способность обобщать объясняется (a) ограниченностью и индуктивным смещением архитектуры (ср.~\citeb{KGSM24}),
+(b) неявной регуляризацией оптимизации (ранняя остановка обучения, SGD; ср. лекцию~26),
+(c) конечностью шага семплера и ранней остановкой по времени. Обучение score при малых $t$~---
+самая <<опасная>> часть: при $\sigma_t\ll$ типичного расстояния между обучающими точками эмпирический score
+\eqref{eq:L32:empscore} почти всюду указывает на ближайшую обучающую точку.
+\end{remark}
+
+Для проверки меморизации в опыте на рис.~\ref{fig:astr:empirical} к каждому результату генерации
+подобрали ближайшее изображение из обучающей выборки. Сравните, например, два последних кадра в нижней строке. На них совпадают и очертания автомобиля, и детали фона.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp]{fig32/farghly.png}};
+% Фаргли и др., рис. 1. Значения времени подписаны над кадрами.
+\fill[white] (0,0) rectangle (850,37);
+\foreach \x/\timevalue in {34/0,102/{3{,}437},170/{5{,}902},238/{7{,}597},306/{8{,}702},374/{9{,}374},442/{9{,}743},510/{9{,}918},578/{9{,}983},646/{9{,}998},714/{9{,}999}}{
+  \node[font=\scriptsize] at (\x,24) {$\ifnum\x=34 t=\fi\timevalue$};
+}
+\node[align=center,font=\scriptsize] at (804,18) {Ближайший\\сосед};
+\end{tikzpicture}}
+\caption{Обратная диффузия с точным эмпирическим score на CIFAR-10.
+Время $t$ отсчитывается от начала обратного процесса. В последнем столбце показаны изображения из обучающей выборки.
+Рисунок из~\citeb{FRDD26}, \href{https://arxiv.org/pdf/2507.03756v1\#page=2}{рис.~1, с.~2}.}
+\label{fig:astr:empirical}
+\end{figure}
+
+\paragraph{Слияние мод гауссовской смеси.}
+Возьмём $q=\tfrac12(\delta_{-a}+\delta_a)$, где $a>0$, и положим $m=ae^{-t}$, $v=\sigma_t^2$.
+В~\eqref{eq:L32:empscore} отношение веса точки $a$ к весу точки $-a$ равно $\exp(2mx/v)$.
+Так как сумма весов равна единице, их разность равна $\tanh(mx/v)$. Отсюда
+\[
+  v\,\partial_x\log q_t(x)=m\tanh(mx/v)-x .
+\]
+Правая часть обращается в нуль при $x=0$, а её производная в этой точке равна $m^2/v-1$.
+На положительной полуоси функция строго вогнута и стремится к $-\infty$ при $x\to\infty$.
+Поэтому при $m^2>v$ есть ровно один положительный корень $x_\ast$.
+Плотность имеет два максимума в точках $\pm x_\ast$ и локальный минимум в нуле.
+При $m^2\le v$ максимум единственен и достигается в нуле.
+
+Решая уравнение $a^2e^{-2t}=1-e^{-2t}$, получаем момент слияния мод $t_\ast=\tfrac12\log(1+a^2)$.
+На рис.~\ref{fig:astr:modes} максимумам плотности слева отвечают те нули поля справа,
+в которых оно меняет знак с плюса на минус.
+\begin{figure}[htbp]
+\centering\mixtureplot\par\smallskip{\small\mixkey}
+\caption{Зашумление двух точек $-2$ и $2$ с равными весами.
+При $t=t_\ast$ касательная к графику $\sigma_t^2\,\partial_x\log q_t$ в нуле горизонтальна.}
+\label{fig:astr:modes}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.48\linewidth]{fig32/bbdm24-regimes.png}
+\caption{Три режима обратной динамики с точным эмпирическим score: I~--- шум, II~--- выбор класса
+(генерализация), III~--- коллапс на обучающую точку (меморизация). Время $t$ отсчитывается от начала
+прямого процесса: $t=T$~--- шум, $t=0$~--- данные; $t_C<t_S$. Биролли и др.~\citeb{BBDM24},
+\href{https://arxiv.org/pdf/2402.18491v1\#page=3}{рис.~1, с.~3}.}
+\label{fig:astr:regimes}
+\end{figure}
+
+\begin{survey}[Современное состояние (2021--2026): меморизация и обобщение]
+Биролли, Боннэр, Де Бортоли и Мезар~\citeb{BBDM24} проанализировали обратную динамику с эмпирическим
+score в пределе больших $d$ и $n$, растущего экспоненциально по $d$, и выделили три режима
+(рис.~\ref{fig:astr:regimes}). Обратный процесс идёт от $t=T$ (шум) к $t=0$ (данные): при больших $t$
+траектория ещё не <<выбрала>> класс; при $t<t_S$ определяется крупная структура (класс), где <<время
+видообразования>> $t_S=\frac12\log\Lambda$, а $\Lambda$~--- наибольшее собственное значение ковариации
+данных; при $t<t_C$ траектория притягивается к одной обучающей точке (меморизация, как в
+теореме~\ref{thm:L32:memo}); время коллапса $t_C$ определяется уравнением $s(t_C)=s^{\rm sep}(t_C)$, причём
+$t_C<t_S$ (рис.~\ref{fig:astr:times}). Анализ ведётся на физическом уровне строгости (с использованием методов теории случайных
+энергетических моделей) и подтверждается численными экспериментами; это эвристика, а не теорема.
+Кадхоудаи, Гут, Симончелли и Малла~\citeb{KGSM24} эмпирически показали, что при достаточном объёме данных
+сети, обученные на \emph{непересекающихся} выборках, дают почти одинаковые генераторы, и связали
+индуктивное смещение с геометро-адаптивными гармоническими базисами (GAHB; рис.~\ref{fig:astr:gahb}).
+Бьюкенен, Пай, Ма и Де Бортоли~\citeb{BPMD25} в рамках гипотезы о сравнении взвешенных потерь предсказали
+порог размера модели $M_\star$, при котором минимизация взвешенного обучающего риска переключается с
+обобщающего решения на запоминающее (асимптотические приближения для изотропной гауссовской смеси,
+проверенные экспериментами; рис.~\ref{fig:astr:memedge}). Фаргли, Ребескини, Делиянидис и
+Дусе~\citeb{FRDD26} ввели понятие \emph{устойчивости score} (ср. алгоритмическую устойчивость
+лекции~26) и получили алгоритмически зависимые оценки обобщения, идентифицировав источники неявной
+регуляризации: денойзинговую (ранняя остановка по времени), семплерную (грубая дискретизация) и
+оптимизационную (SGD). Фаргли, Потапчик, Говард, Делиянидис и Пидстригач~\citeb{FPHDP25} при условиях на
+reach многообразия $\tau$ и масштаб сглаживания $K_{\max}<\tau/96$ (теорема~3.6) показали, что сглаживание
+эмпирического score в <<логарифмической области>> адаптируется к геометрии многообразия данных
+(рис.~\ref{fig:astr:limabean}, \ref{fig:astr:logsm}). Ещё раньше Пидстригач~\citeb{Pid22} доказал, что при условии Новикова
+(равномерной интегрируемости мартингала Гирсанова) для ошибки относительно \emph{истинного} score носители
+$\mu_{\rm sample}$ и $\mu_{\rm data}$ совпадают; если же ошибка относительно \emph{эмпирического} score
+ограничена, модель запоминает выборку (следствие~1 в~\citeb{Pid22}).
+\end{survey}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[b]{.47\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/bbdm24-speciation.png}\\[-1pt]
+{\small (а) Видообразование: $\phi(t)$}
+\end{minipage}\hfill
+\begin{minipage}[b]{.47\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/bbdm24-collapse.png}\\[-1pt]
+{\small (б) Коллапс: $f^e(t)/\alpha$}
+\end{minipage}
+\caption{(а) Доля $\phi(t)$ пар клонов, оставшихся в одном классе, как функция $t/t_S$ при
+$d=256,\dots,16384$; кривые схлопываются при $t/t_S=1$. (б) Избыточная энтропия $f^e(t)/\alpha$
+обращается в нуль при $t_C$ (штриховые линии~--- теоретические $t_C$; $n=20\,000$).
+Биролли и др.~\citeb{BBDM24}, \href{https://arxiv.org/pdf/2402.18491v1\#page=4}{рис.~2, с.~4} и
+\href{https://arxiv.org/pdf/2402.18491v1\#page=6}{рис.~3, с.~6}.}
+\label{fig:astr:times}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{fig32/kgsm24-gahb.png}
+\caption{Анализ денойзера, обученного на $10^5$ изображениях лиц: чистый/зашумлённый/очищенный кадр,
+затухание коэффициентов и shrinkage-факторов и адаптивные базисные векторы $e_k(y)$ с гармониками вдоль
+контуров и в однородных областях (геометро-адаптивный гармонический базис, GAHB). Кадхоудаи и
+др.~\citeb{KGSM24}, \href{https://arxiv.org/pdf/2310.02557v3\#page=7}{рис.~3, с.~7}.}
+\label{fig:astr:gahb}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{fig32/bpmd25-memedge.png}
+\caption{Фазовый переход от обобщения к меморизации в обученных денойзерах (изотропная гауссовская
+смесь): доля меморизованных выборок, train loss и test loss как функции $M/N$; серая область~--- переход.
+Бьюкенен и др.~\citeb{BPMD25}, \href{https://arxiv.org/pdf/2508.17689v1\#page=8}{рис.~2, с.~8}.}
+\label{fig:astr:memedge}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.92\linewidth]{fig32/fphdp25-limabean.png}
+\caption{Изотропное сглаживание score ($\sigma=0{,}02;0{,}07;0{,}12$) выявляет многообразие: при увеличении
+$\sigma$ выборки заполняют многообразие, не совпадая с обучающими точками. Фаргли и
+др.~\citeb{FPHDP25}, \href{https://arxiv.org/pdf/2510.02305v1\#page=2}{рис.~1, с.~2}.}
+\label{fig:astr:limabean}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.99\linewidth]{fig32/fphdp25-logsm.png}
+\caption{Сглаживание плотности (KDE, верхний ряд) уводит выборки с многообразия; сглаживание score в
+логарифмической области (нижний ряд) сохраняет структуру многообразия. Справа~--- одномерная интуиция:
+сглаживание в области данных и в логарифмической области. Фаргли и др.~\citeb{FPHDP25},
+\href{https://arxiv.org/pdf/2510.02305v1\#page=3}{рис.~2, с.~3}.}
+\label{fig:astr:logsm}
+\end{figure}
+
+% ================================================================
+\section{Flow matching и стохастические интерполянты}\label{sec:L32:flow}
+% ================================================================
+
+ОДУ потока вероятностей (предложение~\ref{prop:L32:pfode}) показывает, что диффузионная модель~--- это
+частный случай детерминированного транспорта $\gamma\mapsto q$ по полю скоростей, выраженному через score.
+Flow matching (Липман и соавт.~\citeb{LCBNL23}), стохастические интерполянты
+(Альберго--Ванден-Эйнден~\citeb{AV23}, Альберго--Боффи--Ванден-Эйнден~\citeb{ABV23}) и выпрямленные потоки
+(Лю--Гун--Лю~\citeb{LGL23}) строят такое поле \emph{напрямую}, для произвольной пары распределений
+$\rho_0,\rho_1$, минуя прямую СДУ. Это~--- прямое продолжение лекции~31 (нейронные ОДУ): мы учим нейронное
+ОДУ, но не максимизацией правдоподобия, а регрессией.
+
+\subsection{Интерполянты и перенос маргиналов}
+
+\begin{definition}[стохастический интерполянт~\citeb{AV23,ABV23}]\label{def:L32:interp}
+Пусть $\rho_0,\rho_1$~--- вероятностные меры на $\R^d$, $\pi$~--- их каплинг, $(X_0,X_1)\sim\pi$, $Z\sim\cN(0,\Id)$ не
+зависит от $(X_0,X_1)$. \emph{Интерполянтом} называется процесс $I_t=\mathcal I(t,X_0,X_1)+\zeta(t)Z$, $t\in[0,1]$,
+где $\mathcal I(0,x_0,x_1)=x_0$, $\mathcal I(1,x_0,x_1)=x_1$, $\zeta(0)=\zeta(1)=0$, функции $t\mapsto\mathcal I(t,x_0,x_1)$ и
+$\zeta$ абсолютно непрерывны, и $\E\int_0^1\norm{\dot I_t}\dd t<\infty$. Обозначим $\rho_t:=\mathrm{Law}(I_t)$ и
+\[
+b(t,x):=\E[\dot I_t\mid I_t=x]
+\]
+(фиксированная измеримая версия; определена $\rho_t$-почти всюду при почти всех $t$).
+\end{definition}
+
+Основные примеры: \emph{линейный интерполянт} $I_t=(1-t)X_0+tX_1$ (rectified flow, <<OT-путь>> flow matching
+при $\sigma_{\min}=0$); \emph{диффузионный} $I_t=\alpha_tX_1+\beta_tX_0$ с $X_0\sim\gamma$ независимым от $X_1\sim q$ (после
+замены времени $e^{-s}\leftrightarrow\alpha_t$, $\sigma_s\leftrightarrow\beta_t$ это прямой процесс ОУ~--- \emph{в обратном времени});
+\emph{броуновский мост} $I_t=(1-t)X_0+tX_1+\sqrt{\eps t(1-t)}\,Z$ (\S\ref{sec:L32:sb}). Три варианта
+интерполянта и соответствующие плотности $\rho_t$ показаны на рис.~\ref{fig:astr:abvinterp}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.94\linewidth]{fig32/abv23-interpolants.png}
+\caption{Плотности $\rho_t$ между гауссовскими смесями для трёх интерполянтов: тригонометрического с
+$\gamma=0$ (верх), с шумом $\gamma(t)=\sqrt{2t(1-t)}$ (середина) и encoding--decoding с $I_{1/2}=Z$
+(низ). Внизу $t=0;0{,}25;0{,}5;0{,}75;1$; крайние столбцы~--- $\rho_0$ и $\rho_1$. Альберго, Боффи и
+Ванден-Эйнден~\citeb{ABV23}, \href{https://arxiv.org/pdf/2303.08797v4\#page=33}{рис.~4, с.~33}.}
+\label{fig:astr:abvinterp}
+\end{figure}
+
+\begin{theorem}[перенос маргиналов; \citeb{AV23}, \citeb{ABV23}, ср.~{\citeb[теорема~1]{LCBNL23}}, {\citeb[теорема~3.3]{LGL23}}]\label{thm:L32:transport}
+В условиях определения~\ref{def:L32:interp} кривая $(\rho_t)$ является слабым решением уравнения непрерывности
+$\partial_t\rho_t+\operatorname{div}(\rho_tb_t)=0$: для всех $\varphi\in C_c^\infty$ и $t\in[0,1]$
+\begin{equation}\label{eq:L32:ceweak}
+\int\varphi\dd\rho_t-\int\varphi\dd\rho_0=\int_0^t\int\ip{\nabla\varphi}{b(s,\cdot)}\dd\rho_s\dd s,
+\end{equation}
+и $\int_0^1\int\norm{b(s,\cdot)}\dd\rho_s\dd s\le\E\int_0^1\norm{\dot I_s}\dd s<\infty$ (а если
+$\E\int_0^1\norm{\dot I_s}^2\dd s<\infty$, то и $\int_0^1\int\norm{b(s,\cdot)}^2\dd\rho_s\dd s\le\E\int_0^1\norm{\dot I_s}^2\dd s$). Если, кроме того, $b$ имеет версию,
+непрерывную на $[0,1]\times\R^d$ и липшицеву по $x$ равномерно по $t$, то поток $\Phi_t$ ОДУ $\dot y=b(t,y)$
+переносит $\rho_0$ в $\rho_t$: $(\Phi_t)_\#\rho_0=\rho_t$; в частности, $(\Phi_1)_\#\rho_0=\rho_1$.
+\end{theorem}
+
+\begin{proof}
+Для каждого исхода функция $s\mapsto\varphi(I_s)$ абсолютно непрерывна, и
+$\varphi(I_t)-\varphi(I_0)=\int_0^t\ip{\nabla\varphi(I_s)}{\dot I_s}\dd s$. Подынтегральная функция по модулю не больше
+$\norm{\nabla\varphi}_\infty\norm{\dot I_s}$, а $\E\int_0^1\norm{\dot I_s}\dd s<\infty$; по теореме Фубини
+$\E\varphi(I_t)-\E\varphi(I_0)=\int_0^t\E\ip{\nabla\varphi(I_s)}{\dot I_s}\dd s$. По свойству условного математического
+ожидания $\E\ip{\nabla\varphi(I_s)}{\dot I_s}=\E\ip{\nabla\varphi(I_s)}{\E[\dot I_s\mid I_s]}=\E\ip{\nabla\varphi(I_s)}{b(s,I_s)}$,
+что даёт \eqref{eq:L32:ceweak}. Оценки норм~--- условное неравенство Йенсена
+$\norm{b(s,I_s)}^p\le\E[\norm{\dot I_s}^p\mid I_s]$, $p=1,2$. Последнее утверждение следует из факта~\ref{fact:L32:ce}, так
+как $\int_0^1\int\norm{b_s}\dd\rho_s\dd s<\infty$ и кривая $t\mapsto\rho_t$ слабо непрерывна ($I_t$ непрерывен по $t$).
+\end{proof}
+
+\begin{proposition}[регрессионная характеризация; \citeb{AV23}; ср. conditional flow matching~{\citeb[теорема~2 и приложение~A]{LCBNL23}}]\label{prop:L32:regress}
+Пусть $\E\int_0^1\norm{\dot I_t}^2\dd t<\infty$. Для измеримого $v\colon[0,1]\times\R^d\to\R^d$ с $\int_0^1\E\norm{v(t,I_t)}^2\dd t<\infty$ положим
+$\mathcal L(v):=\int_0^1\E\norm{v(t,I_t)-\dot I_t}^2\dd t$. Тогда
+\[
+\mathcal L(v)=\int_0^1\!\!\int\norm{v(t,\cdot)-b(t,\cdot)}^2\dd\rho_t\dd t+\mathcal L(b),
+\]
+так что $b$~--- единственный (с точностью до $\dd t\otimes\rho_t$-нулевых множеств) минимизатор $\mathcal L$, а
+избыток $\mathcal L(v)-\mathcal L(b)$ равен квадрату $L^2$-ошибки поля скоростей.
+\end{proposition}
+
+\begin{proof}
+При каждом $t$: $\E\norm{v(t,I_t)-\dot I_t}^2=\E\norm{v(t,I_t)-b(t,I_t)}^2+\E\norm{b(t,I_t)-\dot I_t}^2$, так как перекрёстный
+член $\E\ip{v(t,I_t)-b(t,I_t)}{b(t,I_t)-\dot I_t}$ равен нулю: условное среднее $b(t,I_t)-\dot I_t$ при данном $I_t$ равно нулю,
+а первый множитель $I_t$-измерим и интегрируем с квадратом. Интегрируем по $t$.
+\end{proof}
+
+Это то же самое тождество Пифагора, что и в денойзинговом score matching \eqref{eq:L32:dsm}: неизвестное
+условное среднее (поле скоростей) обучается регрессией на наблюдаемую <<условную скорость>> $\dot I_t$.
+Липман и соавт. формулируют его как равенство градиентов функционалов flow matching и conditional flow
+matching по параметрам сети.
+
+\begin{example}[гауссовский источник: flow matching $=$ диффузия]\label{ex:L32:fmgauss}
+Пусть $X_0=Z'\sim\gamma$ не зависит от $X_1\sim q$ и $I_t=(1-t)Z'+tX_1$. Тогда $\dot I_t=X_1-Z'$ и
+$tX_1=I_t-(1-t)Z'$, откуда при $t\in(0,1)$
+\[
+b(t,x)=\frac{x-\E[Z'\mid I_t=x]}{t}=\frac{x+(1-t)\nabla\log\rho_t(x)}{t},
+\]
+где во втором равенстве использована формула Твиди $\E[Z'\mid I_t=x]=-(1-t)\nabla\log\rho_t(x)$ (доказывается
+так же, как в лекции~16: $I_t=tX_1+(1-t)Z'$~--- зашумление масштабированных данных гауссовским шумом с дисперсией
+$(1-t)^2$). Таким образом, поле flow matching и score взаимно выражаются друг через друга, и
+предложение~\ref{prop:L32:regress} с точностью до весов совпадает с DSM.
+\end{example}
+
+\subsection{\texorpdfstring{Устойчивость в $W_2$}{Устойчивость в W2}}
+
+\begin{theorem}[оценка Грёнуолла для ошибки поля; ср.~\citeb{AV23}, {\citeb[\S3]{BDD24}}]\label{thm:L32:w2}
+Пусть $\E\int_0^1\norm{\dot I_t}^2\dd t<\infty$, $b$ имеет версию, непрерывную и липшицеву по $x$ равномерно по $t$, $v\colon[0,1]\times\R^d\to\R^d$ непрерывно,
+$\norm{v(t,x)-v(t,y)}\le\Lambda_t\norm{x-y}$ с $\int_0^1\Lambda_t\dd t<\infty$, и $\hat\rho_1:=(\Phi^v_1)_\#\rho_0$, где $\Phi^v$~--- поток поля $v$.
+Тогда
+\[
+W_2(\rho_1,\hat\rho_1)\le\int_0^1e^{\int_t^1\Lambda_r\dd r}\,\norm{b(t,\cdot)-v(t,\cdot)}_{L^2(\rho_t)}\dd t
+\le e^{\int_0^1\Lambda_r\dd r}\sqrt{\mathcal L(v)-\mathcal L(b)} .
+\]
+\end{theorem}
+
+\begin{proof}
+Пусть $X_0\sim\rho_0$, $X_t=\Phi^b_t(X_0)$, $\widehat X_t=\Phi^v_t(X_0)$, $e_t=X_t-\widehat X_t$. По теореме~\ref{thm:L32:transport}
+$X_t\sim\rho_t$. Для $\eta>0$ функция $r_\eta(t)=\sqrt{\norm{e_t}^2+\eta^2}$ абсолютно непрерывна и
+\[
+\dot r_\eta=\frac{\ip{e_t}{\dot e_t}}{r_\eta}\le\norm{\dot e_t},\qquad
+\norm{\dot e_t}\le\norm{b(t,X_t)-v(t,X_t)}+\norm{v(t,X_t)-v(t,\widehat X_t)}\le\delta_t+\Lambda_tr_\eta(t),
+\]
+где $\delta_t:=\norm{b(t,X_t)-v(t,X_t)}$. По лемме Грёнуолла
+$r_\eta(1)\le e^{\int_0^1\Lambda}\eta+\int_0^1e^{\int_t^1\Lambda}\delta_t\dd t$; при $\eta\to0$
+$\norm{e_1}\le\int_0^1e^{\int_t^1\Lambda}\delta_t\dd t$. Возьмём $L^2(\P)$-норму и применим интегральное неравенство
+Минковского: $\norm{e_1}_{L^2(\P)}\le\int_0^1e^{\int_t^1\Lambda}\norm{\delta_t}_{L^2(\P)}\dd t$, где
+$\norm{\delta_t}_{L^2(\P)}=\norm{b(t,\cdot)-v(t,\cdot)}_{L^2(\rho_t)}$, так как $X_t\sim\rho_t$. Поскольку $(X_1,\widehat X_1)$~---
+каплинг $\rho_1$ и $\hat\rho_1$, $W_2(\rho_1,\hat\rho_1)\le\norm{e_1}_{L^2(\P)}$. Второе неравенство~--- Коши--Буняковский и
+предложение~\ref{prop:L32:regress}.
+\end{proof}
+
+\paragraph{Случай равенства в оценке Грёнуолла.}
+Возьмём $I_t=e^{2t}X_0$ с $\E X_0^2<\infty$, так что $b(t,x)=2x$.
+Пусть $v(t,x)=2x+g(t)$, где $g$ непрерывна и неотрицательна. При общем
+начальном условии разность решений удовлетворяет уравнению $\dot d=2d+g$,
+$d(0)=0$. Значит, $\hat\rho_t$ получается сдвигом $\rho_t$ на
+\[
+ d_g(t)=\int_0^t e^{2(t-s)}g(s)\dd s=W_2(\rho_t,\hat\rho_t).
+\]
+Действительно, сдвиг даёт верхнюю оценку расстояния, а разность средних даёт
+такую же нижнюю оценку при любом каплинге. Первое неравенство
+теоремы~\ref{thm:L32:w2} обращается в равенство при $\Lambda_t=2$.
+
+Для $g_1(t)=1-t$ и $g_2(t)=t$ избыток риска $\mathcal L(v)-\mathcal L(b)$ одинаков
+и равен $\int_0^1g_i(t)^2\dd t=1/3$. Между тем
+$d_{g_1}(t)=(e^{2t}-1+2t)/4$ и $d_{g_2}(t)=(e^{2t}-1-2t)/4$.
+Разность конечных расстояний в точности равна единице (рис.~\ref{fig:astr:gronwall}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.92\linewidth}{!}{\astrAmplification}
+\caption{При $b(t,x)=2x$ ошибка, допущенная в момент $s$, усиливается к концу
+интервала в $e^{2(1-s)}$ раз. Сплошная линия соответствует $g_1$, штриховая~--- $g_2$.
+Ср. оценку устойчивости в~{\citeb[\S3.1]{BDD24}}.}
+\label{fig:astr:gronwall}
+\end{figure}
+
+Экспоненциальный множитель~--- цена детерминированности: ОДУ не <<забывает>> ошибки. Константа
+Липшица $\Lambda$ выученного поля вблизи $t=1$ может быть огромной (вблизи данных поле скоростей~---
+почти проекция на носитель, ср. пример~\ref{ex:L32:fmgauss}: $b\approx(x+(1-t)\nabla\log\rho_t)/t$, а
+$\nabla^2\log\rho_t$ имеет масштаб $(1-t)^{-2}$ в направлениях, ортогональных носителю). Бентон,
+Делиянидис и Дусе~\citeb{BDD24} получили оценки ошибки flow matching в $W_2$ при детерминированном
+семплировании, контролируя константу Липшица \emph{истинного} поля скоростей при условиях регулярности
+данных. Для стохастических интерполянтов с $\zeta\not\equiv0$ можно генерировать и СДУ: при $\zeta(t)>0$
+маргиналы $\rho_t$ имеют гладкую плотность, и для любого $\eps(t)\ge0$ СДУ
+$\dd X=\bigl(b+\eps(t)\nabla\log\rho_t\bigr)\dd t+\sqrt{2\eps(t)}\dd W$ имеет те же маргиналы (доказательство то же, что у
+предложения~\ref{prop:L32:pfode}); это даёт KL-оценки типа леммы~\ref{lem:L32:decomp} через Гирсанова
+\citeb{ABV23}.
+
+\paragraph{Интерполяция через стандартное гауссовское распределение.}
+В примере Альберго, Боффи и Ванден-Эйндена~{\citeb[формула~(4.11)]{ABV23}}
+\[
+ I_t=\cos^2(\pi t)\bigl(X_0\mathbf 1_{\{t<1/2\}}+
+ X_1\mathbf 1_{\{t>1/2\}}\bigr)+\sin^2(\pi t)Z .
+\]
+В середине интервала $I_{1/2}=Z$, и эта величина независима от $X_0$.
+По теореме~\ref{thm:L32:transport} в тот же момент решение ОДУ
+$\Phi^b_{1/2}(X_0)$ имеет стандартный гауссовский закон. Однако оно целиком
+определяется начальным условием, поэтому независимость от $X_0$ для него невозможна.
+Таким образом, даже совместный закон в двух точках времени может отличаться
+от соответствующего закона интерполянта.
+
+На рис.~\ref{fig:astr:abv} авторы меняют коэффициент $\eps$ в приведённом выше СДУ.
+При условиях следствия~18 из~\citeb{ABV23} плотность $\rho_t$ сохраняется для каждого $t$.
+В уравнении Фоккера--Планка добавка к дрейфу даёт
+$-\eps\,\operatorname{div}(\rho_t\nabla\log\rho_t)=-\eps\Delta\rho_t$,
+что в точности компенсирует диффузионный член.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.97\linewidth}{!}{\astrPathsABV}
+\caption{Перенос между гауссовскими смесями. Белым выделены траектории из
+одних и тех же трёх начальных точек. Слева показано решение ОДУ, в центре и справа
+решения СДУ. Альберго, Боффи и Ванден-Эйнден~\citeb{ABV23},
+\href{https://arxiv.org/pdf/2303.08797v4\#page=34}{рис.~5, с.~34, правый столбец}.}
+\label{fig:astr:abv}
+\end{figure}
+
+\subsection{Выпрямленный поток}
+
+\begin{theorem}[выпрямление не увеличивает транспортные стоимости; Лю--Гун--Лю~{\citeb[теорема~3.5]{LGL23}}]\label{thm:L32:rect}
+Пусть $I_t=(1-t)X_0+tX_1$~--- линейный интерполянт для каплинга $\pi$ с $\E\norm{X_0}^2+\E\norm{X_1}^2<\infty$, и поле
+$b(t,x)=\E[X_1-X_0\mid I_t=x]$ имеет непрерывную версию, липшицеву по $x$ равномерно по $t$. Пусть
+$Z_t=\Phi_t(X_0)$~--- траектории ОДУ $\dot z=b(t,z)$. Тогда:
+\begin{enumerate}[label=(\roman*)]
+\item $(Z_0,Z_1)$~--- каплинг $\rho_0$ и $\rho_1$ (\emph{выпрямленный каплинг}), и $\mathrm{Law}(Z_t)=\rho_t$ при всех $t$;
+\item для любой выпуклой $c\colon\R^d\to\R$ имеем $\E\,c(Z_1-Z_0)\le\E\,c(X_1-X_0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~--- теорема~\ref{thm:L32:transport}. (ii) Выпуклая конечная $c$ ограничена снизу аффинной функцией
+$\ell(z)=\alpha+\ip{a}{z}$, а $\norm{X_1-X_0}$, $\norm{b(t,Z_t)}$ интегрируемы, поэтому все математические ожидания
+ниже корректно определены в $(-\infty,+\infty]$. Так как $Z_1-Z_0=\int_0^1b(t,Z_t)\dd t$, неравенство Йенсена для
+вероятностной меры $\dd t$ на $[0,1]$ даёт $c(Z_1-Z_0)\le\int_0^1c(b(t,Z_t))\dd t$. Беря математическое ожидание
+(теорема Тонелли применима к $c-\ell\ge0$) и пользуясь $\mathrm{Law}(Z_t)=\mathrm{Law}(I_t)$,
+\[
+\E\,c(Z_1-Z_0)\le\int_0^1\E\,c\bigl(b(t,I_t)\bigr)\dd t=\int_0^1\E\,c\bigl(\E[X_1-X_0\mid I_t]\bigr)\dd t
+\le\int_0^1\E\,c(X_1-X_0)\dd t=\E\,c(X_1-X_0),
+\]
+где второе неравенство~--- условное неравенство Йенсена.
+\end{proof}
+
+
+\paragraph{Выпрямление независимого гауссовского каплинга.}
+Пусть $X_0\sim\cN(-1,1)$ и $X_1\sim\cN(1,1)$ независимы.
+У интерполянта $I_t=(1-t)X_0+tX_1$ среднее $\mu_t=2t-1$ и дисперсия $v_t=(1-t)^2+t^2$.
+Величины $X_1-X_0$ и $I_t$ совместно гауссовские, причём
+$\operatorname{Cov}(X_1-X_0,I_t)=t-(1-t)=2t-1$.
+По формуле условного среднего
+\[
+   b(t,x)=\E[X_1-X_0\mid I_t=x]=2+\frac{2t-1}{v_t}(x-\mu_t).
+\]
+Заметим, что $\mu_t'=2$ и $v_t'=2(2t-1)$. Если $\dot Z_t=b(t,Z_t)$, то
+\[
+   \frac{\dd}{\dd t}\frac{Z_t-\mu_t}{\sqrt{v_t}}=0,\qquad
+   Z_t=\mu_t+\sqrt{v_t}\,(X_0+1)\quad\text{при }Z_0=X_0 .
+\]
+На рис.~\ref{fig:astr:rect} отрезки слева пересекаются, а траектории справа сохраняют
+порядок начальных точек. При $t=1$ получаем $Z_1=X_0+2$.
+Для независимых концов $\E|X_1-X_0|^2=2+2^2=6$, для выпрямленного каплинга $\E|Z_1-Z_0|^2=4$.
+
+\begin{figure}[htbp]
+\centering\flowplot
+\caption{Линейная интерполяция и решения ОДУ из одних и тех же начальных точек.
+Ср. рис.~2(a,b) в~\citeb{LGL23}.}
+\label{fig:astr:rect}
+\end{figure}
+
+\begin{remark}[связь с оптимальным транспортом]\label{rem:L32:rectOT}
+Теорема~\ref{thm:L32:rect} утверждает монотонность \emph{одновременно для всех} выпуклых стоимостей: процедура
+выпрямления не <<знает>> о конкретной стоимости, и нет оснований ожидать, что её неподвижные точки
+оптимальны для квадратичной стоимости. В размерности $d=1$ противоречия нет: монотонный каплинг
+оптимален для всех выпуклых $c$ сразу, и выпрямленный каплинг монотонен, поскольку поток одномерного ОДУ
+сохраняет порядок (упражнение~\ref{ex:L32:rect1d}). При $d\ge2$ неподвижные точки выпрямления~--- <<прямые>>
+каплинги, для которых отрезки $[X_0,X_1]$ почти наверное не пересекаются во внутренних точках в один и тот же
+момент $t$ (тогда $b(t,I_t)=X_1-X_0$ п.\,н.). Они не обязаны быть оптимальными. Пример: $\rho_0=\rho_1=\cN(0,\Id_2)$,
+$X_1=RX_0$, где $R$~--- поворот на малый угол $\theta$. Матрица $(1-t)\Id+tR$ обратима при всех $t\in[0,1]$, поэтому
+$b(t,x)=(R-\Id)\bigl((1-t)\Id+tR\bigr)^{-1}x$~--- линейное (липшицево) поле, траектории ОДУ~--- отрезки, и каплинг
+неподвижен при выпрямлении; но $\E\norm{X_1-X_0}^2=2(1-\cos\theta)\E\norm{X_0}^2>0=W_2^2(\rho_0,\rho_1)$. Ср. формулу
+Бенаму--Бренье (лекция~21): оптимальному транспорту соответствует поле скоростей, являющееся градиентом, а
+поле $(R-\Id)x$ при $t=0$ градиентом не является.
+\end{remark}
+
+В примере из замечания~\ref{rem:L32:rectOT} можно точно указать угол, при котором
+интерполянт перестаёт быть обратимым. Обозначим $A_t=(1-t)\Id+tR_\theta$. Прямое вычисление даёт
+\[
+ A_t^{\mathsf T}A_t=r(t)^2\Id,\qquad
+ r(t)^2=1-2t(1-t)(1-\cos\theta),\qquad r(1/2)=|\cos(\theta/2)|.
+\]
+При $\theta=\pi/2$ некоторые хорды на рис.~\ref{fig:astr:rotation} пересекаются,
+но соответствующие точки проходят место пересечения в разное время.
+В самом деле, $r(t)\ge1/\sqrt2$, так что $A_t$ обратима при всех $t$.
+При $\theta=\pi$ все точки одновременно попадают в начало координат с разными
+скоростями. При $t\ne1/2$ поле имеет вид $b(t,x)=-2x/(1-2t)$.
+Его константа Липшица не интегрируема в окрестности $1/2$,
+и теорему~\ref{thm:L32:rect} здесь применить нельзя.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.90\linewidth}{!}{\astrRotation}
+\caption{Движение восьми точек единичной окружности под действием $A_t$.
+Стрелки задают направления движения, чёрные точки отвечают моменту $t=1/2$.
+При $\theta=\pi/2$ выпрямление сохраняет каплинг с квадратичной стоимостью $4$
+для $\rho_0=\rho_1=\cN(0,\Id_2)$, хотя минимум равен нулю.
+Ср.~{\citeb[\S3.4]{LGL23}}.}
+\label{fig:astr:rotation}
+\end{figure}
+
+Практически выпрямление повторяют: по обученному потоку строят новые пары $(Z_0,Z_1)$ и снова решают ту
+же задачу. На рис.~\ref{fig:astr:reflow} с каждой итерацией траектории становятся прямее, а транспортная
+стоимость падает.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{fig32/lgl23-reflow.png}
+\caption{Повторное выпрямление (reflow): (a)--(c) траектории первого, второго и третьего потоков;
+(d) транспортная стоимость и straightness как функции номера reflow. Лю, Гун и
+Лю~\citeb{LGL23}, \href{https://arxiv.org/pdf/2209.03003v1\#page=7}{рис.~3, с.~7}.}
+\label{fig:astr:reflow}
+\end{figure}
+
+\begin{survey}[Современное состояние (2021--2026): потоки и интерполянты]
+Flow matching~\citeb{LCBNL23}, стохастические интерполянты~\citeb{AV23,ABV23} и rectified flow~\citeb{LGL23}
+появились одновременно (2022--2023) и стали стандартом крупномасштабной генерации изображений.
+Теория~\citeb{ABV23} объединяет потоки и диффузии: для интерполянта с латентным шумом $\zeta(t)Z$ получено
+семейство ОДУ и СДУ с общими маргиналами и оценки KL через ошибки обучения. Альберго, Голдстейн, Боффи,
+Ранганат и Ванден-Эйнден~\citeb{AGBRV24} рассмотрели интерполянты с \emph{зависящими от данных}
+каплингами (условная генерация, восстановление изображений). Оценки ошибки при детерминированном
+семплировании~--- в~\citeb{BDD24}; для ОДУ потока вероятностей диффузионных моделей~--- в~\citeb{CCH+23,LWCC24}.
+Открытым остаётся вопрос о количественной связи выпрямления с оптимальным транспортом при $d\ge2$
+(замечание~\ref{rem:L32:rectOT}).
+\end{survey}
+
+% ================================================================
+\section{Мост Шрёдингера и энтропийный оптимальный транспорт}\label{sec:L32:sb}
+% ================================================================
+
+Диффузионная модель соединяет $q$ и $\gamma$ процессом, который \emph{фиксирован} (ОУ); интерполянты
+соединяют произвольные $\rho_0,\rho_1$, но каплинг и путь выбираются вручную. Задача Шрёдингера
+(1931--1932) выбирает процесс \emph{оптимально}: найти случайную эволюцию, наиболее близкую (в смысле KL) к
+эталонному броуновскому движению и имеющую заданные маргиналы в моменты $0$ и $1$. Современный обзор~---
+Леонар~\citeb{Leo14}; связь с оптимальным транспортом (лекция~21)~--- \citeb{Leo12b}.
+
+\subsection{Динамическая и статическая задачи}
+
+Пусть $\eps>0$, $\mu,\nu$~--- вероятностные меры на $\R^d$, $R$~--- закон на $\Omega_1=C([0,1];\R^d)$ процесса
+$R_t=R_0+\sqrt\eps B_t$ с $R_0\sim\mu$; $R_{01}$~--- закон пары $(R_0,R_1)$, т.\,е.
+$R_{01}(\dd x\dd y)=\mu(\dd x)\,g_\eps(y-x)\dd y$, $g_\eps$~--- плотность $\cN(0,\eps\Id)$. Для $\mathbf P\in\cP(\Omega_1)$ через
+$\mathbf P_{01}$ обозначим закон $(\omega_0,\omega_1)$, через $\mathbf P^{xy}$~--- условный закон $\mathbf P$ при
+$(\omega_0,\omega_1)=(x,y)$ (мост). Мосты $R^{xy}$~--- броуновские мосты:
+$R^{xy}=\mathrm{Law}\bigl((1-t)x+ty+\sqrt\eps(B_t-tB_1)\bigr)_{t\in[0,1]}$.
+\begin{align}
+\text{(SB)}\qquad&\inf\bigl\{\KL(\mathbf P\,\|\,R):\ \mathbf P\in\cP(\Omega_1),\ \mathbf P_0=\mu,\ \mathbf P_1=\nu\bigr\},\label{eq:L32:SBdyn}\\
+\text{(S)}\qquad&\inf\bigl\{\KL(\pi\,\|\,R_{01}):\ \pi\in\Pi(\mu,\nu)\bigr\}.\label{eq:L32:SBstat}
+\end{align}
+
+\begin{proposition}[сведение к статической задаче; Леонар~{\citeb[\S2]{Leo14}}]\label{prop:L32:SBstat}
+Значения \eqref{eq:L32:SBdyn} и \eqref{eq:L32:SBstat} совпадают. Если $\pi^\star$~--- решение (S), то
+$\mathbf P^\star:=\int R^{xy}\,\pi^\star(\dd x\dd y)$~--- решение (SB); обратно, если $\mathbf P^\star$~--- решение (SB) с конечным
+значением, то $\mathbf P^\star_{01}$ решает (S) и $(\mathbf P^\star)^{xy}=R^{xy}$ для $\mathbf P^\star_{01}$-почти всех $(x,y)$.
+\end{proposition}
+
+\begin{proof}
+По цепному правилу (факт~\ref{fact:L32:kl}(b)) для отображения $\omega\mapsto(\omega_0,\omega_1)$
+\[
+\KL(\mathbf P\,\|\,R)=\KL(\mathbf P_{01}\,\|\,R_{01})+\int\KL(\mathbf P^{xy}\,\|\,R^{xy})\,\mathbf P_{01}(\dd x\dd y)\ \ge\ \KL(\mathbf P_{01}\,\|\,R_{01}),
+\]
+с равенством тогда и только тогда, когда $\mathbf P^{xy}=R^{xy}$ почти всюду (при конечном $\KL(\mathbf P_{01}\|R_{01})$).
+Ограничения задачи (SB) касаются лишь $\mathbf P_{01}\in\Pi(\mu,\nu)$. Поэтому значение (SB) не меньше значения (S), а
+для любого $\pi\in\Pi(\mu,\nu)$ мера $\int R^{xy}\pi(\dd x\dd y)$ допустима в (SB) и имеет $\KL=\KL(\pi\|R_{01})$. Отсюда
+равенство значений и соответствие минимизаторов.
+\end{proof}
+
+Таким образом, решение моста Шрёдингера~--- это смесь броуновских мостов по оптимальному статическому
+каплингу, т.\,е. \emph{стохастический интерполянт} $I_t=(1-t)X_0+tX_1+\sqrt{\eps t(1-t)}Z$ с $(X_0,X_1)\sim\pi^\star$
+(маргиналы в каждый момент совпадают, так как $B_t-tB_1\sim\cN(0,t(1-t)\Id)$ не зависит от $B_1$).
+
+\begin{proposition}[статическая задача $=$ энтропийный OT; см.~{\citeb[\S2]{Leo14}}, {\citeb[гл.~4]{PC19}}]\label{prop:L32:eot}
+Пусть $\mu,\nu$ имеют конечные вторые моменты, $\nu$ имеет плотность (обозначаемую тоже $\nu$) с
+$\int\nu\abs{\log\nu}\dd y<\infty$. Тогда для всех $\pi\in\Pi(\mu,\nu)$ с $\KL(\pi\|\mu\otimes\nu)<\infty$
+\[
+\eps\,\KL(\pi\,\|\,R_{01})=\int\frac{\norm{x-y}^2}{2}\dd\pi+\eps\,\KL(\pi\,\|\,\mu\otimes\nu)+\eps\Bigl(\int\nu\log\nu\dd y+\frac d2\log(2\pi\eps)\Bigr).
+\]
+Следовательно, (S) эквивалентна задаче энтропийного оптимального транспорта
+$\min_{\pi\in\Pi(\mu,\nu)}\int\frac12\norm{x-y}^2\dd\pi+\eps\KL(\pi\|\mu\otimes\nu)$.
+\end{proposition}
+
+\begin{proof}
+Меры $\pi\ll\mu\otimes\nu\ll\mu\otimes\mathrm{Leb}$, и $\frac{\dd R_{01}}{\dd(\mu\otimes\mathrm{Leb})}(x,y)=g_\eps(y-x)>0$; поэтому
+\[
+\log\frac{\dd\pi}{\dd R_{01}}(x,y)=\log\frac{\dd\pi}{\dd(\mu\otimes\nu)}(x,y)+\log\nu(y)+\frac{\norm{x-y}^2}{2\eps}+\frac d2\log(2\pi\eps).
+\]
+Каждое слагаемое $\pi$-интегрируемо: первое~--- так как $\KL(\pi\|\mu\otimes\nu)<\infty$ (для
+$u=\frac{\dd\pi}{\dd(\mu\otimes\nu)}$ отрицательная часть $\int(\log u)_-\dd\pi=\int_{\{u<1\}}(-u\log u)\dd(\mu\otimes\nu)\le\frac1e$, так как
+$u\log u\ge-1/e$, а тогда конечна и положительная часть), второе~--- так как вторая маргиналь $\pi$ равна $\nu$, третье~--- по конечности вторых моментов.
+Интегрируя по $\pi$, получаем тождество.
+\end{proof}
+
+Траектории энтропийной интерполяции при разных $\eps$ показаны на рис.~\ref{fig:astr:eot}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.95\linewidth]{fig32/pc19-eot.png}
+\caption{Энтропийная интерполяция Шрёдингера между двумя мерами при $\eps=0;0{,}05;0{,}2;1$: синие точки~---
+$t=0$, красные~--- $t=1$. При $\eps=0$ получаются прямые (оптимальный транспорт), при $\eps>0$~---
+шумные броуновские мосты. Пейре и Кутури~\citeb{PC19},
+\href{https://arxiv.org/pdf/1803.00567v4\#page=116}{рис.~7.5, с.~116}.}
+\label{fig:astr:eot}
+\end{figure}
+
+\begin{fact}[структура решения и предел $\eps\to0$; {\citeb[\S\S2, 5]{Leo14}}, \citeb{Leo12b}]\label{fact:L32:schrsys}
+(a) Если значение (S) конечно, то решение $\pi^\star$ единственно и имеет вид
+$\pi^\star(\dd x\dd y)=f(x)g(y)R_{01}(\dd x\dd y)$ с измеримыми $f,g\ge0$ (\emph{система Шрёдингера}: $f,g$ определяются
+условиями на маргиналы). (b) Если $\mu,\nu$ имеют конечные вторые моменты и энтропии, то при $\eps\to0$ значения $\eps\cdot$(S)
+(после вычитания аддитивной константы из предложения~\ref{prop:L32:eot}) сходятся к $\frac12W_2^2(\mu,\nu)$, а решения $\pi^\star_\eps$ (при
+единственности оптимального плана) слабо сходятся к оптимальному каплингу Монжа--Канторовича; задача
+Шрёдингера $\Gamma$-сходится к задаче Монжа--Канторовича (лекция~21). \emph{Идея (a):} выпуклость и
+условия Лагранжа для минимизации строго выпуклого функционала на аффинном множестве $\Pi(\mu,\nu)$;
+тонкость~--- в интегрируемости множителей (ср. Чисар~\citeb{Csi75}).
+\end{fact}
+
+\paragraph{Мост между двумя стандартными гауссовскими законами.}
+Пусть $\mu=\nu=\cN(0,1)$. Зафиксируем ковариацию концов $c=\E[X_0X_1]$.
+Тогда $\frac12\E|X_1-X_0|^2=1-c$. При $|c|=1$ пара лежит на прямой $X_1=\pm X_0$
+и $\KL(\pi\|\mu\otimes\nu)=+\infty$.
+
+Пусть $|c|<1$. При заданной ковариационной матрице совместный гауссовский закон
+максимизирует дифференциальную энтропию. У него требуемые маргиналы, а поскольку
+их энтропии фиксированы, он минимизирует $\KL(\pi\|\mu\otimes\nu)$.
+Определитель ковариационной матрицы равен $1-c^2$, поэтому в предложении~\ref{prop:L32:eot}
+остаётся минимизировать по $c$ строго выпуклую функцию
+\[
+ F_\eps(c)=1-c-\tfrac{\eps}{2}\log(1-c^2),\qquad
+ F_\eps'(c)=-1+\frac{\eps c}{1-c^2}.
+\]
+Уравнение $F_\eps'(c)=0$ имеет единственный корень в $(-1,1)$,
+$c_\eps=(\sqrt{\eps^2+4}-\eps)/2$.
+Ср. формулы~(2)--(3) в~\citeb{BHCK23} при $\sigma^2=\eps$.
+
+При заданных концах броуновский мост в момент $t$ имеет среднее $(1-t)X_0+tX_1$
+и дисперсию $\eps t(1-t)$. По формуле полной дисперсии
+\[
+ \operatorname{Var}_{\mathbf P^\star}(X_t)
+ = (1-t)^2+t^2+(2c_\eps+\eps)t(1-t)
+ = 1+\bigl(\sqrt{\eps^2+4}-2\bigr)t(1-t).
+\]
+Максимум достигается при $t=1/2$ (рис.~\ref{fig:astr:bridge}).
+При $\eps\downarrow0$ ковариация концов стремится к единице, а дисперсия сходится к единице
+равномерно по $t$. В пределе получаем постоянную $W_2$-геодезическую $\rho_t=\mu$.
+\begin{figure}[htbp]
+\centering\bridgeplot
+\caption{Дисперсия гауссовского моста Шрёдингера при $\eps=4$ (сплошная линия)
+и $\eps=2$ (штриховая). Пунктиром показан предел при $\eps\downarrow0$.}
+\label{fig:astr:bridge}
+\end{figure}
+
+
+\subsection{IPF, алгоритм Синкхорна и пифагорово тождество}
+
+Итерационная пропорциональная подгонка (IPF; в дискретном случае~--- алгоритм Синкхорна
+\citeb{Cut13,PC19}) попеременно исправляет маргиналы: $\pi^0=R_{01}$,
+\begin{equation}\label{eq:L32:ipf}
+\pi^{2k+1}=\frac{\dd\mu}{\dd\pi^{2k}_0}(x)\,\pi^{2k}(\dd x\dd y),\qquad
+\pi^{2k+2}=\frac{\dd\nu}{\dd\pi^{2k+1}_1}(y)\,\pi^{2k+1}(\dd x\dd y)
+\end{equation}
+($\pi_0,\pi_1$~--- маргиналы). Тогда $\pi^{2k+1}_0=\mu$, $\pi^{2k+2}_1=\nu$, и все итерации имеют вид $f_k(x)g_k(y)R_{01}$.
+
+\begin{proposition}[пифагорово тождество; Чисар~\citeb{Csi75}; следствие для IPF, ср.~\citeb{Rus95}]\label{prop:L32:pyth}
+(a) Пусть $\rho$~--- вероятностная мера на $\R^d\times\R^d$, $\KL(\mu\|\rho_0)<\infty$, и $\rho':=\frac{\dd\mu}{\dd\rho_0}(x)\rho$. Тогда для всякой
+$\pi$ с $\pi_0=\mu$
+\[
+\KL(\pi\,\|\,\rho)=\KL(\pi\,\|\,\rho')+\KL(\rho'\,\|\,\rho),
+\]
+т.\,е. $\rho'$~--- I-проекция $\rho$ на множество $\{\pi:\pi_0=\mu\}$. Аналогично для второй маргинали.
+(b) Пусть существует $\pi^\star\in\Pi(\mu,\nu)$ с $\KL(\pi^\star\|R_{01})<\infty$. Тогда итерации \eqref{eq:L32:ipf} корректно определены,
+\[
+\KL(\pi^\star\,\|\,\pi^{k+1})+\KL(\pi^{k+1}\,\|\,\pi^k)=\KL(\pi^\star\,\|\,\pi^k)\quad(k\ge0),
+\qquad \sum_{k\ge0}\KL(\pi^{k+1}\,\|\,\pi^k)\le\KL(\pi^\star\,\|\,R_{01}),
+\]
+и, в частности, $\min_{j\le k}\max\bigl\{\KL(\mu\|\pi^{j}_0),\KL(\nu\|\pi^{j}_1)\bigr\}\le\KL(\pi^\star\|R_{01})/k$ при $k\ge1$ (нарушение
+маргинальных ограничений убывает не медленнее $1/k$ в смысле минимума по итерациям).
+\end{proposition}
+
+\begin{proof}
+(a) Меры $\rho$ и $\rho'$ имеют одинаковые условные распределения $\rho^x$ второй координаты при данной первой, а
+$\rho'_0=\mu$. По цепному правилу (факт~\ref{fact:L32:kl}(b)) для $\pi$ с $\pi_0=\mu$:
+$\KL(\pi\|\rho)=\KL(\mu\|\rho_0)+\int\KL(\pi^x\|\rho^x)\mu(\dd x)$, $\KL(\pi\|\rho')=\int\KL(\pi^x\|\rho^x)\mu(\dd x)$ и
+$\KL(\rho'\|\rho)=\KL(\mu\|\rho_0)$. Складывая, получаем тождество.
+
+(b) Индукция по $k$: пусть $\KL(\pi^\star\|\pi^k)<\infty$ (при $k=0$ это предположение). Если следующий шаг исправляет
+первую маргиналь, то по неравенству обработки данных $\KL(\mu\|\pi^k_0)\le\KL(\pi^\star\|\pi^k)<\infty$ (так как $\pi^\star_0=\mu$),
+так что $\pi^{k+1}$ определена, и по (a) с $\rho=\pi^k$, $\pi=\pi^\star$ получаем тождество; в частности,
+$\KL(\pi^\star\|\pi^{k+1})\le\KL(\pi^\star\|\pi^k)<\infty$. Для шагов, исправляющих вторую маргиналь, рассуждение
+симметрично ($\pi^\star_1=\nu$). Суммируя тождества по $k=0,\dots,K-1$, получаем
+$\sum_{k<K}\KL(\pi^{k+1}\|\pi^k)=\KL(\pi^\star\|R_{01})-\KL(\pi^\star\|\pi^K)\le\KL(\pi^\star\|R_{01})$. Наконец,
+$\KL(\pi^{k+1}\|\pi^k)=\KL(\mu\|\pi^k_0)$ или $\KL(\nu\|\pi^k_1)$ в зависимости от чётности $k$, а после шага, исправляющего
+одну маргиналь, другая маргиналь не исправлена лишь на величину, которая и есть следующий член ряда;
+поэтому $\max\{\KL(\mu\|\pi^{j}_0),\KL(\nu\|\pi^{j}_1)\}=\KL(\pi^{j+1}\|\pi^j)$ при $j\ge1$ (одна из двух величин равна нулю), и
+минимум по $j=1,\dots,k$ не превосходит среднего, т.\,е. $\KL(\pi^\star\|R_{01})/k$.
+\end{proof}
+
+Геометрический смысл утверждения (a)~--- «ортогональность» информационной проекции на выпуклое
+множество (рис.~\ref{fig:astr:iprojection}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.45\linewidth]{fig32/pw25-iprojection.png}
+\caption{Информационная проекция и пифагорово тождество: $Q^*$~--- I-проекция $P$ на выпуклое множество
+$\mathcal E$; отрезок $PQ^*$ «ортогонален» $\mathcal E$ в смысле KL. PW25,
+\href{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf\#page=329}{рис.~15.3, с.~303}.}
+\label{fig:astr:iprojection}
+\end{figure}
+
+\begin{fact}[сходимость IPF; Рюшендорф~\citeb{Rus95}; Франклин--Лоренц~\citeb{FL89}; Де Бортоли и др.~\citeb{DTHD21}]\label{fact:L32:ipfconv}
+При условии предложения~\ref{prop:L32:pyth}(b) итерации IPF корректно определены,
+$\sum_{k\ge0}\KL(\pi^{k+1}\|\pi^k)\le\KL(\pi^\star\|R_{01})$, и маргинальные ошибки стремятся к нулю.
+Сходимость совместных законов $\pi^k$ к $\pi^\star$ из одного этого условия не следует: класс
+$\{f(x)g(y)R_{01}\}$ не замкнут в слабой топологии. Она доказана при дополнительных условиях на
+$h=\frac{\dd R_{01}}{\dd(R_0\otimes R_1)}$ и предельную меру: в~{\citeb[предложение~5]{DTHD21}}~--- это
+непрерывность $h$, представление $h\le\Phi_0\Phi_N$ с интегрируемыми $\log\Phi_0,\log\Phi_N$ и абсолютная
+непрерывность ссылочной меры относительно $\pi^\infty$ (там же доказана сходимость в полной вариации);
+ранее при более жёстких условиях на носители и плотности~--- \citeb{Rus95}. Для конечных пространств с
+положительным ядром сходимость линейна (геометрическая) в проективной метрике Гильберта~\citeb{FL89}.
+\emph{Идея:} из (b) следует лишь сходимость маргинальных ошибок; при дополнительных условиях
+предкомпактность $\pi^k$ и описание предельных точек как системы Шрёдингера дают $\pi^\infty=\pi^\star$;
+для линейной сходимости служит теорема Биркгофа о сжатии положительных операторов в метрике Гильберта.
+\end{fact}
+
+\paragraph{Нормировка матрицы размера $2\times2$.}
+Зададим обе маргинали равными $(1/2,1/2)$ и возьмём в качестве $R_{01}$ первую
+матрицу на рис.~\ref{fig:astr:ipf}. Это чисто алгебраическая иллюстрация: в отличие
+от §\ref{sec:L32:sb}, $R_{01}$ здесь не обязана быть броуновским ядром с первой
+маргиналью $\mu$. Умножение строк или столбцов на положительные
+числа сохраняет отношение
+\[
+ \frac{\pi_{11}\pi_{22}}{\pi_{12}\pi_{21}}=4.
+\]
+Матрица с требуемыми маргиналями имеет диагональные элементы $a$ и
+внедиагональные $1/2-a$. Поэтому для предела из факта~\ref{fact:L32:ipfconv}
+получаем $a/(1/2-a)=2$, откуда $a=1/3$.
+
+Положим $D_k=\KL(\pi^\star\|\pi^k)$. На первом шаге строки умножаются на $3/5$ и $3$.
+По предложению~\ref{prop:L32:pyth}
+\[
+ D_0-D_1=\KL(\pi^1\|\pi^0)
+  =\tfrac12\log(3/5)+\tfrac12\log3=\tfrac12\log(9/5).
+\]
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{.95\linewidth}{!}{\astrIPF}
+\caption{Две итерации алгоритма Синкхорна~\citeb{Cut13,PC19} и предел. В $\pi^2$ сумма первой
+строки равна $4/13+1/7=41/91$, поэтому строки придётся нормировать ещё раз.}
+\label{fig:astr:ipf}
+\end{figure}
+
+\begin{survey}[Современное состояние (2021--2026): диффузионный мост Шрёдингера]
+Де Бортоли, Торнтон, Хенг и Дусе~\citeb{DTHD21} предложили \emph{диффузионный мост Шрёдингера} (DSB):
+IPF в пространстве путей, где каждая половина итерации~--- это обращение во времени текущего процесса
+(теорема~\ref{thm:L32:reversal}), а обращение выучивается регрессией того же типа, что и в score matching.
+Первая итерация DSB~--- это в точности диффузионная модель с конечным $T$; последующие исправляют
+несовпадение $q_T\ne\gamma$, так что теоретически можно обойтись коротким горизонтом. Ши, Де Бортоли, Кэмпбелл
+и Дусе~\citeb{SDCD23} предложили \emph{итеративную марковскую подгонку} (IMF): попеременные проекции на
+марковские процессы и на <<реципрокный класс>> смесей мостов $\int R^{xy}\pi(\dd x\dd y)$. Реципрокная
+проекция~--- это сэмплирование смеси мостов, а марковская~--- задача типа bridge matching
+(предложение~\ref{prop:L32:regress} с броуновским мостом). Их практический алгоритм DSBM чередует прямую и
+обратную марковские проекции, каждая из которых решается bridge matching. Де Бортоли, Коршунова, Мних и
+Дусе~\citeb{DKMD24} получили непрерывный по <<итерациям>> вариант (Schr\"odinger bridge flow). Предел $\eps\to0$
+связывает эти методы с оптимальным транспортом (факт~\ref{fact:L32:schrsys}(b), лекция~21).
+\end{survey}
+
+Итерации DSB при коротком горизонте $T=0{,}2$ на четырёх двумерных примерах показаны на
+рис.~\ref{fig:astr:dsbiter}: первая итерация восстанавливает лишь грубую форму, к двадцатой форма
+восстанавливается.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.84\linewidth]{fig32/dthd21-dsb.png}
+\caption{Итерации DSB при $T=0{,}2$ на четырёх двумерных примерах: данные (верх), итерация~1 (середина),
+итерация~20 (низ). Де Бортоли и др.~\citeb{DTHD21},
+\href{https://arxiv.org/pdf/2106.01357v5\#page=9}{рис.~3, с.~9}.}
+\label{fig:astr:dsbiter}
+\end{figure}
+
+На рис.~\ref{fig:astr:transfer} одна и та же ячейка четырёх нижних таблиц показывает путь от буквы к цифре. При обучении пары букв и цифр заранее не задают.
+
+\begin{figure}[htbp]
+\centering
+% Де Бортоли, Торнтон, Хенг, Дусе, NeurIPS 2021, рис. 7, с. 10.
+% https://arxiv.org/pdf/2106.01357v5#page=10
+% Время t в лекции нормировано на длительность каждого опыта.
+\resizebox{.885\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp,trim=0 77bp 0 0,clip]{fig32/transfer.png}};
+\node[anchor=north west] at (0,166) {\includegraphics[width=425bp,trim=0 0 0 56bp,clip]{fig32/transfer.png}};
+\foreach \x/\a/\b in {91/0/0,313/{0{,}4}/{4/15},536/{0{,}6}/{5/6},758/1/1}{
+  \node at (\x,-10) {$t=\a$};
+  \node at (\x,152) {$t=\b$};
+}
+\end{tikzpicture}}
+\caption{Де Бортоли, Торнтон, Хенг и Дусе~\citeb{DTHD21},
+\href{https://arxiv.org/pdf/2106.01357v5\#page=10}{рис.~7, с.~10}.
+Время $t=\tau/T$ нормировано на длительность опыта. Вверху спираль переходит в S-образную кривую на девятой итерации DSB
+($T=1$, $50$ шагов).
+Внизу буквы EMNIST переходят в цифры MNIST на десятой итерации
+($T=1{,}5$, $30$ шагов, в статье $\tau=0$, $0{,}4$, $1{,}25$ и $1{,}5$).}
+\label{fig:astr:transfer}
+\end{figure}
+
+% ================================================================
+\section{Заключение курса}\label{sec:L32:concl}
+% ================================================================
+
+\subsection{Что показала эта лекция}
+
+Диффузионные модели~--- редкий пример, когда математическая теория успела за практикой. Сформулируем итог
+в виде цепочки, каждое звено которой мы доказали (с внешними фактами из стохастического анализа):
+\begin{enumerate}[label=(\arabic*),itemsep=1pt]
+\item генерация $=$ обращение времени (теорема~\ref{thm:L32:reversal}); обращённый процесс определяется score;
+\item score $=$ денойзер $=$ условное среднее (формула Твиди, лекция~16); его можно обучать регрессией
+  (DSM, flow matching: предложения~\ref{prop:L32:empdsm}, \ref{prop:L32:regress});
+\item ошибка генерации $\le$ ошибка инициализации $+$ ошибка обучения в $L^2$ $+$ ошибка дискретизации
+  (лемма~\ref{lem:L32:decomp}, Гирсанов), причём последняя почти линейна по $d$ при одном лишь условии на
+  второй момент (теорема~\ref{thm:L32:BDDD}; ключ~--- мартингальная структура стохастической локализации);
+\item статистически диффузионные модели минимаксно оптимальны (факт~\ref{fact:L32:oko}), но точный
+  эмпирический минимизатор запоминает выборку (теорема~\ref{thm:L32:memo}): обобщение~--- свойство
+  \emph{алгоритма и архитектуры}, а не функционала;
+\item потоки и мосты: та же схема <<условное среднее $\to$ поле $\to$ уравнение непрерывности>>
+  (теоремы~\ref{thm:L32:transport}, \ref{thm:L32:rect}), а оптимальный выбор пути~--- мост Шрёдингера, т.\,е.
+  энтропийный оптимальный транспорт (предложения~\ref{prop:L32:SBstat}, \ref{prop:L32:eot}, \ref{prop:L32:pyth}).
+\end{enumerate}
+
+\subsection{Курс в целом}
+
+Курс начался (лекция~1) с декомпозиции ошибки обучения на аппроксимационную, статистическую и
+оптимизационную составляющие. Первый семестр рассмотрел каждую из них классическими средствами:
+аппроксимация (лекции~2--7), обобщение (8--11), оптимизация и динамика (12--14), архитектуры и приложения
+(15--16). Второй семестр показал, что за каждой составляющей стоит глубокая математика соседних
+областей: случайные матрицы и гауссовские процессы описывают сети при инициализации (17--19);
+стохастический анализ и оптимальный транспорт~--- динамику обучения и генерацию (20--21, 31--32);
+статистическая физика~--- точные асимптотики и вычислительные барьеры (22--23); гармонический анализ и
+непараметрическая статистика~--- пределы обучаемости (24--27); теория представлений, комбинаторика и
+алгебраическая геометрия~--- роль симметрий, графовой структуры и сингулярностей (28--30).
+Заключительная лекция хорошо иллюстрирует общую мораль: \emph{хорошая теория глубокого обучения
+отделяет то, что верно для любого достаточно богатого класса функций (здесь~--- сходимость семплера при
+данном score), от того, что зависит от конкретного алгоритма и архитектуры (здесь~--- обобщение
+обученного score)}. Первое сегодня в основном понято; второе остаётся главным вызовом.
+
+\subsection{Открытые вопросы}
+
+Мы заканчиваем курс списком вопросов, которые, по нашему мнению, определят развитие области. Все они
+открыты в указанной форме на момент написания (2026).
+
+\begin{openproblem}[обобщение обученного score]\label{op:L32:gen}
+Для какого естественного класса распределений $q$ (например, с низкоразмерной или иерархической
+структурой) и какой архитектуры можно доказать, что score, полученный \emph{градиентным обучением}
+DSM-функционала по $n$ примерам, имеет $L^2$-ошибку, убывающую как $n^{-\alpha}$ с $\alpha$, не зависящим от
+объемлющей размерности $d$, и при этом выход семплера не сосредоточен вблизи обучающей выборки
+(в смысле, противоположном теореме~\ref{thm:L32:memo})? Имеющиеся результаты
+(факт~\ref{fact:L32:oko}, \citeb{FRDD26,BPMD25}) касаются либо ERM по классу сетей, либо упрощённых моделей.
+\end{openproblem}
+
+\begin{openproblem}[оптимальная сложность семплирования]\label{op:L32:lower}
+Какова минимальная (по всем алгоритмам с доступом к оракулу $L^2$-точного score $\nabla\log q_t$) зависимость числа
+обращений к оракулу от $d$ и $\eps$, необходимая для $\KL(q_\delta\|\hat p)\le\eps^2$ при единственном условии
+$m_2^2\lesssim d$? Верхняя оценка~--- $\widetilde O(d/\eps^2)$ (следствие~\ref{cor:L32:steps}); ускоренные и
+параллельные схемы и оценки \citeb{LY24,LWCC24} показывают, что зависимость от $\eps$ улучшаема при
+дополнительных предположениях; линейная зависимость от внутренней размерности неулучшаема для
+класса схем, рассмотренных в~\citeb{PAD25}. Общие нижние оценки неизвестны.
+\end{openproblem}
+
+\begin{openproblem}[выпрямление и оптимальный транспорт]\label{op:L32:rect}
+Описать неподвижные точки и пределы итерированного выпрямления (теорема~\ref{thm:L32:rect}) при $d\ge2$
+и количественно оценить их отклонение от оптимального каплинга для квадратичной стоимости; найти
+модификацию, сходящуюся к оптимальному каплингу с доказуемой скоростью при обучаемых полях скоростей.
+\end{openproblem}
+
+\begin{openproblem}[динамика обучения признаков в глубоких сетях]\label{op:L32:dmft}
+Построить строгую теорию обучения признаков для сетей глубины $L\ge3$ при реалистичных масштабах
+(конечная ширина, конечное число шагов SGD), обобщающую среднеполевые результаты лекции~14 и
+предел $\mu P$ лекции~19, с количественными оценками отклонения от бесконечно широкого предела.
+\end{openproblem}
+
+\begin{openproblem}[вычислительно-статистические разрывы для градиентных методов]\label{op:L32:gaps}
+Для задач с известными нижними оценками в модели статистических запросов или низкостепенных многочленов
+(одноиндексные модели, чётности, разреженный PCA; лекции~14 и~23) доказать, что стандартные
+градиентные методы обучения нейросетей достигают соответствующих вычислительных порогов без
+специальной настройки, или построить явные контрпримеры.
+\end{openproblem}
+
+\begin{openproblem}[законы масштабирования]\label{op:L32:scaling}
+Вывести степенные законы масштабирования риска по числу параметров, данных и вычислений (лекция~14)
+для нелинейных сетей, обучаемых градиентными методами на данных с явно заданной структурой, с
+вычислимыми показателями; понять, какие свойства данных определяют показатели.
+\end{openproblem}
+
+\begin{openproblem}[обобщение перепараметризованных сетей]\label{op:L32:bounds}
+Получить невырожденные (numerically non-vacuous) оценки обобщения для реальных глубоких сетей,
+зависящие от алгоритма обучения и архитектуры и объясняющие эмпирически наблюдаемые явления
+(доброкачественное переобучение, двойной спуск, grokking; лекции~9--11, 26) в единой схеме.
+\end{openproblem}
+
+\begin{openproblem}[сингулярная геометрия и обучение]\label{op:L32:slt}
+Вычислить или оценить вещественный лог-канонический порог (лекция~30) для глубоких сетей с
+реалистичными архитектурами и связать его с динамикой SGD и обобщением в перепараметризованном
+режиме.
+\end{openproblem}
+
+% ================================================================
+\section{Упражнения}\label{sec:L32:ex}
+% ================================================================
+
+\begin{exercise}[экспоненциальный интегратор]\label{ex:L32:EI}
+Решите \eqref{eq:L32:EI} на $[t_k,t_{k+1}]$ явно и покажите, что
+$\widehat Y_{t_{k+1}}=e^{\gamma_k}\widehat Y_{t_k}+2(e^{\gamma_k}-1)\hat s(b_k,\widehat Y_{t_k})+\sqrt{e^{2\gamma_k}-1}\,\xi_k$. Выразите шаг через
+денойзер $\hat{\mathsf D}(b,y)=e^{b}(y+\sigma_b^2\hat s(b,y))$ и сравните с обновлением DDPM Хо--Джейна--Аббила~\citeb{HJA20}.
+\emph{Указание:} формула Ито для $e^{-t}\widehat Y_t$.
+\end{exercise}
+
+\begin{exercise}[процесс с взрывающейся дисперсией]
+Для <<VE-SDE>> $\dd X_t=g(t)\dd B_t$ (\citeb{SSK+21}) выпишите обратную СДУ и ОДУ потока вероятностей.
+Для $q=\cN(0,s^2\Id)$ найдите $p_t$, score и явно решите ОДУ потока вероятностей; проверьте, что оно переводит
+$p_T$ в $q$.
+\end{exercise}
+
+\begin{exercise}[гауссовские данные и оптимальный транспорт]
+Пусть $q=\cN(0,\Sigma)$, $\Sigma\succ0$. (a) Найдите $q_t$ и $\nabla\log q_t$ для процесса ОУ. (b) Покажите, что поток ОДУ
+$\dot y=y+\nabla\log q_{T-t}(y)$ линеен, $y\mapsto A_ty$, где $A_t$~--- симметричная положительно определённая
+матрица, являющаяся функцией от $\Sigma$. (c) Выведите из теоремы Бренье (лекция~21), что отображение
+$y\mapsto A_{T}y$ есть оптимальное (для квадратичной стоимости) отображение переноса $q_T$ в $q$. Верно ли это для
+негауссовских $q$?
+\end{exercise}
+
+\begin{exercise}[второе тождество Твиди]\label{ex:L32:hess}
+Докажите, что $\nabla^2\log q_u(x)=-\sigma_u^{-2}\Id+e^{-2u}\sigma_u^{-4}\Sigma_u(x)$, дифференцируя под знаком интеграла, как
+в доказательстве формулы Твиди. Выведите, что $J(u)=-\E\Tr\nabla^2\log q_u(X_u)$, и дайте второе доказательство
+леммы~\ref{lem:L32:loc}(iii). Покажите, что если $\nabla\log q_u$ $L$-липшицев, то $J(u)\le Ld$.
+\end{exercise}
+
+\begin{exercise}[тождество локализации для гауссовских данных]
+Для $q=\cN(0,s^2\Id)$ вычислите $\Sigma_t$ и непосредственно проверьте факт~\ref{fact:L32:locODE}. Для
+$q=\frac12(\delta_{-a}+\delta_a)$, $a\in\R^d$, найдите $m_t$, $\Sigma_t$ и убедитесь, что $\E\Sigma_t$ монотонна по $t$.
+\end{exercise}
+
+\begin{exercise}[необходимость ранней остановки]
+Пусть $q=\delta_0$. Вычислите $G_u$, $J(u)$ и $\E\norm{G_u-G_b}^2$. Покажите, что при постоянном шаге $h$ величина
+$\mathcal D$ из \eqref{eq:L32:Ddef} ведёт себя как $\frac d2\log(h/\delta)+O(d)$ при $\delta\to0$ (основной вклад даёт
+последний шаг), тогда как для геометрической сетки следствия~\ref{cor:L32:steps} она есть $O(\kappa d\log(1/\delta))$.
+Объясните, почему мелкие шаги нужны именно вблизи $u=0$.
+\end{exercise}
+
+\begin{exercise}[меморизация для одной точки]
+Пусть $n=1$, $\hat q=\delta_{x_1}$. Решите явно ОДУ потока вероятностей $\dot y=y+\nabla\log\hat q_{T-t}(y)$ и покажите, что все
+траектории сходятся к $x_1$ при $t\to T$. Для $n=2$, $d=1$, $x_{1,2}=\pm a$ покажите, что траектория, стартующая в
+$y>0$, сходится к $+a$. \emph{Указание:} для $n=1$ проверьте, что $y(t)=e^{-(T-t)}x_1+\frac{\sigma_{T-t}}{\sigma_T}\bigl(y(0)-e^{-T}x_1\bigr)$.
+\end{exercise}
+
+\begin{exercise}[одномерное выпрямление]\label{ex:L32:rect1d}
+Пусть $d=1$ и выполнены условия теоремы~\ref{thm:L32:rect}. Докажите, что $\Phi_1$ строго возрастает, и выведите, что
+выпрямленный каплинг $(Z_0,Z_1)$ совпадает с монотонным (квантильным) каплингом, т.\,е. оптимален для всякой
+выпуклой стоимости $c(x_1-x_0)$. \emph{Указание:} траектории одномерного ОДУ с липшицевым полем не пересекаются.
+\end{exercise}
+
+\begin{exercise}[неявный score matching для гауссовской модели]
+Для модели $s_\Theta(x)=-\Theta(x-m)$ ($\Theta$ симметрична, $m\in\R^d$) и распределения $p$ с конечным вторым моментом
+найдите минимизатор функционала Хюваринена $\E_p[\norm{s_\Theta}^2+2\operatorname{div}s_\Theta]$ (предложение~\ref{prop:L32:hyv},
+распространённое на линейные $s$). Покажите, что $\Theta^\star=\operatorname{Cov}(p)^{-1}$, $m^\star=\E_p X$, т.\,е. оценка совпадает
+с оценкой максимального правдоподобия в гауссовском семействе~\citeb{Hyv05}.
+\end{exercise}
+
+\begin{exercise}[алгоритм Синкхорна]
+Пусть $\mu=\sum_ia_i\delta_{x_i}$, $\nu=\sum_jb_j\delta_{y_j}$, $K_{ij}=\exp(-\norm{x_i-y_j}^2/(2\eps))$. Покажите, что итерации
+\eqref{eq:L32:ipf} (с $R_{01}$, заменённой на меру с весами $\propto a_iK_{ij}$) имеют вид $\pi^k_{ij}=u_iK_{ij}v_j$, где
+$u\leftarrow a/(Kv)$, $v\leftarrow b/(K^\T u)$ (покоординатное деление)~\citeb{Cut13,PC19}. Выведите из
+предложения~\ref{prop:L32:pyth}, что $\min_{j\le k}\norm{\pi^j\mathbf 1-a}_1\le\sqrt{2\KL(\pi^\star\|R_{01})/k}$.
+\end{exercise}
+
+\begin{exercise}[Гирсанов для двух процессов ОУ]
+Пусть $\mathbf P$~--- закон на $\Omega_S$ процесса $\dd Y=-\alpha Y\dd t+\sqrt2\dd W$, а $\widehat{\mathbf P}$~--- процесса $\dd\widehat Y=-\hat\alpha\widehat Y\dd t+\sqrt2\dd\widehat W$,
+оба с $Y_0\sim\cN(0,\Id)$. Используя факт~\ref{fact:L32:girsanov}(i) (проверьте условие Новикова на малых
+интервалах), вычислите $\KL(\mathbf P\|\widehat{\mathbf P})$ и сравните с $\KL(\mathrm{Law}(Y_S)\|\mathrm{Law}(\widehat Y_S))$. Когда
+неравенство обработки данных близко к равенству?
+\end{exercise}
+
+\begin{exercise}[мост Шрёдингера между гауссовскими мерами]
+Пусть $d=1$, $\mu=\nu=\cN(0,1)$. Найдите решение энтропийной задачи
+предложения~\ref{prop:L32:eot} среди гауссовских каплингов (с корреляцией $r$) и покажите, что $r\to1$ при $\eps\to0$
+и $r\to0$ при $\eps\to\infty$. Сравните с фактом~\ref{fact:L32:schrsys}(b). \emph{Указание:} для гауссовского
+каплинга $\KL(\pi\|\mu\otimes\nu)=-\frac12\log(1-r^2)$.
+\end{exercise}
+
+% ================================================================
+\begin{lecturebib}
+\bibentry{ABV23}{M.~S.~Albergo, N.~M.~Boffi, E.~Vanden-Eijnden. \emph{Stochastic interpolants: a unifying framework for flows and diffusions}. arXiv:2303.08797, 2023.}
+\bibentry{AGBRV24}{M.~S.~Albergo, M.~Goldstein, N.~M.~Boffi, R.~Ranganath, E.~Vanden-Eijnden. \emph{Stochastic interpolants with data-dependent couplings}. ICML 2024, PMLR 235:921--937.}
+\bibentry{AGS08}{L.~Ambrosio, N.~Gigli, G.~Savar\'e. \emph{Gradient Flows in Metric Spaces and in the Space of Probability Measures}. 2nd ed., Birkh\"auser, 2008.}
+\bibentry{And82}{B.~D.~O.~Anderson. \emph{Reverse-time diffusion equation models}. Stochastic Process. Appl. 12(3):313--326, 1982.}
+\bibentry{AV23}{M.~S.~Albergo, E.~Vanden-Eijnden. \emph{Building normalizing flows with stochastic interpolants}. ICLR 2023. arXiv:2209.15571.}
+\bibentry{BBDM24}{G.~Biroli, T.~Bonnaire, V.~de~Bortoli, M.~M\'ezard. \emph{Dynamical regimes of diffusion models}. Nature Commun. 15:9957, 2024. arXiv:2402.18491.}
+\bibentry{BDD24}{J.~Benton, G.~Deligiannidis, A.~Doucet. \emph{Error bounds for flow matching methods}. Trans. Mach. Learn. Res. (TMLR), 2024. arXiv:2305.16860.}
+\bibentry{BDDD24}{J.~Benton, V.~De~Bortoli, A.~Doucet, G.~Deligiannidis. \emph{Nearly $d$-linear convergence bounds for diffusion models via stochastic localization}. ICLR 2024. arXiv:2308.03686.}
+\bibentry{BGL14}{D.~Bakry, I.~Gentil, M.~Ledoux. \emph{Analysis and Geometry of Markov Diffusion Operators}. Grundlehren Math. Wiss. 348, Springer, 2014.}
+\bibentry{BHCK23}{C.~Bunne, Y.-P.~Hsieh, M.~Cuturi, A.~Krause. \href{https://proceedings.mlr.press/v206/bunne23a.html}{\emph{The Schr\"odinger Bridge between Gaussian Measures has a Closed Form}}. AISTATS 2023, PMLR 206:5802--5833.}
+
+\bibentry{BKRS15}{V.~I.~Bogachev, N.~V.~Krylov, M.~R\"ockner, S.~V.~Shaposhnikov. \emph{Fokker--Planck--Kolmogorov Equations}. Math. Surveys Monogr. 207, AMS, 2015.}
+\bibentry{BLM13}{S.~Boucheron, G.~Lugosi, P.~Massart. \emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}. Oxford Univ. Press, 2013.}
+\bibentry{BPMD25}{S.~Buchanan, D.~Pai, Y.~Ma, V.~De~Bortoli. \emph{On the edge of memorization in diffusion models}. NeurIPS 2025. arXiv:2508.17689.}
+\bibentry{CCGL23}{P.~Cattiaux, G.~Conforti, I.~Gentil, C.~L\'eonard. \emph{Time reversal of diffusion processes under a finite entropy condition}. Ann. Inst. Henri Poincar\'e Probab. Stat. 59(4):1844--1881, 2023. arXiv:2104.07708.}
+\bibentry{CCH+23}{S.~Chen, S.~Chewi, H.~Lee, Y.~Li, J.~Lu, A.~Salim. \emph{The probability flow ODE is provably fast}. NeurIPS 2023. arXiv:2305.11798.}
+\bibentry{CCL+23}{S.~Chen, S.~Chewi, J.~Li, Y.~Li, A.~Salim, A.~R.~Zhang. \emph{Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions}. ICLR 2023. arXiv:2209.11215.}
+\bibentry{CDG25}{G.~Conforti, A.~Durmus, M.~Gentiloni~Silveri. \emph{KL convergence guarantees for score diffusion models under minimal data assumptions}. SIAM J. Math. Data Sci., 2025, doi:10.1137/23M1613670. arXiv:2308.12240.}
+\bibentry{CE22}{Y.~Chen, R.~Eldan. \emph{Localization schemes: a framework for proving mixing bounds for Markov chains}. FOCS 2022, 110--122.}
+\bibentry{CLL23}{H.~Chen, H.~Lee, J.~Lu. \emph{Improved analysis of score-based generative modeling: user-friendly bounds under minimal smoothness assumptions}. ICML 2023. arXiv:2211.01916.}
+\bibentry{Csi75}{I.~Csisz\'ar. \emph{I-divergence geometry of probability distributions and minimization problems}. Ann. Probab. 3(1):146--158, 1975.}
+\bibentry{Cut13}{M.~Cuturi. \emph{Sinkhorn distances: lightspeed computation of optimal transport}. NeurIPS 2013.}
+\bibentry{DEKRZ26}{V.~De~Bortoli, R.~Elie, A.~Kazeykina, Z.~Ren, J.~Zhang. \emph{Dimension-free error estimate for diffusion model and optimal scheduling}. Trans. Mach. Learn. Res. (TMLR), 2026. arXiv:2512.01820.}
+\bibentry{DKMD24}{V.~De~Bortoli, I.~Korshunova, A.~Mnih, A.~Doucet. \emph{Schr\"odinger bridge flow for unpaired data translation}. NeurIPS 2024.}
+\bibentry{DTHD21}{V.~De~Bortoli, J.~Thornton, J.~Heng, A.~Doucet. \emph{Diffusion Schr\"odinger bridge with applications to score-based generative modeling}. NeurIPS 2021. arXiv:2106.01357.}
+\bibentry{EAM22}{A.~El~Alaoui, A.~Montanari. \emph{An information-theoretic view of stochastic localization}. IEEE Trans. Inf. Theory 68(11):7423--7426, 2022.}
+\bibentry{EAMS22}{A.~El~Alaoui, A.~Montanari, M.~Sellke. \emph{Sampling from the Sherrington--Kirkpatrick Gibbs measure via algorithmic stochastic localization}. FOCS 2022, 323--334.}
+\bibentry{Eld13}{R.~Eldan. \emph{Thin shell implies spectral gap up to polylog via a stochastic localization scheme}. Geom. Funct. Anal. 23(2):532--569, 2013.}
+\bibentry{FL89}{J.~Franklin, J.~Lorenz. \emph{On the scaling of multidimensional matrices}. Linear Algebra Appl. 114/115:717--735, 1989.}
+\bibentry{FPHDP25}{T.~Farghly, P.~Potaptchik, S.~Howard, G.~Deligiannidis, J.~Pidstrigach. \emph{Diffusion models and the manifold hypothesis: log-domain smoothing is geometry adaptive}. NeurIPS 2025. arXiv:2510.02305.}
+\bibentry{FRDD26}{T.~Farghly, P.~Rebeschini, G.~Deligiannidis, A.~Doucet. \emph{Implicit regularisation in diffusion models: an algorithm-dependent generalisation analysis}. ICLR 2026. arXiv:2507.03756.}
+\bibentry{HJA20}{J.~Ho, A.~Jain, P.~Abbeel. \emph{Denoising diffusion probabilistic models}. NeurIPS 2020. arXiv:2006.11239.}
+\bibentry{HP86}{U.~G.~Haussmann, \'E.~Pardoux. \emph{Time reversal of diffusions}. Ann. Probab. 14(4):1188--1205, 1986.}
+\bibentry{Hyv05}{A.~Hyv\"arinen. \emph{Estimation of non-normalized statistical models by score matching}. J. Mach. Learn. Res. 6:695--709, 2005.}
+\bibentry{KGSM24}{Z.~Kadkhodaie, F.~Guth, E.~P.~Simoncelli, S.~Mallat. \emph{Generalization in diffusion models arises from geometry-adaptive harmonic representations}. ICLR 2024. arXiv:2310.02557.}
+\bibentry{KS91}{I.~Karatzas, S.~E.~Shreve. \emph{Brownian Motion and Stochastic Calculus}. 2nd ed., Grad. Texts in Math. 113, Springer, 1991.}
+\bibentry{LCBNL23}{Y.~Lipman, R.~T.~Q.~Chen, H.~Ben-Hamu, M.~Nickel, M.~Le. \emph{Flow matching for generative modeling}. ICLR 2023. arXiv:2210.02747.}
+\bibentry{Leo12}{C.~L\'eonard. \emph{Girsanov theory under a finite entropy condition}. In: S\'eminaire de Probabilit\'es XLIV, Lecture Notes in Math. 2046, Springer, 2012, 429--465.}
+\bibentry{Leo12b}{C.~L\'eonard. \emph{From the Schr\"odinger problem to the Monge--Kantorovich problem}. J. Funct. Anal. 262(4):1879--1920, 2012.}
+\bibentry{Leo14}{C.~L\'eonard. \emph{A survey of the Schr\"odinger problem and some of its connections with optimal transport}. Discrete Contin. Dyn. Syst. A 34(4):1533--1574, 2014. arXiv:1308.0215.}
+\bibentry{LGL23}{X.~Liu, C.~Gong, Q.~Liu. \emph{Flow straight and fast: learning to generate and transfer data with rectified flow}. ICLR 2023. arXiv:2209.03003.}
+\bibentry{LLT22}{H.~Lee, J.~Lu, Y.~Tan. \emph{Convergence for score-based generative modeling with polynomial complexity}. NeurIPS 2022. arXiv:2206.06227.}
+\bibentry{LWCC24}{G.~Li, Y.~Wei, Y.~Chen, Y.~Chi. \emph{Towards non-asymptotic convergence for diffusion-based generative models}. ICLR 2024. Расширенная версия: \emph{Towards faster non-asymptotic convergence for diffusion-based generative models}, arXiv:2306.09251.}
+\bibentry{LY24}{G.~Li, Y.~Yan. \emph{$O(d/T)$ convergence theory for diffusion probabilistic models under minimal assumptions}. arXiv:2409.18959, 2024.}
+\bibentry{Mon23}{A.~Montanari. \emph{Sampling, diffusions, and stochastic localization}. arXiv:2305.10690, 2023.}
+\bibentry{OAS23}{K.~Oko, S.~Akiyama, T.~Suzuki. \emph{Diffusion models are minimax optimal distribution estimators}. ICML 2023. arXiv:2303.01861.}
+\bibentry{Oks03}{B.~\O ksendal. \emph{Stochastic Differential Equations: An Introduction with Applications}. 6th ed., Springer, 2003.}
+\bibentry{PAD25}{P.~Potaptchik, I.~Azangulov, G.~Deligiannidis. \emph{Linear convergence of diffusion models under the manifold hypothesis}. COLT 2025, PMLR 291:4668--4685. arXiv:2410.09046.}
+\bibentry{PC19}{G.~Peyr\'e, M.~Cuturi. \emph{Computational optimal transport}. Found. Trends Mach. Learn. 11(5--6):355--607, 2019.}
+\bibentry{Pid22}{J.~Pidstrigach. \emph{Score-based generative models detect manifolds}. NeurIPS 2022.}
+\bibentry{PW25}{Y.~Polyanskiy, Y.~Wu. \emph{Information Theory: From Coding to Learning}. Cambridge Univ. Press, 2025.}
+\bibentry{Rus95}{L.~R\"uschendorf. \emph{Convergence of the iterative proportional fitting procedure}. Ann. Statist. 23(4):1160--1174, 1995.}
+\bibentry{SDCD23}{Y.~Shi, V.~De~Bortoli, A.~Campbell, A.~Doucet. \emph{Diffusion Schr\"odinger bridge matching}. NeurIPS 2023. arXiv:2303.16852.}
+\bibentry{SSK+21}{Y.~Song, J.~Sohl-Dickstein, D.~P.~Kingma, A.~Kumar, S.~Ermon, B.~Poole. \emph{Score-based generative modeling through stochastic differential equations}. ICLR 2021. arXiv:2011.13456.}
+\bibentry{Tsy09}{A.~B.~Tsybakov. \emph{Introduction to Nonparametric Estimation}. Springer, 2009.}
+\bibentry{WWY24}{A.~Wibisono, Y.~Wu, K.~Y.~Yang. \emph{Optimal score estimation via empirical Bayes smoothing}. COLT 2024, PMLR 247:4958--4991.}
+\end{lecturebib}
+
+\end{document}

@@ -1,0 +1,780 @@
+% !TeX program = xelatex
+% Два прохода XeLaTeX. Для сборки нужна папка fig32 рядом с файлом TeX.
+% Рисунки из статей извлечены из PDF в градациях серого. Ссылки ведут на страницы с оригиналами.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=180mm,paperheight=101.25mm,left=10mm,right=10mm,top=6.5mm,bottom=5mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{cmunrm.otf}{
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf]
+\setsansfont{cmunss.otf}[BoldFont=cmunsx.otf,ItalicFont=cmunsi.otf]}{
+\setmainfont{Times New Roman}\setsansfont{Arial}}
+% Calibri и Carlito метрически совместимы.
+\IfFontExistsTF{Calibri}{\newfontfamily\headingfamily{Calibri}}{\newfontfamily\headingfamily{Carlito}}
+\newcommand{\slidetitle}[1]{{\headingfamily\bfseries\fontsize{19}{23.5}\selectfont\strut #1\par}}
+\usepackage[english]{babel}
+\babelprovide[import,main]{russian}
+\usepackage{amsmath,amssymb,mathtools,tikz,pgfplots,graphicx}
+\usepackage[hidelinks,unicode]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.16}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Nn}{\mathcal N}
+\newcommand{\I}{\mathrm I}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Law}{Law}
+\newcommand{\kw}[1]{{\headingfamily\bfseries #1}}
+\DeclareMathOperator{\Lip}{Lip}
+\newcommand{\gap}{\par\vspace{2.1mm}}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\newenvironment{slide}[2]{%
+\def\credit{#2}%
+\vbox to \textheight\bgroup\hsize=\linewidth\raggedright
+\slidetitle{#1}
+\vspace{2mm}\vfill
+\fontsize{12.2}{15.8}\selectfont
+\setlength{\abovedisplayskip}{3.7pt}\setlength{\belowdisplayskip}{3.7pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}%
+}{\par\vfill\vspace{2.4mm}%
+{\color{black!55}\hrule height .3pt}\vspace{1.1mm}
+{\sffamily\fontsize{8.5}{10.1}\selectfont \strut\credit\hfill
+ {\fontsize{13.5}{15}\selectfont\bfseries\thepage}\par}
+\egroup\newpage}
+\newcommand{\pair}[2]{\par\noindent\begin{minipage}[c]{.535\linewidth}\raggedright #1\end{minipage}\hfill
+\begin{minipage}[c]{.427\linewidth}\raggedright #2\end{minipage}\par}
+\hypersetup{pdftitle={Лекция 32. Диффузионные модели и стохастическое исчисление. Слайды}}
+
+% Рисунки задаются непосредственно в TeX. Единицы на обеих панелях каждой пары совпадают по оси абсцисс.
+\pgfplotsset{astraxis/.style={
+  scale only axis, axis lines=left, axis line style={black!65,thin},
+  tick align=outside, tick style={black!65}, tick label style={font=\footnotesize},
+  label style={font=\small}, title style={font=\small}, every axis plot/.append style={no marks},
+  scaled ticks=false, /pgf/number format/use comma, ticklabel shift=1pt}}
+\newcommand{\corrplot}{%
+\begin{tikzpicture}
+\begin{axis}[astraxis,width=7.6cm,height=3.35cm,xmin=0,xmax=3.8,ymin=0,ymax=1.19,
+  xtick={0,1,2,3},ytick={0,0.5,1},xlabel={лаг $h$},title={Корреляция $Y_t$ и $Y_{t+h}$}]
+  \addplot[black,thick,domain=0:3,samples=2] {1};
+  \addplot[black,thick,dashed,domain=0:3] {exp(-x/4)};
+  \addplot[black,thick,dotted,domain=0:3] {exp(-x)};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,1) {$\lambda=0$};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,0.47) {$\lambda=\frac12$};
+  \node[anchor=west,font=\footnotesize] at (axis cs:3,0.075) {$\lambda=1$};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\mixtureplot}{%
+\begin{tikzpicture}
+\pgfplotsset{mixaxis/.style={astraxis,width=5.8cm,height=3.05cm,
+  xmin=-3,xmax=3,xtick={-3,0,3},xlabel={$x$},domain=-3:3,samples=121},
+  /pgf/declare function={
+    mixv(\u)=1-exp(-2*\u);
+    mixm(\u)=2*exp(-\u);
+    astrgauss(\z,\v)=exp(-(\z)^2/(2*\v))/sqrt(2*pi*\v);
+    mixq(\z,\u)=(astrgauss(\z-mixm(\u),mixv(\u))+astrgauss(\z+mixm(\u),mixv(\u)))/2;
+    mixg(\z,\u)=mixm(\u)*tanh(mixm(\u)*\z/mixv(\u))-\z;
+  }}
+\begin{axis}[mixaxis,ymin=0,ymax=0.43,ytick={0,0.2,0.4},title={Плотность $q_t(x)$}]
+  \addplot[black,thick] {mixq(x,0.25)};
+  \addplot[black,thick,dashed] {mixq(x,ln(5)/2)};
+  \addplot[black,thick,dotted] {mixq(x,1.4)};
+\end{axis}
+\begin{axis}[at={(7.2cm,0)},anchor=south west,mixaxis,ymin=-3,ymax=3,
+  ytick={-2,0,2},title={Поле $\sigma_t^2\,\partial_x\log q_t(x)$}]
+  \addplot[black!35,thin] coordinates {(-3,0) (3,0)};
+  \addplot[black,thick] {mixg(x,0.25)};
+  \addplot[black,thick,dashed] {mixg(x,ln(5)/2)};
+  \addplot[black,thick,dotted] {mixg(x,1.4)};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\mixkey}{%
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick] (0,0)--(.55,0);\end{tikzpicture}\ $t=0{,}25$\qquad
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick,dashed] (0,0)--(.55,0);\end{tikzpicture}\ $t=t_\ast$\qquad
+\begin{tikzpicture}[baseline=-.5ex]\draw[thick,dotted] (0,0)--(.55,0);\end{tikzpicture}\ $t=1{,}4$}
+\newcommand{\flowplot}{%
+\begin{tikzpicture}
+\pgfplotsset{flowaxis/.style={astraxis,width=5.75cm,height=3.0cm,
+  xmin=0,xmax=1,ymin=-2.9,ymax=2.9,xtick={0,0.5,1},ytick={-2,0,2},
+  xlabel={$t$},domain=0:1,samples=45}}
+\begin{axis}[flowaxis,title={Отрезки интерполянта $I_t$}]
+  \foreach \a/\b in {-2.6/1.5,-1.85/2.5,-1.32/0.1,-.82/1.95,-.31/0.6,.5/-.4}{
+    \addplot[black!80,semithick,samples=2] {(1-x)*\a+x*\b};}
+\end{axis}
+\begin{axis}[at={(7.2cm,0)},anchor=south west,flowaxis,title={Траектории потока $Z_t$}]
+  \foreach \a in {-2.6,-1.85,-1.32,-.82,-.31,.5}{
+    \addplot[black!80,semithick] {2*x-1+(\a+1)*sqrt((1-x)^2+x^2)};}
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\bridgeplot}{%
+\begin{tikzpicture}
+\begin{axis}[astraxis,width=7.6cm,height=3.35cm,
+  xmin=0,xmax=1,ymin=0.96,ymax=1.8,xtick={0,0.5,1},ytick={1,1.25,1.5,1.75},
+  xlabel={$t$},title={Дисперсия промежуточного распределения},
+  domain=0:1,samples=61]
+  \addplot[black,thick] {1+x*(1-x)*(sqrt(20)-2)};
+  \addplot[black,thick,dashed] {1+x*(1-x)*(sqrt(8)-2)};
+  \addplot[black,thick,dotted] {1};
+\end{axis}
+\end{tikzpicture}}
+
+\input{fig32/theorems.tex}
+\begin{document}
+
+\vbox to \textheight{\hsize=\linewidth\centering
+\vfill
+{\headingfamily\fontsize{13}{16}\selectfont Математическая теория глубокого обучения\par}
+\vspace{7mm}
+{\headingfamily\fontsize{14}{17}\selectfont Лекция 32\par}\vspace{2.3mm}
+\slidetitle{Диффузионные модели и стохастическое исчисление}
+\vfill}
+\newpage
+
+\begin{slide}{План лекции}{Математическая теория глубокого обучения}
+\begin{minipage}[t]{.485\linewidth}\raggedright
+\kw{Стохастический анализ}\par\vspace{1.2mm}
+Формула Ито и процесс Орнштейна--Уленбека\\[2pt]
+Обращение времени и поток вероятностей\\[2pt]
+Score matching\\[2pt]
+Сходимость через теорему Гирсанова
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}\raggedright
+\kw{Статистика и перенос мер}\par\vspace{1.2mm}
+Минимаксные оценки и меморизация\\[2pt]
+Flow matching и стохастические интерполянты\\[2pt]
+Мост Шрёдингера и энтропийный транспорт\\[2pt]
+Открытые вопросы
+\end{minipage}
+\end{slide}
+
+\begin{slide}{Уравнение Фоккера–Планка}{Лекция 32, §32.1.1}
+Рассмотрим диффузию $\dd X_u=f(u,X_u)\dd u+g(u)\dd B_u$ со скалярным коэффициентом $g$.
+Для $\varphi\in C_c^\infty(\R^d)$ и непрерывных $f,g$ из формулы Ито следует
+\[
+  \frac{\dd}{\dd u}\E\varphi(X_u)=\E(L_u\varphi)(X_u),\qquad
+  L_u\varphi=f(u,\cdot)\cdot\nabla\varphi+\tfrac12g(u)^2\Delta\varphi
+\]
+почти всюду по $u$. Перенося производные на плотность $p_u$ в смысле распределений, получаем
+\[
+  \partial_u p_u=-\operatorname{div}(f\,p_u)+\tfrac12 g(u)^2\Delta p_u .
+\]
+Для процесса Орнштейна--Уленбека $f(u,x)=-x$ и $g(u)=\sqrt2$. Тогда $L\varphi=\Delta\varphi-x\cdot\nabla\varphi$.
+\end{slide}
+
+\begin{slide}{Гауссовское зашумление и цепь DDPM}{\src{https://arxiv.org/pdf/2006.11239}{Ho et al. (2020), формулы (2), (4) и рис.~2}}
+Интегрируя уравнение Орнштейна--Уленбека на $[u,u+h]$ при $h>0$, получаем
+\[
+ X_{u+h}=e^{-h}X_u+\sqrt{1-e^{-2h}}\,\xi,\qquad
+ \xi\sim\Nn(0,\I_d),\quad \xi\ \text{не зависит от }X_u .
+\]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+\node (a) at (0,0) {$X_0$};\node (b) at (3.4,0) {$X_{u_{j-1}}$};
+\node (c) at (7.4,0) {$X_{u_j}$};\node (d) at (10.8,0) {$X_T$};
+\draw[densely dotted] (a)--(b);\draw[densely dotted] (c)--(d);
+\draw[->] (b) to[bend left=22] node[above]{зашумление} (c);
+\draw[->] (c) to[bend left=22] node[below]{обратный переход модели} (b);
+\end{tikzpicture}\par\raggedright
+На сетке $0=u_0<u_1<\dots<u_N=T$ это прямая цепь DDPM с параметрами $\beta_j=1-e^{-2(u_j-u_{j-1})}$ и $\bar\alpha_j=\prod_{i=1}^j(1-\beta_i)=e^{-2u_j}$.
+\end{slide}
+
+\begin{slide}{Дискретные ядра и непрерывные SDE}{\src{https://arxiv.org/pdf/2011.13456v2\#page=16}{Song et al. (2021), рис.~5, с.~16}}
+\centering\includegraphics[width=.98\linewidth]{fig32/ssk21-kernels.png}\par\raggedright
+\gap
+Дискретные ядра зашумления DDPM и SMLD почти совпадают со своими непрерывными аналогами~--- VP- и VE-SDE. Процесс ОУ из лекции~--- частный случай VP-SDE с $\beta(t)\equiv2$.
+\end{slide}
+
+\begin{slide}{Скорость зашумления гауссовских данных}{\src{https://arxiv.org/pdf/2308.03686v3\#page=15}{ср. Benton et al. (2024), приложение C, предложение 5; пример лекции}}
+У $q^A=\Nn(1,1)$ и $q^B=\Nn(0,2)$ второй момент одинаков. Сравним их законы в момент $T$ со стационарным законом $\gamma=\Nn(0,1)$.
+\gap
+\centering\resizebox{.93\linewidth}{!}{\astrNoise}\par\raggedright
+\gap
+При $r=e^{-2T}$ получаем $\KL(q_T^A\|\gamma)=r/2$, тогда как
+$\KL(q_T^B\|\gamma)=(r-\log(1+r))/2\sim r^2/4$ при $T\to\infty$.
+\end{slide}
+
+\begin{slide}{Свойства KL и граница Пинскера}{\src{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf\#page=153}{Polyanskiy and Wu (2025), рис.~7.1, с.~128}}
+\noindent\begin{minipage}[c]{.36\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/pw25-tvkl.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.60\linewidth}\raggedright
+Неравенство Пинскера даёт лишь нижнюю границу
+\[
+ \KL(\mu\|\nu)\ge2\,\TV(\mu,\nu)^2
+\]
+(красная пунктирная кривая). Сверху $\KL$ через $\TV$ не ограничивается. При этом $\KL\ge0$ и обращается в нуль только при совпадении мер.
+\end{minipage}
+\end{slide}
+
+\begin{slide}{Обратная диффузия и поток вероятностей}{\src{https://openreview.net/forum?id=PxTIG12RRHS}{Song et al. (2021), §3.2 и §4.3}}
+Пусть $X_0\sim q$, $q_u=\Law(X_u)$, $s_u=\nabla\log q_u$ и $u=T-t\ge\delta>0$.
+Гауссовское ядро даёт положительную гладкую плотность $q_u$ даже для атомарного $q$.
+\gap
+Обратный процесс $Y_t=X_{T-t}$ с начальным законом $q_T$ удовлетворяет СДУ
+\[
+  \dd Y_t=(Y_t+2s_{T-t}(Y_t))\dd t+\sqrt2\dd\bar B_t .
+\]
+Запишем $\Delta q_u=\operatorname{div}(q_u s_u)$. Тогда уравнение Фоккера--Планка для $q_{T-t}$ принимает вид уравнения непрерывности для потока
+\[
+  \dot y_t=y_t+s_{T-t}(y_t).
+\]
+Если решение уравнения непрерывности единственно, поток ОДУ переносит $q_T$ в $q_\delta$.
+\end{slide}
+
+\begin{slide}{Гауссовское приближение обратного перехода}{\src{https://arxiv.org/pdf/2006.11239v2\#page=3}{Ho et al. (2020), формулы (6), (7); пример лекции}}
+Пусть $X_0$ равновероятно принимает значения $-2$ и $2$. Сплошная линия показывает плотность $X_{1-h}$ при условии $X_1=0$.
+\gap
+\centering\resizebox{.92\linewidth}{!}{\astrBackStep}\par\raggedright
+\gap
+По симметрии дрейф в точке $X_1=0$ исчезает. Шаг Эйлера--Маруямы даёт $\Nn(0,2h)$ (штриховая линия). При $h=0{,}8$ приближение пропускает обе моды.
+\end{slide}
+
+\begin{slide}{Траектории СДУ и ОДУ с общими маргиналами}{\src{https://arxiv.org/pdf/2011.13456\#page=4}{Song et al. (2021), рис.~2, с.~4. Уравнения записаны для процесса Орнштейна--Уленбека}}
+\centering\resizebox{.94\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp]{fig32/song.png}};
+% Song et al., рис. 2. Формулы для процесса Орнштейна--Уленбека со слайда 5.
+\fill[white] (0,0) rectangle (850,58);
+\node at (229,10) {Прямая СДУ};
+\node at (630,10) {Обратная СДУ};
+\node[fill=white,inner xsep=2.2pt] at (229,35) {$\dd X_u=-X_u\dd u+\sqrt 2\dd B_u$};
+\node[fill=white,inner xsep=2.2pt] at (630,35) {$\dd Y_t=(Y_t+2s_{T-t}(Y_t))\dd t+\sqrt2\dd\bar B_t$};
+\fill[black!32] (79,66) rectangle (330,88);
+\draw[black!65,line width=.9pt] (89,77)--(119,77);
+\draw[white,line width=.9pt] (199,77)--(229,77);
+\node[font=\footnotesize] at (146,77) {СДУ};
+\node[font=\footnotesize] at (263,77) {ОДУ};
+\fill[white] (0,262) rectangle (850,296);
+\node at (49,278) {$q$};
+\node at (434,278) {$q_T$};
+\node at (822,278) {$q$};
+\draw[->,>=Stealth,thick] (72,278)--(411,278);
+\draw[->,>=Stealth,thick] (456,278)--(795,278);
+\node[fill=white,inner xsep=3pt] at (234,278) {$q_u$};
+\node[fill=white,inner xsep=3pt] at (629,278) {$q_{T-t}$};
+\end{tikzpicture}}\par\raggedright
+\gap
+Слева показан прямой процесс $X_u$, справа его обращение $Y_t=X_{T-t}$. При $u=T-t$ решения СДУ и ОДУ имеют общую плотность $q_u$.
+\end{slide}
+
+\begin{slide}{Поток вероятностей: вычисления и интерполяция}{\src{https://arxiv.org/pdf/2011.13456v2\#page=8}{Song et al. (2021), рис.~3, с.~8}}
+\centering\includegraphics[width=.98\linewidth]{fig32/ssk21-pfode.png}\par\raggedright
+\gap
+Слева~--- число вычислений ОДУ, необходимое для заданной точности; справа~--- интерполяция между изображениями вдоль детерминированного потока. Поток вероятностей даёт и быстрый семплер, и латентную интерполяцию.
+\end{slide}
+
+\begin{slide}{Корреляция вдоль обратной траектории}{Лекция 32, §32.2.2. Стационарный процесс Орнштейна--Уленбека}
+\pair{\resizebox{\linewidth}{!}{\corrplot}}{Пусть $Y_0\sim\Nn(0,1)$ и $\lambda\ge0$. Уравнение
+\[
+  \dd Y_t=-\lambda^2Y_t\dd t+\lambda\sqrt2\dd B_t
+\]
+сохраняет стандартный нормальный закон. Из равенства
+\[
+  \E[Y_{t+h}\mid Y_t]=e^{-\lambda^2h}Y_t
+\]
+следует, что при $\lambda>0$ корреляция убывает в $e$ раз за время $1/\lambda^2$.}
+\end{slide}
+
+\begin{slide}{Предсказание шума и оценка score}{\src{https://arxiv.org/pdf/2006.11239}{Ho et al. (2020), §3.2 и §3.4}}
+Пусть $X_u=e^{-u}X_0+\sigma_u Z$, где $Z\sim\Nn(0,\I_d)$ не зависит от $X_0$ и $\sigma_u^2=1-e^{-2u}$. При квадратичной потере оптимальный прогноз равен
+\[
+   e_u^\star(x)=\E[Z\mid X_u=x]=-\sigma_u\,s_u(x).
+\]
+Положим $R_u(e)=\E\norm{e(X_u)-Z}^2$. По ортогональности остатка
+\[
+   R_u(e)-R_u(e_u^\star)=\sigma_u^2\,\E\norm{-e(X_u)/\sigma_u-s_u(X_u)}^2.
+\]
+При шаге $\gamma_k$ в узле $u=b_k$ вес избытка риска равен $\gamma_k/\sigma_{b_k}^2$. Если выбирать узлы с вероятностями, пропорциональными этим весам, при обучении достаточно усреднять квадраты ошибок предсказания шума.
+\end{slide}
+
+\begin{slide}{Условное среднее и дисперсия при зашумлении}{\src{https://arxiv.org/pdf/2308.03686v3\#page=7}{Benton et al. (2024), лемма~5}, \src{https://arxiv.org/pdf/2402.18491v1\#page=2}{Biroli et al. (2024), формула~(2); пример лекции}}
+Пусть $X_0$ равновероятно принимает значения $-2,0,2$ и $Y=e^u X_u=X_0+rZ$,
+где $r=1/2$. Обозначим $m(y)=\E[X_0\mid Y=y]$, $V(y)=\operatorname{Var}(X_0\mid Y=y)$.
+\gap
+\centering\resizebox{.89\linewidth}{!}{\astrPosterior}\par\raggedright
+\gap
+Штриховая линия даёт оценку по ближайшему соседу. Поскольку $m'(y)=V(y)/r^2$, дисперсия особенно велика там, где $m$ быстро меняется.
+\end{slide}
+
+\begin{slide}{Оценка чистого изображения в DDPM}{\src{https://arxiv.org/pdf/2006.11239v2\#page=7}{Ho et al. (2020), формула (15) и рис.~6, с.~7. CIFAR-10}}
+Подставим прогноз шума $\epsilon_\theta(u,x)$ вместо $Z$ в равенство $x=e^{-u}X_0+\sigma_u Z$. Получим оценку
+\[
+  \widehat x_0(u,x)=e^u\bigl(x-\sigma_u\epsilon_\theta(u,x)\bigr).
+\]
+\centering\includegraphics[width=\linewidth]{fig32/ho.png}\par\raggedright
+\gap
+При $\epsilon_\theta=e_u^\star$ эта оценка равна $\E[X_0\mid X_u=x]$. В каждой строке показано, как меняется $\widehat x_0$ вдоль одной обратной траектории при убывании $u$.
+\end{slide}
+
+\begin{slide}{Экспоненциальный интегратор обратной СДУ}{\src{https://arxiv.org/pdf/2308.03686}{Benton et al. (2024), §2}}
+Пусть $\widehat Y_0\sim\gamma=\Nn(0,\I_d)$, $b_k=T-t_k$ и $\gamma_k=t_{k+1}-t_k$. На интервале $[t_k,t_{k+1})$ зафиксируем оценку score в точке $\widehat Y_{t_k}$ и решим уравнение
+\[
+ \dd\widehat Y_t=(\widehat Y_t+2\hat s(b_k,\widehat Y_{t_k}))\dd t+\sqrt2\dd W_t .
+\]
+Умножив на $e^{-t}$ и проинтегрировав, получим
+\[
+ \widehat Y_{t_{k+1}}=e^{\gamma_k}\widehat Y_{t_k}
+ +2(e^{\gamma_k}-1)\hat s(b_k,\widehat Y_{t_k})
+ +\sqrt{e^{2\gamma_k}-1}\,\xi_k .
+\]
+Векторы $\xi_k$ независимы и имеют закон $\gamma$. При $b_N=\delta$ сравним $\hat p=\Law(\widehat Y_{t_N})$ с $q_\delta$.
+\end{slide}
+
+\begin{slide}{Разложение ошибки генерации по Гирсанову}{\src{https://arxiv.org/pdf/2308.03686}{Benton et al. (2024), предложение 3 и лемма 8}}
+Положим $G_u=\nabla\log q_u(X_u)$. При конечной энергии разности сносов из теоремы Гирсанова и неравенства обработки данных следует
+\[
+ \KL(q_\delta\|\hat p)\le
+ \underbrace{\KL(q_T\|\gamma)}_{\text{инициализация}}
+ +2\underbrace{\sum_k\gamma_k\,\E\norm{G_{b_k}-\hat s(b_k,X_{b_k})}^2}_{\varepsilon_{\rm sc}^2}
+ +2\mathcal D .
+\]
+\[
+ \mathcal D=\sum_k\int_{b_{k+1}}^{b_k}\E\norm{G_u-G_{b_k}}^2\dd u .
+\]
+В $\mathcal D$ величины $G_u$ и $G_{b_k}$ вычисляют на одной траектории прямого процесса. Ошибку $\hat s$ в каждом узле усредняют по $X_{b_k}\sim q_{b_k}$.
+\end{slide}
+
+\begin{slide}{Дивергенция на траекториях и в конечный момент}{\src{https://arxiv.org/pdf/2209.11215v3\#page=10}{ср. Chen et al. (2023), §5.1; пример лекции}}
+Сравним $Y_t=\sqrt2 W_t+\int_0^t a(s)\dd s$ с $\sqrt2 W_t$. До $t=1/2$ дрейф $a=2$.
+Затем он сохраняется или меняет знак.
+\gap
+\centering\resizebox{.86\linewidth}{!}{\astrPath}\par\raggedright
+\gap
+Для траекторий $\KL=\frac14\int_0^t a(s)^2\dd s=t$, а для конечной точки $\KL=m(t)^2/(4t)$.
+После смены знака разность $\Delta_t$ растёт от нуля до единицы.
+\end{slide}
+
+\begin{slide}{Условная дисперсия и шаг сетки}{\src{https://arxiv.org/pdf/2308.03686v3\#page=5}{Benton et al. (2024), рис.~1, с.~5, §3 и приложение C}}
+Пусть $M(u)=\E\,\mathrm{Tr}\operatorname{Cov}(X_0\mid X_u)$ и $J(u)=\E\norm{G_u}^2$. Формула Твиди и разложение дисперсии дают
+\[
+ J(u)=\frac{d}{\sigma_u^2}-\frac{e^{-2u}}{\sigma_u^4}M(u)
+ \le\frac{d}{\sigma_u^2}.
+\]
+Для $q=\delta_0$ равенство достигается, и $J(u)\sim d/(2u)$ при $u\downarrow0$.
+\gap
+\centering\resizebox{.90\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp]{fig32/benton.png}};
+% Benton et al., рис. 1. Индексы и шаги сетки сохранены.
+\fill[white] (0,35) rectangle (129,101);
+\fill[white] (720,35) rectangle (850,101);
+\node[align=center] at (63,70) {Зашумлённые\\данные $q_T$};
+\node[align=center] at (786,70) {Данные\\$q$};
+\end{tikzpicture}}\par\raggedright
+\gap
+Шаг удовлетворяет условию $\gamma_k\le\kappa\min(1,b_{k+1})$. На рисунке $t_M=T-1$.
+Начиная с $b_M=1$, берут $b_{k+1}=\max\{b_k/(1+\kappa),\delta\}$. Число шагов на этом участке равно $\lceil\log(1/\delta)/\log(1+\kappa)\rceil$.
+\end{slide}
+
+\begin{slide}{Число шагов обратной диффузии}{\src{https://arxiv.org/pdf/2308.03686}{Benton et al. (2024), теорема 1 и приложение C. Явные константы из лекции}}
+При $m_2^2=\E\norm{X_0}^2<\infty$, $T\ge1$, $0<\delta<1$ и $\gamma_k\le\kappa\min\{1,b_{k+1}\}$ имеем
+\[
+ \KL(q_\delta\|\hat p)\le
+ \tfrac12(m_2^2+d)e^{-2T}+2\varepsilon_{\rm sc}^2
+ +6\kappa^2dN+2\kappa T(2d+V),\qquad V=\mathrm{Tr}\operatorname{Cov}(q).
+\]
+Если $m_2^2\lesssim d$ и $\varepsilon_{\rm sc}\le\varepsilon$, то при малых $\varepsilon$ для ошибки порядка $\varepsilon^2$ достаточно взять
+\[
+ N=O\!\left(\frac d{\varepsilon^2}\log^2\frac{d}{\varepsilon^2\delta}\right)
+\]
+шагов. Ошибку ранней остановки можно оценить по паре $(X_0,X_\delta)$ одной траектории, что даёт $W_2^2(q_\delta,q)\le\delta^2m_2^2+2\delta d$.
+\end{slide}
+
+\begin{slide}{Ранняя остановка для данных на прямой}{\src{https://arxiv.org/pdf/2209.11215v3\#page=7}{ср. Chen et al. (2023), §3.2; пример лекции}}
+Пусть $X_0=(Z,0)$, где $Z\sim\Nn(0,1)$. Эллипсы задают линии уровня плотности $q_\delta=\Nn(0,1)\otimes\Nn(0,\sigma_\delta^2)$, где $\sigma_\delta^2=1-e^{-2\delta}$.
+\gap
+\centering\resizebox{.92\linewidth}{!}{\astrSubspace}\par\raggedright
+\gap
+Проекция на прямую $x_2=0$ даёт $W_2(q_\delta,q)=\sigma_\delta$. При любом $\delta>0$ эта прямая имеет вероятность $0$ при $q_\delta$ и $1$ при $q$, поэтому $\TV(q_\delta,q)=1$.
+\end{slide}
+
+\begin{slide}{Точная ошибка экспоненциального интегратора}{\src{https://arxiv.org/pdf/2308.03686v3\#page=2}{Benton et al. (2024), формула (4), с.~2, и предложение 3, с.~8; стационарный пример лекции}}
+Пусть $q=\gamma=\Nn(0,1)$, $\hat s(u,x)=-x$ и $T-\delta=1$. За $N$ шагов длины $h=1/N$ интегратор даёт закон $\hat p_N=\Nn(0,v_N)$.
+\gap
+\pair{\centering\resizebox{.93\linewidth}{!}{\astrIntegrator}}{%
+При $v_0=1$ из схемы следует
+\[
+ v_{k+1}=(2-e^h)^2v_k+e^{2h}-1.
+\]
+Отсюда $v_N-1\sim(1-e^{-2})/N$.
+\gap
+В разложении KL по $v_N-1$ линейный член исчезает. Поэтому
+\[
+ \KL(\gamma\|\hat p_N)\sim\frac{(1-e^{-2})^2}{4N^2},
+\]
+а $2\mathcal D_N\sim2/N$.}
+\end{slide}
+
+\begin{slide}{Внутренняя размерность и геометрия носителя}{\src{https://arxiv.org/pdf/2410.09046v2\#page=3}{Potaptchik et al. (2025), рис.~1, с.~3. Предположения~1--3 и замечание~4}}
+Слева показаны ломаные, приближающие кривую Гильберта. Чем выше порядок $n$, тем длиннее ломаная и тем плотнее она заполняет квадрат.
+\gap
+\centering\resizebox{.98\linewidth}{!}{\astrManifold}\par\raggedright
+\gap
+В оценке через внутреннюю размерность ограничивают объём многообразия и задают масштаб $r$, на котором оно близко к касательной плоскости. Чтобы сохранить изгибы, авторы рекомендуют выбирать $\sqrt\delta\lesssim r$.
+\end{slide}
+
+\begin{slide}{Оптимальное расписание из вариационной задачи}{\src{https://arxiv.org/pdf/2512.01820v1\#page=8}{De Bortoli et al. (2025), рис.~1, с.~8. Оптимальность — в смысле оценки дискретизационной ошибки}}
+\centering\includegraphics[width=.98\linewidth]{fig32/dekr26-schedule.png}\par\raggedright
+\gap
+Оценка в функциональной метрике (гладкие тестовые функционалы с ограниченными первой и второй производными) не зависит от размерности. Оптимальное расписание $g^*$ из вариационной задачи на гауссовской модели стабильно лучше линейного и косинусного.
+\end{slide}
+
+\begin{slide}{Минимаксные оценки на классах Бесова}{\src{https://proceedings.mlr.press/v202/oko23a/oko23a.pdf}{Oko et al. (2023), предположения 2.4--2.6, результаты 5.1--5.4}}
+Пусть плотность $q$ принадлежит шару Бесова $B^s_{p,p'}([-1,1]^d)$, где $d\ge2$; для $W_1$ берутся $p,p'\ge1$, а для TV достаточно $0<p,p'\le\infty$; в обоих случаях $s>\max\{d(1/p-1/2),0\}$.
+На носителе $0<c\le q\le C$, а вблизи его границы выполнено условие гладкости из предположения~2.6.
+
+По выборке объёма $n$ можно построить две оценки плотности. При любом фиксированном $\eta>0$ для них справедливы неравенства
+\[
+ \E\,\TV(\hat q_{\rm TV},q)\ \lesssim\
+ n^{-s/(2s+d)}\,\mathrm{polylog}(n),
+ \qquad
+ \E\,W_1(\hat q_{W_1},q)\ \lesssim\ n^{-(s+1-\eta)/(2s+d)}.
+\]
+Для $\hat q_{\rm TV}$ минимизируют эмпирический риск по классу разреженных сетей. Для $\hat q_{W_1}$ на каждом временном интервале обучают отдельную сеть.
+\end{slide}
+
+\begin{slide}{Полная вариация и расстояние Вассерштейна}{\src{https://proceedings.mlr.press/v202/oko23a/oko23a.pdf\#page=7}{Oko et al. (2023), §5.2; пример лекции}}
+Пусть $q$~--- равномерная плотность на $[-1,1]^d$. На графиках показано отношение плотностей
+$q_k(x)/q(x)=1+a\sin(\pi k(x_1+1))$ при $a=0{,}6$.
+\gap
+\centering\resizebox{.90\linewidth}{!}{\astrWaves}\par\raggedright
+\gap
+Избыток массы $\TV(q_k,q)=a/\pi$ переносим вправо на $1/k$. Стоимость совпадает с разностью средних первых координат, поэтому $W_1(q_k,q)=a/(\pi k)$.
+\end{slide}
+
+\begin{slide}{Слияние мод гауссовской смеси}{Исходная мера $q=\frac12(\delta_{-2}+\delta_2)$}
+\centering\resizebox{.84\linewidth}{!}{\mixtureplot}\par{\small\mixkey\par}\raggedright
+\gap
+Положим $m=2e^{-t}$ и $v=1-e^{-2t}$. В точках экстремума $x=m\tanh(mx/v)$.
+Два ненулевых решения сливаются в нуле при $m^2=v$, то есть при $t_\ast=\tfrac12\log5$.
+\end{slide}
+
+\begin{slide}{Меморизация при точной минимизации DSM}{\src{https://arxiv.org/pdf/2308.03686}{Benton et al. (2024), вариант теоремы~1 (и теоремы~2)}, \src{https://arxiv.org/pdf/2402.18491}{Biroli et al. (2024)}}
+Зафиксируем выборку $x_1,\ldots,x_n$. Если в каждом узле точно минимизировать эмпирический риск DSM с усреднением по шуму, то $\hat s(u,\cdot)=\nabla\log\hat q_u$. Целевым законом для интегратора станет смесь
+\[
+  \hat q_\delta=\frac1n\sum_{i=1}^n\Nn(e^{-\delta}x_i,\sigma_\delta^2\I_d).
+\]
+При $T\to\infty$, $\delta\downarrow0$ и $\kappa(T+\log(1/\delta))\to0$ расстояние в TV между выходом и этой смесью стремится к нулю.
+\gap
+Каждая компонента смеси сосредоточивается около своего $x_i$. Поэтому при фиксированном $d$ для $\widehat Y\sim\hat p$ имеем $\min_i\norm{\widehat Y-x_i}\to0$ по вероятности.
+\end{slide}
+
+\begin{slide}{Три режима обратной динамики}{\src{https://arxiv.org/pdf/2402.18491v1\#page=3}{Biroli et al. (2024), рис.~1, с.~3}}
+\noindent\begin{minipage}[c]{.34\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/bbdm24-regimes.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.62\linewidth}\raggedright
+Обратный процесс идёт от $t=T$ (шум) к $t=0$ (данные).
+\gap
+\kw{I.} Шум. \kw{II.} Выбор класса (генерализация). \kw{III.} Коллапс на обучающую точку (меморизация).
+\gap
+$t_S=\frac12\log\Lambda$, $t_C<t_S$; анализ на уровне строгости теоретической физики.
+\end{minipage}
+\end{slide}
+
+\begin{slide}{Видообразование и коллапс}{\src{https://arxiv.org/pdf/2402.18491v1\#page=4}{Biroli et al. (2024), рис.~2, с.~4 и рис.~3, с.~6}}
+\centering
+\begin{minipage}[c]{.36\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/bbdm24-speciation.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.36\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/bbdm24-collapse.png}
+\end{minipage}\par\raggedright
+\gap
+Слева: $\phi(t)$ схлопывается при $t/t_S=1$. Справа: $f^e(t)/\alpha\to0$ при $t_C$; штриховые линии~--- теоретические $t_C$.
+\end{slide}
+
+\begin{slide}{Объём выборки и запоминание изображений}{\src{https://arxiv.org/pdf/2310.02557v3\#page=5}{Kadkhodaie et al. (2024), рис.~2, с.~5. Верхняя часть}}
+Выборки $S_1$ и $S_2$ содержат по $n$ изображений и не пересекаются. Обе сети начинают генерацию с одного и того же шума.
+\par\vspace{1.1mm}
+\centering
+\begin{minipage}[b]{.305\linewidth}
+  \vbox to 43.5mm{\offinterlineskip\raggedleft\small
+  \vfil\hbox to \linewidth{\hfil Ближайшее лицо из $S_1$}\vfil\vfil
+  \hbox to \linewidth{\hfil Сеть, обученная на $S_1$}\vfil\vfil
+  \hbox to \linewidth{\hfil Сеть, обученная на $S_2$}\vfil\vfil
+  \hbox to \linewidth{\hfil Ближайшее лицо из $S_2$}\vfil}
+\end{minipage}\hspace{3mm}%
+\begin{minipage}[b]{72mm}
+  \hbox to \linewidth{\small\makebox[10.3mm]{$n=1$}\hfil\makebox[10.3mm]{$10$}\hfil\makebox[10.3mm]{$10^2$}\hfil\makebox[10.3mm]{$10^3$}\hfil\makebox[10.3mm]{$10^4$}\hfil\makebox[10.3mm]{$10^5$}}
+  \vspace{1mm}\nointerlineskip\hbox{\includegraphics[width=\linewidth]{fig32/kad.png}}
+\end{minipage}\par\raggedright
+\par\vspace{1.1mm}
+При $n=10$ сети воспроизвели разные лица из своих выборок. При $n=10^5$ результаты почти совпали.
+\end{slide}
+
+\begin{slide}{От меморизации к обобщению}{\src{https://arxiv.org/pdf/2310.02557v3\#page=4}{Kadkhodaie et al. (2024), рис.~1, с.~4}}
+\noindent\begin{minipage}[c]{.56\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/kgsm24-psnr.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.42\linewidth}\raggedright
+Train/test PSNR денойзера UNet на лицах при $N=1,\dots,10^5$.
+\gap
+При малых $N$ train PSNR растёт, а test остаётся низким (меморизация). При $N=10^5$ кривые сближаются (обобщение).
+\end{minipage}
+\end{slide}
+
+\begin{slide}{Порог меморизации}{\src{https://arxiv.org/pdf/2508.17689v1\#page=8}{Buchanan et al. (2025), рис.~2, с.~8}}
+\centering\includegraphics[width=.96\linewidth]{fig32/bpmd25-memedge.png}\par\raggedright
+\gap
+В изотропной гауссовской смеси доля меморизованных выборок, train и test loss зависят от $M/N$; серая область~--- переход (около $M/N\approx0{,}8$). Гипотеза о сравнении взвешенных потерь предсказывает кроссовер $M_\star$; проверено экспериментами.
+\end{slide}
+
+\begin{slide}{Сглаживание в логарифмической области}{\src{https://arxiv.org/pdf/2510.02305v1\#page=3}{Farghly et al. (2025), рис.~2, с.~3}}
+\centering\includegraphics[width=.98\linewidth]{fig32/fphdp25-logsm.png}\par\raggedright
+\gap
+Сглаживание плотности (KDE, верхний ряд) уводит выборки с многообразия; сглаживание score в логарифмической области (нижний ряд) сохраняет его. При условиях на reach и масштаб сглаживания это геометрически адаптивное сглаживание (теорема~3.6).
+\end{slide}
+
+\begin{slide}{Изотропное сглаживание выявляет многообразие}{\src{https://arxiv.org/pdf/2510.02305v1\#page=2}{Farghly et al. (2025), рис.~1, с.~2}}
+\centering\includegraphics[width=.80\linewidth]{fig32/fphdp25-limabean.png}\par\raggedright
+\gap
+При $\sigma=0{,}02$ выборки близки к обучающим точкам; при $\sigma=0{,}12$ они заполняют многообразие, не совпадая с training data.
+\end{slide}
+
+\begin{slide}{Поле скоростей стохастического интерполянта}{\src{https://arxiv.org/abs/2303.08797}{Albergo et al. (2023)}, \src{https://arxiv.org/abs/2210.02747}{Lipman et al. (2023)}}
+Пусть $I_t$ имеет абсолютно непрерывные траектории, $\rho_t=\Law(I_t)$ и $\E\int_0^1\norm{\dot I_t}^2\dd t<\infty$. Определим поле скоростей
+\[
+ b(t,x)=\E[\dot I_t\mid I_t=x].
+\]
+Для $\varphi\in C_c^\infty$ почти всюду по $t$ имеем
+\[
+ \frac{\dd}{\dd t}\E\varphi(I_t)=\E\langle\nabla\varphi(I_t),b(t,I_t)\rangle.
+\]
+Поле $b$ можно оценить по парам $(I_t,\dot I_t)$. При замене $b$ на $v$ средняя квадратичная ошибка прогноза $\dot I_t$ возрастает на $\int_0^1\norm{v_t-b_t}_{L^2(\rho_t)}^2\dd t$.
+\end{slide}
+
+\begin{slide}{Три интерполянта}{\src{https://arxiv.org/pdf/2303.08797v4\#page=33}{Albergo et al. (2023), рис.~4, с.~33}}
+\centering\includegraphics[width=.60\linewidth]{fig32/abv23-interpolants.png}\par\raggedright
+\gap
+Выбор $\zeta(t)$ и $\mathcal I$ меняет промежуточные плотности: сверху $\gamma=0$; в середине $\gamma(t)=\sqrt{2t(1-t)}$; снизу encoding--decoding с $I_{1/2}=Z$.
+\end{slide}
+
+\begin{slide}{Диффузионный и OT пути}{\src{https://arxiv.org/pdf/2210.02747v2\#page=6}{Lipman et al. (2023), рис.~2, с.~6}}
+\centering\includegraphics[width=.98\linewidth]{fig32/lcbnl23-fields.png}\par\raggedright
+\gap
+Условный score диффузионного пути зависит от $t$; у OT-пути условное поле постоянно по $t$. Это объясняет, почему OT/линейный путь проще подгонять и он требует меньше вычислений.
+\end{slide}
+
+\begin{slide}{Перенос между гауссовскими смесями}{\src{https://arxiv.org/pdf/2303.08797v4\#page=34}{Albergo et al., рис.~5, с.~34, правый столбец. Формула (4.11) и следствие~18}}
+Для интерполянта с $I_{1/2}=Z\sim\Nn(0,\I)$ рассмотрим семейство уравнений
+\[
+ \dd X_t=\bigl(b(t,X_t)+\varepsilon\nabla\log\rho_t(X_t)\bigr)\dd t
+       +\sqrt{2\varepsilon}\dd W_t,\qquad X_0\sim\rho_0.
+\]
+\centering\resizebox{.98\linewidth}{!}{\astrPathsABV}\par\raggedright
+\gap
+Белые линии начинаются в одних и тех же трёх точках. При точных $b$ и $\nabla\log\rho_t$ распределение $X_t$ совпадает с $\rho_t$ при всех трёх значениях $\varepsilon$.
+\end{slide}
+
+\begin{slide}{Устойчивость потока в метрике Вассерштейна}{\src{https://arxiv.org/abs/2305.16860}{Benton et al. (2024). Оценка Грёнуолла в обозначениях лекции}}
+Решим $\dot X_t=b(t,X_t)$ и $\dot{\widehat X}_t=v(t,\widehat X_t)$ из одной начальной точки с законом $\rho_0$ и конечным вторым моментом.
+Пусть оба поля непрерывны, $b$ равномерно липшицево по $x$, а $\Lip(v_t)\le\Lambda_t$ и $\int_0^1\Lambda_t\dd t<\infty$.
+\gap
+Для $r_t=\norm{X_t-\widehat X_t}$ почти всюду выполняется
+\[
+ \dot r_t\le\norm{b(t,X_t)-v(t,X_t)}+\Lambda_t r_t .
+\]
+По неравенству Грёнуолла для законов $\rho_t$ и $\hat\rho_t$ этих решений получаем
+\[
+ W_2(\rho_1,\hat\rho_1)
+ \le\int_0^1 \exp\!\left(\int_t^1\Lambda_r\dd r\right)
+              \norm{v_t-b_t}_{L^2(\rho_t)}\dd t .
+\]
+\end{slide}
+
+\begin{slide}{Случай равенства в оценке Грёнуолла}{\src{https://arxiv.org/pdf/2305.16860v2\#page=4}{ср. Benton et al. (2024), §3.1 (оценка устойчивости); пример лекции}}
+Пусть $b(t,x)=2x$, $v(t,x)=2x+g(t)$. При $g(t)=1-t$ и $g(t)=t$ избыток риска одинаков и равен $\int_0^1 g(t)^2\dd t=1/3$.
+\gap
+\centering\resizebox{.87\linewidth}{!}{\astrAmplification}\par\raggedright
+\gap
+Законы отличаются сдвигом на $W_2(\rho_t,\hat\rho_t)=\int_0^t e^{2(t-s)}g(s)\dd s$.
+При $g(s)=1-s$ конечное расстояние на единицу больше, чем при $g(s)=s$.
+\end{slide}
+
+\begin{slide}{Выпрямление гауссовского каплинга}{\src{https://openreview.net/forum?id=gWxpdtQpiYV}{Liu et al. (2023), рис.~2(a,b). Одномерный расчёт}}
+\centering\resizebox{.88\linewidth}{!}{\flowplot}\par\raggedright
+\gap
+Пусть $X_0\sim\Nn(-1,1)$ и $X_1\sim\Nn(1,1)$ независимы. В момент $t$ оба процесса имеют закон $\Nn(2t-1,(1-t)^2+t^2)$.
+Вдоль решения ОДУ $Z_1=Z_0+2$, поэтому средняя квадратичная стоимость уменьшается с $6$ до $4$.
+\end{slide}
+
+\begin{slide}{Выпуклая стоимость выпрямленного потока}{\src{https://openreview.net/forum?id=gWxpdtQpiYV}{Liu et al. (2023), теорема 3.5}}
+Пусть $I_t=(1-t)X_0+tX_1$, $D=X_1-X_0$, а липшицево поле $b(t,x)=\E[D\mid I_t=x]$ задаёт поток $Z_t$ с теми же маргиналами. Для выпуклой стоимости $c$ два применения неравенства Йенсена дают
+\[
+ \E c(Z_1-Z_0)
+ \le \int_0^1 \E c\bigl(b(t,Z_t)\bigr)\dd t
+ = \int_0^1 \E c\bigl(\E[D\mid I_t]\bigr)\dd t
+ \le \E c(D).
+\]
+Пример при $d=2$. Пусть $X_0\sim\Nn(0,\I_2)$, а $X_1$ получен поворотом $X_0$ на угол $0<\theta<\pi$. Этот каплинг неподвижен при выпрямлении. Его квадратичная стоимость равна $4(1-\cos\theta)$, хотя законы концов совпадают и $W_2=0$.
+\end{slide}
+
+\begin{slide}{Обратимость линейного интерполянта}{\src{https://arxiv.org/pdf/2209.03003v1\#page=16}{Liu et al. (2023), §3.4. Пример с поворотом плоскости}}
+Пусть $A_t=(1-t)\I+tR_\theta$. Для единичного вектора $x$ радиус $r(t)=\norm{A_t x}$ при $t=1/2$ равен $|\cos(\theta/2)|$. Чёрным отмечены точки $A_{1/2} x$.
+\gap
+\centering\resizebox{.83\linewidth}{!}{\astrRotation}\par\raggedright
+\gap
+При $\theta=\pi/2$ точки проходят место пересечения хорд в разное время.
+При $\theta=\pi$ они одновременно приходят в нуль с разными скоростями.
+\end{slide}
+
+\begin{slide}{Повторное выпрямление и число шагов Эйлера}{\src{https://arxiv.org/pdf/2209.03003\#page=3}{Liu et al. (2023), рис.~1, с.~3. Первые две строки, столбцы 1--6}}
+\centering
+\begin{minipage}[b]{.135\linewidth}
+\vbox to 43.85mm{\offinterlineskip\small
+\vfil\hbox to \linewidth{\hfil 1-й поток}\vfil\vfil
+\hbox to \linewidth{\hfil 2-й поток}\vfil}
+\end{minipage}\hspace{1.8mm}%
+\begin{minipage}[b]{132mm}
+\hbox to \linewidth{\small\makebox[22mm]{Шум}\makebox[22mm]{$N=1$}\makebox[22mm]{$N=2$}\makebox[22mm]{$N=5$}\makebox[22mm]{$N=10$}\makebox[22mm]{$N=1000$}\hss}
+\vspace{1mm}\nointerlineskip\hbox{\includegraphics[width=\linewidth]{fig32/liu.png}}
+\end{minipage}\par\raggedright
+\gap
+Второй поток обучили на парах $(Z_0,Z_1)$, полученных из первого потока. Число шагов Эйлера $N$ меняется по столбцам. Все расчёты заканчиваются при $t=1$. После выпрямления уже один шаг даёт отчётливое изображение.
+\end{slide}
+
+\begin{slide}{Reflow: траектории и стоимость}{\src{https://arxiv.org/pdf/2209.03003v1\#page=7}{Liu et al. (2023), рис.~3, с.~7}}
+\centering\includegraphics[width=.98\linewidth]{fig32/lgl23-reflow.png}\par\raggedright
+\gap
+Повторное выпрямление: (a)--(c) $Z^1,Z^2,Z^3$; (d) транспортная стоимость и straightness как функции номера reflow. С каждой итерацией траектории становятся прямее, стоимость падает.
+\end{slide}
+
+\begin{slide}{Зависящие от данных каплинги}{\src{https://arxiv.org/pdf/2310.03725v3\#page=3}{Albergo et al. (2024), рис.~2, с.~3}}
+\centering\includegraphics[width=.98\linewidth]{fig32/agbrv24-couplings.png}\par\raggedright
+\gap
+Слева: data-dependent coupling $\rho_1(x_1)\rho_0(x_0\mid x_1)$ даёт простые траектории. В центре: кондиционирование $b(t,x,\xi)$ с тремя раздельными потоками. Справа: независимый каплинг и безусловное поле~--- траектории пересекаются.
+\end{slide}
+
+\begin{slide}{Статическая задача для моста Шрёдингера}{\src{https://arxiv.org/abs/1308.0215}{Léonard (2014), §2}}
+Обозначим через $R$ закон процесса $X_t=X_0+\sqrt{\varepsilon}\,B_t$ с $X_0\sim\mu$, независимым от $B$. При заданных концевых законах $\mu,\nu$ минимизируем $\KL(\mathbf P\|R)$. Если $\pi=\mathbf P_{01}$, то
+\[
+ \KL(\mathbf P\|R)=\KL(\pi\|R_{01})
+ +\int\KL(\mathbf P^{xy}\|R^{xy})\,\pi(\dd x\dd y).
+\]
+Для фиксированного $\pi$ смесь броуновских мостов $R^{xy}$ обращает интеграл в нуль. Остаётся минимизировать $\KL(\pi\|R_{01})$ по $\pi\in\Pi(\mu,\nu)$.
+\gap
+При конечных вторых моментах и плотности $\nu$ с $\int\nu|\log\nu|<\infty$ это энтропийный транспорт со стоимостью $\frac12\norm{x-y}^2$ и коэффициентом регуляризации $\varepsilon$.
+\end{slide}
+
+\begin{slide}{Энтропийная интерполяция}{\src{https://arxiv.org/pdf/1803.00567v4\#page=116}{Peyré and Cuturi (2019), рис.~7.5, с.~116}}
+\centering\includegraphics[width=.98\linewidth]{fig32/pc19-eot.png}\par\raggedright
+\gap
+При $\varepsilon=0$ энтропийная интерполяция вырождается в оптимальный транспорт (прямые), при $\varepsilon>0$ это шумные броуновские мосты. Предел $\varepsilon\downarrow0$ даёт $W_2$-геодезическую.
+\end{slide}
+
+\begin{slide}{Дисперсия гауссовского моста Шрёдингера}{\src{https://proceedings.mlr.press/v206/bunne23a.html}{Bunne et al. (2023), формулы (2)--(3)}}
+\pair{\resizebox{\linewidth}{!}{\bridgeplot}\\[-1pt]
+{\footnotesize Сплошная и штриховая кривые отвечают $\varepsilon=4$ и $\varepsilon=2$. Пунктиром показан предел $\varepsilon\downarrow0$.}}{При $\mu=\nu=\Nn(0,1)$ ковариация концов оптимального моста равна
+\[
+ c_\varepsilon=\tfrac12(\sqrt{\varepsilon^2+4}-\varepsilon).
+\]
+При $t=1/2$ дисперсия достигает максимума
+\[
+ 1+\tfrac14(\sqrt{\varepsilon^2+4}-2).
+\]
+При $\varepsilon=4$ он равен $(1+\sqrt5)/2$.}
+\end{slide}
+
+\begin{slide}{Попеременная нормировка маргиналов}{\src{https://arxiv.org/abs/1308.0215}{Léonard (2014)},  Csiszár (1975), Rüschendorf (1995)}
+Пусть $\pi^0=R_{01}$ и $\KL(\pi\|R_{01})<\infty$ для некоторого $\pi\in\Pi(\mu,\nu)$. Алгоритм IPF попеременно приводит первую и вторую маргинали к $\mu$ и $\nu$.
+\[
+ \pi^{2k+1}=\frac{\dd\mu}{\dd\pi^{2k}_0}(x)\,\pi^{2k},\qquad
+ \pi^{2k+2}=\frac{\dd\nu}{\dd\pi^{2k+1}_1}(y)\,\pi^{2k+1}.
+\]
+Для оптимального каплинга $\pi^\star$ выполняется пифагорово тождество
+\[
+ \KL(\pi^\star\|\pi^{k})-\KL(\pi^\star\|\pi^{k+1})
+ =\KL(\pi^{k+1}\|\pi^{k}).
+\]
+В дискретном случае это алгоритм Синкхорна. Строки матрицы умножают на коэффициенты $\mu_i/\sum_j\pi_{ij}$, затем так же нормируют столбцы.
+\end{slide}
+
+\begin{slide}{Информационная проекция}{\src{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf\#page=329}{Polyanskiy and Wu (2025), рис.~15.3, с.~303}}
+\noindent\begin{minipage}[c]{.43\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/pw25-iprojection.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.53\linewidth}\raggedright
+$Q^*$~--- I-проекция $P$ на выпуклое множество $\mathcal E$: минимизатор $\KL(Q\|P)$ по $Q\in\mathcal E$.
+\gap
+Пифагорово тождество
+\[
+ \KL(Q\|P)=\KL(Q\|Q^*)+\KL(Q^*\|P)
+\]
+говорит, что отрезок $PQ^*$ «ортогонален» $\mathcal E$ в смысле KL. В IPF роль $\mathcal E$ играет множество мер с заданной маргиналью.
+\end{minipage}
+\end{slide}
+
+\begin{slide}{Алгоритм Синкхорна для двухточечных мер}{Cuturi (2013), Peyré and Cuturi (2019), гл.~4. \src{https://arxiv.org/pdf/2106.01357v5\#page=6}{Связь с IPF у De Bortoli et al. (2021), §3.2}}
+Обе заданные маргинали равны $(1/2,1/2)$. Положим $D_k=\KL(\pi^\star\|\pi^k)$.
+Сначала доводим суммы строк до $1/2$, затем так же нормируем столбцы.
+\gap
+\centering\resizebox{.98\linewidth}{!}{\astrIPF}\par\raggedright
+\gap
+Каждый шаг сохраняет отношение $\pi_{11}\pi_{22}/(\pi_{12}\pi_{21})=4$.
+Поэтому в пределе диагональный элемент $a$ удовлетворяет
+$a/(1/2-a)=2$, откуда $a=1/3$.
+\end{slide}
+
+\begin{slide}{Итерации диффузионного моста Шрёдингера}{\src{https://arxiv.org/pdf/2106.01357v5\#page=2}{De Bortoli et al. (2021), рис.~1, с.~2. $T=0{,}2$, $N=20$, $t=\tau/T$}}
+\centering\resizebox{.745\linewidth}{!}{%
+\begin{tikzpicture}[x=.5bp,y=-.5bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\small}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=425bp]{fig32/dsb.png}};
+% De Bortoli et al., рис. 1. Время нормировано на длительность опыта.
+\fill[white] (0,53) rectangle (65,88);
+\fill[white] (0,237) rectangle (65,270);
+\fill[white] (15,150) rectangle (122,182);
+\node[font=\scriptsize,align=center] at (31,74) {1-я\\итерация};
+\node[font=\scriptsize,align=center] at (31,257) {5-я\\итерация};
+\node at (69,165) {DSB};
+\foreach \h in {27,193}{
+  \fill[white] (359,\h-12) rectangle (441,\h+12);
+  \node[fill=white,inner xsep=1pt] at (400,\h) {Прямой};
+}
+\foreach \h in {140,306}{
+  \fill[white] (352,\h-12) rectangle (449,\h+12);
+  \node[fill=white,inner xsep=1pt] at (400,\h) {Обратный};
+}
+\fill[white] (678,316) rectangle (842,343);
+\node at (759,331) {Генерация};
+\fill[white] (698,352) rectangle (777,375);
+\node at (734,363) {$t=1$};
+\end{tikzpicture}}\par\raggedright
+\gap
+После первого прямого прохода облако точек сохраняет форму буквы S. При запуске из гауссовского шума обратный процесс на первой итерации восстанавливает лишь часть кривой. На пятой итерации видны оба изгиба.
+\end{slide}
+
+\begin{slide}{DSB при коротком горизонте}{\src{https://arxiv.org/pdf/2106.01357v5\#page=9}{De Bortoli et al. (2021), рис.~3, с.~9}}
+\noindent\begin{minipage}[c]{.48\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/dthd21-dsb.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.50\linewidth}\raggedright
+При $T=0{,}2$ первая итерация DSB восстанавливает лишь грубую форму; к двадцатой форма восстановлена.
+\gap
+Первая итерация~--- это диффузионная модель с конечным $T$; последующие исправляют несовпадение $q_T$ и $\gamma$.
+\end{minipage}
+\end{slide}
+
+\begin{slide}{IMF, DSBM и SB Flow}{\src{https://arxiv.org/pdf/2303.16852v3\#page=2}{Shi et al. (2023), рис.~1, с.~2}, \src{https://arxiv.org/pdf/2409.09347v1\#page=4}{De Bortoli et al. (2024), рис.~1, с.~4}}
+\centering
+\begin{minipage}[c]{.35\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/sdcd23-venn.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.33\linewidth}\centering
+\includegraphics[width=\linewidth]{fig32/dkmd24-sbflow.png}
+\end{minipage}\par\raggedright
+\gap
+IMF~--- процедура (проекции на марковские процессы и реципрокный класс); DSBM~--- алгоритм с прямыми и обратными марковскими проекциями (bridge matching); SB Flow~--- непрерывный по итерациям вариант.
+\end{slide}
+
+\begin{slide}{Открытые вопросы}{Математическая теория глубокого обучения}
+\kw{Обобщение.} Для каких распределений и архитектур показатель скорости оценивания score при градиентном обучении зависит лишь от внутренней размерности данных?
+\gap
+\kw{Сложность семплирования.} Сколько обращений к $L^2$-точной оценке score необходимо для $\KL(q_\delta\|\hat p)\le\varepsilon^2$, если известно лишь $\E\norm{X_0}^2\lesssim d$?
+\gap
+\kw{Выпрямление.} Как при $d\ge2$ оценить разность между квадратичной стоимостью каплинга после нескольких выпрямлений и $W_2^2(\rho_0,\rho_1)$?
+\end{slide}
+\end{document}

@@ -1,0 +1,299 @@
+% Лекция 32. Общие рисунки для конспекта и слайдов.
+% Подключать после определения стиля astraxis. Все вычисления, кроме
+% табличных значений для интегратора, выполняет PGFPlots или TikZ.
+\pgfplotsset{
+  thmpanel/.style={astraxis,width=5.95cm,height=3.10cm,
+    tick label style={font=\small},title style={font=\normalsize,yshift=-1pt},
+    axis line style={black!75,thin},xlabel style={at={(axis description cs:1.04,0)},anchor=west},
+    clip=false, tick align=outside, samples=81},
+  thmsolid/.style={black,line width=1.05pt,no marks},
+  thmdash/.style={black,line width=.9pt,dash pattern=on 4pt off 2pt,no marks},
+  thmguide/.style={black!45,thin,densely dotted,no marks}}
+\tikzset{thmtag/.style={font=\small,fill=white,inner sep=1.5pt}}
+% BDDD24, приложение C, предложение 5. Точные значения в размерности один.
+\newcommand{\astrNoise}{%
+\begin{tikzpicture}
+\begin{axis}[thmpanel,xmin=-3,xmax=4,ymin=0,ymax=.45,domain=-3:4,
+ xtick={-3,-2,-1,0,1,2,3},ytick={0,.2,.4},xlabel={$x$},title={Начальные плотности}]
+ \addplot[black!60,line width=.9pt,densely dotted] {exp(-x*x/2)/sqrt(2*pi)};
+ \addplot[thmsolid] {exp(-(x-1)^2/2)/sqrt(2*pi)};
+ \addplot[thmdash] {exp(-x*x/4)/sqrt(4*pi)};
+ \node[thmtag] at (axis cs:-.56,.418) {$\gamma$};
+ \node[thmtag,anchor=west] at (axis cs:1.7,.37) {$q^A$};
+ \node[thmtag] at (axis cs:-1.55,.222) {$q^B$};
+\end{axis}
+\begin{axis}[thmpanel,at={(8.28cm,0)},anchor=south west,
+ xmin=0,xmax=2.19,domain=0:2,xtick={0,.5,1,1.5,2},
+ ymin=.00005,ymax=1,ymode=log,ytick={1,.1,.01,.001,.0001},
+ yticklabels={$1$,$10^{-1}$,$10^{-2}$,$10^{-3}$,$10^{-4}$},
+ xlabel={$T$},title={$\KL(q_T\|\gamma)$}]
+ \addplot[thmsolid] {exp(-2*x)/2};
+ \addplot[thmdash] {(exp(-2*x)-ln(1+exp(-2*x)))/2};
+ \node[thmtag] at (axis cs:1.52,.057) {$A$};
+ \node[thmtag] at (axis cs:1.55,.0014) {$B$};
+\end{axis}
+\end{tikzpicture}}
+
+% Гирсанов для двух детерминированных сносов. CCL+23, §5.1.
+\newcommand{\astrPath}{%
+\begin{tikzpicture}
+\begin{axis}[thmpanel,xmin=0,xmax=1.06,ymin=0,ymax=2.18,
+ xtick={0,.5,1},ytick={0,1,2},xlabel={$t$},title={Среднее $m(t)$}]
+ \addplot[thmguide] coordinates {(.5,0) (.5,1)};
+ \addplot[thmsolid] coordinates {(0,0) (1,2)};
+ \addplot[thmdash] coordinates {(.5,1) (1,0)};
+ \fill (axis cs:.5,1) circle (1.7pt);
+ \fill (axis cs:1,2) circle (1.7pt);
+ \fill (axis cs:1,0) circle (1.7pt);
+ \node[thmtag] at (axis cs:.50,1.55) {$a=2$};
+ \node[thmtag] at (axis cs:.46,.42) {$a=-2$};
+ \draw[thin] (axis cs:.59,.42)--(axis cs:.75,.5);
+\end{axis}
+\begin{axis}[thmpanel,at={(7.66cm,0)},anchor=south west,
+ xmin=0,xmax=1.06,ymin=0,ymax=1.09,
+ xtick={0,.5,1},ytick={0,.5,1},xlabel={$t$},title={$\KL$ в момент $t$}]
+ \addplot[thmguide] coordinates {(.5,0) (.5,.5)};
+ \addplot[draw=none,fill=black!11,domain=.5:1] {x} \closedcycle;
+ \addplot[draw=none,fill=white,domain=.5:1] {(1-x)^2/x} \closedcycle;
+ \addplot[thmsolid] coordinates {(0,0) (1,1)};
+ \addplot[thmdash,domain=.5:1] {(1-x)^2/x};
+ \fill (axis cs:.5,.5) circle (1.7pt);
+ \fill (axis cs:1,1) circle (1.7pt);
+ \fill (axis cs:1,0) circle (1.7pt);
+ \node[font=\small] at (axis cs:.81,.45) {$\Delta_t$};
+ \node[thmtag] at (axis cs:.5,.78) {$a=2$};
+\end{axis}
+\end{tikzpicture}}
+
+% Апостериорные вероятности для трёх атомов. После деления на вес нуля
+% ненормированные веса крайних точек равны exp(-8y-8) и exp(8y-8).
+\newcommand{\astrPosterior}{%
+\begin{tikzpicture}
+\pgfplotsset{posterioraxis/.style={thmpanel,domain=-3:3,samples=161,
+ xmin=-3,xmax=3.2,xtick={-2,-1,0,1,2},xlabel={$y$}},
+ /pgf/declare function={
+   astrleft(\y)=exp(-8*\y-8);
+   astrright(\y)=exp(8*\y-8);
+   astrsum(\y)=1+astrleft(\y)+astrright(\y);
+   astrmean(\y)=2*(astrright(\y)-astrleft(\y))/astrsum(\y);
+   astrvar(\y)=4*(astrright(\y)+astrleft(\y)+4*exp(-16))/astrsum(\y)^2;}}
+\begin{axis}[posterioraxis,ymin=-2.4,ymax=2.4,ytick={-2,0,2},
+ title={Условное среднее $m(y)$}]
+ \addplot[thmguide] coordinates {(-1,-2.4) (-1,2.4)};
+ \addplot[thmguide] coordinates {(1,-2.4) (1,2.4)};
+ \addplot[black!65,thin,dashed] coordinates {(-3,-2) (-1,-2) (-1,0) (1,0) (1,2) (3,2)};
+ \addplot[thmsolid] {astrmean(x)};
+ \fill (axis cs:-1,-1) circle (1.7pt);
+ \fill (axis cs:1,1) circle (1.7pt);
+\end{axis}
+\begin{axis}[posterioraxis,at={(7.66cm,0)},anchor=south west,
+ ymin=0,ymax=1.12,ytick={0,.5,1},title={Условная дисперсия $V(y)$}]
+ \addplot[thmguide] coordinates {(-1,0) (-1,1)};
+ \addplot[thmguide] coordinates {(1,0) (1,1)};
+ \addplot[thmsolid] {astrvar(x)};
+ \fill (axis cs:-1,1) circle (1.7pt);
+ \fill (axis cs:1,1) circle (1.7pt);
+\end{axis}
+\end{tikzpicture}}
+
+% BDDD24, формула (4). Здесь h=1/N и v_0=1.
+% v_{k+1}=(2-exp(h))^2 v_k + exp(2h)-1.
+% Столбцы: N, верхняя оценка 2D=4N(h-1+exp(-h)), точная KL=(ln v_N+1/v_N-1)/2.
+\newcommand{\astrIntegrator}{%
+\begin{tikzpicture}
+\begin{axis}[astraxis,width=8.1cm,height=4.8cm,xmode=log,ymode=log,log basis x=2,
+ xmin=2,xmax=330,ymin=.000001,ymax=1.4,clip=false,
+ xtick={2,4,8,16,32,64,128,256},xticklabels={2,4,8,16,32,64,128,256},
+ ytick={1,.01,.0001,.000001},yticklabels={$1$,$10^{-2}$,$10^{-4}$,$10^{-6}$},
+ tick label style={font=\small},every axis plot/.style={},title={Ошибка и верхняя оценка},xlabel={Число шагов $N$},
+ ymajorgrids=true,grid style={black!20,thin}]
+ \addplot[black,line width=.9pt,dashed,mark=square*,mark size=1.75pt,mark options={solid,fill=white}] table[x=N,y=bound] {\astrErrTable};
+ \addplot[black,line width=1.05pt,mark=*,mark size=1.7pt] table[x=N,y=exact] {\astrErrTable};
+ \node[thmtag] at (axis cs:49,.21) {$2\mathcal D_N$};
+ \node[thmtag] at (axis cs:13,.000055) {$\KL(\gamma\|\hat p_N)$};
+\end{axis}
+\end{tikzpicture}}
+\pgfplotstableread[row sep=\\,col sep=space]{
+N bound exact\\
+2 .8522452777 .08976771533\\
+4 .4608125291 .01652863554\\
+8 .2399008827 .003492774185\\
+16 .1224360201 .000799515263\\
+32 .06185401297 .00019106952\\
+64 .03108787338 .0000466915272\\
+128 .01558438924 .0000115399893\\
+256 .0078023374 .00000286848526\\
+}\astrErrTable
+
+% ABV23, следствие 18 и рисунок 5, правая колонка (с. 34).
+% Три панели из оригинального PDF расположены слева направо.
+\newcommand{\astrPathsABV}{%
+\begin{tikzpicture}
+\foreach \idx/\coef/\dx in {0/0/0,1/{0{,}5}/5.1,2/5/10.2}{
+  \begin{scope}[xshift=\dx cm]
+    \node[anchor=south west,inner sep=0pt] at (0,0) {\includegraphics[width=4.83cm]{fig32/abv23-fig5-\idx.png}};
+    \node at (2.415,2.60) {$\varepsilon=\coef$};
+    \node[font=\small] at (.09,-.23) {$0$};
+    \node[font=\small] at (2.415,-.23) {$t=1/2$};
+    \node[font=\small] at (4.75,-.23) {$1$};
+  \end{scope}}
+\end{tikzpicture}}
+
+% BDD24, §3.1. Два возмущения v(t,x)=2x+g(t).
+\newcommand{\astrAmplification}{%
+\begin{tikzpicture}
+\begin{axis}[thmpanel,domain=0:1,xmin=0,xmax=1.06,ymin=0,ymax=1.1,
+ xtick={0,.5,1},ytick={0,.5,1},xlabel={$t$},title={Ошибка поля $g(t)$}]
+ \addplot[thmsolid,samples=2] {1-x};
+ \addplot[thmdash,samples=2] {x};
+ \node[thmtag] at (axis cs:.22,.93) {$1-t$};
+ \node[thmtag] at (axis cs:.81,.96) {$t$};
+\end{axis}
+\begin{axis}[thmpanel,at={(7.6cm,0)},anchor=south west,domain=0:1,
+ xmin=0,xmax=1.07,ymin=0,ymax=2.3,xtick={0,.5,1},ytick={0,1,2},xlabel={$t$},
+ title={Расстояние $W_2(\rho_t,\hat\rho_t)$}]
+ \addplot[thmsolid] {(exp(2*x)-1+2*x)/4};
+ \addplot[thmdash] {(exp(2*x)-1-2*x)/4};
+ \fill (axis cs:1,2.097264) circle (1.7pt);
+ \fill (axis cs:1,1.097264) circle (1.7pt);
+ \draw[thin,black!75,<->,>=Stealth] (axis cs:1,1.14) -- (axis cs:1,2.06) node[midway,right,black,font=\small] {$1$};
+\end{axis}
+\end{tikzpicture}}
+
+% Контрпример к оптимальности выпрямленного каплинга. LGL23, §3.4.
+% Показаны образы восьми точек единичной окружности, а не случайная выборка.
+\newcommand{\astrRotation}{%
+\begin{tikzpicture}[>=Stealth]
+\foreach \ang/\dx/\titletext/\radius in {
+  0/0/{Тождественный перенос}/1,
+  90/5.05/{Поворот на $\pi/2$}/{1/\sqrt2},
+  180/10.1/{Поворот на $\pi$}/0}{
+ \begin{scope}[xshift=\dx cm]
+  \node[font=\normalsize] at (0,1.91) {\titletext};
+  \draw[black!50,thin] (0,0) circle (1.48);
+  \ifnum\ang=90
+    \draw[black!55,densely dashed] (0,0) circle (1.04652);
+  \fi
+  \foreach \a in {0,45,...,315}{
+    \ifnum\ang>0
+      \draw[black!72,semithick,-{Stealth[length=2mm]},shorten >=2.5pt]
+        (\a:1.48) -- ({\a+\ang}:1.48);
+    \fi
+    \draw[black,fill=white] (\a:1.48) circle (2.1pt);
+  }
+  \foreach \a in {0,45,...,315}{
+   \ifnum\ang=180
+    \fill (0,0) circle (2.1pt);
+   \else
+    \fill ({\a+\ang/2}:{1.48*cos(\ang/2)}) circle (1.9pt);
+   \fi}
+  \node[font=\small] at (0,-1.92) {$r(1/2)=\radius$};
+ \end{scope}}
+\end{tikzpicture}}
+
+% IPF на положительном ядре. Интенсивность закраски пропорциональна массе.
+\newcommand{\astrIPFcell}[4]{%
+  \fill[black!#3] (#1,#2) rectangle ++(1.34,.94);
+  \node[font=\normalsize] at ({#1+.67},{#2+.47}) {$#4$};}
+\newcommand{\astrIPFcore}[6]{%
+ \node at (1.34,2.22) {$#1$};
+ \astrIPFcell{0}{.94}#2%
+ \astrIPFcell{1.34}{.94}#3%
+ \astrIPFcell{0}{0}#4%
+ \astrIPFcell{1.34}{0}#5%
+ \draw[black!65,thin] (0,0) rectangle (2.68,1.88);
+ \draw[white,semithick] (0,.94)--(2.68,.94) (1.34,0)--(1.34,1.88);
+ \node[font=\small] at (1.34,-.42) {$#6$};}
+\newcommand{\astrIPF}{%
+\begin{tikzpicture}[>=Stealth]
+\astrIPFcore{\pi^0}{{52}{\frac{2}{3}}}{{13}{\frac{1}{6}}}{{7}{\frac{1}{12}}}{{7}{\frac{1}{12}}}{D_0\approx0{,}3466}
+\draw[->,semithick] (2.83,.94)--(4.09,.94) node[midway,above,font=\footnotesize] {строки};
+\begin{scope}[xshift=4.24cm]
+ \astrIPFcore{\pi^1}{{31}{\frac{2}{5}}}{{8}{\frac{1}{10}}}{{20}{\frac{1}{4}}}{{20}{\frac{1}{4}}}{D_1\approx0{,}0527}
+ \draw[->,semithick] (2.83,.94)--(4.25,.94) node[midway,above,font=\footnotesize] {столбцы};
+\end{scope}
+\begin{scope}[xshift=8.64cm]
+ \astrIPFcore{\pi^2}{{24}{\frac{4}{13}}}{{11}{\frac{1}{7}}}{{15}{\frac{5}{26}}}{{28}{\frac{5}{14}}}{D_2\approx0{,}0055}
+ \node at (3.31,.94) {$\cdots$};
+\end{scope}
+\begin{scope}[xshift=12.58cm]
+ \astrIPFcore{\pi^\star}{{26}{\frac{1}{3}}}{{13}{\frac{1}{6}}}{{13}{\frac{1}{6}}}{{26}{\frac{1}{3}}}{D_\infty=0}
+\end{scope}
+\end{tikzpicture}}
+
+% Обратный переход ОУ при X_0=±2, X_1=0. HJA20, (6), (7).
+% h и 1-h дают одинаковую условную дисперсию при фиксированном X_0.
+\newcommand{\astrBackStep}{%
+\begin{tikzpicture}
+\pgfplotsset{
+ backstepaxis/.style={thmpanel,domain=-3.25:3.25,samples=143,
+  xmin=-3.25,xmax=3.36,xtick={-3,-2,-1,0,1,2,3},xlabel={$x$},
+  ymin=0,ymax=.695,ytick={0,.2,.4,.6}},
+ /pgf/declare function={
+   astrsq(\z)=1-exp(-2*\z);
+   astrmu(\z)=2*exp(\z-1)*astrsq(\z)/astrsq(1);
+   astrvv(\z)=astrsq(\z)*astrsq(1-\z)/astrsq(1);
+   astrph(\y,\v)=exp(-\y^2/(2*\v))/sqrt(2*pi*\v);
+   astrkernel(\z,\y)=(astrph(\y-astrmu(\z),astrvv(\z))+astrph(\y+astrmu(\z),astrvv(\z)))/2;}}
+\begin{axis}[backstepaxis,title={$h=0{,}2$}]
+ \addplot[thmsolid] {astrkernel(.2,x)};
+ \addplot[thmdash,black!72] {astrph(x,.4)};
+\end{axis}
+\begin{axis}[backstepaxis,at={(7.68cm,0)},anchor=south west,title={$h=0{,}8$}]
+ \addplot[thmsolid] {astrkernel(.8,x)};
+ \addplot[thmdash,black!72] {astrph(x,1.6)};
+\end{axis}
+\end{tikzpicture}}
+
+% Сглаживание одномерного гауссовского закона в R^2.
+% На обеих осях одинаковый масштаб. Уровни имеют радиусы 1 и 2
+% в метрике, заданной обратной ковариацией.
+\newcommand{\astrSubspace}{%
+\begin{tikzpicture}[>=Stealth]
+\foreach \sx/\sd/\lab in {0/.8/{0{,}8},5.28/.4/{0{,}4},10.56/.2/{0{,}2}}{
+ \begin{scope}[xshift=\sx cm]
+   \node at (0,2.26) {$\sigma_\delta=\lab$};
+   \draw[fill=black!6,draw=black!55,thin] (0,0) ellipse [x radius=2cm,y radius=2*\sd cm];
+   \draw[fill=black!17,draw=black!55,thin] (0,0) ellipse [x radius=1cm,y radius=\sd cm];
+   \draw[->,thin,black!65] (0,-1.69)--(0,1.74) node[right,black,font=\small] {$x_2$};
+   \draw[->,line width=.85pt] (-2.19,0)--(2.22,0) node[above,black,font=\small] {$x_1$};
+   \foreach \z in {-1,1}{
+      \draw[black,semithick,-{Stealth[length=1.35mm,width=1.2mm]}]
+        ({1.1*\z},{1.48*\sd*\z}) -- ({1.1*\z},0);
+      \fill ({1.1*\z},{1.48*\sd*\z}) circle (1.55pt);
+   }
+ \end{scope}}
+\end{tikzpicture}}
+
+% PAD25, рис. 1(a,b), с. 3. На исходном рисунке n обозначает порядок
+% приближения кривой Гильберта. Подписи набраны по-русски.
+\newcommand{\astrManifold}{%
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0pt] at (0,0) {\includegraphics[width=15cm]{fig32/pad25-fig1.png}};
+  \foreach \x/\n in {1.35/2,4.11/4,6.87/6}
+    \node[font=\small] at (\x,-.29) {$n=\n$};
+  \node[font=\small] at (11.89,-.29) {Сглаживание шумом};
+\end{tikzpicture}}
+
+% Два примера к OAS23, §5.2. Перенос избытка плотности на полпериода.
+\newcommand{\astrWaves}{%
+\begin{tikzpicture}[>=Stealth]
+\pgfplotsset{waveaxis/.style={thmpanel,xmin=-1,xmax=1.07,ymin=.18,ymax=2.06,
+ xtick={-1,-.5,0,.5,1},ytick={.4,1,1.6},xlabel={$x_1$},domain=-1:1,samples=161,
+ height=3.25cm}}
+\begin{axis}[waveaxis,title={$k=1$}]
+ \addplot[draw=none,fill=black!19,domain=-1:0,samples=51] {1+.6*sin(180*(x+1))} -- (axis cs:-1,1) \closedcycle;
+ \addplot[black!65,dashed,thin] coordinates {(-1,1) (1,1)};
+ \addplot[thmsolid] {1+.6*sin(180*(x+1))};
+ \draw[semithick,->] (axis cs:-.5,1.83)--(axis cs:.5,1.83) node[midway,above,inner sep=1pt,font=\small] {$1$};
+\end{axis}
+\begin{axis}[waveaxis,at={(7.68cm,0)},anchor=south west,title={$k=4$}]
+ \addplot[draw=none,fill=black!19] {1+.6*max(0,sin(720*(x+1)))} -- (axis cs:-1,1) \closedcycle;
+ \addplot[black!65,dashed,thin] coordinates {(-1,1) (1,1)};
+ \addplot[thmsolid] {1+.6*sin(720*(x+1))};
+ \draw[semithick,->] (axis cs:-.875,1.83)--(axis cs:-.625,1.83) node[midway,above,inner sep=1pt,font=\small] {$1/4$};
+ \draw[semithick,->] (axis cs:-.375,1.83)--(axis cs:-.125,1.83);
+ \draw[semithick,->] (axis cs:.125,1.83)--(axis cs:.375,1.83);
+ \draw[semithick,->] (axis cs:.625,1.83)--(axis cs:.875,1.83);
+\end{axis}
+\end{tikzpicture}}
