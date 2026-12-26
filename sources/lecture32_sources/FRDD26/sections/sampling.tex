@@ -1,0 +1,114 @@
+\section{Empirical score matching and implicit regularisation}\label{sec:score_matching}
+
+We begin our examples by considering the score matching algorithm that minimises the empirical denoising score matching loss. Given a hypothesis class \(\mathcal{H} \subseteq L^0(\R^d \times [0, T]; \R^d)\), we define this algorithm by,
+\begin{equation*}
+    A_{\operatorname{erm}}(S) = \argmin_{s \in \mathcal{H}} \hat{\ell}_\dsm(s; S, \tau).
+\end{equation*}
+While this algorithm is not often used in practice, it is the natural analogue to empirical risk minimisation from traditional supervised learning and thus serves as a canonical example. We consider the setting of the manifold hypothesis where the data distribution is supported on a submanifold within \(\R^d\).
+\begin{assumption}\label{ass:manifold}
+Suppose that \(\nud\) is supported on a smooth submanifold of \(\R^d\) that has dimension \(d^*\) and reach \(\uptau_{\text{reach}} > 0\). Furthermore, its density on the submanifold, \(p_\nu\), satisfies \(c_\nu := \inf p_\nu > 0\).
+\end{assumption}
+
+The reach describes the maximum distance where the projection to the manifold is uniquely defined and therefore, it quantifies the maximum curvature of the manifold. We refer to Appendix \ref{sec:manifold} for the full definition. Several recent works have considered the assumption that \(\nud\) lies on a submanifold of \(\R^d\). These works argue that \(d^*\) can often be far smaller than \(d\) and so dependence with respect to \(d^*\) over \(d\) is favourable \cite{De-Bortoli2022-tv, Pidstrigach2022-qr, Loaiza-Ganem2024-eu, Potaptchik2024-ue, Huang2024-ky}. The assumption that the density is bounded from below has appeared in several of these works also \cite{Potaptchik2024-ue, Huang2024-ky}.
+
+We make the following assumption about the class of score networks.
+
+\begin{assumption}\label{ass:hypoth_diam}
+Suppose there exists \(D_\mathcal{H} \geq 0\) such that for any \(s, s' \in \mathcal{H}\), it holds that
+\begin{equation*}
+    \| s(\cdot, t) - s'(\cdot, t) \|_{L^\infty} \leq D_\hilb/\sigma_t^2, \qquad \text{for all } t \in \supp(\tau).
+\end{equation*}
+\end{assumption}
+
+Under these assumptions, we obtain the following estimate for the stability constant.
+\copyenv{proposition}{prop:stability_erm}{
+Suppose that assumptions \ref{ass:manifold} and \ref{ass:hypoth_diam} hold and that \(\epsilon = \inf \supp(\tau) \in (0, \uptau_{\text{reach}}^2)\), then for any \(c \in (0, 1)\) and sufficiently large \(N\), the score matching algorithm \(A_{\text{erm}}\) is score stable with constant,
+\begin{equation*}
+    \stab^2 \lesssim C \Big ( C C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \Big )^c, \qquad C = \frac{D_\hilb^2}{\sigma_\epsilon^4} \vee \frac{1}{c_\nu \sigma_\epsilon^{d^*}}.
+\end{equation*}
+}
+
+Since we have made only basic assumptions about the structure of the hypothesis class this result suggests that the denoising score matching loss possesses a form of implicit regularisation. This contrasts with algorithmic stability in the setting of traditional supervised learning, where empirical risk minimisation is stable only when restricting the the hypothesis class or with the use of explicit regularisation \cite{Zhang2021-ly, Bousquet2002-ox}. In Proposition \ref{prop:stability_erm}, we show that the denoising score matching loss possesses the unique property that it is stable without the need for additional regularisation.
+
+When \(d^* > 4\), for \(\epsilon\) sufficiently small, we have that \(C = \mathcal{O}(c_\nu^{-1} \epsilon^{-d^*/2}), C_\sm = \mathcal{O}(d^* \epsilon^{-1})\). Since the bound only depends on manifold dimension and not affine dimension, this suggests that diffusion models, via score matching, are automatically manifold-adaptive. The bound also heavily depends on \(\epsilon\), with it being smaller for larger \(\epsilon\) and growing exponentially fast as \(\epsilon\) approaches zero. This suggests that the natural regularisation present in the score matching objective is more prevalent at larger noise scales.
+
+
+The requirement to have \(\epsilon > 0\) is closely related to the technique of early stopping which is frequently used in the diffusion model literature \citep{Song2021-aj, Karras2022-us}. This is where the backwards process \(\hat{Y}_t\) is terminated early by some small amount of time to avoid irregularity issues of the score function when close to convergence. The relationship between early stopping and the choice of time-weighting is captured in a simple result from \cite{Song2021-rf}: if we let \(\hat{q}_t\) denote the marginal distribution of \(\hat{Y}_t\) (recall the definition in \eqref{eq:backwards_sde}), we obtain that
+\begin{equation}\label{eq:early_stop}
+    D(p_\epsilon \| \hat{q}_{T-\epsilon}) \leq \ell_\sm(s;\tau_\epsilon) + D(p_T\|p_\infty),
+\end{equation}
+where \(\tau_\epsilon(dt) = \mathbbm{1}_{t \in [\epsilon, T]} dt\). Other theoretical works have identified the use of early stopping in the generalisation properties of diffusion models \citep{Beyler2025-tt}: in particular, \cite{Oko2023-sa} require that the sampler is stopped early by an amount proportional to \(N^{-1/d}\) which was later improved \cite{Azangulov2024-uf} to \(N^{-1/d^*}\).
+% However, it must be noted that if the sampler is stopped too early the resulting output will be noisy and so it is rarely the case that the early stopping constant is taken large or tuned at all—frequently it is fixed to an arbitrary small value (for example, \(10^{-8}\) in the implementations of ? and ?).
+
+\paragraph{Proof summary}
+We now provide a brief summary of the proof of Proposition \ref{prop:stability_erm}. The first step of the proof technique utilises a fundamental property of the empirical denoising score matching objective, \(\hat{\ell}_\dsm(s; S, \tau)\): that through its equivalence to the empirical score matching objective (see Lemma \ref{lem:dsm_sm_emp}) it is strongly convex in \(s\) in a data-dependent weighted \(L^2\) space. The use of strong convexity in algorithmic stability analyses is commonplace, frequently used to analyse linear methods—here we borrow a similar approach to analyse stability in function space. With this, we arrive at the following inequality (see Lemma \ref{lem:erm_avg_stability}):
+\begin{equation}\label{eq:erm_proof_outline_1}
+    \int \E[\|\hat{s}(\hat{X}_t, t) - \hat{s}^{i}(\hat{X}_t, t)\|^2] \tau(dt) \lesssim \E[\hat{\ell}_\sm(\hat{s})] + \frac{\stab}{N} ( C_\sm^{1/2} + \stab),
+\end{equation}
+where \(\stab\) is the (yet-to-be bounded) score stability constant of \(A_\erm\). Note that this controls the difference between \(\hat{s}\) and \(\hat{s}^{i}\) integrated with respect to \(\hat{X}_t\), whereas score stability requires a bound on the difference integrated with respect to \(X_t|X_0 = \tilde{x}\), which motivates the second step.
+
+The second step of the proof technique utilises a property of the heat kernel—that it smooths out functions. In particular, we utilise the celebrated Harnack inequality of \cite{Wang1997-il} that captures this property by showing that for any positive measurable \(\phi: \R^d \to \R_+\), \(x, y \in \R^d\), it holds that
+\begin{equation*}
+    \E[\phi(X_t)|X_0 = x] \leq \E[\phi(X_t)^p|X_0 = y]^{1/p} \exp \bigg ( \frac{\mu_t^2 \|x-y\|^2}{2 (p-1) \sigma_t^2} \bigg ),
+\end{equation*}
+for any \(t > 0, p > 1\). Utilising this bound, we convert the upper bound in \eqref{eq:erm_proof_outline_1} to a bound on the stability constant. The full proof can be found in Appendix \ref{app:erm}.
+
+\section{Stochastic sampling and score stability}\label{sec:sampling}
+
+In practice, the backwards process in \eqref{eq:sde_sampler} cannot be sampled exactly, so we rely on approximations based on numerical integration schemes such as the Euler--Maruyama (EM) scheme (or one of its variations) which approximates the continuous-time dynamics of \(\hat{Y}_t\) with a discrete-time Markov process. In this section, we investigate how algorithmic stability interacts with discrete-time sampling schemes.
+
+We consider the sampling scheme proposed in \citep{Benton2023-ov, Potaptchik2024-ue} which discretises at the timesteps \((t_k)_{k=0}^K\), where we define,
+\begin{equation}\label{eq:disc_scheme}
+    t_k =\begin{cases}
+        \kappa k, & \text{if } k < \frac{T-1}{\kappa},\\
+        T - (1 + \kappa)^{\frac{T-1}{\kappa}-k}, & \text{if } \frac{T-1}{\kappa} \leq k \leq K,
+    \end{cases} 
+\end{equation}
+where \(L = \frac{T-1}{\kappa} > 0\), \(\kappa > 0\) and \(K = \lfloor L + \log(\epsilon^{-1})/\log(1+\kappa) \rfloor\) defines the number of steps so that \(t_K \approx \epsilon\) (see Appendix \ref{app:samp} for details). By sampling its terminating iterate \(\hat{y}_K\), we obtain a \textit{sampling algorithm}, \(A_\emm\), that maps a score function \(s\) to the distribution \(\law(\hat{y}_K)\), approximation to the distribution \(\law(\hat{Y}_\epsilon)\).
+
+In the previous section, we identified that early stopping of the backwards process benefits generalisation. In the present section, we will consider how coarseness of the discretisation scheme produces similar benefits. When an EM-type sampling algorithm is utilised, it is often the case that the score function is trained only at those time steps considered by the sampler, i.e. using the time-weighting,
+\begin{equation*}
+    \hat{\tau}_\kappa(dt) = \frac{1}{K} \sum_{k=0}^{K-1} \delta_{T-t_k}(dt).
+\end{equation*}
+As a result, the effective stopping time of the algorithm can be much larger than the early stopping time, \(\epsilon\). In the following proposition, we demonstrate how this benefits generalisation.
+
+
+% However, if the sampler is stopped too early the resulting output will be noisy and so typically this quantity is tuned and taken to be small. Therefore the requirement that \(N\) grows with rate \(\epsilon^{d^*}\) is excessive. Here, we identify a form of regularisation present as as a result of the sampling algorithm–discretisation error, identifying that choosing \(\kappa > 0\) benefits generalisation.
+
+
+
+% \begin{proposition}\label{prop:coarse}
+% For any \(\epsilon > 0\) sufficiently small, there exists \(\kappa \sim D N^{-1/d^*} T \sim \log(d/N), K \sim L + \log(\epsilon^{-1})/\log(1+\kappa)\) such that for any \(c < 1\) and \(N\) sufficiently large, we obtain,
+% \begin{equation*}
+%     \E[D(p_\epsilon \| A_\emm \circ A_{\operatorname{erm}}(S))] \lesssim \E [ \hat{\ell}_\sm^\star ] + d^* \log(\epsilon^{-1}) \Big ( D_{\mathcal{H}}^{1/4} (C_\nu^c N^{-2c} + \E [ \hat{\ell}_\sm^\star] ) \Big )^{\frac{1}{d^*+1}},
+% \end{equation*}
+% where \(\hat{\ell}_\sm^\star = \inf_{\mathcal{H}} \hat{\ell}_\sm(h; S, \hat{\tau})\) and \(\hat{\tau}(dt) = \frac{1}{K} \sum_{k=0}^{K-1} \delta_{T-t_k}(dt).\)
+% \end{proposition}
+
+\begin{proposition}\label{prop:coarse}
+Consider the setting of Proposition \ref{prop:stability_erm} with \(\alpha = 1\) and set \(\tau = \hat{\tau}_\kappa\), then for sufficiently large \(N\), \(\kappa \leq \epsilon^{-1}/4\) and any \(c \in (0, 1)\), we have  
+\begin{align*}
+    &\E[D(p_\epsilon \| A_\emm \circ A_{\operatorname{erm}}(S))] \lesssim \E [ \hat{\ell}_{\sm, \kappa}^\star ] + B_\kappa^{1/2} (1 + \kappa)^{-d^*} + \frac{B_\kappa}{C_\sm} (1 + \kappa)^{-2d^*} + \kappa (1 + \kappa) d^* \log(\epsilon^{-1})^2 + d e^{-2T},
+\end{align*}
+where \(B_\kappa = \tfrac{C_\sm}{c_\nu} (\tfrac{C_\sm}{c_\nu} N^{-2} + \E [ \inf_{\mathcal{H}} \hat{\ell}_\sm(h; S, \hat{\tau}_\kappa) ])^c \epsilon^{-d^*}\).
+\end{proposition}
+
+The second and third terms of the bound in Proposition \ref{prop:coarse} are due to the score stability of the ERM algorithm and decay as \(\kappa\) increases. The fourth term of the bound captures the discretisation error and therefore increases with \(\kappa\). What this result captures is that there is a trade-off between sampler accuracy and generalisation that is managed by the discretisation of the diffusion model. In the following corollary, this trade-off is optimised.
+
+\begin{corollary}\label{cor:coarse_opt}
+Consider the setting of Proposition \ref{prop:coarse}, then for any \(c \in (0, 1)\) and sufficiently small \(\epsilon\), there exists \(\kappa > 0\) such that
+\begin{equation*}
+    \E[D(p_\epsilon \| A_\emm \circ A_{\operatorname{erm}}(S))] \lesssim
+    \begin{cases}
+        B_{\kappa}^{1/2} + C_\sm^{-1} B_{\kappa}, &\text{ if } B_\kappa \leq \log(\epsilon^{-1})^2,\\
+        \log(\epsilon^{-1}) B_{\kappa^*}^{\frac{1}{2(d^* + 1)}} + (C_\sm^{-1} + d^*) \log(\epsilon^{-1})^2 B_{\kappa^*}^{\frac{1}{d^* + 1}} +  d e^{-2T}, &\text{ otherwise.}
+    \end{cases}
+\end{equation*}
+\end{corollary}
+
+The primary strength of this result in comparison with \citep{Oko2023-sa, Azangulov2024-uf} is that we assume little about the hypothesis class optimised over. Their results fundamentally rely on a carefully constrained set of feed-forward neural networks where the number of parameters in each layer is chosen according to the size of the dataset, dimension of the data and the smoothness of the target so that when the uniform learning analysis is performed, the complexity of the hypothesis class is controlled. Furthermore, their approach depends on a carefully chosen early stopping time, requiring that the backwards process is terminated early to obtain their generalisation bounds. Our result holds for any sufficiently small early stopping time, instead relying on the discretisation scheme to be carefully chosen. Since, in practice, the discretisation scheme is often tuned as a hyper-parameter \citep{Karras2022-us, Williams2024-qj}, we believe that this trade-off is preferable. The primary drawback of our bound compared to these results is that by not exploiting the model class considered we fail to adapt to any smoothness properties of the underlying measure. We leave the integration of model class smoothness into the score stability framework as future work.
+
+% Our analysis is direct and therefore holds for the KL divergence–which is stronger than the total variation considered in \cite{Oko2023-sa}–without the need for any triangle inequality. It is also substantially simpler, not requiring any properties of the model class to obtain generalisation bounds. By performing a direct and simpler analysis we disentangle two properties within diffusion models, coarse discretisation and the denoising task itself, that we identify as promoting generalisation.
+
+
+

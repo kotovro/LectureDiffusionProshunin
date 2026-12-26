@@ -1,0 +1,42 @@
+\section{Score stability and generalisation}\label{sec:stability}
+
+Algorithmic stability is a classical method in learning theory used to understand the generalisation properties of a variety of important learning algorithms \citep{Kearns1999-jq, Devroye1979-du, Bousquet2002-ox, Hardt2016-ng}. While there are various formulations, they all share the common aim of connecting properties of a learning algorithm to its robustness under changes in the dataset. Its use has primarily been focused around regression and classification problems—in this section we propose a notion of stability that applies specifically to diffusion models.
+
+\subsection{Algorithmic stability for score matching algorithms}
+We introduce the notion of score stability which quantifies how sensitive a score matching algorithm \(A_\sm\) is to individual changes in the dataset. We do this by defining the adjacent dataset \(S^i := \{x_1, ..., x_{i-1}, \tilde{x}, x_{i+1}, ..., x_N\}\) where \(\tilde{x} \sim \nud\), independent from \(S\), and then measuring the similarity between the score functions \(\hat{s} = A_\sm(S)\) and \(\hat{s}^i = A_\sm(S^i)\).
+
+\begin{definition}\label{def:forward_stability}
+A score matching algorithm \(A_\sm\) is \textit{score stable} with constant \(\stab > 0\) if for any \(i \in [N]\) it holds that,
+\begin{equation*}
+    \E_{S, \tilde{x}} \bigg [ \inf_{(\hat{s}, \hat{s}^i) \in \Gamma_i} \int \E[\|\hat{s}(X_t, t) - \hat{s}^i(X_t, t)\|^2|X_0=\tilde{x}, S, \tilde{x}] \ \tw(dt) \bigg ] \leq \stab^2,
+\end{equation*}
+where \(\Gamma_i = \Gamma(A_\sm(S), A_\sm(S^i))\).
+\end{definition}
+
+Since \(A_\sm\) may be random we define score stability in terms of the best-case coupling of the random score functions \(\hat{s}\), \(\hat{s}^i\). We recall that \(\Gamma(\cdot, \cdot)\) denotes the set of couplings between two random score functions and that when the score matching algorithm is not random, it is formed from the singleton \(\Gamma_i = \{(A_\sm(S), A_\sm(S^i))\}\).
+
+\subsection{Generalisation gap bounds under score stability}
+
+In the following theorem, we connect score stability to generalisation by controlling the expected generalisation gap by the score stability constant. We obtain two generalisation gap bounds: one controlling the gap for the denoising score matching loss, and one controlling the gap for the score matching loss.
+
+\copyenv{theorem}{thm:dsm_stability}{
+Suppose that the score matching algorithm \(A_\sm\) is score stable with constant \(\stab\). Then, with \(\hat{s} = A_\sm(S)\), it holds that
+\begin{equation}\label{eq:dsm_stability_0}
+    \Big | \E \big [ \ell_{\operatorname{dsm}}(\hat{s}; \tau) \big ]^{1/2} - \E \big [ \hat{\ell}_{\operatorname{dsm}}(\hat{s}; S, \tau) \big ]^{1/2} \Big | \leq \stab.
+\end{equation}
+Furthermore, it holds that
+\begin{equation}\label{eq:dsm_stability_1}
+    \E \big [ \ell_{\operatorname{sm}}(\hat{s}; \tau) \big ] - \E \big [ \hat{\ell}_{\operatorname{sm}}(\hat{s}; S, \tau) \big ] \leq 2 \, \stab \, \E \big [ \hat{\ell}_{\operatorname{dsm}}(\hat{s}; S, \tau) \big ]^{1/2} + \stab^2.
+\end{equation}
+}
+% A similar object is bounded in \citet{Oko2023-sa} to obtain algorithm-free generalization bounds for diffusion models based on feedforward neural networks. In this work, the authors use uniform convergence techniques to bound the difference between the expected score matching loss and its empirical counterpart (see the proof of Theorem C.4). They obtain a bound that scales with \(D/N\), where \(D\) is the number of non-zero model parameters. What separates our bound from these is that the quantity \(\varepsilon\) depends on the nature of the score matching algorithm and thus, could be smaller than the uniform bound suggests.
+With Theorem \ref{thm:dsm_stability}, we obtain that the generalisation gap for both the denoising score matching loss and the score matching loss decays at the same rate as score stability. We can further simplify the bound for the score matching loss using the fact that \(\hat{\ell}_\dsm\) and \(\hat{\ell}_\sm\) are identical up to a constant to obtain,
+\begin{equation*}
+    \E \big [ \ell_{\operatorname{sm}}(\hat{s}; \tau) \big ] \lesssim \E \big [ \hat{\ell}_{\operatorname{sm}}(\hat{s}; \tau) \big ] + \stab \, C_\sm^{1/2} + \stab^2.
+\end{equation*}
+
+One should expect that if the score matching algorithm is effective, both \(\hat{s}\) and \(\hat{s}^i\) converge to the ground truth as \(N\) grows, and thus \(\stab\) should decrease to \(0\). Ascertaining the rate at which \(N\) decreases requires an analysis of the algorithm at hand, hence the categorisation of algorithmic stability as an algorithm-dependent approach. This contrasts with uniform learning which utilises control over the hypothesis class, providing a worst-case bound that is independent from the algorithm.
+
+To highlight this, one can consider the illustrative example where the algorithm \(A_\sm\) chooses the score function from a highly complex class but does so entirely randomly and independent of the dataset. Despite the nature of the algorithm, the approach of uniform learning would lead to loose bounds due to the high complexity of the hypothesis class, whereas with score stability, the randomness can be coupled in such a way that the stability constant is \(0\), irrespective of the complexity of the hypothesis class, and therefore the generalisation gap is \(0\) also.
+
+In the following sections, we apply the framework of score stability to some common learning settings for diffusion models. We derive estimates of the score stability constant for these algorithms and identify features that promote generalisation.

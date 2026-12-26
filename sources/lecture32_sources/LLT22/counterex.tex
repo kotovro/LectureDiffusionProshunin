@@ -1,0 +1,118 @@
+\section{Stationary distribution of LD with score estimate can be arbitrarily far away}
+\label{a:far}
+
+We show that the stationary distribution of Langevin dynamics with $L^2$-accurate score estimate can be arbitrarily far from the true distribution. 
+We can construct a counterexample even in one dimension, and take the true distribution as a standard Gaussian $p(x) = \frac{1}{\sqrt{2\pi}} e^{-x^2/2}$. We will take the score estimate to also be in the form $\nb \ln q$, so that the stationary distribution of LMC with the score estimate is $q$. The main idea of the construction is to set $q$ to disagree with $p$ only in the tail of $p$, where it has a large mode; this error will fail to be detected under $L^2(p)$.
+\begin{thm}
+Let $p$ be the density function of $N(0,1)$. There exists an absolute constant $C$ such that given any $\ep>0$, there exists a distribution $q$ such that 
+\begin{enumerate}
+    \item $\ln q$ is $C$-smooth.  %for some absolute constant $C$. 
+    \item 
+    $\E_p[\|\nb \ln p - \nb \ln q\|^2] <\ep$
+    \item 
+    $\TV(p,q) > 1-\ep$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Take a smooth non-negative function $g$ supported on $[-1, 1]$, with $\max \lvert g''\rvert \leq c$ and $g(0) = 1$. We consider a family of distributions for $L > 0$ with density
+\begin{equation*}
+    q_L(x) \propto e^{-V_L(x)}, \qquad \text{and} \quad V_L(x) := \frac{x^2}{2} - L^2 g\pa{\frac{2}{L}(x - L)}.
+\end{equation*}
+Thus the score function for $q_L$ is given by 
+\begin{equation*}
+    V_L'(x) = x - (2L) g'\Bigl( \frac{2}{L} (x - L) \Bigr).
+\end{equation*}
+We compute the $L^2(p)$ error between the score functions associated with $p$ and $q_L$.
+\begin{equation*}
+    \begin{aligned}
+        \E_p (V_L'(x) - x)^2 &= \frac{1}{\sqrt{2\pi}} \iny (2L)^2 \Bigl\lvert g'\Bigl( \frac{2}{L} (x - L) \Bigr)\Bigr\rvert^2 e^{-x^2/2} \dx   \\
+        & \leq \frac{1}{\sqrt{2\pi}} (2L)^2 e^{-L^2/8} \iny \Bigl\lvert g'\Bigl( \frac{2}{L} (x - L) \Bigr)\Bigr\rvert^2  \dx \\
+        & = \frac{1}{\sqrt{2\pi}} 2 L^3 e^{-L^2/8} \iny \bigl\lvert g'(y)\bigr\rvert^2\,  dy,
+    \end{aligned}
+\end{equation*}
+where in the first inequality we have used that $g(\frac{2}{L}(x - L))$ has support $[\frac{L}{2}, \frac{3L}{2}]$, since $g$ has support $[-1, 1]$. 
+Thus the $L^2(p)$-error of the score function goes to $0$ as $L \to \infty$.
+
+Moreover, as 
+\begin{equation*}
+    \bigl\lvert V_L''(x)\bigr\rvert = \ab{ 1 - 4 g''\Bigl( \frac{2}{L} (x - L) \Bigr) }
+    \leq 1 + 4 \max_{y} \bigl\lvert g''(y) \bigr\rvert \leq 1+4c, 
+\end{equation*}
+the distribution $q_L$ satisfies the required smoothness (Lipschitz score) assumption. 
+%Clearly $q_L$ has a $O(1)$ TV distance from $p$, in particular, it 
+Note that $q_L$ has a large mode concentrated at $x = L$ as 
+\begin{equation*}
+    V_L(L) = \frac{L^2}{2} - L^2 g(0) = - \frac{L^2}{2}, 
+\end{equation*}
+while $p$ has vanishing density there, which is in fact the reason that $L^2(p)$-loss of the score estimate is not able to detect the difference between the two distributions. As the height (and width) of the mode becomes arbitrarily large compared to $x=0$, we have $q_L([\fc L2, \fc{3L}2]) \to 1$, whereas $p_L([\fc L2, \fc{3L}2])\to 0$. Hence $\TV(p_L,q_L)\to 1$.
+\end{proof}
+
+%\fixme{check the write-up above} 
+
+
+
+% \hlnote{A simpler 1-D example (bimodal vs. unimodal) works.}
+
+% \begin{thm}
+% Let $p_d$ be the density function of $N(0,I_d)$. There exist distributions $q_d\propto e^{-V_d(x)}$ on $\R^d$ such that as $d\to \iy$, 
+% \begin{enumerate}
+%     \item $\ln q_d$ is $1+O\prc{\sqrt d}$-smooth. \fixme{$O(1)$-smooth}
+%     \item 
+%     $\E_p[\|\nb \ln p_d - \nb \ln q_d\|^2] = \exp(-\Om(d))$
+%     \item 
+%     $\TV(p_d,q_d) = 1-\exp(-\Om(d))$.
+% \end{enumerate}
+% \end{thm}
+% Because $q_d$ is the stationary distribution of Langevin diffusion with $\nb \ln q_d$, the shows that the stationary distribution of LD using a score estimate close in $L^2$ can be arbitrarily far away (close to 1) in TV distance.
+% \begin{proof}
+% Define the differentiable bump function
+% \begin{align}
+%     h(x) &= \begin{cases}
+%     (1-x)^2(1+x)^2, & |x|\le 1\\
+%     0, &|x|>1
+%     \end{cases}.
+% \end{align}
+% Let \fixme{Actually use $d$ coefficient in front of $h$}
+% \[
+% q_d(x) \propto \exp\pa{-\fc{\ve{x}^2}2 + \fc{\sqrt d}2 h\pf{2\ve{x}}{\sqrt d}}.
+% \]
+% We compute
+% \begin{align*}
+%     -\nb \ln q_d(x) &= x- h'\pf{2\ve{x}}{\sqrt d}\nv{x}\\
+%     -\nb^2 \ln q_d(x) &= I_d - \fc{\sqrt d}2 h''\pf{2\ve{x}}{\sqrt d} \fc{xx^\top}{\ve{x}^2} - h'\pf{2\ve{x}}{\sqrt d}\pa{\fc{I_d}{\ve x} - \fc{xx^\top}{\ve{x}^3}}.
+% \end{align*}
+% We check the three conditions.
+% \begin{enumerate}
+%     \item Using $h'(x) = -4x+4x^3$ and $h''(x) = -4+12x^2$, we obtain
+%     \begin{align*}
+%         -\nb^2\ln q & = I_d + \fc{8}{\sqrt d}\fc{xx^\top}{\ve{x}^2} + \fc{8}{\sqrt d}\pa{I_d + \fc{xx^\top}{\ve{x}^2}} + O\prc{d}.
+%     \end{align*}
+%     Thus $(1-\sfc{1}{d})I_d \preceq -\nb^2 \ln q\preceq (1+\sfc{1}{d}) I_d$, as needed.
+%     \item Using $|h'|\le 2$ everywhere, we check
+%     \begin{align*}
+%         \E_{p_d}[\|\nb \ln p_d - \nb \ln q_d\|^2]
+%         &= \E_{p_d}\ba{\ve{
+%         h'\pf{2\ve{x}}{\sqrt d}\nv x
+%         }^2}\\
+%         &\le 2\Pj_{N(0,I_d)} \pa{\ve x \le \fc{\sqrt d}2}
+%         =\exp(-\Om(d)),
+%     \end{align*}
+%     where the last line follows from concentration of $\chi^2$ random variables.
+%     \item 
+%     % We bound the normalizing constant for $q(x) \propto p(x) \exp\pa{ \fc{\sqrt d}2h\pf{2\ve{x}}{\sqrt d}}$. We have
+%     % \begin{align*}
+%     %     \int_{\R^d} p_d(x) \exp\pa{\fc{\sqrt d}2 h\pf{2\ve{x}}{\sqrt d}}\dx
+%     %     &\ge \int_{\R^d} p_d(x) \exp\pa{\fc d2-\fc{\sqrt d}2 2 \pf{2\ve{x}}{\sqrt d}^2} \dx\\
+%     %     &\ge \int_{\R^d} p_d(x) 
+%     %     \exp\pa{-\fc{4\ve{x}^2}{\sqrt d}}
+%     %     \exp\pa{\fc d2} \dx\\
+%     %     &\ge \pa{1+O\pf{1}{\sqrt d}}^{-d/2} e^{d/2} = \exp(\Om(d)).
+%     % \end{align*}
+%     % Hence $q_d(x) = p_d(x) \exp\pa{\fc{\sqrt d}2h\pf{2\ve{x}}{\sqrt d}}\exp(-\Om(d))$. Then
+%     % \begin{align*}
+%     %     \Pj_{p_d}\pa{\ve x\le \fc{\sqrt d}2} &= \exp(-\Om(d))\\
+%     %     \Pj_{q_d}\pa{\ve{x}>\fc{\sqrt d}2} &= \exp(-\Om(d)) \Pj\pa{x>\fc{\sqrt d}2} = \exp(-\Om(d)).
+%     % \end{align*}
+% \end{enumerate}
+% \end{proof}

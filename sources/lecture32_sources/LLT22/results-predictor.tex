@@ -1,0 +1,145 @@
+\section{Results for reverse SDE's with estimated score}
+\label{s:pc}
+
+To improve the empirical performance of score-based generative modeling, 
+\cite{song2020score} consider a general framework where noise is injected into a data distribution $ p_{\textup{data}}$ via a forward SDE,
+\begin{align*}
+    d\Tilde{x}_t = f(\Tilde{x}_t, t)\,dt +g(t)\,dw_t,\ \ t\in[0,T],
+\end{align*}
+where $\wt x_0\sim \wt p_0:=p_{\textup{data}}$. Let $\wt p_t$ denote the distribution of $\wt x_t$ ($\wt p_t$ is used instead of $p_t$ to distinguish with the Gaussian-convolved distribution used in Annealed Langevin dynamics as in \S\ref{sec:annealed}). Remarkably, $\wt x_t$ also satisfies a reverse-time SDE,
+\begin{equation}\label{general_reverse_sde}
+    d\Tilde{x}_t = [f(\Tilde{x}_t,t) - g(t)^2\nb\ln \Tilde{p}_t(\Tilde{x}_t)]dt + g(t)\,d\Tilde{w}_t,\ t\in[0, T],
+\end{equation}
+where $\Tilde{w}_t$ is a backward Brownian Motion~\cite{anderson1982reverse}. By carefully choosing $f$ and $g$, we can expect that $\Tilde{p}_T$ is approximately equal to some prior distribution $\Tilde{q}_T$ (e.g., a centered Gaussian) which we can accurately sample from.
+Then we hope that starting with some $\Tilde{y}_T\sim \ppr = \Tilde{q}_T\approx \Tilde{p}_T$ and running the reverse-time process, we will get a good sample $\Tilde{y}_0\sim\Tilde{q}_0\approx p_{\textup{data}}$.
+
+The case where $f\equiv 0$ and $g \equiv 1$ recovers the simple case of convolving with a Gaussian as used in \S\ref{sec:annealed}; note, however that the reverse-time SDE differs from Langevin diffusion in having a larger (and time-varying) drift relative to the diffusion.
+\cite{song2020score} highlight the following two special cases. %that have been extensively studied \jl{or just ``proposed''? not sure how extensive it is if we could only cite one paper}
+We will focus on %these cases
+DDPM while noting that our analysis applies more generically. %, including to the sub-VP algorithm \cite{song2020score}.
+\begin{enumerate}
+    \item[SMLD]
+    %\tag{SMLD}
+    \label{i:SMLD}
+    \textbf{Score-matching Langevin diffusion}: 
+    $f\equiv 0$. In this case, $\wt p_t = \wt p_0 * \ph_{\int_0^t g(s)^2\,ds}$, so 
+    \cite{song2020score} call this a variance-exploding (VE) SDE. As is common for annealing-based algorithms,~\cite{song2019generative,song2020score} suggest choosing an exponential schedule, so that $g(t) = ab^t$ for constants $a,b$. We take $\ppr = N(0,\int_0^T g(s)^2\,ds \cdot I_d)$.
+    \item[DDPM]
+    %\tag{DDPM}
+    \label{i:DDPM}
+    \textbf{Denoising diffusion probabilistic modeling}: $f(x,t)=-\fc12 g(t)^2x$. This is an Ornstein-Uhlenbeck process with time rescaling, $\wt p_t = M_{-\rc 2\int_0^t g(s)^2\,ds\sharp}\wt p_0 * \ph_{1-e^{-\int_0^tg(s)^2\,ds}}$, where $M_{\al}(x)=\al x$. \cite{song2020score} call this a variance-preserving (VP) SDE, as the variance converges towards $I_d$. Because it displays exponential convergence towards $N(0,I_d)$, it can be run for a smaller amount of normalized time $\int_0^tg(s)^2\,ds$. \cite{song2020score} suggest the choice $g(t) = \sqrt{b+\al t}$. We take $\ppr = N(0, (1-e^{-\int_0^tg(s)^2\,ds}) I_d) \approx N(0,I_d)$.
+\end{enumerate}
+%\hlnote{\cite{song2020score} also propose a sub-VP algorithm.}
+To obtain an algorithm, we consider the following discretization and approximation of~\eqref{general_reverse_sde}; note that in all cases of interest the integrals can be analytically evaluated. We reverse time so that $t$ corresponds to $T-t$ of the forward process. As we are free to rescale time in the SDE, we assume without loss of generality that the step sizes are constant. The predictor step is
+%Let $t_k=kh$ for each $k$ and write $z_n=z_{t_n}$ for brevity of notation.
+% \begin{equation}\label{e:P}
+%     % z_{k+1} = z_{k} +
+%     % \ba{s(z_k, T-t_k) - \int_{t_k}^{t_{k+1}} g(T-t)^2 \,dt
+%     % s(z_{k},T-t_k)}h + \sqrt{h}g(t_k)\eta_{k},\ \eta_k\sim N(0,I_d).
+%      z_{(k+1)h} = z_{kh} -
+%     h\cdot \ba{f(z_{kh}, T-kh) - \int_{kh}^{(k+1)h} g(T-t)^2 \,dt\cdot 
+%     s(z_{kh},T-kh)}h + \sqrt{h \cdot \int_{kh}^{(k+1)h} g(T-t)^2} \xi_{k},
+%     \tag{P}
+% \end{equation}
+\begin{multline}\tag{P}
+\label{e:P}
+    z_{(k+1)h} = z_{kh} - \int_{kh}^{(k+1)h} \ba{f(z_{kh}, T-t) - g(T-t)^2\cdot s(z_{kh}, T-kh)}dt \\ + \int_{kh}^{(k+1)h}g(T-t)\,dw_t,
+\end{multline}
+where $\int_{kh}^{(k+1)h}g(T-t)\,dw_t$ is distributed as $N(0,\int_{kh}^{(k+1)h}g(T-t)^2\,dt \cdot I_d)$. Following~\cite{song2020score}, we call these predictor steps as the samples aim to track the distributions $\wt p_{T-kh}$. Note that we flip the time.
+For simplicity of presentation, we consider the case $g\equiv 1$. % , and omit the (polynomial) dependence on $\smf$. 
+We note that although the choice of the schedule does matter in practice, what really matters in our theoretical analysis is the integral $\int_0^t g(s)^2 ds$. This means that different choices of $g$ are related by only a rescaling of time, i.e., for different $g$ and $\tilde g$, we can always choose total times $T$ and $\tilde T$, such that $\int_0^T g(s)^2 ds = \int_0^ {\tilde {T}} \tilde g(s)^2 ds$. While it seems that choosing large $g(t)$ could reduce the total time $T$, in our analysis (e.g., Lemma~\ref{zt_zkh_difference}) we need the time step-size $h$ to be $O(1/g(T)^2)$ and hence the total computational cost, which is roughly $O(T/h)$, does not change significantly. % As a result, theoretically we don't see too many differences of choosing different $g$.}
+
+%\hlnote{Say that we are only consider DDPM because it is simpler/gives better bounds.}
+% \hlnote{Shall we use the integral for the Brownian Motion term as well?} \yt{Yes. And actually we can also integrate the $f$ term?}
+%P - following the flow to the distribution at the next time step.
+
+% \begin{asm}\label{a:sde}
+% \hlnote{Not sure we need this, if we're just restricting to SMLD and DDPM.}
+% Let $\Tilde{x}_T$ satisfies the (exact) forward SDE
+% \begin{align*}
+%     d\Tilde{x}_t = f(\Tilde{x}_t, t)dt +g(t)dw_t,\ \ t\in[0,T].
+% \end{align*}
+% The coefficients satisfy the following:
+% \begin{enumerate}
+%     \item $g(t)^2$ is $L_g$-Lipschitz for $t\in[0,T]$.
+% \end{enumerate}
+% \end{asm}
+
+\begin{thm}[Predictor with $L^2$-accurate score estimate, DDPM]
+\label{t:p}
+Let $p_{\textup{data}}:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} with $M_2=O(d)$, 
+and let $\wt p_t$ be the distribution resulting from evolving the forward SDE according to
+%~\hyperref[i:SMLD]{SMLD} or
+\hyperref[i:DDPM]{DDPM} with $g\equiv 1$.
+%SMLD or DDPM.
+Suppose furthermore that $\nb\ln \wt p_t$ is $L$-Lipschitz for every $t\ge 0$, and that each $s(\cdot, t)$ satisfies Assumption~\ref{a:score}. %Suppose $L=O(1)$. %Let $q_{t}$ be the distribution of $z_t$. 
+Then if
+\[
+\ep = O\pf{\ep_{\TV}^4}{(\CLS+d)\CLS^{5/2} (\smf\vee \sms)^2
+%(C_T\ln (2K_\chi/\ep_\chi^2)\vee K_\chi)
+(\ln(\CLS d) \vee \CLS \ln(1/\etv^2))
+},
+\]
+running~\eqref{e:P} starting from $\ppr$ for time $T=\Te\pa{\ln(\CLS d) \vee \CLS \ln\prc{\etv}}$
+%\pa{\CLS \ln \pf{2K_\chi}{\ep_\chi^2}}$
+and step size $h=\Te\pf{\etv^2}{\CLS(\CLS+d)(\smf\vee \sms)^2}$ 
+results in a distribution $q_T$ so that 
+% \[
+% \TV(q_{t}, \wt p_{T-t}) \le ..., 
+% \]
+% and if $\ep<...$, then 
+$\TV(q_T, p_{\textup{data}})\le \ep_{\TV}$.
+%Here, the $O(\cdot)$ omits polynomial dependence on $\smf$ and $\sms$.
+\end{thm}
+
+A more precise statement of the Theorem can be found in the Appendix. 
+Although we state our theorem for %SMLD and 
+DDPM, we describe in Appendix~\ref{s:pc-proof} how it can be 
+%note that it can be 
+adapted to other SDE's like SMLD and the sub-VP SDE; % in~\cite{song2020score}; 
+the primary SDE-dependent bound we need is a bound on $\nb \ln \fc{\wt p_t}{\wt p_{t+h}}$. 
+%Note that in contrast to Theorem~\ref{t:corrector-tv-chi2}, for SMLD if we fix a initial (prior) distribution, the time $T$ that we run the process for is fixed, and the error cannot be driven to zero even with an exact score. 
+Because the predictor is tracking a changing distribution $p_t$, we incur more error terms and worse dependence on parameters ($\CLS, \smf$) than in LMC (Theorem~\ref{t:corrector-tv-chi2}). Motivated by this, 
+we intersperse the predictor steps with LMC steps---called \emph{corrector} steps in this context---to give additional time for the process to mix, resulting in improved dependence on parameters.
+
+\begin{algorithm}[h!]
+\begin{algorithmic}
+\State INPUT: Time $T$, predictor step size $h$; number of corrector steps $N_{\fixme{m}}$ per predictor step, corrector step sizes $h_m$
+%\State OUTPUT: Approximate sample from $p_{\textup{data}}$.
+\State Draw $z_0\sim \ppr$ from the prior distribution. %\fixme{... for SMLD, ... for DDPM}
+\For{$m$ from $1$ to $T/h$} %\jl{I guess $m$ should be $k$ here?}
+    \State (Predictor) Take a step of~\eqref{e:P} to obtain $z_{mh}$ from $z_{(m-1)h}$, with $f,g$ as in~\hyperref[i:SMLD]{SMLD} or~\hyperref[i:DDPM]{DDPM}.
+	\State (Corrector) Starting from $z_{mh,0}:=z_{mh}$, run~\eqref{e:lmc-se} with $s(z,T-mh)$ and step size $h_m$ for $N$ steps, and let $z_{mh}\leftarrow z_{mh,N}$. 
+\EndFor
+\State OUTPUT: Return $z_T$, approximate sample from $p_{\textup{data}}$.
+\end{algorithmic}
+ \caption{Predictor-corrector method with estimated score~\cite{song2020score}}
+ \label{a:pc}
+\end{algorithm}
+
+\begin{restatable}[Predictor-corrector with $L^2$-accurate score estimate]{thm}{pctheorem}
+\label{t:pc}
+Keep the setup of Theorem~\ref{t:p}. 
+Then for %$\etv = O\pa{\sfc{d}{(\CLS^2+d)\poly(L)}}$
+\fixme{$\etv^3 = O\pf{1}{(1+\sms/\smf)^2(1+\CLS/d)(\ln (\CLS d)\vee \CLS)}$}, if
+\begin{align}
+    \ep  = O\pf{\ep_{\TV}^4}{dL^2\CLS^{5/2} %(C_T\ln (2K_\chi/\ep_\chi^2)\vee K_\chi)
+%(\ln(\CLS d) \wedge \CLS \ln(1/\echi^2))
+\ln (1/\echi^2)
+},
+\end{align}
+then Algorithm~\ref{a:pc} with appropriate choices of $T=\Te\pa{\ln(\CLS d) \vee \CLS \log\prc{\etv}}$, $N_{\fixme{m}}$, corrector step sizes $h_m$ and predictor step size $h$, 
+%with $N=1$, corrector step sizes $h_{m}=\Te\pf{\etv^2}{dL^2}$, predictor step size $h=\Te\pf{\etv}{\CLS\sqrt{(\CLS^2+d)d}\poly(L)}$, 
+produces a sample from a distribution $q_T$ such that $\TV(q_T,\pdata)<\etv$.  
+\end{restatable}
+%In contrast to Theorem~\ref{t:p}, for a fixed prior distribution and time $T$ to run the predictor, the error can now be driven to 0 with a more accurate score estimate. Moreover, 
+The assumption on $\etv$ is for convenience in stating our bound.
+In comparison to using the predictor step alone (Theorem~\ref{t:p}), note that in the bound on $\ep$, we obtain the improved rate of the corrector step as in Theorem~\ref{t:corrector-tv-chi2}; \fixme{this is because 
+the predictor step only needs to track the actual distribution in $\chi^2$-divergence with error $O(1)$, and the final corrector steps are responsible for decreasing the error to $\etv$}. 
+%the additional error terms from the predictor step are exponentially damped by the corrector step and no longer dominating. 
+In comparison to the Annealed Langevin sampler (Algorithm~\ref{a:ald}, Theorem~\ref{t:ald}), which can be viewed as using the corrector step alone, adding a predictor step provides a better warm start for the distribution at the next smaller noise level, resulting in better dependence on parameters. %than Theorem~\ref{t:ald}.
+%Although we only consider small enough step size, we note that this holds true even if the predictor step size is not small enough for exponential convergence of the predictor alone.
+Thus the predictor-corrector algorithm combines the strengths of the predictor and corrector steps. For real-world data, it can be challenging to estimate TV-distance between distributions given only samples, and hence difficult to check consistency with empirical observations. However, our claim that using a corrector can improve the convergence rate of DDPM/SMLD is consistent with the simulation results in Section 4.2 of~\cite{song2020score}.
+
+%Although we do not state a formal result, we note that even if the predictor step size is not small enough for exponential convergence, an exponential growth in error in the predictor step can be damped by exponential decay in the corrector step.
+

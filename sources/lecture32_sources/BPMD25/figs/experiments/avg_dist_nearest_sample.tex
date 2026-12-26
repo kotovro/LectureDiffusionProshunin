@@ -1,0 +1,75 @@
+\begin{tikzpicture}
+
+\definecolor{darkgray176}{RGB}{176,176,176}
+\definecolor{gray}{RGB}{128,128,128}
+
+\begin{axis}[
+    width=5cm,
+    height=3cm,
+    scale only axis,
+tick pos=both,
+title={Dist. to Nearest Sample},
+x grid style={darkgray176},
+xlabel={\(\displaystyle M/N\)},
+xmin=0.055, xmax=1.045,
+xtick style={color=black},
+xtick={0,0.2,0.4,0.6,0.8,1,1.2},
+xticklabels={
+  \(\displaystyle {0.0}\),
+  \(\displaystyle {0.2}\),
+  \(\displaystyle {0.4}\),
+  \(\displaystyle {0.6}\),
+  \(\displaystyle {0.8}\),
+  \(\displaystyle {1.0}\),
+  \(\displaystyle {1.2}\)
+},
+y grid style={darkgray176},
+ylabel={Distance},
+ymin=-0.225098208926829, ymax=4.72782559983043,
+ytick style={color=black},
+ytick={-1,0,1,2,3,4,5},
+yticklabels={
+  \(\displaystyle {\ensuremath{-}1}\),
+  \(\displaystyle {0}\),
+  \(\displaystyle {1}\),
+  \(\displaystyle {2}\),
+  \(\displaystyle {3}\),
+  \(\displaystyle {4}\),
+  \(\displaystyle {5}\)
+}
+]
+\addplot [thick, blue, mark=*, mark size=1, mark options={solid}]
+table {%
+0.1 4.50269269943237
+0.2 3.98611307144165
+0.3 3.35026669502258
+0.4 2.98557329177856
+0.5 2.22525930404663
+0.6 1.69916903972626
+0.64 1.55755591392517
+0.68 1.3953572511673
+0.7 1.09731209278107
+0.72 1.1975599527359
+0.76 1.05270433425903
+0.8 0.817983627319336
+0.84 0.739579975605011
+0.88 0.409011840820312
+0.9 0.45385667681694
+0.92 0.376038670539856
+0.96 0.1473518460989
+1 3.46914712281432e-05
+};
+\addplot [thick, gray, dash pattern=on 7.4pt off 3.2pt]
+table {%
+0.6 -0.225098208926829
+0.6 4.72782559983043
+};
+\addplot [thick, gray, dash pattern=on 7.4pt off 3.2pt]
+table {%
+1 -0.225098208926829
+1 4.72782559983043
+};
+\end{axis}
+
+\end{tikzpicture}
+

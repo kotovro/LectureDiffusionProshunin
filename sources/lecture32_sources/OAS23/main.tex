@@ -1,0 +1,1866 @@
+%%%%%%%% ICML 2023 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2023} with \usepackage[nohyperref]{icml2023} above.
+
+
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{hyperref}
+% Use the following line for the initial blind version submitted for review:
+\usepackage[accepted]{icml2023}
+
+
+% If accepted, instead use the following line for the camera-ready submission:
+% \usepackage[accepted]{icml2023}
+
+% For theorems and such
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+
+% if you use cleveref..
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\usepackage{mydefs}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+% \theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Todonotes is useful during development; simply uncomment the next line
+%    and comment out the line below the next line to turn off comments
+%\usepackage[disable,textsize=tiny]{todonotes}
+\usepackage[textsize=tiny]{todonotes}
+
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+% \icmltitlerunning{Diffusion Modeling Learns Data Structure with Nearly Minimax Rates}
+\icmltitlerunning{\hfill Diffusion Models are Minimax Optimal Distribution Estimators \hfill \thepage}
+
+\newcommand{\KO}[1]{\textcolor{red}{(KO: #1)}}
+\newcommand{\TS}[1]{\textcolor{blue}{(TS: #1)}}
+\newcommand{\SA}[1]{\textcolor{green}{(SA: #1)}}
+\begin{document}
+
+\twocolumn[
+\icmltitle{Diffusion Models are Minimax Optimal Distribution Estimators 
+%Denoising 
+% Density Estimation via Diffusion Models
+}
+
+% It is OKAY to include author information, even for blind
+% submissions: the style file will automatically remove it for you
+% unless you've provided the [accepted] option to the icml2022
+% package.
+
+% List of affiliations: The first argument should be a (short)
+% identifier you will use later to specify author affiliations
+% Academic affiliations should list Department, University, City, Region, Country
+% Industry affiliations should list Company, City, Region, Country
+
+% You can specify symbols, otherwise they are numbered in order.
+% Ideally, you should not use this facility. Affiliations will be numbered
+% in order of appearance and this is the preferred way.
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Kazusato Oko}{UT,RIKEN}
+\icmlauthor{Shunta Akiyama}{UT}
+\icmlauthor{Taiji Suzuki}{UT,RIKEN}
+\end{icmlauthorlist}
+
+\icmlaffiliation{UT}{Department of Mathematical Informatics, the University of Tokyo, Tokyo, Japan}
+\icmlaffiliation{RIKEN}{Center for Advanced Intelligence Project, RIKEN, Tokyo, Japan}
+
+\icmlcorrespondingauthor{Kazusato Oko}{oko-kazusato@g.ecc.u-tokyo.ac.jp}
+% \icmlcorrespondingauthor{Firstname2 Lastname2}{first2.last2@www.uk}
+
+% You may provide any keywords that you
+% find helpful for describing your paper; these are used to populate
+% the "keywords" metadata in the PDF but will not be shown in the document
+\icmlkeywords{Machine Learning, ICML}
+
+\vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column
+% listing the affiliations and the copyright notice.
+% The command takes one argument, which is text to display at the start of the footnote.
+% The \icmlEqualContribution command is standard text for equal contribution.
+% Remove it (just {}) if you do not need this facility.
+
+%\printAffiliationsAndNotice{}  % leave blank if no need to mention equal contribution
+% \printAffiliationsAndNotice{\icmlEqualContribution} % 
+\printAffiliationsAndNotice{}
+% otherwise use the standard text.
+
+\begin{abstract}
+While efficient 
+distribution learning is no doubt behind the groundbreaking success of diffusion modeling, 
+its theoretical guarantees are quite limited.
+In this paper, we provide the first rigorous analysis on approximation and generalization abilities of diffusion modeling for well-known function spaces.
+The highlight of this paper is 
+ that when the true density function belongs to the Besov space 
+ and the empirical score matching loss is properly minimized, 
+the generated data distribution achieves the nearly minimax optimal estimation rates in the total variation distance and in the Wasserstein distance of order one. 
+Furthermore, we extend our theory to demonstrate how diffusion models adapt to low-dimensional data distributions.
+We expect these results advance theoretical understandings of diffusion modeling and its ability to generate verisimilar outputs.
+\end{abstract}
+
+\section{Introduction}
+% この数年の機械学習の最も注目すべき成果の1つに、diffusion model、あるいはscore-based generative modelingとも呼ばれる、が画像や音声合成の分野の様々なベンチマークでSOTAの性能を達成し、更に人々が手軽にその力の恩恵を受けられるようになったことが挙げられる。
+% Songらのunifying frameworkを借りて説明すれば、diffusion modelingはまず学習データの経験分布にノイズを少しずつ加え、一定時間をかけてデータ分布をGaussianに変換する。このforward processと呼ばれる時間発展は、データ分布に依存しない確率微分方程式で記述することができる。
+% 一方、真の分布に関するmildなconditionの下で、その確率微分方程式のtime-reversalを考えることができ、このBackward processと呼ばれるものに従えばノイズからデータを作り出すことができる。
+% 重要なのは、このbackward processのドリフト項はdata distributionにdependentであって、f具体的にはorward processの各時刻における、the gradient of the logarithmic density (Stein score)に依存するということである。
+% しかし、Stein scoreは一般にunboundedであり、さらに我々は真のデータ分布にサンプルを通してしかアクセスできない。
+% 従って、practicalには以下の2つの近似がドリフト項に不可欠である。
+% まず、ExactなStein scoreの代わりに、score matching techniquesを使って、Stein scoreにある種の2乗誤差的な損失関数の点で近い、ニューラルネットワークを用いる。
+% さらに、真の分布のStein scoreの代わりに、有限データによる経験分布からのdiffusion processのStein scoreを近似の対象とする。
+% しかしこの近似は直ちに自然な疑問を引き起こす。
+% Backward processの各点におけるドリフト項の近似は、最終的に得られる分布にどのように影響を与えるのだろうか。さらに、真のデータの構造は、最終的な分布の近似の難しさとどのような関係があるのだろうか。
+Diffusion modeling, also called score-based generative modeling \citep{sohl2015deep,song2019generative,song2020score,ho2020denoising,vahdat2021score} has achieved state-of-the-art performance %on various benchmarks 
+in image \citep{song2020score,dhariwal2021diffusion}, video \citep{ho2022video}, and audio \citep{chen2020wavegrad,kong2020diffwave}.
+% , and especially in image synthesis everyone can now realize images in their mind into pictures at will using Stable Diffusion \citep{rombach2021highresolution} or DALL·E~2 \citep{ramesh2022hierarchical}.
+
+Borrowing explanation from the unifying framework of \citet{song2020score}, diffusion modeling first gradually adds noise to the data distribution, 
+%empirical distribution of the training data, 
+and transforms the distribution to a predefined noise distribution.
+% such as a Gaussian over a certain period of time.
+This time evolution, called the forward process, can be formulated as a stochastic differential equation (SDE) that is data independent.
+On the other hand, we can consider the time-reversal of the SDE, and by following this so-called backward process, one can generate data from noise.
+Importantly, the drift term of the backward process is dependent on the data distribution, specifically on the gradient of the logarithmic density (score) at each time of the forward process.
+
+% The score is, however, generally unbounded \KO{necessary?} both in definition \citep{song2020score} and practice \citep{kim2022soft}, and furthermore, we have only access to the true distribution through the finite number of sample.
+% Therefore, the following two approximations are necessarily applied to the drift term in practice.
+% (i) The exact score is replaced by a neural network, that is close to the score in terms of some sort of squared error-like loss function using score matching techniques \citep{hyvarinen2005estimation,vincent2011connection}.
+% (ii) Instead of the score of the true distribution, the score of the diffusion process from the empirical distribution with finite data is utilized \citep{vincent2011connection,sohl2015deep,song2019generative}.
+%
+% Then the following natural question immediately arises:
+% \textit{How does the final distribution obtained is affected by the error in the drift term of the backward process, and can the error be bounded in terms of the number of samples in a data structure dependent way?}
+%[要はこういうこと->]that "implicitly" learns the probability distribution by learning how to
+% transform white noise into the data distributionな一方でexplicitには？
+
+In practice, however, we have only access to the true distribution through %the finite number of sample.
+a finite number of sample.
+For this reason, %instead of the true score, % of the true distribution, 
+the score of the diffusion process from the empirical distribution 
+% with a finite number of data
+is utilized instead
+\citep{vincent2011connection,sohl2015deep,song2019generative}.
+Moreover, for computational efficiency, the empirical score is further replaced by a neural network (score network) that is
+ close to the empirical score in terms of some %squared error-like
+loss function using score matching techniques \citep{hyvarinen2005estimation,vincent2011connection}.
+In this way, diffusion modeling implicitly learns the true distribution via learning of the empirical score.
+
+Then the following natural question immediately arises:
+% \begin{center}
+% \textit{Are diffusion models are good density estimators?}
+% \end{center}
+%
+\\ \noindent
+\textit{Is diffusion modeling is a good distribution estimator?
+ In other words, how can the estimation error of the generated data distribution  %generated by diffusion modeling
+be explicitly bounded by the number of the training data and in a data structure dependent way?}
+
+% \vspace{-.5mm}
+\paragraph{On the effect of score approximation errors}
+Existing literature has analyzed the estimation error with either of the two assumptions on the accuracy of score approximation.
+%
+(i) One popular assumption is that the error of the loss function in score matching is sufficiently small, which was first used by \citet{song2020score} to bound the Kullback–Leibler (KL) divergence for continuous-time dynamics via Girsanov theorem.
+Recently, the polynomial bound has appeared in discrete-time, meaning that the polynomial order of the error in score estimate at each step and number of steps suffice to obtain the final estimation error in the total variation (TV) distance \citep{leeconvergence}.
+\citet{leeconvergence} assumed the smoothness and log-Sobolev inequality (LSI) for the true density, and \citet{chen2022sampling} and \citet{lee2022convergence} eliminated the LSI but still with the smoothness.
+Also, following \citet{song2020score}, \citet{pidstrigach2022scorebased} considered the true distribution on a manifold.
+%
+(ii) Another assumption is to bound the difference between the score and the network at each time and point.
+\citet{de2021diffusion} (also with dissipativily) and \citet{de2022convergence} (under the manifold hypothesis) 
+% considered discrete-time analysis
+ derived non-polynomial bounds
+in TV and in the Wasserstein distance of order one ($W_1$), respectively. %, but both are non-polynomial.
+% Up to now, smoothness is indispensable for the polynomial bound.
+%
+% ニューラルネットワークが一定の精度でscoreを近似できるという仮定の下で、得られる分布と真の分布の近さを解析するというやり方で、質問の最初の部分はいくつかの論文によって考えられてきた。
+% 一つの代表的な仮定は、score matchingの際のloss functionの誤差が十分小さいというものである。
+% 最初に、\citep{song}はGirsanovの定理を用いて連続時間の評価を与えた。
+% 最近Leeらによって離散時間の評価が得られ、total variationでの目標誤差に対して、時間刻み幅と各時間毎のscore estimateの誤差はpolynomiallyにboundedされていれば良いことが示された。
+% 彼らはtrue densityにsmoothnessやlog-Sobolev inequalityを仮定していたが、最近ChenやLeeはlog-Sobolev 無しで類似の結果を得ている。
+% また、\citep{song}のやり方を踏襲して、Jakiwはデータ分布がmanifoldに載っている時の誤差解析を行っている。
+% もう1つのアプローチは、score functionとneural networkの各時間各点での誤差をupper boundした下でobtained distributionの評価を行うアプローチである。
+% D1がdissipativilyの下でtotal variationの、D2がデータが多様体に載っているという仮定の下で解析をそれぞれ離散時間で行っている。
+%$$$$$$$$ が、Grönwall’s lemmaを用いて評価することで誤差がexponentiallyに増大するため、バウンドは多項式オーダーではなくなる。
+% 
+% Girsanovの定理を介して or Bad set (Leeはそれ)
+%
+% the score estimate at each step
+%
+% However, although the score explodes as $t\to 0$ in definition \citep{song2020score} and practice \citep{kim2022soft}, all existing quantitative bounds, except for \citet{lee2022convergence} and \citet{de2022convergence}, assumes the uniform bound on the score approximation error over all $t$.
+% On the other hand, \citet{lee2022convergence,de2022convergence} requires much smaller approximation errors to achieve a certain estimation error, compared to their counterparts with uni
+%
+%しかし、scoreがin definitionにもpracticeにもt->0で発散するにも関わらず、\citet{lee2022convergence,de2022convergence}以外のquantitativeなboundsは全て、score approximationの精度がtに関してuniformに抑えられることを仮定している。
+% \citet{lee2022convergence,de2022convergence}では目標のextimation error $\eps$に対してのscoreの推定精度がそれぞれの類似研究\citet{chen2022sampling}\citet{de2022convergence}に比べて非常に高く要求されている。
+%一方、\citet{lee2022convergence}はapproximationの誤差が$\eps/t^a$で抑えられるというように仮定を緩和しているが、\citet{chen2022sampling}ら(\citetlee2022convergence}とそれ以外の仮定が同様である)にあるような全ての$t$に関して$\eps$で抑える場合と比べて$\eps$の要求精度がsignificantly悪化するし、\citet{de2022convergence}はapproximation errorが目標のWasserstein誤差のinverseに対してexponentialに小さいことを要求する。
+% 従って、妥当なscore functionのapproximabilityに関する上記の2種類の仮定は、$t->0$での緩和とタイトな評価のトレードオフが重要な問題として残っている。
+%
+%
+%
+%しかし、\citet{de2022convergence}を除いた全ての研究は、真の分布がニューラルネットワークによってapproximateされることを仮定している。
+%
+
+\vspace{-1.5mm}
+\paragraph{Generalization error analyses}
+However, most of the literature assumes availability of the true score, and thus whether the score is appropriately approximated with a finite number of sample has been unaddressed, and therefore a doubt in reality of the above assumptions undermines the value of the resulting estimation error bounds.
+As the only exception, \citet{de2022convergence} derived the $n^{-1/d}$ bound in $W_1$ for $n$ data and a $d$-dimensional distribution. %, assuming that the sufficiently small difference between the empirical score and the neural network.
+%is $n^{-3/d}\exp(-\Ord(n^{1/d}))/\sqrt{t}$ at time $t$ and each $x$.
+However, in their analysis, the neural network is assumed to almost perfectly fit the empirical score and the estimation bound depends on the convergence rate of the empirical distribution to the true one \citep{weed2019sharp}.
+Because of the same lower bound for the convergence of empirical measures \citep{dudley1969speed}, their $n^{-1/d}$ bound is  essentially unimprovable with any structural assumption on the data distribution. Therefore, it is impossible to extend their result to %general
+formal density estimation problems, where the faster convergence rates depending on the smoothness of the true density are expected.
+% However, their approach cannot be extended to general density estimation problems where the true density is assumed to belong to some function class and convergence rates should be derived using parameters of the class.
+% Because their bound crucially depends on the convergence rate of $n^{-1/d}$ of the empirical distribution to the true one \citep{weed2019sharp} but the lower bound of $n^{-1/d}$ also exists for any absolutely continuous measure \citep{dudley1969speed}, their bound cannot be improved in any function class.
+We also mention generalization error analysis mainly on each one discretized step by \citet{block2020generative}, but they do not explicitly state the final estimation error and their intermediate bounds depend on the unknown Rademacher complexity which should be sufficiently large so that the hypothesis class well approximates the true score.
+% We also mention \citet{block2020generative}, mainly focusing on the one step error analysis in discrete-time, but not explicitly stating the final estimation error. 
+% Their bound dependent on the Rademacher complexity of the hypothesis set is vacuous as alone, because they assumed that the true score be included by the hypothesis and but the upper bound of the Rademacher complexity to achieve that is not given.
+
+Thus, the fundamental question on the performance of diffusion models as a distribution learner largely remains open.
+\subsection{Our contributions}
+In this paper, we establish a statistical learning theory for diffusion modeling.
+The convergence rate of the estimation error is derived assuming that the true density belongs to well-known function spaces and deep neural network is employed as an estimator.
+Surprisingly, we find that diffusion modeling can achieve the nearly minimax estimation rates.
+The contributions of this paper are detailed as follows:
+\vspace{-1.5mm}
+\begin{itemize}
+    \item[(i)] 
+    We give the explicit form of approximation of the score %valid over different $t$
+    with a neural network and derive the error bound in $L^2(p_t)$ at each $t$, where the initial density is supported in $[-1,1]^d$, in the Besov space $B_{p,q}^s([-1,1]^d)$, and smooth in the boundary.
+    % We give the explicit form of approximation of the score valid over different $t$ with a deep neural network and derive the error bound in $L^2(p_t)$ at each $t$, where the initial density are in the Besov space, which includes the H\"{o}ler space and the Sobolev space, and the function class with total variation as special cases.
+\vspace{-.8mm}  
+     \item[(ii)] We convert the approximation error analysis into the estimation error bounds. 
+     % in ${\TV}$ and moreover in $W_1$.
+    % , resolving the difficulties arising from the unboundedness of the score.
+    We derive the bound of $n^{-\frac{s}{d+2s}}$ in TV. Moreover, the rate of $n^{-\frac{s+1-\delta}{d+2s}}$ in $W_1$ is derived for an arbitrary fixed $\delta>0$ under the modified score matching, via careful discussion of stochastic calculus.
+    % We bound the effect of the score approximation error on the estimation error in $W_1$,
+    % which is tighter than direct application of existing works, via careful discussion of stochastic calculus.
+    As a result, the obtained estimation rates are nearly minimax optimal, theoretically proving the success of diffusion models.
+\vspace{-.8mm}  
+    \item[(iii)] By extending our theory, we also demonstrate that the diffusion models avoid the curse of dimensionality under the manifold hypothesis, considering when the true data is distributed over the low-dimensional plane.
+    This is a special case of \citet{de2022convergence} but our bound is by far tight in this case.
+\end{itemize}
+% In this paper, we establish a statistical learning theory for diffusion modeling.
+% % The sample complexity of the estimation error
+% The convergence rates are derived for popular function spaces when deep neural networks are employed as an estimator, theoretically proving the success of diffusion models.
+% %in $W_1$ in derived assuming that the true density belongs to popular function spaces and the deep neural network is employed as an estimator, to
+% The contributions of this paper are detailed as follows:
+% \begin{itemize}
+% \vspace{-2.5mm}
+%     \item[(i)] We give the explicit form of approximation of the score %valid over different $t$
+%     with a deep neural network and derive the error bound in $L^2(p_t)$ at each $t$, where the initial density is supported in $[-1,1]^d$, in the Besov space $B_{p,q}^s([-1,1]^d)$, and smooth in the boundary.
+%     % We technically assume smoothness in the boundary, but this does not harm the minimax estimation rate.
+%     % , which includes the H\"{o}ler space and the Sobolev space, and the function class with total variation as special cases.
+% \vspace{-1.7mm}
+%     \item[(ii)] We convert the approximation error bounds into the estimation error.
+%     In addition to the $n^{-\frac{s}{d+2s}}$ rate in TV distance, we show that diffusion modeling can achieve the nearly minimax estimation rate of $n^{-\frac{s+1-\delta}{d+2s}}$ in the $W_1$ distance for arbitrary fixed $\delta>0$ 
+%  under some modification.
+%     % TV and moreover $W_1$, which is tighter than direct application of existing works, via careful discussion of stochastic calculus.
+%     % We convert the approximation error analysis into the estimation error in $L^2$ and moreover $W_1$, 
+%     % resolving the difficulties arising from the unboundedness of the score.
+%     % We bound the effect of the score approximation error on the estimation error in $W_1$, which is tighter than direct application of existing works, via careful discussion of stochastic calculus.
+%     % This $W_1$ bound is nearly minimax optimal, theoretically proving the success of diffusion models.
+% \vspace{-1.7mm}
+%     \item[(iii)] By extending our theory, we also demonstrate that the diffusion models avoid the curse of dimensionality under the manifold hypothesis, considering when the true data is distributed over the low-dimensional plane.
+%     This is a special case of \citet{de2022convergence} but our bound is by far tight in this case.
+%     % \item[(i)\hspace{1mm}] aaaaa
+%     % \item[(ii)\hspace{0.5mm}] bbbbbbbbbbbbb
+%     % \item[(iii)] bbbbbbbbbbbbb
+% \end{itemize}
+% \vspace{-2.6mm}
+\subsection{Other related works}
+% Density estimation has been of central interest in statistics (see, e.g. \citet{tsybakov2009introduction}).
+% Despite long history of density estimation in statistics \citep{tsybakov2009introduction}, 
+% it was quite recent that 
+\vspace{-0.5mm}
+Recently, minimax estimation rates in the Wasserstein distance have been investigated by several works
+(empirical distribution \citep{weed2019sharp,singh2018minimax,lei2020convergence}; smooth density
+\citep{liang2017well,singh2018nonparametric,schreuder2021statistical}); Besov space \citep{niles2022minimax}).
+\citet{niles2022minimax} utilized the wavelet basis %expansion
+for the Besov space, 
+% In contrast, 
+while
+\citet{liang2017well} used %deep
+ neural networks as an estimator motivated by Generative Adversarial Networks (GAN) \citep{goodfellow2020generative}.
+
+We would like to emphasize that our work is not replacement of wavelet expansion of \citet{niles2022minimax} with neural networks.
+In diffusion modeling, we first minimize the squared-error-like 
+ score matching loss, and then consider the estimation error. %$ in some distances.
+This makes existing sharp bounds in $W_1$ unavailable. 
+Contrary to the analysis of GAN, where the minimax problem of the final goal directly relates to $W_1$, analysis of diffusion models requires conversion of the score approximation error to the estimation error. % with careful discussion regarding stochastic calculus. %explained later.
+
+What we are built on is rather the theory of function estimation with deep neural networks in $L^p$ norms \citep{barron1993universal,yarotsky2017error,petersen2018optimal,suzuki2018adaptivity,schmidt2020nonparametric,hayakawa2020minimax}.
+%,barron1994approximation%,imaizumi2019deep,nakada2020adaptive%,suzuki2021deep
+Our approximation result can be seen as an extension of the B-spline basis expansion used in \citet{suzuki2018adaptivity}.
+% Among them, our approximation result is an extension of \citet{suzuki2018adaptivity}, where the B-spline basis is used to approximate the Besov space with deep neural networks.
+% The score might not be in the unit cube of the Besov space, which the true density is assumed to belong to, and therefore their result does not directly give the approximation bound.
+% Nevertheless,
+% Inspired by their approach, we %can
+%  construct the \textit{diffused B-spline basis} to approximate the score. % over different time.
+On the other hand, our generalization bound relies on \citet{schmidt2020nonparametric,hayakawa2020minimax}. %but additional treatment for the unboundedness of the score is required.
+
+%nor the counterpart of diffusion model GAN のminimax problemの解析よりはるかに難しいんだよというのは言いたいが
+
+
+% \paragraph{Density estimation in $W_1$}
+% \paragraph{Nonparametric regression via neural networks}
+% \paragraph{GAN}
+% \paragraph{Manifold hypothesis}
+
+\section{Preliminaries}
+% This section specifies the setting considered in this paper, beginning with the basics of diffusion modeling.
+\paragraph{Diffusion modeling}
+We basically follow the notation of \citet{de2022convergence}. $(B_t)_{[0,\overline{T}]}$ and $\beta_t\colon [0,\overline{T}]\to \R_+$ denote $d$-dimensional Brownian motion and a weighting function.
+We use $p_t$ for the distribution of $X_t$, and therefore $p_0$ is the data distribution.
+As a forward process $(X_t)_{[0,\overline{T}]}$ in $\R^d$, we consider the following Ornstein–Ulhenbeck (OU) process:
+\begin{align}\label{eq:Ornstein-Uhlenbeck}
+    \mathrm{d}X_t = - \beta_t X_t \mathrm{d}t + \sqrt{2\beta_t}\mathrm{d}B_t
+    ,\quad X_0 \sim p_0.
+\end{align}
+% Simply, $X_t$ starts from the data distribution, gradually added noises to and reverted to mean-zero, and exponentially approaches the standard Gaussian distribution $\mathcal{N}(0,I_d)$.
+Then we have that $X_t|X_0 \sim \mathcal{N}(m_t X_0, \sigma_t)$, where $m_t = \exp(-\int_0^t\beta_s\mathrm{d}s), \sigma_t^2 =1-\exp(-2\int_0^t\beta_s\mathrm{d}s)$.
+Note that $1-m_t \simeq t \land 1$ and $\sigma_t \simeq \sqrt{t}\land 1$.
+Under mild assumptions on $p_0$ \citep{haussmann1986time}, valid for our setting,
+ the backward process $(Y_t)_{[0,T]}$ with $Y_t = X_{\overline{T}-t}$ satisfies
+%\citep{cattiaux2021time}
+\begin{align}\hspace{-.6mm} 
+ &   \mathrm{d}Y_t\hspace{-.6mm} =\hspace{-.6mm} \beta_{\overline{T}-t} (Y_t \hspace{-.6mm}+\hspace{-.6mm} 2\nabla \log p_{\overline{T}-t}(Y_t)\hspace{-.4mm})\mathrm{d}t\hspace{-.9mm}+\hspace{-.9mm}\hspace{-.6mm}\sqrt{2\beta_{\overline{T}-t}} \mathrm{d}B_t,\\
+ & Y_0 \sim p_{\overline{T}}.
+\end{align}
+$\nabla \log p_t(x)$ is called the score, which is replaced by the score network $\hat{s}(x,t)$ trained with finite sample.
+Also, because $p_t$ approaches $\mathcal{N}(0,I_d)$, we take $\overline{T}=\tilde{\Ord}(1)$ and replace the initial noise distribution of $Y_0$ by $\mathcal{N}(0,I_d)$.
+Then the modified backward process $(\hat{Y}_t)_{[0,\overline{T}]}$ is defined as 
+\begin{align}
+  \hspace{-.6mm}  & \mathrm{d}\hat{Y}_t\hspace{-.6mm} =\hspace{-.6mm} \beta_{\overline{T}-t} (\hat{Y}_t \hspace{-.6mm}+\hspace{-.6mm} 2\hat{s}(\hat{Y}_t,\overline{T}-t)\hspace{-.4mm})\mathrm{d}t\hspace{-.9mm}+\hspace{-.9mm}\hspace{-.6mm}\sqrt{2\beta_{\overline{T}-t}} \mathrm{d}B_t
+    ,\\ & \hat{Y}_0 \hspace{-.2mm}\sim\hspace{-.3mm} \mathcal{N}(0,I_d).
+\end{align}
+% We denote the distribution of $\hat{Y}_t$ as $q_t$.
+\paragraph{Score matching}
+The score network is ideally selected from the hypothesis $\mathcal{S}$
+to minimize the \textit{denoising score matching loss}
+% \begin{align}
+%     %\hat{s} \in {\rm argmin}_{s\in \mathcal{S}}
+%     \int_{0}^{\overline{T}} \lambda(T) \int_{x\in \R^d} p_t(x)\|s(x,t) - \nabla \log p_t(x)\|^2 \dx,
+% \end{align}
+% which is equivalent up to a constant independent of $s$ to 
+% \begin{align}
+%     %\hat{s} \in {\rm argmin}_{s\in \mathcal{S}}
+%     \int_{0}^{\overline{T}} \lambda(T) \int_{x\in \R^d} p_t(x)\|s(x,t) - \nabla \log p_t(x)\|^2 \dx,
+% \end{align}
+% according to \cref{Lemma:VincentEquivalence} (see also \cref{Proposition}).
+\begin{align}
+    %\hat{s} \in {\rm argmin}_{s\in \mathcal{S}}
+    % \int_{0}^{\overline{T}} \lambda(T) \int_{x_0\in \R^d} p_0(x_0)\int_{x\in \R^d} p_t(x|x_0)\|s(x,t) - \nabla \log p_t(x|x_0)\|^2 \dx.
+    %\underset{s\in \mathcal{S}}{\rm argmin}\ 
+\hspace{-1.5mm}\mathbb{E}_{t}\hspace{-.6mm}\left[\lambda(t)\hspace{-1mm}\left[\mathbb{E}_{x_0}\hspace{-.3mm}\left[\mathbb{E}_{x_t|x_0}[\|s(x_t,t) - \nabla \log p_t(x_t|x_0)\|^2]\right]\hspace{-.3mm}\right]\hspace{-.3mm}\right]\hspace{-1.0mm},\hspace{-1.4mm}
+   \label{eq:ProblemSetting-ScoreMatching-1}
+\end{align}
+% over the hypothesis set $\mathcal{S}$, 
+where $t\sim {\rm Unif}[0,\overline{T}], x_0 \sim p_0, x_t|x_0 \sim p_t(x_t|x_0)$ and $\lambda$ is a weighting function.
+% Here $p_t(x_t|x_0)$ only depends on $x_0$, $(\beta_s)_s$ and $t$.
+Training with finite data $\{x_{0,i}\}_{i=1}^n\ (x_{0,i} \overset{\rm i.i.d.}{\sim} p_0)$ selects $\hat{s}$ to minimize the following loss, which replaces $\mathbb{E}_{x_0}$ by the sample mean:
+\begin{align}
+% s\in \underset{s\in \mathcal{S}}{\rm argmin}
+\hspace{-2mm} \frac1n \sum_{i=1}^n \hspace{-1mm}\underset{\substack{t\sim {\rm Unif}[\underline{T},\overline{T}]\\x_{t}\sim p_t(x_t|x_{0,i})}}{\mathbb{E}}\hspace{-2mm}[\lambda(t)\|s(x_{t},t) - \nabla \log p_t(x_{t}|x_{0,i})\|^2].\hspace{-1mm}
+\label{eq:ExpiricalLoss}
+\end{align}
+Here $p_t(x_t|x_{0,i})$ corresponds to $\mathcal{N}(m_t X_{0,i}, \sigma_t)$, and this empirical loss can be evaluated with an arbitrary accuracy.
+% where $x_{0,i} \overset{\rm i.i.d.}{\sim} p_0$ is assumed.
+% where we assume the training data $\{(t_i,x_{0,i},x_{t,i})\}_{i=1}^n$ is sampled as $x_{0,i} \overset{\rm i.i.d.}{\sim} p_0, t \sim {\rm Unif}[\underline{T},\overline{T}], \text{ and }x_{t,i} \sim p_t(x_{t,i}|x_{0,i})$.
+% Letting $\underline{T}\to 0$ recovers \eqref{eq:ProblemSetting-ScoreMatching-1}.
+We clip the integral interval by $\underline{T}>0$  %to ignore the approximation error around $t\approx 0$
+ because generally the score blows up as $t\to 0$ and \eqref{eq:ProblemSetting-ScoreMatching-1} gets $\infty$ for any neural network.
+We let $\lambda(t) \equiv 1$ when there is no other remark.
+
+We remark that the expectations with respect to $t$ and $x_t$ can be replaced with finite sample of $t$ and $x_t$, as will be detailed in \cref{subsection:Generalization-ScoreMatchingRemark}.
+However, we then inevitably need polynomial number of sample $(t,x_t)$ for each $x_{0,i}$, or an artifactual modification on the distribution of $t$, mainly due to the unboundedness of the score.
+% Although this assumes infinitely many paths for each $x_{0,i}$, it can be shown that considering only a polynomial number of $(t,x_t)$ suffice.
+% Also, by changing the sampling probability of $t$, it can be shown that considering only one point in one path is enough for each $x_i$, which slightly increases the resulting bounds.
+
+\paragraph{Class of neural networks}
+% The score network is a function from $(x,t)\in \R^d\times \R_+ $ to $ \R^d$.
+As usual in approximation with neural networks \citep{yarotsky2017error,liang2017well}, the hypothesis $\mathcal{S}$ set in score matching is a class of deep neural network with the ReLU activation $\ReLU(x)=\max\{0,x\}$ (operated element-wise for a vector) \citep{nair2010rectified,glorot2011deep} with a sparsity constraint (on the number of non-zero parameters).
+The score network is a function from $(x,t)\in \R^d\times \R_+ $ to $y\in\R^d$.
+\begin{definition}
+    A class of neural networks $\Phi(L,W,S,B)$ with height $L$, width $W$, sparsity constraint $S$, and norm constraint $B$ is defined as
+$\Phi(L,W,S,B):=\{(A^{(L)}\ReLU(\cdot) + b^{(L)}) \circ \cdots
+        %\circ(W^{(2)} \ReLU(\cdot) + b^{(2)}) 
+     \circ(A^{(1)}x + b^{(1)})|\ A^{(i)}\in \R^{W_i\times W_{i+1}}
+     , b^{(i)}\in \R^{W_{i+1}},
+     \sum_{i=1}^l (\|A^{(i)}\|_0+\|b^{(i)}\|_0) 
+     \leq S, \max_{i}\|A^{(i)}\|_\infty\hspace{-.8mm} \lor \|b^{(i)}\|_\infty \leq B
+     \}.
+    $
+\end{definition}
+% We consider Fully-connected Neural Network (FNN) because of its simple but essential structure.
+% Our explicit approximation result of the score 
+We remark that our results for Fully-connected Neural Network (FNN) 
+is easily translated into other architectures.
+For example, variants of U-Net \citep{ronneberger2015u} prevalent in practice \citep{song2019generative,ho2020denoising,ramesh2022hierarchical} are a kind of Convolutional Neural Network (CNN) and we can utilize rich literature on converting the approximation results for FNN into those for CNN \citep{oono2019approximation,zhou2020universality,petersen2020equivalence}. %,liu2021besov}.
+ % Moreover, emerging theories for attention mechanism, which recently increases its presence in diffusion modeling \citep{rombach2021highresolution,ho2020denoising,bao2022all}, are mainly based on those for FNNs \citep{yun2019transformers,anonymous2023approximation} and can transfer our results.
+
+\paragraph{Density estimation in the Besov space}
+As a class of the true density, the Besov space is introduced via the modulus of smoothness.
+We assume that $\Omega$ be a cube in $\R^d$.
+% It can be defined via the modulus of smoothness, a general characterization of smoothness enabling inclusion of other spaces related to the concept of smoothness.
+\begin{definition}
+\label{def:besov}
+    For a function $f\in L^p(\Omega)$ for some $p\in (0,\infty]$, the $r$-th modulus of smoothness of $f$ is defined by
+    \begin{align}
+      &\quad  w_{r,p}(f,t) = \sup_{\|h\|_2\leq t}\|\Delta_h^r(f)\|_p,\quad\text{where }\ \Delta_h^r(f)(x)
+        \\ &\hspace{-2mm} 
+        = \begin{cases}
+        \sum_{j=0}^r {r \choose j}(-1)^{r-j} f(x+jh) \hspace{-2mm} & (\text{if }x+jh\in \Omega\ \text{for all $j$})
+        \\
+        0 & (\text{otherwise}).
+        \end{cases}
+    \end{align}
+\end{definition}
+\begin{definition}[Besov space $B_{p,q}^s(\Omega)$]
+    For $0<p,q\leq \infty, s>0, r:=\lfloor s\rfloor+1$, let the seminorm $|\cdot|_{B_{p,q}^s}$ be
+    \begin{align}
+        |f|_{B_{p,q}^s} = \begin{cases}\left(\int_0^\infty (t^{-s}w_{r,p}(f,t))^q \frac{dt}{t}\right)^\frac1q &(q<\infty ),
+     \\   \sup_{t>0}t^{-s}w_{r,p}(f,t) &(q=\infty) .
+        \end{cases}
+    \end{align}
+    The norm of the Besov space $B_{p,q}^s$ is defined by $\|f\|_{B_{p,q}^s} = \|f\|_p+|f|_{B_{p,q}^s}$, and we have $B_{p,q}^s=\{f\in L^p(\Omega)|\ \|f\|_{B_{p,q}^s}<\infty\}.$
+\end{definition}
+Considering the Besov space, many well-known function classes can be discussed in a unified manner.
+Let us take 
+several examples.
+For $\alpha\in \Z_+^d$, let $\pd^\alpha = \frac{\pd^{|\alpha|}f}{\pd^{\alpha_1}_{x_1}\cdots \pd^{\alpha_d}_{x_d}}(x)$.
+The 
+\\
+H\"{o}lder 
+space for $s\in \R_{>0} \setminus\Z_{+}$ is a set of $\lfloor s\rfloor$ times
+differentiable
+ functions
+$\mathcal{C}^s(\Omega)=\{f\colon \Omega\to \R|\ \|f\|_{\mathcal{C}^s}:=\max_{|\alpha|\leq s}\|\pd^\alpha f\|_\infty+ \max_{|\alpha|=\lfloor s\rfloor}\sup_{x,y\in \Omega}\frac{\|\pd^\alpha f(x)-\pd^\alpha f(y)\|}{\|x-y\|^{s-\lfloor s\rfloor}}$ $<\infty\}$
+for $s\in \R_{>0} \setminus\Z_{+}$.
+% and $\mathcal{C}^0(\Omega)$ is the set of continuous functions equipped with $L^\infty$-norm.
+The Sobolev space for $s\in \N, 1\leq p\leq \infty$ is a set of $s$ times differentiable
+ functions $W^s_p(\Omega) :=\{f\colon \Omega\to \R|\ \|f\|_{W^s_p}:= (\sum_{|\alpha|\leq s} \|\pd^\alpha f\|_p^p)^\frac1p<\infty\}$.
+Then the following relationships are due to \citet{amann1983monographs}:
+\begin{itemize}
+    \item For $s\in \N$, $B_{p,1}^s (\Omega)\hookrightarrow W_p^s (\Omega) \hookrightarrow B_{p,\infty}^s (\Omega)$.
+    \item $B_{2,2}^s(\Omega)=W_2^s(\Omega)$.
+    \item For $s\in \R_{>0} \setminus\Z_{+}$, $\mathcal{C}^s(\Omega) = B^s_{\infty,\infty}(\Omega)$.
+    % \item For $0<s,p,q,\leq \infty$, if $s>d/p$, then $B_{p,q}^s(\Omega)\hookrightarrow \mathcal{C}^0$.
+\end{itemize}
+% Moreover, i
+If $s>d/p$, $B_{p,q}^s(\Omega)$ is continuously embedded in the set of the continuous functions.
+Otherwise, the elements in the space is no longer continuous.
+Our result is valid for $B_{p,q}^s(\Omega)$ with $s>d(1/p-1/2)_+$, and thus can include not continuous functions, unlike existing bounds assuming Lipschitzness \citep{leeconvergence,lee2022convergence,chen2022sampling}.
+
+In this problem settings, we evaluate how close the distribution of $\hat{Y}_{\overline{T}-\underline{T}}$ can be to the true distribution $p_0$. 
+As a performance measure of the distribution estimator, we employ both the total variation distance $({\rm TV})$ and the Wasserstein distance of order one $(W_1)$.
+In \cref{section:LowerDimensionality}, where the data is assumed to lie in a low dimensional manifold, we focus on the Wasserstein distance. This is because the generated distribution is never absolutely continuous with respect to the true distribution, and thus the robustness of the Wasserstein distance to small parallel shift of the distribution is essential to yield a non-trivial bound not $\infty$.
+
+
+
+
+
+% We finally introduce the $W_1$ distance.
+% This is robust to small parallel shift of the distribution, and can be finite even if the generated distribution does not necessarily absolutely continuous with respect to the true distribution.
+% The latter property is essential when the data lies in a low dimentional manifold (\cref{section:LowerDimensionality}).
+% We sometimes slightly abuse the notation to write $W_1(\mu,\nu)$ as $W_1(X,Y)$, for two random variables $X$ and $Y$ following $\mu$ and $\nu$.
+% \begin{definition}
+%     For two probability measures $\mu$ and $\nu$ on $\R^d$ with the finite first moment, the Wasserstein distance of order one is defined as
+%     \begin{align}
+%         W_1:= \inf_{\gamma\in\Gamma(\mu,\nu)}\int \|x-y\| \mathrm{d}\gamma(x,y),
+%     \end{align}
+%     where the infimum is taken over all couplings of $\mu$ and $\nu$. 
+%     % (Here the coupling means a joint probability measure on $\R^d\times \R^d$ whose marginals are $\mu$ and $\nu$.)
+% \end{definition}
+
+\subsection{Assumptions}
+Here we formally state our minimal assumptions.
+Let $d$ be a dimenision of the space, $n$ be a number of sample, and $0<p,q\leq \infty, s>0$ with $s>(1/p-1/2)_+$
+be parameters of the Besov space.
+Our main assumption is as follows.
+\begin{assumption}\label{assumption:InBesov}
+    % The true density is in 
+    % $U\hspace{-.3mm}(\hspace{-.3mm}B_{p,q}^s([-1,\hspace{-.6mm}1]^d)\hspace{-.5mm})$.
+    The true density $p_0$ is supported on $[-1,1]^d$, upper and lower bounded by $C_f$ and $C_f^{-1}$ on the support, respectively.
+    Also, $p_0$, when limited to $[-1,1]^d$, belongs to $U(B_{p,q}^s([-1,1]^d);C)$ for some constant $C$.
+\end{assumption}
+% Here $U(\cdot;C)$ the ball of radius $C$.
+$U(\cdot;C)$ denotes the ball of radius $C$, sometimes written as $U(\cdot)$ by omitting a constant $C$.
+We additionally make two technical assumptions.
+One is the smoothness of $\beta_t$.
+%to assure that $\beta_t$ is not a pathological function.
+\begin{assumption}\label{assumption:SmoothBeta}
+    $\beta_\cdot \colon [0,\overline{T}]\to \R_+\ (t \mapsto \beta_t)$ satisfies $0<\betalow \leq \beta_\cdot \leq \betahigh$ and $\beta_\cdot\in U(\mathcal{C}^\infty([0,\overline{T}]);1)$ as a function of $t \in [0,\bar{T}]$.
+\end{assumption}
+The other is the smoothness of the true density $p_0$ on the boundary region.
+Let $a_0$ be a sufficiently small value defined later, for example, $a_0\approx n^{-\frac{1}{d+2s}}$ in \cref{Theorem:Generalization}.
+% $=n^{-\frac{1+\delta}{d+2s}}$, where $\delta$ is later taken as an arbitrary small constant.
+\begin{assumption}\label{assumption:BoundarySmoothness}
+    $p_0$, when limited to $[-1,1]^d\setminus [-1+a_0,1-a_0]^d$, belongs to $U(\mathcal{C}^\infty([-1,1]^d\setminus [-1+a_0,1-a_0]^d))$. % for sufficiently large $k$.
+\end{assumption}
+% In short, this is for approximation in a small $t$ and in a thin area just outside the support of $p_0$ where $p_t$ is not lower bounded.
+This is to construct the score network in the region where $p_t$ is not lower bounded.
+% In addition to the score blowing up as $t\to 0$, 
+% It is natural in density estimation that difficulty appears without lower boundedness.
+% We remark another example when difficulty appears without lower boundedness.
+This is necessarily because in density estimation lower boundedness is typically assumed
+\citep{tsybakov2009introduction} and without lower boundedness
+ the minimax optimal rates sometimes get worse than otherwise \citep{niles2022minimax}.
+This assumption can be replaced by sufficiently slow decay of the density, such as LSI used in \citet{leeconvergence}.
+We also note that this modification does not harm the minimax rate.
+
+% and many literature excludes such cases \citep{suzuki2018adaptivity,schmidt2020nonparametric}. <- sonnnakotoha nasasou
+% related to the fact that estimation when density is not lower bounded changes the minimax rates \citep{niles2022minimax}
+% The necessity of this assumption comes from essential difficulty in estimation when 
+
+% As $p_t$ approaches the standard Gaussian distribution $\mathcal{N}(0,1)$ exponentially fast, we discontinue the forward process at $t=\tilde{\Ord}(1)$
+% The forward noising process 
+% Starting from the initial distribution $p_0(x)$, 
+
+\section{Approximation of the true score}\label{section:Approximation}
+In this section, we consider approximating the true score $\nabla \log p_t$ via a deep neural network and derive the approximation error bound.
+Throughout this section, we fix $\delta>0$ arbitrarily and take $N\gg 1$ as a parameter that determines the size of the network.
+We assume \cref{assumption:BoundarySmoothness} with $a_0 = N^{-\frac{1-\delta}{d}}$ and take $\underline{T}={\rm poly}(N^{-1})$, and $\overline{T}\simeq\log N$.
+The main contribution of this section is the following.
+\begin{theorem}\label{theorem:Approximation}
+    There exists a neural network $\NetworkScoreC\in \Phi(L,W,S,B)$ that satisfies, for all $t\in [\underline{T},\overline{T}]$,
+    \begin{align}
+    \int_x p_t(x)  \|\NetworkScoreC(x,t) - s(x,t)\|^2 \dx \lesssim \frac{N^{-\frac{2s}{d}}\log(N)}{\sigma_t^2}.
+    \end{align} % and $\sigma_t =\sqrt{1-\exp(-2\int_0^t\beta_s\mathrm{d}s)}$.
+       Here, $L,W,S$ and $B$ are evaluated as $L = \Ord (\log^4 N),\| W\|_\infty = \Ord (N\log^6N),S = \Ord (N\log^8N), $ and $B = \exp(\Ord(\log^4 N )).$
+    Moreover, we can take $\NetworkScoreC$ satisfying $\|\NetworkScoreC(\cdot,t)\|_\infty = \Ord(\sigma_t^{-1}\log^\frac12 N)$.
+\end{theorem}
+The formal proof can be found in \cref{section:Appendix-Approximation}.
+
+\subsection{Proof overview}
+% In order to obtain this result, we face the two main difficulties.
+% First, $p_0(x) \in U(B_{p,q}^s)$ does not imply the belonging of $\nabla \log p_t(x)\ (t>0)$ to a suitable function space with its norm bounded.
+% Moreover, approximating the score at each $t$ is not sufficient; because $\pd_t \nabla \log p_t(x)$ is unbounded, we would need to prepare polynomially many neural networks to cover all $t$, which increases the required network size.
+In order to obtain this result, the approximation should be constructed in the following ways.
+(i) It should reflect the structure of $p_0(x)$, especially the fact of $p_0(x) \in U(B_{p,q}^s)$.
+(ii) It should give a good approximation of the score over all $t\in [\underline{T},\overline{T}]$.
+To address these issues, we construct a novel basis decomposition in the space of $\R^d \times [\underline{T},\overline{T}]$, specifically designed for the score approximation.
+Moreover, as usual in approximation theory \citep{yarotsky2017error,schmidt2020nonparametric}, each basis can be realized by a neural network very efficiently, meaning that a polylogarithmic-sized network suffices with respect to the permissible error.
+
+% To address these issues, we construct a novel basis in the space of $\R^d \times [\underline{T},\overline{T}]$.
+% Using that, we can approximate $p_t$ in some uniform sense, can reflect the structure of $p_0(x)$.
+
+% We need an explicit of $\nabla \log p_t(x)$ based on 
+% 我々は時刻tでの\nabla \log p_tの構造を、p_0の構造に依存して書く必要がある。
+\paragraph{Approximation via the diffused B-spline Basis}
+% Moreover, even if it were true, we need to use (say $N_1\gg 1$) sub-networks for estimation over different $t$, and the resulting error gets roughly $(N/N_1)^{-s/d}$ for the whole network size $N$, which is sub-optimal.
+% Also, the unboundedness of $\mathrm{supp}(p_t)$ and $s(x;t)$ requires careful treatment.
+We consider the approximation for $t\ll 1$.
+First remind the B-spline basis decomposition of the Besov functions \citep{devore1988interpolation,suzuki2018adaptivity}.
+Let $\mathcal{N}(x)=1\ (x\in [0,1]), 0\ (\text{otherwise}).$ The \textit{cardinal B-spline of order $l$} is defined by 
+$\mathcal{N}_l (x) = \underbrace{\mathcal{N}*\mathcal{N}*\cdots*\mathcal{N}}_{l+1\text{ times convolution}}(x)$,
+% ($l+1$ times convolution of $\mathcal{N}$)
+ where $(f*g)(x) = \int f(x-t)g(t)\dt$.
+Then, the \textit{tensor product B-spline basis} in $\R^d$ is defined for $k\in \N^d$ and $j\in \Z^d$ as $M_{k,j}^d(x)=\prod_{i=1}^d \mathcal{N}(2^{k_i}x-j_i)$.
+It is known that a function $f$ in the Besov space is approximated by a super-position of $M_{k,j}^d(x)$ as $f_N=\sum_{(k,j)}\alpha_{(k,j)}M_{k,j}^d(x)$.
+\begin{lemma}[Informal version of \cref{Lemma:SuzukiBesov}; \citet{suzuki2018adaptivity}]\label{lemma:SuzukiBesov-Main}
+    % Let $0 < C\geq 2$. Under $s>d(1/p - 1/r)_+$ and $0<s<\min\{l,l-1+1/p\}$ where $l\in \N$ is the order of the cardinal B-spline bases, f
+    For any $p_0\in U(B_{p,q}^s)$, there exists a super-position $f_N$ of $N$ tensor-product B-spline bases satisfying
+    \begin{align}
+        \|p_0 - f_N\|_{L^2} \lesssim N^{-s/d}\|f\|_{B_{p,q}^s}. 
+    \end{align}
+    % for $N \gg 1$, and has the following form:
+    % \begin{align}
+    %     f_N(x) = \sum_{k=0}^K \sum_{j \in J(k)} \alpha_{k,j} M_{k,j}^d (x) +
+    %     \sum_{k=K+1}^{K^*} \sum_{i=1}^{n_k}\alpha_{k,j_i} M_{k,j_i}^d (x),
+    % \end{align}
+    % where $(j_i)_{i=1}^{n_k} \in J(k)=\{-2^{k+1}-l, -2^{k+1}-l+1,\cdots 2^{k+1}-1, 2^{k+1}\}$, $K=\Ord(d^{-1}\log N)$, $K^* = (\Ord(1)+\log N) \nu^{-1} + K, n_k = \Ord(N2^{-\nu(k-K)})\ (k=K+1,\cdots,K^*)$  for $\delta = d(1/p - 1/r)_+$ and $\nu = (s-\delta)/(2\delta)$.
+    % Moreover, $|\alpha_{k,j}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)}$.    
+\end{lemma}
+% On the other hand, because $X_t $ follows the OU process \eqref{eq:Ornstein-Uhlenbeck}, 
+% \begin{align}&\hspace{17mm} X_t|X_0 \sim \mathcal{N}(m_t X_0, \sigma_t),\  \text{ where}\\
+%   & m_t = \exp(-\int_0^t \beta_s\mathrm{d}s),\ \sigma_t^2 =1-\exp(-2\int_0^t\beta_s\mathrm{d}s).
+% \end{align}
+Inspired by this, we introduce our basis decomposition.
+Because of $X_t|X_0\sim \mathcal{N}(m_t X_0, \sigma_t)$,
+we can write $p_t$ as
+\begin{align}
+    p_t(x)& = \int p_0(y) \underbrace{\frac{1}{\sigma^d(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_ty\|^2}{2\sigma_t^2}\right)}_{=:K_t(x|y)} \dy. 
+   %  \\
+   % \nabla p_t(x)& =  \int p_0(y) \underbrace{\frac{-x+m_ty}{\sigma^{d+1}(2\pi)^\frac{d}{2}}\exp(-\frac{\|x-m_ty\|^2}{2\sigma_t^2})}_{=:K_t^{(2)}(x|y)} \dy.
+\end{align}
+Because the transition kernel $K_t(x|y)$ linearly applies to $p_0$ and $p_0$ is approximated by $f_N=\sum_{(k,j)}\alpha_{(k,j)}M_{k,j}^d(x)$, we come up with the following approximation of $p_t$:
+\begin{align}
+    p_t(x) &\approx \sum_{(k,j)}\alpha_{(k,j)}\underbrace{\int M^d_{k,j}(y) K(x|y)\dy}_{=:E_{k,j}(x,t)}.
+\end{align}
+Moreover, $E_{k,j}$ is further decomposed as
+\begin{align}
+    & E_{k,j}(x,t) \\& = \prod_{i=1}^d \underbrace{\int\frac{\mathcal{N}(2^{k_i}x_i-j_i)}{\sigma_t\sqrt{2\pi}}\exp(-\frac{(x_i-m_ty_i)^2}{2\sigma_t^2})\dx_i}_{=:\mathcal{D}_{k,j}(x_i,t)}.
+\end{align}
+We name $\mathcal{D}_{k,j}$ as the \textit{diffused B-spline basis} and $E_{k,j}$ as the \textit{tensor product diffused B-spline basis}.
+We show that there exists a neural network that approximates $\mathcal{D}_{k,j}$ and $E_{k,j}$ very efficiently.
+Our construction then goes as follows.
+We construct networks approximating $m_t $ and $\sigma_t $. 
+\begin{lemma}[See also \cref{Lemma:MandSigma}]\label{lemma:SigmaM}
+    Under \cref{assumption:BoundarySmoothness}, there exists neural networks $\NetworkMA(t), \NetworkSigmaA(t)\in \Phi(L,W,B,S)$ that approximates $m_t$ and $\sigma_t$ up to $\epsM$ for all $t \geq 0$, where
+        $L = \Ord(\log^2 (\eps^{-1})), \|W\|_\infty =\Ord(\log^3(\eps^{-1})),S = \Ord(\log^4 (\eps^{-1}))$, and $B = \exp(\Ord(\log^2 (\eps^{-1})))$.
+\end{lemma}
+Next we clip the integral interval of $\mathcal{D}_{k,j}$ and approximate the integrand by a rational function of $(x,m_t,\sigma_t)$. Then the following is obtained as an informal version of \cref{Lemma:DiffusionBasis2}.
+\begin{lemma}\label{lemma:DiffusedBesov-Main}
+    For $\eps>0$, there exists a neural 
+    network 
+    $\phi_{\rm TDB}\colon \R^d \times \R_+\to \R^d$ that satisfies
+        $
+        \|\phi_{\rm TDB}(x,t) - E_{k,j}(x,t)\|_\infty \leq \eps.
+    $ Here, $\phi_{\rm TDB}\in\Phi(L,W,S,B)$ with $L=\Ord(\log^4(\epsA^{-1})), \|W\|_\infty = \Ord(\log^6 (\epsA^{-1})), S=\Ord(\log^8 (\epsA^{-1})), B=\Ord(\exp(\Ord(\log^2(\epsA^{-1}))))$.
+\end{lemma}
+Here $\phi_{\rm TDB}$ approximates $E_{k,j}(x,t)$ given $(x,m_t,\sigma_t)$.
+ Then we use $\phi_{\rm TDB}(x,\NetworkMA(t),\NetworkSigmaA(t))$ as the approximation of $E_{k,j}(x,t)$, and $p_t(x)$ is finally approximated.
+Similar approximation can also be made for $\nabla p_t(x)$, and the score is finally approximated together with $\nabla \log p_t(x) = \frac{\nabla p_t(x)}{p_t(x)}$ and we obtain the bound %of $\tilde{\Ord}(N^{-2s/d}/\sigma_t^2)$
+as in \cref{theorem:Approximation}.
+
+We remark that the network size given above is
+slightly larger than that for the B-spline basis (\citet{suzuki2018adaptivity}) because approximating integrals and exponential functions (\cref{subsection:Preparation-Exponential}) and rational functions (\cref{subsection:Preparation-Multiplicative}) is more difficult than realizing the B-spline basis via polynomials.
+
+We also remark that, in this construction, the approximation error for $\nabla p_t(x)$ is amplified in the area where $p_t(x)\ll 1$.
+This is why we need the higher-order smoothness of $p_0$ in the area with distance less than $\tilde{\Ord}(\sqrt{t})$ from the edge of the support (\cref{assumption:BoundarySmoothness}).
+This approach is used during $t\in [\underline{T},3N^{-\frac{2-\delta}{d}}]$, and it suffices to set $a_0$ to $a_0=N^{-\frac{1-\delta}{d}}$.
+% Now the proof sketch for \cref{theorem:Approximation} has completed for $t\leq 2N^{-\frac{2-\delta}{d}}$.
+
+% For more details, see \cref{subsection:Preparation-Exponential} (treatment for integrals and exponential functions) and \cref{subsection:Preparation-Multiplicative} (rational function approximation).
+% (i) The diffused B-spline basis involves the Gaussian-type integral over all $\R$.
+% The additional factors appear when the integrand is approximated by polynomials via Taylor expansion up to the order of $\Ord(\log \eps^{-1})$, and when the integral interval is clipped (\cref{subsection:Preparation-Exponential}).
+% (ii) The basis is a rational function of $t$, requiring more neurons than to consider only polynomials (\cref{subsection:Preparation-Multiplicative}).
+
+\paragraph{Utilizing the smoothness induced by the noise}
+% We also explore an alternative approach.
+The above approach enables approximation of the score in $t\ll 1$, when the score is highly non-smooth, by using the structure of $p_0$.
+On the other hand, after a certain period of time, the shape of $p_t$ gets almost like a Gaussian, very smooth and easy to be approximated.
+This paragraph extends the previous approach and gives an alternative approximation based on 
+the smoothness induced by the noise, yielding a tighter bound.
+% than that based on the initial structure of the data distribution.
+
+% This is indeed true, and let us determine the switching point as follows.
+% Let us explore this direction from now.
+We begin with evaluating the derivatives of $p_t$ w.r.t. $t$.
+% The next lemma evaluates that quantity.
+\begin{lemma}
+        For any $k\in \Z_+$, there exists a constant $C_{\rm a}$ depending only on $k$, $d$, and $C_f$ such that
+    \begin{align}
+        \left|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} p_t(x)\right| \leq \frac{C_{\rm a}}{\sigma_t^k}.
+        %\frac{\ConstDifBoundC}{m_t^d\sigma_t^k}.
+    \end{align}
+\end{lemma}
+We have that $\|p_{t_*}\|_{W_p^k}=\Ord({t_*}^{-\frac{k}{2}})$ for $t_*>0$ from this, and that $W_p^k\hookrightarrow B_{p,\infty}^k$.
+For $t>t_*$, consider $p_{t}$ as the diffused distribution from $p_{t_*}$, instead of $p_0$.
+We can show that $\nabla \log p_{t}$ can be approximated with a neural network with the size $N'$, with an $L^2$ error of $\Ord\left(\frac{{N'}^{-2k/d}}{\sigma_t^2} \cdot t_*^{-k}\right)$.
+If $N'$ and $k$ are sufficiently large, this is tighter than the previous bound of $\frac{N^{-\frac{2s}{d}}}{\sigma_t^{2}}$.
+This argument is formalized as follows. In \cref{section:Appendix-Approximation}, this is presented as \cref{Lemma:ScoreFunc-2}.
+\begin{lemma}\label{lemma:ApproximationSmoothArea}
+    Let $N\gg 1$ and $N'\geq t_*^{-d/2}N^{\delta/2}$.
+    Suppose $t_*\geq N^{-(2-\delta)/d}$.
+    Then there exists a neural network $\NetworkScoreC'\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}
+    \int_x p_{t}(x)  \|\NetworkScoreC'(x,t) - s(x,t)\|^2 \dx \lesssim \frac{N^{-\frac{2(s+1)}{d}}}{\sigma_t^2}
+    \end{align}
+    for $t\in [2t _*,\overline{T}]$.
+    Specifically, $L = \Ord (\log^4 (N)),\| W\|_\infty = \Ord (N),S = \Ord (N')$, and $ B = \exp(\Ord(\log^4 N ))$.% and $\|\NetworkScoreC'(\cdot,t)\|_\infty = \Ord(\sigma_t^{-1}\log^\frac12 N)$.
+\end{lemma}
+    Setting $t_*=N^{-\frac{2-\delta}{d}}$ and $N'=N$ in this lemma, we obtain the bound in \cref{theorem:Approximation} after $t\gtrsim t_*$, without \cref{assumption:BoundarySmoothness}.
+     % According to this lemma, after $t\geq 2N^{-\frac{2-\delta}{d}}$, we no longer require 
+     % we no longer need the network of size $\Ord(N)$ after $t\geq N^{-\frac{1-\delta}{d}}$, thus concludes \cref{theorem:Approximation}.
+     Moreover, further exploiting this lemma later plays an important role for achieving the minimax optimal estimation rate in the $W_1$ distance. 
+
+\section{Generalization of the score network}\label{section:Generalization}
+This section converts \cref{theorem:Approximation} into the generalization bound of the score network. %, via the theory of function estimation.
+We assume $n\gg 1$ and \cref{assumption:BoundarySmoothness}
+with $a_0=n^{-\frac{1-\delta}{d+2s}}$, and take $N=n^{-d/(d+2s)}$, $\underline{T}={\rm poly}(N^{-1})={\rm poly}(n^{-1})$, and $\overline{T}\simeq \log N\simeq \log n$.
+The formal proofs are found in \cref{section:Appendix-Generalization}.
+We begin with the following fact (\cref{Lemma:VincentEquivalence}; \citet{vincent2011connection}).
+\begin{lemma}%{Lemma:VincentEquivalence}
+    The following holds for all $s(x,t)$ and $t>0$:
+       \begin{align}
+        &  \int_x\int_y  \|s(x,t)-\nabla \log p_t(x|y) \|^2p_t(x|y)p_0(x) \dy\dx
+\\ &=  \int_x \|s(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dx + C_t
+        .
+    \end{align} 
+\end{lemma}
+Here $C_t$ is a constant depending on $p_t$.
+According to this, minimizing \eqref{eq:ProblemSetting-ScoreMatching-1} is equivalent to minimizing the difference between the network and the score in $L^2(p_t)$.
+
+Let us define
+\begin{align}
+\ell_s(x)\!=\!\!\int_{t=\underline{T}}^{\overline{T}}\!\int \! \|s(x_t,t)\!-\!\!\nabla \log p_t(x_t|x)\|^2 p_t(x_t|x)\dx_t\dt,% \hspace{-2mm}\ell_s(x)\hspace{-.6mm}=\hspace{-1.7mm}\int_{t=\underline{T}}^{\overline{T}}\hspace{-1mm}\int\hspace{-1mm}\|s(x_t,t)\hspace{-.7mm}-\hspace{-.7mm}\nabla \log_t(x_t|x)\|^2 p_t(x_t|x)\dx_t\dt,\hspace{-1.6mm}\label{eq:Main-ell-def}
+\end{align}
+so that the expected loss \eqref{eq:ProblemSetting-ScoreMatching-1} and the empirical loss are written as $\mathbb{E}_{x\sim p_0}[\ell(x)]$ and $\frac{1}{n}\sum_{i=1}^n\hat{\ell}(x_i)$, respectively.
+For the hypothesis $\mathcal{S}$ which we specify later, we define $\mathcal{L}=\{\ell_s|\ s\in \mathcal{S}\}$.
+Define the empirical loss minimizer $\hat{s} \in \mathrm{arg}\min_{s\in \mathcal{S}} \frac{1}{n}\sum_i \ell_s(x_{0,i})$. This section evaluates the difference between the empirical loss and \eqref{eq:ProblemSetting-ScoreMatching-1} for $\hat{s}$.
+To evaluate the difference, we need to bound (i) $\|\ell\|_\infty$ uniformly over $\mathcal{L}$ and (ii) the covering number of $\mathcal{L}$.
+
+% We note that the network size $N$ in \cref{theorem:Approximation} will be set to $N=n^{-d/(d+2s)}$ for sample size $n\gg 1$.
+\paragraph{(i) Bounding sup-norm}
+According to \cref{theorem:Approximation}, $\hat{s}(x,t)$ can be taken so that $\|\hat{s}(\cdot,t)\|_\infty \lesssim \frac{\log^\frac12 N}{\sigma_t}$.
+Thus we limit $\Phi(L,W,S,B)$ of \cref{theorem:Approximation} into 
+\begin{align}
+     \mathcal{S}:= \{\phi \in \Phi(L,W,S,B)|\ \|\phi(\cdot,t)\|_\infty \lesssim \frac{\log^\frac12 n}{\sigma_t}\}.
+\end{align}
+Then \cref{subsection:Appendix-Generalization-Prepare-1} shows that, %$\|\ell_s\|_\infty$ is bounded by
+\begin{align}
+  \sup_{s\in \Phi'} \sup_{x_0\in [-1,1]^d}\ell_s(x_0)  %\sup_{x_0\in [-1,1]^d}\int_{t=\underline{T}}^{\overline{T}}\int\|s(x,t)-\nabla \log p_t(x|x_0)\|^2 p_t(x|x_0)\dx\dt
+   % \\ &\lesssim 
+   \lesssim \log^2 n.
+\end{align}
+% Then, any $s\in \Phi'$ satisfies that, for all $x_0\in [-1,1]^d$,
+% \begin{align}
+%     &\int_{t=\underline{T}}^{\overline{T}}\int_x\|s(x,t)-\nabla \log p_t(x|x_0)\|^2 p_t(x|x_0)\dx\dt
+%     \\ & \lesssim \int_{t=\underline{T}}^{\overline{T}}
+%     \frac{\log n}{\sigma_t^2} + \|\log p_t(x|x_0)\|^2 p_t(x|x_0) \dt
+%     \\ & \lesssim \int_{t=\underline{T}}^{\overline{T}}\frac{\log n}{t}\dt
+%     \lesssim \log^2 n.
+% \end{align}
+
+\paragraph{(ii) Covering number evaluation}
+By Lemma 3 of \citet{suzuki2018adaptivity} and the fact that  $\|\ell_s\|_\infty$ is bounded by $\|s\|_\infty$ up to $\mathrm{poly}(n)$, we obtain the following.
+\begin{lemma}\label{Lemma:CoveringNumber-Main}
+    The covering number of $\mathcal{L}$ is evaluated by
+    \begin{align}
+        \log \mathcal{N}(\mathcal{L}, \|\cdot\|_{L^\infty ([-1,1]^d)}, \delta) \lesssim SL\log(\delta^{-1}L\|W\|_\infty Bn).
+    \end{align}
+\end{lemma}
+The proof is found in \cref{subsection:Appendix-CoveringNumber}.
+Applying this to \cref{theorem:Approximation}, the covering number is bounded by $\log \mathcal{N} \lesssim N(\log^{16}N+\log^{12}N \log \delta^{-1})$.
+
+According to the above discussion, we finally obtain the generalization bound.
+The next bound is an extension of \citet{schmidt2020nonparametric,hayakawa2020minimax}.
+While they considered the minimizer of the mean squared-loss, we consider the minimizer of the mean of $\ell(x_i)$.
+\begin{theorem}\label{Theorem:Generalization}
+The minimizer of the empirical score selected from $\Phi'$ satisfies that
+ \begin{align}\label{eq:GeneralizationError}
+    &   \mathbb{E}_{x_i} \left[\int_x \int_{t=\tA}^{\tB}\|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx\right]
+    \\&\lesssim \inf_{s\in \Phi'}\int_x \int_{\tA}^{\tB} \|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x) \dx \dt\\ &\quad +
+    \frac{\sup_{s\in \mathcal{S}}\|\ell_s\|_\infty\log \mathcal{N}}{n}+\delta.
+    \end{align}
+\end{theorem}
+Applying $\sup_{\ell\in \Phi'}\|\ell\|_\infty\lesssim \log^2 n$ and $\log \mathcal{N} \lesssim N(\log^{16}N+\log^{12}N \log \delta^{-1})$ with $N=\delta=n^{-d/(2s+d)}$ yields that
+\begin{align}\label{eq:Main-Generalization}
+    {\rm \eqref{eq:GeneralizationError}} \lesssim n^{-\frac{2s}{d+2s}}\log^{18}n.
+\end{align}
+
+
+\subsection{Sampling $t$ and $x_t$ instead of taking expectation}\label{subsection:Generalization-ScoreMatchingRemark}
+Since our main interest lies in the sample complexity, and for simple presentation, we have considered the situation where $\ell(x)$ can be exactly evaluated.
+However, in usual implementation \citet{sohl2015deep,song2019generative}, two expectations in \eqref{eq:ExpiricalLoss} with respect to $t$ and $x_t$ are also replaced by sampling for computational efficiency
+Here we also introduce two ways to replace the expectation by finite sample of $t$ and $x_t$.
+\paragraph{Approximation via polynomial-size sample}
+Let us sample $(i_j,t_{j},x_j)$ from $i_j \sim \rm{Unif}(\{1,2,\cdots,n\})$, $t_j\sim \rm{Unif}(\underline{T},\overline{T})$, and $x_{j}\sim p_{t_j}(x_j|x_{0,i})$.
+Then we let $\hat{s}$ as 
+\begin{align}
+  \underset{s\in \mathcal{S}}{\mathrm{argmin}} \frac{1}{M}\sum_{j=1}^M \|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|^2
+\end{align}
+and evaluate the difference between
+\begin{align}\label{eq:Main-Generalization-polysample}
+    \frac1n\sum_{i=1}^n\ell_{\hat{s}}(x_i) 
+-
+    \underset{s\in \mathcal{S}}{\mathrm{argmin}} \frac1n\sum_{i=1}^n\ell_s(x_i) .
+\end{align}
+The complete proof and formal statement can be found in \cref{theorem:ApproxViaSample-1} of \cref{subsection:ApproxViaSample}, and here we provide the proof sketch.
+We first show that $\|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|$ is sub-Gaussian (\cref{Lemma:Appendix-Generalization-SubGaussian}).
+Here, we simply interpret this as
+$\|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|=\tilde{\Ord}(t_j^{-\frac12})\lesssim \tilde{\Ord}(\underline{T}^{-\frac12})$ with high probability to proceed.
+Then, by a similar argument that derived \cref{Theorem:Generalization}, we can bound \eqref{eq:Main-Generalization-polysample} by $\tilde{O}(\frac{\underline{T}^{-1}\cdot \log \mathcal{N}}{M})$.
+% we can use the standard generalization bounds for the squared-loss such as in \citet{schmidt2020nonparametric,hayakawa2020minimax} to
+% bound the difference \eqref{eq:Main-Generalization-polysample} by 
+Here, $\mathcal{N}$ satisfies $\log \mathcal{N} \lesssim n^{\frac{d}{2s+d}}\log^8 n$.
+In order to make \eqref{eq:Main-Generalization-polysample} as small as \eqref{eq:Main-Generalization}, we need to take $M\gtrsim n \cdot \underline{T}^{-1}$.
+Thus, for each $x_{0,i}$, $\Ord(\underline{T}^{-1})={\rm poly}(n^{-1})$ sample of $(t_j,x_j|x_{0,i})$ should be considered. 
+We remark that the reason why we need polynomial-size sample is mainly due to the scale of $ \|s(x_j,t_j)-\nabla \log p_{t_j}(x_{j}|x_{0,i_j})\|^2$.
+
+\paragraph{Modifying the distribution of $t$}
+One may think whether it is possible to consider only one path for each sample $x_{0,i}$.
+Here, the main problem is that the variance of $ \|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|^2$ can grow to infinity as $t_j$ approaches to 0. 
+%cannot be bounded by $\Ord(1)$ with high probability.
+To address this issue, we sample $t_j$ from $\mu(t) \propto \frac{\mathbbm{1}[\underline{T}\leq t\leq \overline{T}]}{t}$ and modify $\lambda(t)$ as $\lambda(t)=\frac{t\log \overline{T}/\underline{T}}{\overline{T}-\underline{T}}$, while $i_j,x_j$ are sampled as previously.
+Then, we have that
+\begin{align}
+& \mathbb{E}_{i_j,t_j,x_j}\hspace{-1mm}\left[\lambda(t_j)\|s(x_j,t_j)\hspace{-.8mm}-\hspace{-.8mm}\nabla\log p_{t_j}(x_{j}|x_{0,i})\|^2\right] \\
+& %\hspace{-.8mm}
+=\hspace{-.8mm}\frac1n\sum_{i=1}^n\ell(x_i),
+\end{align}
+and that
+$
+    \lambda(t_j)\|s(x_{t_j},t_j)-\nabla \log p_{t_i}(x_{t_j}|x_{0,i})\|^2 = \tilde{\Ord}(1)
+$ holds with high probability (because $\|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|^3=\tilde{\Ord}(t_j^{-1})$ and that $\lambda(t_j)\lesssim 1/t_j$).
+In this way of sampling, we let $\hat{s}$ as
+\begin{align}
+  \underset{s\in \mathcal{S}}{\mathrm{argmin}} \frac{1}{M}\sum_{j=1}^M \lambda(t_j)\|s(x_j,t_j)-\nabla\log p_{t_j}(x_{j}|x_{0,i_j})\|^2
+\end{align}
+and evaluate the difference \eqref{eq:Main-Generalization-polysample}.
+Finally, using a similar argument for \cref{Theorem:Generalization}, we again obtain that \eqref{eq:Main-Generalization-polysample} is bounded by $\tilde{O}(\frac{\log \mathcal{N}}{M})\lesssim \tilde{O}(\frac{n^{\frac{d}{2s+d}}}{M})$.
+Taking $M=n$ suffices to make this difference as small as \eqref{eq:Main-Generalization}.
+
+\section{Estimation error analysis}\label{section:Main-Estimation}
+This section finally evaluates the goodness of diffusion modeling as a density estimator.
+As a small modification, if $\|\hat{Y}_{\overline{T}-\underline{T}}\|_\infty \geq 2$, then we reset it to $\hat{Y}_{\overline{T}-\underline{T}}=0$.
+This does not increase the estimation error because $\|X_0\|_\infty \leq 1\ \text{a.s.}$.
+We introduce $(\bar{Y}_t)_{t=0}^{\overline{T}-\underline{T}}$, that replaces $\hat{Y}_0 \sim \mathcal{N}(0,I_d)$ in the definition of $(\hat{Y}_t)_{t=0}^{\overline{T}-\underline{T}}$ by $\bar{Y}_0 \sim p_t$.
+\subsection{Estimation rates in $\rm TV$}
+First, we consider the bound in the total variation distance in the same manner as \citet{song2019generative,chen2022sampling}.
+Formal proofs are found in \cref{subsection:Appendix-Generalization-W1}.
+The estimation error in TV is decomposed as
+\begin{align}
+   & \hspace{-1mm}\mathbb{E}[{\rm TV(X_0, \hat{Y}_{\overline{T}-\underline{T}})}] \lesssim \mathbb{E}[{\rm TV(X_0, X_{\underline{T}})}] \\ & +
+   \mathbb{E}[{\rm TV}(X_{\overline{T}},\mathcal{N}(0,I_d)) ] + 
+\mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})]. 
+   % \\ & + \mathbb{E}_{x_i}\left[\int_{t=\underline{T}}^{\overline{T}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right].
+   \label{eq:EstimationTV-1}
+\end{align}
+The first term comes from truncation of the backward process and is bounded by $\sqrt{\underline{T}}n^{\Ord(1)}$ according to \cref{lemma:TotalVariation-Init}. 
+The second term corresponds to truncation of the forward process or the difference between $\hat{Y}_{\overline{T}-\underline{T}}$ and $\bar{Y}_{\overline{T}-\underline{T}}$,  and is bounded by $\exp(-\overline{T})$ due to  \cref{lemma:TVBound-NoiseExp}.
+For the final term, Girsanov's theorem with some modification (\cref{Proposition:Girsanov}) yields that
+\begin{align}\label{eq:Estimation-1}
+   & \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\sqrt{\left[\int_{t=\underline{T}}^{\overline{T}}\mathbb{E}_{x\sim p_t}\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right] }. 
+   % & \lesssim n^{-\frac{s}{d+2s}}\log^\frac{10d+16s}{2d}n
+\end{align}
+The convexity of $\sqrt{}$ and the generalization bound of the score network \eqref{eq:Main-Generalization} yields $\mathrm{ \eqref{eq:Estimation-1}}
+\lesssim n^{-\frac{s}{d+2s}}\log^\frac{5d+8s}{2d}n$.
+% from the previous section and \cref{Proposition:Girsanov}.
+% Therefore, by taking $\underline{T}=n^{-2s/(2s+d)}$ and $\overline{T} = \frac{s}{2s+d}\log n = \Ord(\log n)$, this yields the following bound.
+% Therefore, by appropriately choosing $\underline{T}$ and $\overline{T}$, we obtain the following.
+Now, we formalize our estimation error bound.
+\begin{theorem}\label{theorem:GeneralizationL1}
+    Let $\underline{T}=n^{-\Ord(1)}$ and $\overline{T} = \frac{s\log n}{\betalow(d+2s)}$. Then,
+    %Then, \eqref{eq:EstimationTV-1} is evaluated as
+\begin{align}
+    \mathbb{E}[{\rm TV}(X_0, \hat{Y}_{\overline{T}-\underline{T}})] \lesssim n^{-s/(2s+d)}\log^\frac{5d+8s}{2d}n.
+\end{align}
+\end{theorem}
+% This is transferred to the error in $L_1$ with the same order.
+On the other hand, we can show that the estimation problem in the Besov space has the following lower bound. The proof is found in \cref{proposition:LowerL1}.
+\begin{proposition}
+For $0<p,q\leq \infty$, $s>0$, and $s>\max\{d(\frac1p - \frac12), 0\}$, we have that
+    \begin{align}
+        \inf_{\hat{\mu}} \sup_{p\in B_{p,q}^s} \mathbb{E}[{\rm TV}(\hat{\mu},p)] \gtrsim n^{-s/(2s+d)},
+    \end{align}
+    where $\hat{\mu}$ runs over all estimators based on $n$ observations.
+\end{proposition}
+Therefore, we have proved that diffusion modeling achieves the minimax estimation rate for the Besov space $B_{p,q}^s$  in the total variation distance up to the logarithmic factor.
+\subsection{Estimation rates in $W_1$}\label{subsection:Main-Estimation-W1}
+We also consider the estimation rate in $W_1$.
+Because both $X_0$ and $\hat{Y}_{\overline{T}-\underline{T}}$ have bounded supports, \cref{theorem:GeneralizationL1} directly yields the convergence rate of $n^{-s/(2s+d)}\log^\frac{5d+8s}{2d}n.$
+However, it is known from \citet{niles2022minimax} that the minimax estimation rate in $W_1$ is faster than this.
+\begin{proposition}[\citet{niles2022minimax}]
+    Let $p,q\geq 1$, $s> 0$ and $d\geq 2$.
+        \begin{align}
+        \int_{\hat{\mu}} \sup_{p\in B_{p,q}^s} \mathbb{E}[W_1(\hat{\mu},p)] \gtrsim n^{-(s+1)/(2s+d)},
+    \end{align}
+    where $\hat{\mu}$ runs over all estimators based on $n$ observations. 
+    Moreover, if $1\leq p<\infty$, $1\leq q \leq \infty$, $s>0$, and $d\geq 3$, there exists an estimator $\hat{\mu}_*$ that achieves this minimax rate.
+\end{proposition}
+Then are diffusion models sub-optimal in this case?
+In the following, we show the surprising fact that diffusion modeling also achieves this nearly minimax optimal rate, if some modification applied.
+\begin{theorem}\label{theorem:GeneralizationW1}
+For any fixed $\delta>0$, we can train the score network with $n (\gg 1)$ sample and with that we have
+\begin{align}
+    \mathbb{E}[W_1(X_0, \hat{Y}_{\overline{T}-\underline{T}})] \lesssim n^{-\frac{(s+1-\delta)}{d+2s}}.
+\end{align}
+\end{theorem}
+The proofs are found in \cref{subsection:Appendix-Generalization-W1}.
+\paragraph{Switching score networks}
+We now sketch our strategy.
+First, let us carefully consider where we lose the estimation rate, going back to the approximation error analysis \cref{section:Approximation}.
+Although we used \cref{theorem:Approximation} for all $\underline{T}\leq t\leq \overline{T}$, \cref{lemma:ApproximationSmoothArea} tells us that if $t\gtrsim N^{-\frac{2-\delta}{d}}\simeq n^{-\frac{2-\delta}{2s+d}}$, we can make the approximation error smaller than $\frac{N^{-\frac{2(s+1)}{d}}}{\sigma_t^{-2}}=\frac{n^{-\frac{2(s+1)}{d+2s}}}{\sigma_t^{-2}}$ with a smaller network of size $N' \leq N$.
+This means that we have used a sub-optimal network for $t\gtrsim n^{-\frac{2-\delta}{d+2s}}$ in terms of both approximation and generalization errors.
+% Moreover, \cref{lemma:ApproximationSmoothArea} also tells us that we can use sparser networks for $t\geq 2T_*$, which makes the generalization error much smaller.
+
+
+Based on this discussion, we divide the time into $t_0=\underline{T}<t_1=2n^{-\frac{2-\delta}{d+2s}}<\cdots<t_{K_*}=\overline{T}-\underline{T}$ with $t_{i+1}/t_{i}=\text{const.}\leq 2\ (i\geq 1)$.
+The number of intervals amounts to $K_*=\Ord(\log n)$.
+We consider to train a tailored network for each time interval $[t_i,t_{i+1}]$ and to switch them for different intervals.
+\cref{lemma:ApproximationSmoothArea} yields that for $i\geq 1$ these exists a network $s_i\in \Phi(L_i,W_i,S_i,W_i)$ such that
+\begin{align}
+    \mathbb{E}_{x\sim p_t}[\|s_i(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2]
+    \!\lesssim\! \frac{n^{-\frac{2(s+1)}{d+2s}}}{\sigma_t^{2}}\ (t\in [t_{i},t_{i+1}]),
+\end{align}
+with $L = \Ord (\log^4 (N)),\| W\|_\infty = \Ord (N),S = \Ord (t_i^{-d/2}N^{\delta/2})$, and $B = \exp(\Ord(\log^4 N ))$.
+Therefore, we choose a sequence of score networks $\hat{s}_i$ so that $\hat{s}_i$ minimizes the score matching loss restricted to $[t_i,t_{i+1}]$:
+\begin{align}
+% s\in \underset{s\in \mathcal{S}}{\rm argmin}
+\ \frac1n \sum_{j=1}^n \underset{\substack{t\sim {\rm Unif}[t_i,t_{j+1}]\\x_{t}\sim p_t(x_t|x_{0,j})}}{\mathbb{E}}[\|s(x_{t},t) - \nabla \log p_t(x_{t}|x_{0,j})\|^2].
+\end{align}
+Similarly to \cref{Theorem:Generalization}, \cref{Theorem:ExtendedSchmidt} yields that the following generalization error bound for $i\geq 1$:
+\begin{align}\label{eq:Estimation-3}
+   & \mathbb{E}_{\{x_{0,j}\}_{i=j}^n}\left[\int_{t=t_i}^{t_{i+1}}\mathbb{E}_x\left[\|\hat{s}_i(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]
+   \\ & %\lesssim n^{-\frac{2(s+1)}{d+2s}}\log n + \frac{N'\log^{10} n }{n} 
+   \label{eq:Estimation-4}
+   \leq \left(n^{-\frac{2(s+1)}{d+2s}} + \frac{t_i^{-d/2}n^{\frac{\delta d}{(d+2s)}}\log^{10} n }{n}\right)\cdot \underbrace{\tilde{\Ord}(t_i/\sigma_{t_i}^2)}_{=\tilde{\Ord}(1)}.
+\end{align}
+% Because $t_i \gtrsim N^{-\frac{2-\delta}{d}}=n^{-(2-\delta)/d}$, this gives the tighter bound on the error for $t \gtrsim $.
+For $t\lesssim n^{-\frac{2-\delta}{d+2s}}$, we use a network trained via the score matching loss restricted to $[t_i,t_{i+1}]$. 
+Thus, \eqref{eq:Estimation-3} for $i=0$ is bounded by $\tilde{\Ord}(n^{-\frac{2s}{d+2s}})$ similarly to \eqref{eq:Main-Generalization}.
+
+One may think that the above improvement would be useless because the error caused at $t\leq n^{-\frac{2-\delta}{d+2s}}$ has the $n^{-2s/(d+2s)}$ rate and dominates the estimation error.
+However, another important observation is that the Wasserstain distance is a transportation distance.
+The score estimation error at time closer to $t=0$ less contributes to the estimation error, because the distance how much each path evolves is small from that time.
+As we will see, the idea of improving accuracy for large $t$ indeed yields the minimax optimal rate in $W_1$.
+% determines how much the mass goes further from the correct path.
+% therefore the estimation error caused at $t\approx 0$ less contributes to the error
+
+To utilize this observation, let us consider a sequence of stochastic processes.
+Let $(Y_t)_{[0,\overline{T}]}=(\bar{Y}_t^{(0)})_{[0,\overline{T}]}$, and for $i\geq 1$, let $(\bar{Y}^{(i)})_{[0,\overline{T}]}$ be a stochastic process which uses the true score during $[0,\overline{T}-t_i]$ and the estimated score $\hat{s}$ during $[\overline{T}-t_i,\overline{T}-\underline{T}]$, and $\bar{Y}^{(i)}_0\sim p_{\overline{T}}$.
+Then, we have that
+\begin{align}\label{eq:Estimation-2}
+     &\hspace{-1mm}\mathbb{E}[{W_1(X_0, \hat{Y}_{\overline{T}-\underline{T}})}] \leq\mathbb{E}[{W_1(X_0, X_{\underline{T}})}] \\ & +
+   \mathbb{E}[W_1(\hat{Y}_{\overline{T}-\underline{T}},\bar{Y}_{\overline{T}-\underline{T}})) ] + 
+\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})].
+\end{align}
+The first term is bounded by $\sqrt{\underline{T}}$ due to \eqref{eq:Appendix-Discretization-4} and the second term is bounded by $\exp(-\overline{T})$ due to \cref{lemma:Appendix-Estimation-W1-2}.
+The last term $\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})]$ is upper bounded by
+$
+    \sum_{i=1}^{K_*}\mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)})].
+$
+Then, we use the following lemma, an informal version of \cref{lemma:W1BoundCrucial}.
+\begin{lemma}\label{Lemma:W1Bound-Main}
+    For $i=1,2,\cdots,K_*$, we have that
+    \begin{align}
+      &  W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)}) \leq \tilde{\Ord}(1) \cdot \\ & %\sqrt{t_{i-1}}\! %\underbrace{
+      \sqrt{t_{i-1} \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\!\!\left[\int_{t=t_{i-1}}^{t_{i}}\!\!\!\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]}.%}_{\rm (a)}.
+    \end{align}
+\end{lemma}
+RHS is decomposed to the two factors: the score matching loss during $[t_{i-1},t_{i}]$ and $\sqrt{t_i}$.
+The latter corresponds to how much $Y_t$ moves from $t=\overline{T}-t_i$ to $\overline{T}-\underline{T}$.
+This bound represents that, as $t_i\to 0$, while score matching gets more difficult, its contribution to the $W_1$ error is reduced.
+The formal proof requires construction of a path-wise transportation map; see the proof for  \cref{lemma:W1BoundCrucial}.
+% As $t_i\to 0$, the contribution of the score matching error in $L^2(p_t)$ to $W_1$ is reduced in proportion to $\sqrt{t_i}$, while
+%  score matching gets more difficult and $\rm (a)$ blows up in proportion to $t_i^{-\frac12}$.
+% Therefore, surprisingly, they cancel each other out.
+% Finally, $W_1(X_0,\hat{Y}_{\overline{T}-\underline{T}})$ is upper bounded by
+% \begin{align}
+%      W_1(X_0,X_{\underline{T}})+\sum_{i=1}^{K_*}W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)})
+%      +{\rm TV}(X_{\overline{T}},\hat{Y}_{0}).
+% \end{align}
+% The first term is bounded by $\sqrt{\underline{T}}$ and the second term is bounded by $n^{-\frac{(s+1-\delta)}{d+2s}}$ utilizing \cref{Lemma:W1Bound-Main}, and the third term is bounded by $\exp(-\overline{T})$.
+
+Putting it all together, we finally yields \cref{theorem:GeneralizationW1}, the nearly minimax optimal rate in $W_1$. Specifically, if we ignore logarithmic factors, \eqref{eq:Estimation-2} is bounded by
+% , \eqref{eq:Estimation-3}, and \cref{Lemma:W1Bound-Main} yields that
+\begin{align}
+    &\sqrt{\underline{T}}+\exp(-\overline{T})+\sqrt{t_0}n^{-\frac{2s}{d+2s}}\\ &+
+    \sum_{i=2}^{K_*}\sqrt{t_i}\sqrt{ n^{-\frac{2(s+1)}{d+2s}} + \frac{t_i^{-d/2}n^{\frac{\delta d}{2(d+2s)}}}{n}}
+    \lesssim n^{-\frac{s+1-\delta}{d+2s}},
+\end{align}
+where we set $\underline{T}=n^{-\frac{2(s+1)}{d+2s}}$ and $ \overline{T}=\frac{(s+1)\log n}{\betalow(d+2s)}.$
+
+
+\begin{remark}
+    Although we used differently optimized multiple networks, it is also possible that such modification is implicitly made in reality.
+    The first evidence is \textit{implicit reguralization}, where sparsify of the solution is induced by learning procedures \citep{gunasekar2017implicit,arora2019implicit,soudry2018implicit}.
+    When the sub-networks for differnt time intervals are learned in parallel via the score matching at once \eqref{eq:ProblemSetting-ScoreMatching-1}, these theory suggests the good score network is obtained without explicit regularization like our switching procedure.
+    Another evidence is that in practice the weight function $\lambda(t)$ sometimes increases as $t$ gets large \citep{song2019generative,song2020score}, suggesting that the quality of the score network at larger $t$ is more emphasized.
+\end{remark}
+
+\subsection{Discussion on the discretization error}\label{subsection:Discretization}
+    Although the continuous time SDE is mainly focused on for simple presentation, we can also take the discretization error into consideration.
+    We here only provide the summary, and the details are presented in \cref{subsection:Appendix-Discretization}.
+    Let $t_0=\underline{T}<t_1<\cdots<t_{K_*}=\overline{T}$ be the time steps with $\eta\equiv t_{k+1}-t_{k}$.
+    % , take $k=0,1,\cdots, K=\frac{\overline{T}-\underline{T}}{\eta}$, and define $t_k = \underline{T}+\eta k$.
+    % \underset{x_{\underline{T}+\eta k}\sim p_{\underline{T}+\eta k}(x_{\underline{T}+\eta k}|x_{0,i})}{\mathbb{E}}
+    We train the score network as the minimizer of
+    \begin{align}
+ \sum_{i=1}^n \sum_{k=0}^{K-1}\eta\mathbb{E}[\|s(x_{t_k},{t_k}) - \nabla \log p_{\overline{T}-t_k}(x_{t_k}|x_{0,i})\|^2].
+\end{align}
+Here the expectation is taken with respect to $x_{\overline{T}-t_k}\sim p_{\overline{T}-t_k}(x_{\overline{T}-t_k}|x_{0,i})$.
+  Then consider the following process $(Y^{\rm d}_t)_{t=0}^{\eta K}$ with $Y^{\rm d}_0 \sim\mathcal{N}(0,I_d)$: for $t\in [\overline{T}-t_i,\overline{T}-t_{i+1}]$,
+    \begin{align}
+    \mathrm{d}Y^{\rm d}_t\hspace{-.2mm} =\hspace{-.2mm} \beta_t (Y^{\rm d}_{t} + 2\hat{s}(Y^{\rm d}_{\overline{T}-t_i},\overline{T}-t_i)\hspace{-.4mm})\dt +\hspace{-.6mm}\beta_{\overline{T}-t}\mathrm{d}B_t
+    \end{align}
+     This is just replacement of the drift term at $t$ by that at the last discretized step, and we can obtain $\bar{Y}_{\eta (k+1)}$ from $\bar{Y}_{\eta k}$ as easy as the classical Euler-Maruyama discretization because $\bar{Y}_{\eta (k+1)}$ conditioned on $\bar{Y}_{\eta k}$ is a Gaussian.
+    This is also adopted in \citet{de2022convergence,chen2022sampling}. However, \citet{de2022convergence} requires $\eta_i \leq \exp(-n^{\Ord(1)})$ and \citet{chen2022sampling} assumes Lipschitzness of the score, which does not necessarily hold in our setting.
+
+    We can show the following discretization error bound:
+    \begin{theorem}
+     Let $\underline{T}=n^{-\Ord(1)}$ and $\overline{T} = \frac{s\log n}{2s+d}$.
+     Then,
+    %Then, \eqref{eq:EstimationTV-1} is evaluated as
+\begin{align}
+    \mathbb{E}[{\rm TV}(X_0, Y^{\rm d}_{\overline{T}-\underline{T}})] \lesssim \tilde{\Ord}\left(\eta^2 \underline{T}^{-3}+n^{-\frac{s}{d+2s}}\right).
+\end{align}
+\end{theorem}
+Thus, taking $\eta=\underline{T}^{-1.5}n^{-s/(2s+d)}={\rm poly}(n^{-1})$ suffices to ignore the discretization error.
+    % Then, we can say that $\nabla \log p_t(x)$ is $\tilde{\Ord}(\underline{T}^{-2})$-Lipschitz about $x$ and $t$ with high probability. Then, for all $\underline{T}\leq t \leq \overline{T}$, the discretization error is bounded as
+    % % For $k\in \Z_+$, there exists a constant $\ConstDifBoundC$
+    %     \begin{align}
+    %     \mathbb{E}_{t\sim p_t}[\|\nabla \log p_t(x_{\eta k})-\nabla \log p_t(x_t)\|^2] \lesssim \eps\cdot \tilde{\Ord}(\underline{T}^{-2}).
+    % \end{align}
+    % Setting $\eta = \tilde{\Ord}(\eps_0\underline{T}^2)$ achieves the error smaller than $\eps_0$.
+
+\section{Error analysis with intrinsic dimensionality}\label{section:LowerDimensionality}
+Although the obtained rates in \cref{section:Main-Estimation} are minimax optimal, they still suffer from the \textit{curse of dimensionality}: the exponent of the convergence rates depend on $d$.
+%the larger $d$ worsen the convergence rate exponentially.
+In statistics, one approach to avoid this curse of dimensionality is to assume mixed or anisotropic smoothness \citep{Ibragimov1984MoreOT,meier2009high,suzuki2018adaptivity,suzuki2021deep}, and our theory directly applies to them.
+On the other hand, the \textit{manifold hypothesis}, that the distributions of real-world data lie in low dimensional manifolds, has been proposed \citep{tenenbaum2000global,fefferman2016testing}, and this is another assumption that can avoid the curse of dimensionality: convergence rates dependent not on the dimension $d$ of the space itself but on the manifold's dimension $d'$ can be derived \citet{schmidt2019deep,nakada2020adaptive}.
+
+As for the diffusion models, despite its statistical importance, none of the literature has shown that diffusion models can ease the curse of dimensionality; in the first place, the density estimation problem itself has never been considered.
+
+We introduce several recent works that investigated the convergence of diffusion modeling under the manifold hypothesis.
+\citet{pidstrigach2022scorebased} discussed the effects of the score approximation, but their bounds are not quantitative and does not consider the estimation rate. 
+\citet{de2022convergence} considered the estimation rates, but the approximation error should be exponentially small with respect to the desired estimation rate.
+% \cite{nakada2020adaptive,schmidt2019deep} have shown that the deep ReLU network has the adaptivity to the intrinsic dimensionality of data, therefore its estimation error does not depend on the original dimensionality.
+% As for the realistic datasets, such as MNIST and CIFAR-10, it has been investigated that they indeed have much smaller intrinsic dimensionality, and hence we can argue that these results reflect the sucess of recent deep learning models.
+% Therefore, none of the literature has shown that diffusion models can ease the curse of dimensionality.
+\citet{batzolis2022your} experimentally showed that diffusion modeling learns the dimension of the underlying manifold and the dimension of the manifold can be estimated from the trained diffusion models.
+
+From now, we define the specific class of density function with intrinsic dimensionality and show the estimation rate.
+
+% \subsection{Problem settings}
+Let $d'\le d$ be an integer and  $A\in\mathbb{R}^{d\times d'}$ be a matrix made of orthogonal column vectors with the norm one.
+We consider the $d'$-dimensional subspace $V\coloneqq \{y\in \mathbb{R}^d\mid \exists x \in\mathbb{R}^{d'}\text{ s.t. }y=Ax\}$ where the true density has its support, i.e., $d'$ represents the intrinsic dimensionality.
+% We assume the subspace passing through the origin in $\mathbb{R}^{d'}$, but we can expand the following results to the general subspace with small modifications.
+Together with \cref{assumption:SmoothBeta}, we assume the followings.
+\begin{assumption}
+    The true density $p_0$ is a probability measure that is absolutely continuous with respect to the Lebesgue measure restricted on the sub-space $V$.
+    Its probability density function as a function on the canonical coordinate system of the subspace $V$ is denoted by $q$.
+\end{assumption}
+\begin{assumption}
+    $q$ is upper and lower bounded by $C_f$ and $C_f^{-1}$, respectively. 
+    Moreover, $q$ belongs to $U(B_{p,q}^s;[-1,1]^{d'})$.
+\end{assumption}
+\begin{assumption}
+     $q$ belongs to $U(\mathcal{C}^\infty([-1,1]^{d'}\setminus [-1+a_0,1-a_0]^{d'}))$ with $a_0 = n^{-\frac{1-\delta}{d'}}$.
+\end{assumption}
+
+% \begin{assumption}
+% $p_0$ is a probability measure that is absolutely continuous with respect to the Lebesgue measure restricted on the sub-space $V$ with a density upper and lower bounded by $C_f$ and $C_f^{-1}$, respectively, on the support.
+    % The true density $p_0$ is supported on $[-1,1]^d\cap V$, where it is upper and lower bounded by $C_f$ and $C_f^{-1}$ as a function from $[-1,1]^d\cap V$ to $\mathbb{R}$, respectively.
+ % Moreover, the density belongs to $U(B_{p,q}^s)$ as a function on the canonical coordinate system of the subspace $V$, and especially in the boundary region $([-1,1]^d\setminus [1-a_0,1-a_0]^{d})\cap V$ with $a_0=n^{-\frac{1-\delta}{d'}}$, the density belongs to $U({\mathcal{C}}^{\infty})$ in the same sense.
+% \end{assumption}
+% Here $U(\cdot)$ means the unit ball with respect to the Besov norm.
+% We note that the Besov space $B_{p,q}^s([-1,1]^d\cap U)$ can be defined by the same way as \cref{def:besov}.
+% Moreover, we assume the smoothness at the boundary in the same way as \cref{assumption:BoundarySmoothness}.
+% \begin{assumption}
+%     $p_0$ belongs to $U(\mathcal{C}^\infty(([-1,1]^d\setminus [-1+a,1-a]^d)\cap V;1))$ as a function from $([-1,1]^d\setminus [-1+a,1-a]^d)\cap V$ to $\mathbb{R}$.
+% \end{assumption}
+We now state our result as follows:
+\begin{theorem}\label{theorem:GeneralizationL1lowdim}
+    For any fixed $\delta>0$, we can train the score network with $n (\gg 1)$ sample so that 
+\begin{align}
+    \mathbb{E}[W_1(X_0, \hat{Y}_{\overline{T}-\underline{T}})] \lesssim n^{-\frac{(s+1-\delta)}{d'+2s}}.
+\end{align}
+\end{theorem}
+\cref{section:Appendix-IntrinsicDimensionality} provides the complete proof.
+Contrary to \cref{theorem:GeneralizationL1}, the upper bound here depends on $d'$ (not on $d$). 
+Thus, we can conclude that the diffusion models can avoid the curse of dimensionality. 
+% : if the smaller intrinsic dimensionality is, the smaller estimation error will be.
+
+
+% In the unusual situation where you want a paper to appear in the
+% references without citing it in the main text, use \nocite
+% \nocite{langley00}
+
+\section{Conclusion}
+This paper analyzed diffusion modeling as a distribution learner from the viewpoint of statistical learning theory and derived several estimation rates.
+When the true density belongs to the Besov space and deep neural networks are appropriately minimized, diffusion modeling can achieve nearly minimax optimal estimation rates in $\rm TV$ and $W_1$.
+
+To approximate the score, the novel basis is introduced, which we call the diffused B-spline basis.
+The bound in $W_1$ is derived by carefully balancing the difficulty in score matching and how much the error in score matching at each time affects the $W_1$ distance.
+We also demonstrated that diffusion models can avoid the curse of dimensionality under the manifold hypothesis.
+
+\section*{Acknowledgements}
+KO was partially supported by Fujitsu Ltd. 
+SA was partially supported by JSPS KAKENHI (22J13388).
+TS was partially supported by JSPS KAKENHI (20H00576) and JST CREST.
+
+% This paper did not discuss any optimization aspect of diffusion modeling. 
+% However, it is important to consider to what extent the score network is optimized in practice. 
+% We leave this important research topic for future work.
+
+% \KO{slow decay then unboundness OK}
+% \KO{Existing theory cannot directly be used to convert our approximation results to estimation error bounds, due to, assumption on the boundedness of score or ...}
+% \KO{should I explicitly state what "estimation error" means? (different from the generalization error of the score approximation)}
+% \KO{S-H or H, S can be directly applied? If not, we should emphasize that.}
+% \KO{jump!!---not smooth}
+% \KO{The score might not be in the unit cube of the Besov space, which the true density is assumed to belong to, and therefore their result does not directly give the approximation bound.}
+% \KO{" In addition to the score blowing up as $t\to 0$, " if I say this maybe reviewers think I am not resolving the problem of the score blowing up?}]
+% \KO{"After $t>t_*$, we no more require the smoothness in the boundary area."}
+
+
+\bibliography{example_paper}
+\bibliographystyle{icml2023}
+
+
+
+
+% \section{Electronic Submission}
+% \label{submission}
+
+% Submission to ICML 2023 will be entirely electronic, via a web site
+% (not email). Information about the submission process and \LaTeX\ templates
+% are available on the conference web site at:
+% \begin{center}
+% \textbf{\texttt{http://icml.cc/}}
+% \end{center}
+
+% The guidelines below will be enforced for initial submissions and
+% camera-ready copies. Here is a brief summary:
+% \begin{itemize}
+% \item Submissions must be in PDF\@. 
+% \item \textbf{New to this year}: If your paper has appendices, submit the appendix together with the main body and the references \textbf{as a single file}. Reviewers will not look for appendices as a separate PDF file. So if you submit such an extra file, reviewers will very likely miss it.
+% \item Page limit: The main body of the paper has to be fitted to 8 pages, excluding references and appendices; the space for the latter two is not limited. For the final version of the paper, authors can add one extra page to the main body.
+% \item \textbf{Do not include author information or acknowledgements} in your
+%     initial submission.
+% \item Your paper should be in \textbf{10 point Times font}.
+% \item Make sure your PDF file only uses Type-1 fonts.
+% \item Place figure captions \emph{under} the figure (and omit titles from inside
+%     the graphic file itself). Place table captions \emph{over} the table.
+% \item References must include page numbers whenever possible and be as complete
+%     as possible. Place multiple citations in chronological order.
+% \item Do not alter the style template; in particular, do not compress the paper
+%     format by reducing the vertical spaces.
+% \item Keep your abstract brief and self-contained, one paragraph and roughly
+%     4--6 sentences. Gross violations will require correction at the
+%     camera-ready phase. The title should have content words capitalized.
+% \end{itemize}
+
+% \subsection{Submitting Papers}
+
+% \textbf{Paper Deadline:} The deadline for paper submission that is
+% advertised on the conference website is strict. If your full,
+% anonymized, submission does not reach us on time, it will not be
+% considered for publication. 
+
+% \textbf{Anonymous Submission:} ICML uses double-blind review: no identifying
+% author information may appear on the title page or in the paper
+% itself. \cref{author info} gives further details.
+
+% \textbf{Simultaneous Submission:} ICML will not accept any paper which,
+% at the time of submission, is under review for another conference or
+% has already been published. This policy also applies to papers that
+% overlap substantially in technical content with conference papers
+% under review or previously published. ICML submissions must not be
+% submitted to other conferences and journals during ICML's review
+% period.
+% %Authors may submit to ICML substantially different versions of journal papers
+% %that are currently under review by the journal, but not yet accepted
+% %at the time of submission.
+% Informal publications, such as technical
+% reports or papers in workshop proceedings which do not appear in
+% print, do not fall under these restrictions.
+
+% \medskip
+
+% Authors must provide their manuscripts in \textbf{PDF} format.
+% Furthermore, please make sure that files contain only embedded Type-1 fonts
+% (e.g.,~using the program \texttt{pdffonts} in linux or using
+% File/DocumentProperties/Fonts in Acrobat). Other fonts (like Type-3)
+% might come from graphics files imported into the document.
+
+% Authors using \textbf{Word} must convert their document to PDF\@. Most
+% of the latest versions of Word have the facility to do this
+% automatically. Submissions will not be accepted in Word format or any
+% format other than PDF\@. Really. We're not joking. Don't send Word.
+
+% Those who use \textbf{\LaTeX} should avoid including Type-3 fonts.
+% Those using \texttt{latex} and \texttt{dvips} may need the following
+% two commands:
+
+% {\footnotesize
+% \begin{verbatim}
+% dvips -Ppdf -tletter -G0 -o paper.ps paper.dvi
+% ps2pdf paper.ps
+% \end{verbatim}}
+% It is a zero following the ``-G'', which tells dvips to use
+% the config.pdf file. Newer \TeX\ distributions don't always need this
+% option.
+
+% Using \texttt{pdflatex} rather than \texttt{latex}, often gives better
+% results. This program avoids the Type-3 font problem, and supports more
+% advanced features in the \texttt{microtype} package.
+
+% \textbf{Graphics files} should be a reasonable size, and included from
+% an appropriate format. Use vector formats (.eps/.pdf) for plots,
+% lossless bitmap formats (.png) for raster graphics with sharp lines, and
+% jpeg for photo-like images.
+
+% The style file uses the \texttt{hyperref} package to make clickable
+% links in documents. If this causes problems for you, add
+% \texttt{nohyperref} as one of the options to the \texttt{icml2023}
+% usepackage statement.
+
+
+% \subsection{Submitting Final Camera-Ready Copy}
+
+% The final versions of papers accepted for publication should follow the
+% same format and naming convention as initial submissions, except that
+% author information (names and affiliations) should be given. See
+% \cref{final author} for formatting instructions.
+
+% The footnote, ``Preliminary work. Under review by the International
+% Conference on Machine Learning (ICML). Do not distribute.'' must be
+% modified to ``\textit{Proceedings of the
+% $\mathit{40}^{th}$ International Conference on Machine Learning},
+% Honolulu, Hawaii, USA, PMLR 202, 2023.
+% Copyright 2023 by the author(s).''
+
+% For those using the \textbf{\LaTeX} style file, this change (and others) is
+% handled automatically by simply changing
+% $\mathtt{\backslash usepackage\{icml2023\}}$ to
+% $$\mathtt{\backslash usepackage[accepted]\{icml2023\}}$$
+% Authors using \textbf{Word} must edit the
+% footnote on the first page of the document themselves.
+
+% Camera-ready copies should have the title of the paper as running head
+% on each page except the first one. The running title consists of a
+% single line centered above a horizontal rule which is $1$~point thick.
+% The running head should be centered, bold and in $9$~point type. The
+% rule should be $10$~points above the main text. For those using the
+% \textbf{\LaTeX} style file, the original title is automatically set as running
+% head using the \texttt{fancyhdr} package which is included in the ICML
+% 2023 style file package. In case that the original title exceeds the
+% size restrictions, a shorter form can be supplied by using
+
+% \verb|\icmltitlerunning{...}|
+
+% just before $\mathtt{\backslash begin\{document\}}$.
+% Authors using \textbf{Word} must edit the header of the document themselves.
+
+% \section{Format of the Paper}
+
+% All submissions must follow the specified format.
+
+% \subsection{Dimensions}
+
+
+
+
+% The text of the paper should be formatted in two columns, with an
+% overall width of 6.75~inches, height of 9.0~inches, and 0.25~inches
+% between the columns. The left margin should be 0.75~inches and the top
+% margin 1.0~inch (2.54~cm). The right and bottom margins will depend on
+% whether you print on US letter or A4 paper, but all final versions
+% must be produced for US letter size.
+% Do not write anything on the margins.
+
+% The paper body should be set in 10~point type with a vertical spacing
+% of 11~points. Please use Times typeface throughout the text.
+
+% \subsection{Title}
+
+% The paper title should be set in 14~point bold type and centered
+% between two horizontal rules that are 1~point thick, with 1.0~inch
+% between the top rule and the top edge of the page. Capitalize the
+% first letter of content words and put the rest of the title in lower
+% case.
+
+% \subsection{Author Information for Submission}
+% \label{author info}
+
+% ICML uses double-blind review, so author information must not appear. If
+% you are using \LaTeX\/ and the \texttt{icml2023.sty} file, use
+% \verb+\icmlauthor{...}+ to specify authors and \verb+\icmlaffiliation{...}+ to specify affiliations. (Read the TeX code used to produce this document for an example usage.) The author information
+% will not be printed unless \texttt{accepted} is passed as an argument to the
+% style file.
+% Submissions that include the author information will not
+% be reviewed.
+
+% \subsubsection{Self-Citations}
+
+% If you are citing published papers for which you are an author, refer
+% to yourself in the third person. In particular, do not use phrases
+% that reveal your identity (e.g., ``in previous work %\cite{langley00}
+% , we
+% have shown \ldots'').
+
+% Do not anonymize citations in the reference section. The only exception are manuscripts that are
+% not yet published (e.g., under submission). If you choose to refer to
+% such unpublished manuscripts 
+% %\cite{anonymous}
+% , anonymized copies have
+% to be submitted
+% as Supplementary Material via CMT\@. However, keep in mind that an ICML
+% paper should be self contained and should contain sufficient detail
+% for the reviewers to evaluate the work. In particular, reviewers are
+% not required to look at the Supplementary Material when writing their
+% review (they are not required to look at more than the first $8$ pages of the submitted document).
+
+% \subsubsection{Camera-Ready Author Information}
+% \label{final author}
+
+% If a paper is accepted, a final camera-ready copy must be prepared.
+% %
+% For camera-ready papers, author information should start 0.3~inches below the
+% bottom rule surrounding the title. The authors' names should appear in 10~point
+% bold type, in a row, separated by white space, and centered. Author names should
+% not be broken across lines. Unbolded superscripted numbers, starting 1, should
+% be used to refer to affiliations.
+
+% Affiliations should be numbered in the order of appearance. A single footnote
+% block of text should be used to list all the affiliations. (Academic
+% affiliations should list Department, University, City, State/Region, Country.
+% Similarly for industrial affiliations.)
+
+% Each distinct affiliations should be listed once. If an author has multiple
+% affiliations, multiple superscripts should be placed after the name, separated
+% by thin spaces. If the authors would like to highlight equal contribution by
+% multiple first authors, those authors should have an asterisk placed after their
+% name in superscript, and the term ``\textsuperscript{*}Equal contribution"
+% should be placed in the footnote block ahead of the list of affiliations. A
+% list of corresponding authors and their emails (in the format Full Name
+% \textless{}email@domain.com\textgreater{}) can follow the list of affiliations.
+% Ideally only one or two names should be listed.
+
+% A sample file with author names is included in the ICML2023 style file
+% package. Turn on the \texttt{[accepted]} option to the stylefile to
+% see the names rendered. All of the guidelines above are implemented
+% by the \LaTeX\ style file.
+
+% \subsection{Abstract}
+
+% The paper abstract should begin in the left column, 0.4~inches below the final
+% address. The heading `Abstract' should be centered, bold, and in 11~point type.
+% The abstract body should use 10~point type, with a vertical spacing of
+% 11~points, and should be indented 0.25~inches more than normal on left-hand and
+% right-hand margins. Insert 0.4~inches of blank space after the body. Keep your
+% abstract brief and self-contained, limiting it to one paragraph and roughly 4--6
+% sentences. Gross violations will require correction at the camera-ready phase.
+
+% \subsection{Partitioning the Text}
+
+% You should organize your paper into sections and paragraphs to help
+% readers place a structure on the material and understand its
+% contributions.
+
+% \subsubsection{Sections and Subsections}
+
+% Section headings should be numbered, flush left, and set in 11~pt bold
+% type with the content words capitalized. Leave 0.25~inches of space
+% before the heading and 0.15~inches after the heading.
+
+% Similarly, subsection headings should be numbered, flush left, and set
+% in 10~pt bold type with the content words capitalized. Leave
+% 0.2~inches of space before the heading and 0.13~inches afterward.
+
+% Finally, subsubsection headings should be numbered, flush left, and
+% set in 10~pt small caps with the content words capitalized. Leave
+% 0.18~inches of space before the heading and 0.1~inches after the
+% heading.
+
+% Please use no more than three levels of headings.
+
+% \subsubsection{Paragraphs and Footnotes}
+
+% Within each section or subsection, you should further partition the
+% paper into paragraphs. Do not indent the first line of a given
+% paragraph, but insert a blank line between succeeding ones.
+
+% You can use footnotes\footnote{Footnotes
+% should be complete sentences.} to provide readers with additional
+% information about a topic without interrupting the flow of the paper.
+% Indicate footnotes with a number in the text where the point is most
+% relevant. Place the footnote in 9~point type at the bottom of the
+% column in which it appears. Precede the first footnote in a column
+% with a horizontal rule of 0.8~inches.\footnote{Multiple footnotes can
+% appear in each column, in the same order as they appear in the text,
+% but spread them across columns and pages if possible.}
+
+% \begin{figure}[ht]
+% \vskip 0.2in
+% \begin{center}
+% \centerline{\includegraphics[width=\columnwidth]{icml_numpapers}}
+% \caption{Historical locations and number of accepted papers for International
+% Machine Learning Conferences (ICML 1993 -- ICML 2008) and International
+% Workshops on Machine Learning (ML 1988 -- ML 1992). At the time this figure was
+% produced, the number of accepted papers for ICML 2008 was unknown and instead
+% estimated.}
+% \label{icml-historical}
+% \end{center}
+% \vskip -0.2in
+% \end{figure}
+
+% \subsection{Figures}
+
+% You may want to include figures in the paper to illustrate
+% your approach and results. Such artwork should be centered,
+% legible, and separated from the text. Lines should be dark and at
+% least 0.5~points thick for purposes of reproduction, and text should
+% not appear on a gray background.
+
+% Label all distinct components of each figure. If the figure takes the
+% form of a graph, then give a name for each axis and include a legend
+% that briefly describes each curve. Do not include a title inside the
+% figure; instead, the caption should serve this function.
+
+% Number figures sequentially, placing the figure number and caption
+% \emph{after} the graphics, with at least 0.1~inches of space before
+% the caption and 0.1~inches after it, as in
+% \cref{icml-historical}. The figure caption should be set in
+% 9~point type and centered unless it runs two or more lines, in which
+% case it should be flush left. You may float figures to the top or
+% bottom of a column, and you may set wide figures across both columns
+% (use the environment \texttt{figure*} in \LaTeX). Always place
+% two-column figures at the top or bottom of the page.
+
+% \subsection{Algorithms}
+
+% If you are using \LaTeX, please use the ``algorithm'' and ``algorithmic''
+% environments to format pseudocode. These require
+% the corresponding stylefiles, algorithm.sty and
+% algorithmic.sty, which are supplied with this package.
+% \cref{alg:example} shows an example.
+
+% \begin{algorithm}[tb]
+%    \caption{Bubble Sort}
+%    \label{alg:example}
+% \begin{algorithmic}
+%    \STATE {\bfseries Input:} data $x_i$, size $m$
+%    \REPEAT
+%    \STATE Initialize $noChange = true$.
+%    \FOR{$i=1$ {\bfseries to} $m-1$}
+%    \IF{$x_i > x_{i+1}$}
+%    \STATE Swap $x_i$ and $x_{i+1}$
+%    \STATE $noChange = false$
+%    \ENDIF
+%    \ENDFOR
+%    \UNTIL{$noChange$ is $true$}
+% \end{algorithmic}
+% \end{algorithm}
+
+% \subsection{Tables}
+
+% You may also want to include tables that summarize material. Like
+% figures, these should be centered, legible, and numbered consecutively.
+% However, place the title \emph{above} the table with at least
+% 0.1~inches of space before the title and the same after it, as in
+% \cref{sample-table}. The table title should be set in 9~point
+% type and centered unless it runs two or more lines, in which case it
+% should be flush left.
+
+% % Note use of \abovespace and \belowspace to get reasonable spacing
+% % above and below tabular lines.
+
+% \begin{table}[t]
+% \caption{Classification accuracies for naive Bayes and flexible
+% Bayes on various data sets.}
+% \label{sample-table}
+% \vskip 0.15in
+% \begin{center}
+% \begin{small}
+% \begin{sc}
+% \begin{tabular}{lcccr}
+% \toprule
+% Data set & Naive & Flexible & Better? \\
+% \midrule
+% Breast    & 95.9$\pm$ 0.2& 96.7$\pm$ 0.2& $\surd$ \\
+% Cleveland & 83.3$\pm$ 0.6& 80.0$\pm$ 0.6& $\times$\\
+% Glass2    & 61.9$\pm$ 1.4& 83.8$\pm$ 0.7& $\surd$ \\
+% Credit    & 74.8$\pm$ 0.5& 78.3$\pm$ 0.6&         \\
+% Horse     & 73.3$\pm$ 0.9& 69.7$\pm$ 1.0& $\times$\\
+% Meta      & 67.1$\pm$ 0.6& 76.5$\pm$ 0.5& $\surd$ \\
+% Pima      & 75.1$\pm$ 0.6& 73.9$\pm$ 0.5&         \\
+% Vehicle   & 44.9$\pm$ 0.6& 61.5$\pm$ 0.4& $\surd$ \\
+% \bottomrule
+% \end{tabular}
+% \end{sc}
+% \end{small}
+% \end{center}
+% \vskip -0.1in
+% \end{table}
+
+% Tables contain textual material, whereas figures contain graphical material.
+% Specify the contents of each row and column in the table's topmost
+% row. Again, you may float tables to a column's top or bottom, and set
+% wide tables across both columns. Place two-column tables at the
+% top or bottom of the page.
+
+% \subsection{Theorems and such}
+% The preferred way is to number definitions, propositions, lemmas, etc. consecutively, within sections, as shown below.
+% \begin{definition}
+% \label{def:inj}
+% A function $f:X \to Y$ is injective if for any $x,y\in X$ different, $f(x)\ne f(y)$.
+% \end{definition}
+% Using \cref{def:inj} we immediate get the following result:
+% \begin{proposition}
+% If $f$ is injective mapping a set $X$ to another set $Y$, 
+% the cardinality of $Y$ is at least as large as that of $X$
+% \end{proposition}
+% \begin{proof} 
+% Left as an exercise to the reader. 
+% \end{proof}
+% \cref{lem:usefullemma} stated next will prove to be useful.
+% \begin{lemma}
+% \label{lem:usefullemma}
+% For any $f:X \to Y$ and $g:Y\to Z$ injective functions, $f \circ g$ is injective.
+% \end{lemma}
+% \begin{theorem}
+% \label{thm:bigtheorem}
+% If $f:X\to Y$ is bijective, the cardinality of $X$ and $Y$ are the same.
+% \end{theorem}
+% An easy corollary of \cref{thm:bigtheorem} is the following:
+% \begin{corollary}
+% If $f:X\to Y$ is bijective, 
+% the cardinality of $X$ is at least as large as that of $Y$.
+% \end{corollary}
+% \begin{assumption}
+% The set $X$ is finite.
+% \label{ass:xfinite}
+% \end{assumption}
+% \begin{remark}
+% According to some, it is only the finite case (cf. \cref{ass:xfinite}) that is interesting.
+% \end{remark}
+% %restatable
+
+% \subsection{Citations and References}
+
+% Deleted
+% % Please use APA reference format regardless of your formatter
+% % or word processor. If you rely on the \LaTeX\/ bibliographic
+% % facility, use \texttt{natbib.sty} and \texttt{icml2023.bst}
+% % included in the style-file package to obtain this format.
+
+% % Citations within the text should include the authors' last names and
+% % year. If the authors' names are included in the sentence, place only
+% % the year in parentheses, for example when referencing Arthur Samuel's
+% % pioneering work \yrcite{Samuel59}. Otherwise place the entire
+% % reference in parentheses with the authors and year separated by a
+% % comma \cite{Samuel59}. List multiple references separated by
+% % semicolons \cite{kearns89,Samuel59,mitchell80}. Use the `et~al.'
+% % construct only for citations with three or more authors or after
+% % listing all authors to a publication in an earlier reference \cite{MachineLearningI}.
+
+% % Authors should cite their own work in the third person
+% % in the initial version of their paper submitted for blind review.
+% % Please refer to \cref{author info} for detailed instructions on how to
+% % cite your own papers.
+
+% % Use an unnumbered first-level section heading for the references, and use a
+% % hanging indent style, with the first line of the reference flush against the
+% % left margin and subsequent lines indented by 10 points. The references at the
+% % end of this document give examples for journal articles \cite{Samuel59},
+% % conference publications \cite{langley00}, book chapters \cite{Newell81}, books
+% % \cite{DudaHart2nd}, edited volumes \cite{MachineLearningI}, technical reports
+% % \cite{mitchell80}, and dissertations \cite{kearns89}.
+
+% % Alphabetize references by the surnames of the first authors, with
+% % single author entries preceding multiple author entries. Order
+% % references for the same authors by year of publication, with the
+% % earliest first. Make sure that each reference includes all relevant
+% % information (e.g., page numbers).
+
+% % Please put some effort into making references complete, presentable, and
+% % consistent, e.g. use the actual current name of authors.
+% % If using bibtex, please protect capital letters of names and
+% % abbreviations in titles, for example, use \{B\}ayesian or \{L\}ipschitz
+% % in your .bib file.
+
+% \section*{Accessibility}
+% Authors are kindly asked to make their submissions as accessible as possible for everyone including people with disabilities and sensory or neurological differences.
+% Tips of how to achieve this and what to pay attention to will be provided on the conference website \url{http://icml.cc/}.
+
+% \section*{Software and Data}
+
+% If a paper is accepted, we strongly encourage the publication of software and data with the
+% camera-ready version of the paper whenever appropriate. This can be
+% done by including a URL in the camera-ready copy. However, \textbf{do not}
+% include URLs that reveal your institution or identity in your
+% submission for review. Instead, provide an anonymous URL or upload
+% the material as ``Supplementary Material'' into the CMT reviewing
+% system. Note that reviewers are not required to look at this material
+% when writing their review.
+
+% % Acknowledgements should only appear in the accepted version.
+% \section*{Acknowledgements}
+
+% \textbf{Do not} include acknowledgements in the initial version of
+% the paper submitted for blind review.
+
+% If a paper is accepted, the final camera-ready version can (and
+% probably should) include acknowledgements. In this case, please
+% place such acknowledgements in an unnumbered section at the
+% end of the paper. Typically, this will include thanks to reviewers
+% who gave useful comments, to colleagues who contributed to the ideas,
+% and to funding agencies and corporate sponsors that provided financial
+% support.
+
+
+% In the unusual situation where you want a paper to appear in the
+% references without citing it in the main text, use \nocite
+%\nocite{langley00}
+
+% \bibliography{example_paper}
+% \bibliographystyle{icml2023}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\onecolumn
+
+\input{Appendix_Bounding.tex}
+\input{Appendix_Approximation}
+\input{Appendix_Generalization}
+\input{Appendix_Estimation.tex}
+\input{Appendix_Manifold.tex}
+\input{Appendix_Auxiliary}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\end{document}
+
+
+% This document was modified from the file originally made available by
+% Pat Langley and Andrea Danyluk for ICML-2K. This version was created
+% by Iain Murray in 2018, and modified by Alexandre Bouchard in
+% 2019 and 2021 and by Csaba Szepesvari, Gang Niu and Sivan Sabato in 2022.
+% Modified again in 2023 by Sivan Sabato and Jonathan Scarlett.
+% Previous contributors include Dan Roy, Lise Getoor and Tobias
+% Scheffer, which was slightly modified from the 2010 version by
+% Thorsten Joachims & Johannes Fuernkranz, slightly modified from the
+% 2009 version by Kiri Wagstaff and Sam Roweis's 2008 version, which is
+% slightly modified from Prasad Tadepalli's 2007 version which is a
+% lightly changed version of the previous year's version by Andrew
+% Moore, which was in turn edited from those of Kristian Kersting and
+% Codrina Lauth. Alex Smola contributed to the algorithmic style files.
+
+
+
+%%%%%%%% ICML 2022 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass[nohyperref]{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2022} with \usepackage[nohyperref]{icml2022} above.
+\usepackage{hyperref}
+
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for the initial blind version submitted for review:
+\usepackage{icml2022}
+
+% If accepted, instead use the following line for the camera-ready submission:
+% \usepackage[accepted]{icml2022}
+
+% For theorems and such
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+% if you use cleveref..
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\usepackage{mydefs}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+% \theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Todonotes is useful during development; simply uncomment the next line
+%    and comment out the line below the next line to turn off comments
+%\usepackage[disable,textsize=tiny]{todonotes}
+\usepackage[textsize=tiny]{todonotes}
+
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{Score-based Diffusion}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Denoising Diffusion Modeling Generalizes with Nearly Minimax Rate}
+
+% It is OKAY to include author information, even for blind
+% submissions: the style file will automatically remove it for you
+% unless you've provided the [accepted] option to the icml2022
+% package.
+
+% List of affiliations: The first argument should be a (short)
+% identifier you will use later to specify author affiliations
+% Academic affiliations should list Department, University, City, Region, Country
+% Industry affiliations should list Company, City, Region, Country
+
+% You can specify symbols, otherwise they are numbered in order.
+% Ideally, you should not use this facility. Affiliations will be numbered
+% in order of appearance and this is the preferred way.
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Kazusato Oko}{UT,RIKEN}
+\icmlauthor{Taiji Suzuki}{UT,RIKEN}
+\end{icmlauthorlist}
+
+\icmlaffiliation{yyy}{Department of XXX, University of YYY, Location, Country}
+\icmlaffiliation{comp}{Company Name, Location, Country}
+\icmlaffiliation{sch}{School of ZZZ, Institute of WWW, Location, Country}
+
+\icmlcorrespondingauthor{Firstname1 Lastname1}{first1.last1@xxx.edu}
+\icmlcorrespondingauthor{Firstname2 Lastname2}{first2.last2@www.uk}
+
+% You may provide any keywords that you
+% find helpful for describing your paper; these are used to populate
+% the "keywords" metadata in the PDF but will not be shown in the document
+\icmlkeywords{Machine Learning, ICML}
+
+\vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column
+% listing the affiliations and the copyright notice.
+% The command takes one argument, which is text to display at the start of the footnote.
+% The \icmlEqualContribution command is standard text for equal contribution.
+% Remove it (just {}) if you do not need this facility.
+
+%\printAffiliationsAndNotice{}  % leave blank if no need to mention equal contribution
+\printAffiliationsAndNotice{\icmlEqualContribution} % otherwise use the standard text.
+
+\begin{abstract}
+Efficient feature learning is no doubt behind the groundbreaking success of diffusion modeling in image and audio generation, its theoretical 
+
+Diffusion modeling has recently marked state-of-the-art benchmarks in several tasks and opened a new era of generative models.
+While there is no doubt that efficient feature learning is behind the success, theoretical analysis is seriously lacked.
+
+In this paper, we provide the first rigorous analysis on approximation and generalization errors when the true density function belongs the Besov space and deep neural network is trained to minimize a variant of the evidence lower bound.
+Surprisingly, not only the learnt network not only minimizes the Kullback–Leibler divergence between the true and realized processes with the minimax rate, but also the generated distribution recovers the true data distribution with the minimax rate in the Wasserstein distance of order one.
+
+Furthermore, our theory was extended to the anisotropic Besov space and the case when data are distributed in the low-dimensional manifold.
+We showed that in both cases the diffusion model eases the curse of dimensionality.
+\end{abstract}
+
+\section{Introduction}
+
+\section{Problem setting and the model}
+
+\section{Approximation error analysis}
+Here, we consider approximating the true score function $s^\circ(x,t)$ via a deep neural network and derive the approximation error.
+
+\newpage
+
+
+\section{Proof overview}
+
+Obtaining this $N^{-s/d}$ rate is highly non-trivial.
+Firstly, $p_0(x)^\circ \in U(B_{p,q}^s)$ does not imply $s(x;t)\in U(B_{p,q}^s)$ for a fixed $t$.
+Moreover, even if it were true, we need to use (say $N_1\gg 1$) sub-networks for estimation over different $t$, and the resulting error gets roughly $(N/N_1)^{-s/d}$ for the whole network size $N$, which is sub-optimal.
+Also, the unboundedness of $\mathrm{supp}(p_t)$ and $s(x;t)$ requires careful treatment.
+
+To address these issues, we first introduce the diffused B-spline basis, one type of which is defined as
+\begin{align}
+   D_{k,j} (x;m_t,\sigma_t) := \int \frac{M_{k,j} (y)}{\sigma_t^d (2\pi)^{\frac{d}{2}}}  \exp\left(-\frac{\|x-m_ty\|^2}{2\sigma_t^2}\right) \dy.
+\end{align}
+With $p_0(x)\approx \sum_{i=1}^N \alpha_i M_{k_i,d_i}$, $p_t(x)$ is approximated as
+\begin{align}
+    p_t(x) & = \int p_t(x|y)p_0(y) \dy
+    \\ & \approx \int \frac{e^{-\frac{\|x-m_ty\|^2}{2\sigma_t^2}}}{\sigma_t^2(2\pi)^\frac{d}{2}}\sum_{i=1}^N \alpha_i M_{k_i,j_i}(y) \dy
+    \\ & = \sum_{i=1}^N \alpha_i D_{k,j}(x;m_t,\sigma_t)
+    .
+\end{align}
+We can also approximate $\nabla p_t(x)$ as a sum of some basis $E_{k,j} (x;m_t,\sigma_t)$.
+Now, $s^\circ(x,t) = \frac{\nabla p_t(x)}{p_t(x)}$ is approximated via the diffused B-spline basis, \textbf{uniformly} for all $t$.
+We then show neural networks can realize these basis up to an additive error of $\eps$ with only ${\rm polylog}(\eps^{-1})$ parameters.
+
+
+
+
+
+\section{Generalization error analysis}
+
+
+
+\begin{assumption}[Besov]
+    aaaaa
+\end{assumption}
+
+% In the unusual situation where you want a paper to appear in the
+% references without citing it in the main text, use \nocite
+% \nocite{langley00}
+
+\bibliography{example_paper}
+\bibliographystyle{icml2022}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\onecolumn
+
+\input{Appendix_Auxiliary}
+\input{Appendix_Approximation}
+\input{Appendix_Generalization}
+\input{Appendix_Estimation.tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\end{document}
+
+
+% This document was modified from the file originally made available by
+% Pat Langley and Andrea Danyluk for ICML-2K. This version was created
+% by Iain Murray in 2018, and modified by Alexandre Bouchard in
+% 2019 and 2021 and by Csaba Szepesvari, Gang Niu and Sivan Sabato in 2022. 
+% Previous contributors include Dan Roy, Lise Getoor and Tobias
+% Scheffer, which was slightly modified from the 2010 version by
+% Thorsten Joachims & Johannes Fuernkranz, slightly modified from the
+% 2009 version by Kiri Wagstaff and Sam Roweis's 2008 version, which is
+% slightly modified from Prasad Tadepalli's 2007 version which is a
+% lightly changed version of the previous year's version by Andrew
+% Moore, which was in turn edited from those of Kristian Kersting and
+% Codrina Lauth. Alex Smola contributed to the algorithmic style files.

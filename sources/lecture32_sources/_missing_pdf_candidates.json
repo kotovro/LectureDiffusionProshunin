@@ -1,0 +1,124 @@
+{
+  "Csi75": {
+    "https://projecteuclid.org/journals/annals-of-probability/volume-3/issue-1/I-Divergence-Geometry-of-Probability-Distributions-and-Minimization-Problems/10.1214/aop/1176996454.pdf": [
+      "openalex:The Annals of Probability",
+      "openalex-best",
+      "unpaywall"
+    ],
+    "https://core.ac.uk/download/7010580.pdf": [
+      "core:ESTIMATING NON-PARAMETRIC AND PARAMETRIC TRANSFORMATION FUNC",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/6970167.pdf": [
+      "core:The dynamics of the Brazilian income",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/6532509.pdf": [
+      "core:Log-Density Deconvolution by Wavelet Thresholding",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/7132767.pdf": [
+      "core:Default Estimation, Correlated Defaults, and Expert Informat",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/6494402.pdf": [
+      "core:Information-Theoretic Estimation of Preference Parameters: M",
+      "core-fulltext"
+    ]
+  },
+  "HP86": {
+    "https://projecteuclid.org/journals/annals-of-probability/volume-14/issue-4/Time-Reversal-of-Diffusions/10.1214/aop/1176992362.pdf": [
+      "openalex:The Annals of Probability",
+      "openalex-best",
+      "unpaywall"
+    ],
+    "https://core.ac.uk/download/81704546.pdf": [
+      "core:Continuous-time perpetuities and time reversal of diffusions",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/29489761.pdf": [
+      "core:Continuous-time perpetuities and time reversal of diffusions",
+      "core-fulltext"
+    ],
+    "http://link.springer.com/content/pdf/10.1007/s00780-016-0308-0.pdf": [
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/1060278443.pdf": [
+      "core:Fisher information and trajectorial interpretation to the It",
+      "core-fulltext"
+    ]
+  },
+  "Rus95": {
+    "https://projecteuclid.org/journals/annals-of-statistics/volume-23/issue-4/Convergence-of-the-Iterative-Proportional-Fitting-Procedure/10.1214/aos/1176324703.pdf": [
+      "openalex:The Annals of Statistics",
+      "openalex-best",
+      "unpaywall"
+    ]
+  },
+  "And82": {
+    "https://www.sciencedirect.com/science/article/pii/0304414982900515/pdf": [
+      "openalex:Stochastic Processes and their Applications",
+      "openalex-best",
+      "unpaywall"
+    ],
+    "Sohl-Dickstein, J., Weiss, E., Maheswaranathan, N., & Ganguli, S. (2015). Deep Unsupervised Learning using Nonequilibrium Thermodynamics. International Conference on Machine Learning, 2256–2265. http://ganguli-gang.stanford.edu/pdf/DeepUnsupDiffusion.pdf": [
+      "core-fulltext"
+    ],
+    "Ho, J., Jain, A., & Abbeel, P. (2020). Denoising Diffusion Probabilistic Models. Neural Information Processing Systems, 33, 6840–6851. https://proceedings.neurips.cc/paper/2020/file/4c5bcfec8584af0d967f1ab10179ca4b-Paper.pdf": [
+      "core-fulltext"
+    ],
+    "Song, Y., & Ermon, S. (2019). Generative Modeling by Estimating Gradients of the Data Distribution. arXiv (Cornell University), 32, 11895–11907. https://arxiv.org/pdf/1907.05600.pdf": [
+      "core-fulltext"
+    ]
+  },
+  "FL89": {
+    "https://core.ac.uk/download/9843319.pdf": [
+      "core:A fast algorithm for matrix balancing",
+      "core-fulltext",
+      "core:A fast algorithm for matrix balancing",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/9027665.pdf": [
+      "core:The Sinkhorn-Knopp algorithm : convergence and applications",
+      "core-fulltext",
+      "core:The Sinkhorn-Knopp algorithm : convergence and applications",
+      "core-fulltext",
+      "core:The Sinkhorn-Knopp algorithm : convergence and applications",
+      "core-fulltext"
+    ]
+  },
+  "AGS08": {
+    "https://core.ac.uk/download/33303165.pdf": [
+      "core:Renormalized solutions to the continuity equation with an in",
+      "core-fulltext"
+    ]
+  },
+  "BGL14": {},
+  "BKRS15": {},
+  "BLM13": {},
+  "KS91": {
+    "https://core.ac.uk/download/6282383.pdf": [
+      "core:A Semigroups Approach to the Study of a Second Order Partial",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/29428176.pdf": [
+      "core:Bootstrapping unit root AR(1) models",
+      "core-fulltext",
+      "core:Bootstrapping unit root AR(1) models",
+      "core-fulltext"
+    ],
+    "https://core.ac.uk/download/6610382.pdf": [
+      "core:Bootstrapping unit root AR(1) models.",
+      "core-fulltext"
+    ]
+  },
+  "Oks03": {},
+  "Tsy09": {
+    "https://core.ac.uk/download/11033614.pdf": [
+      "core:Nonparametric estimation of the jump component in financial ",
+      "core-fulltext",
+      "core:Nonparametric estimation of the jump component in financial ",
+      "core-fulltext"
+    ]
+  }
+}

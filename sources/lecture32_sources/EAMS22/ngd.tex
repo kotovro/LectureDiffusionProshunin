@@ -1,0 +1,290 @@
+
+\begin{algorithm}
+\label{alg:NGD}
+\DontPrintSemicolon % Some LaTeX compilers require you to use \dontprintsemicolon instead
+\KwIn{Initialization $\bu^0\in \R^n$, data $\bA\in \mathbb R^{n\times n}$, $\hby\in \mathbb R^n$, step size
+ $\eta>0$, $q\in (0,1)$, integer $K>0$.}
+$\hm^{+,0} = \tanh(\bu^0)$. \\
+\For{$k = 0,\cdots,K-1$} { 
+$\bu^{k+1} \leftarrow \bu^k - \eta \cdot\nabla \cuF_{\sTAP}(\hm^{+,k};\by,q)$,  \label{line:explicit-NGD-step} \\
+$\hm^{+,k+1} = \tanh(\bu^{+,k+1})$,
+}
+\Return{$\hm^{+,K}$}\;
+\caption{{\sc Natural Gradient Descent on $\cuF_{\sTAP}(\;\cdot\; ;\by,q)$}}
+\end{algorithm}
+
+
+The main objective of this section is to show that
+$\cuF_{\sTAP}(\m;\by,q)$ behaves well for $q=q_*(\beta,t)$
+and for $\m$ in a neighborhood of $\hm^{K_{\sAMP}}$. Namely it has a unique local minimum 
+$\m_* = \m_*(\bA,\by)$ in such a neighborhood,   and
+NGD approximates $\m_*$ well for large number of iterations $K$. 
+ Crucially, the map 
+ $\by \mapsto \m_*$ will be Lipschitz. 
+%
+For reference, we reproduce the NGD algorithm as Algorithm \ref{alg:NGD}.
+This corresponds to lines \ref{alg:NGD-begin}-\ref{alg:NGD-end} of Algorithm \ref{alg:Mean}.
+%
+ %Crucially, the map 
+ %$\by \mapsto \m_*$ will be Lipschitz. 
+%
+%
+\begin{lemma}
+\label{lem:local-landscape}
+Let $\beta<\frac{1}{2}$, $c\in (0,1-2\beta)$, and $\T>0$ be fixed.
+Then there exists $\eps_0 = \eps_0(\beta,\T)$ such that, for all $\eps\in (0,\eps_0)$
+there exists $K_{\sAMP} = K_{\sAMP}(\beta,\T,\eps)$ and 
+ $\rho_0 =\rho_0(\beta,\T,\eps)$ such that 
+ for all $\rho\in (0,\rho_0)$  there exists  $K_{\sNGD} = K_{\sNGD}(\beta,\T,\eps,\rho)$,
+ such that the 
+ following holds.
+ 
+ Let $\hm^{\sAMP}= \AMP(\bA,\by(t);K_{\sAMP})$ be the output of the AMP after 
+ $K_{\sAMP}$ iterations, when applied to $\by(t)$. Fix $K\ge K_{\sAMP}$.
+With probability $1-o_n(1)$ over $(\bA,\by)\sim\P$, 
+for all $t\in (0,\T]$ and all $\hby\in B\left(\by(t),c\sqrt{\eps tn} / 4\right)$,
+setting $q_{*} := q_{*}(\beta,t)$:
+\begin{enumerate}
+    \item 
+    \label{it:landscape-basic}
+    The function 
+    \[
+        \m\mapsto \cuF_{\sTAP}(\m ; \hby, q_{*})
+    \]
+    restricted to $B\left(\hm^{\sAMP},\sqrt{\eps tn}\right)\cap (-1,1)^n$ has a unique stationary point 
+    \[
+        \m_*(\bA,\hby)\in  B\left(\hm^{\sAMP},\sqrt{\eps tn} / 2\right)\cap (-1,1)^n
+    \]
+    which is also a local minimum. In the case $\hby=\by(t)$, $\m_*(\bA,\by(t))$ 
+    also satisfies 
+    \[
+        \m_*(\bA,\by)\in  B\left(\hm^{k'},\sqrt{\eps tn} / 2\right)\cap (-1,1)^n
+    \]
+    for all $k'\in [K_{\sAMP},K]$, where $\hm^{k'} = \AMP(\bA,\by(t);k')$.
+    \item
+    \label{it:landscape-stationary-point-good}
+    The stationary point $\m_*(\bA,\hby)$ satisfies
+    (recall that $\m(\bA,\by)$ denotes the mean of the Gibbs measure)
+    \[
+        \big\|\m(\bA,\by)-\m_*(\bA,\by) \big\|_2\leq \rho\sqrt{tn} \, .
+    \]
+    \item The stationary point $\m_*$ satisfies the following Lipschitz property
+    for all  $\hby,\hby'\in B\left(\by(t),c\sqrt{\eps tn} / 4\right)$:
+    \label{it:landscape-lipschitz}
+    \begin{equation}
+    \label{eq:stationary-point-lipschitz}
+        \big\|\m_*(\bA,\hby)-\m_*(\bA,\hby')\big\| \leq c^{-1} \|\hby-\hby'\| \, .
+    \end{equation}
+    \item 
+    \label{it:landscape-NGD}
+    There exists a learning rate $\eta=\eta(\beta,\T,\eps)$ such that the following holds.
+    Let $\hm^{\sNGD}(\bA,\hby)$ be the output of NGD (Algorithm
+    \ref{alg:NGD}), when run for $K_{\sNGD}$ iterations with parameter $q_{*}$,
+    $\hby$, $\eta$. Assume that the initialization $\bu^0$ satisfies 
+    \begin{align}\label{ass:landscape-NGD}
+        \big\|\bu^0-\atanh(\hm^{\sAMP})\big\|\leq \frac{c\sqrt{\eps t n}}{200}  \, .
+    \end{align}
+    Then the algorithm output satisfies 
+    \begin{equation}
+    \label{eq:landscape-NGD-convergence}
+        \big\| \hm^{\sNGD}(\bA,\hby)-\m_*(\bA,\hby) \big\| \leq \rho\sqrt{tn} \, .
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+%
+The proof of this lemma is deferred to the appendix. Here we will prove the two
+key elements: first that  $\hm^{\sAMP}$ is an approximate stationary point of
+ $\cuF_{\sTAP}(\;\cdot\;;\by(t),q_*)$
+  (Lemma~\ref{lem:TAP-stationary}), and second that
+  $\cuF_{\sTAP}(\;\cdot\;;\hby,q_*)$ is strongly convex in a neighborhood of 
+  $\hm^{\sAMP}$ (Lemma~\ref{lem:local-convex}). Let us point out that, in the local convexity 
+  guarantee, it is important that the neighborhood has radius 
+  $\Theta(\sqrt{tn})$ as $t\to 0$. 
+ 
+
+%%
+%%
+We recall below the expressions for the gradient and Hessian of  $\cuF_{\sTAP}(\;\cdot\;;\by,q)$
+at
+$\m\in (-1,1)^n$:
+\begin{align}
+%
+    \label{eq:grad-F}
+    \nabla\cuF_{\sTAP}(\m;\by,q)&=
+    -\beta \bA\m-\by+\atanh(\m)
+    +
+    \beta^2\left(1-q\right)\m 
+    \\
+    \label{eq:hess-F}
+    \nabla^2\cuF_{\sTAP}(\m;\by,q)&=
+    -\beta \bA+\D(\m)
+    +
+    \beta^2\left(1-q\right)\bI_n \,, \;\; \bD(\m):={\rm diag}\big(\{(1-m_i^2)^{-1}\}_{i\le n}\big).
+    %
+\end{align}
+In \eqref{eq:grad-F}, $\atanh$ is applied coordinate-wise to $\m\in (-1,1)^n$. 
+
+
+
+For $t >0, k \ge 0$ we let $\hm^k=\AMP(\bA,\by(t);k)$ and define the quantities 
+\begin{align}
+\label{eq:qk*}
+    q_k(\beta,t) &:= \frac{\gamma_{k+1}(\beta,t)}{\beta^2}\, ,
+\;\;\;\;\; q_*(\beta,t) :=\frac{\gamma_*(\beta,t)}{\beta^2} \, .
+%
+\end{align}
+%
+Note that, by  Lemma~\ref{lem:MSE-k}, we have
+\begin{align}
+\label{eq:qk*-lim}
+    q_k(\beta,t) = \plim_{n\to\infty}\frac{\big\|\hm^k\big\|^2}{n} 
+\, ,\;\;\;\;\;
+  q_*(\beta,t) =\lim_{k\to\infty}q_k(\beta,t) \, .
+%
+\end{align}
+%
+ We will use the bounds~\eqref{eq:uniform-gamma-limit}, \eqref{eq:gamma*-near0} in Lemma~\ref{lem:properties} several times below, 
+ which ensures that $(q_k(\beta,t)/t)\in [c,C]$ holds for constants $c,C>0$ 
+ independent of $t\in (0,\T]$ and $k\geq 1$. 
+
+
+
+\begin{lemma}
+\label{lem:TAP-stationary}
+Let $\hm^k = \hm^k(\bA,\by(t))$ denote the AMP iterates on input $\bA,\by(t)$. 
+Then for any $ \T>0$,
+\[
+    \lim_{k\to\infty}\sup_{t\in (0,\T]}\sup_{q\in [q_k(\beta,t),q_*(\beta,t)]}\plim_{n\to\infty} \frac{\big\|\nabla \cuF_{\sTAP}(\hm^k;\by(t),q)\big\|}{\sqrt{tn}}=0.
+\]
+\end{lemma}
+
+
+
+
+\begin{proof}
+
+
+As in Algorithm \ref{alg:Mean}, let
+\[
+  \bz^{k+1}=\atanh(\hm^{k+1})=\beta \bA\hm^k+\by-\beta^2\left(1- \frac{1}{n}\big\|\hm^{k}\big\|^2\right) \hm^{k-1}.
+\]
+%
+Let $q\in [q_k(\beta,t),q_*(\beta,t)]$. Combining the above with 
+Eqs.~\eqref{eq:grad-F} and \eqref{eq:qk*-lim} yields
+\begin{align*}
+    \frac{1}{\sqrt n}\|\nabla \cuF_{\sTAP}(\AMP(\bA,\by;k);\by,q)\|
+    &=
+    \frac{1}{\sqrt n}\left\|
+    -
+    \beta \bA\hm^k-\by
+    +
+    \atanh(\hm^k)
+    +
+    \beta^2(1-q)\hm^k\right\| 
+    \\
+    &=
+    \frac{1}{\sqrt n}\left\|
+    \bz^k-\beta \bA\hm^k-\by
+    +
+    \beta^2\left(1-q\right)\hm^k
+    \right\| 
+    \\
+    &\leq 
+    \frac{1}{\sqrt n}\|\bz^{k+1}-\bz^{k}\|
+    +
+    \frac{1}{\sqrt n}\left\|\bz^{k+1}
+    -
+    \beta \bA\hm^k-\by+\beta^2\left(1-q\right)\hm^k\right\|
+    \\
+    &=\frac{1}{\sqrt n}\big\|\bz^{k+1}-\bz^{k} \big\|
+    +\frac{\beta^2}{\sqrt n}\left\| \big(1- \big\|\hm^{k}\big\|^2/n\big) \hm^{k-1}- \left(1-q\right)\hm^k\right\|
+    \\
+    &\leq 
+    \frac{1}{\sqrt n}\big\|\bz^{k+1}-\bz^{k}\big\|
+    +
+    \frac{\beta^2}{\sqrt n} \big\|\hm^{k-1}-\hm^k\big\| \\
+    &~~~+ 
+    \beta^2 (q_*(\beta,t)-q_k(\beta,t))
+    +
+    o_{n,\mathbb P}(1).
+\end{align*}
+Here $o_{n,\mathbb P}(1)$ denotes terms which converge to $0$ in probability as $n\to\infty$. 
+By \eqref{eq:z-converge}, \eqref{eq:qk*-lim} and the bound $(q_k(\beta,t)/t)\in [c,C]$ 
+\[
+    \lim_{k\to\infty}\sup_{t\in (0,T)}\plim_{n\to\infty}\frac{\|\bz^{k+1}-\bz^{k}\|}{\sqrt{tn}}=0.
+\]
+Moreover, $\|\hm^{k-1}-\hm^k\|\leq \|\bz^{k-1}-\bz^k\|$ since the function $x\mapsto \tanh(x)$ 
+is $1$-Lipschitz. Finally \eqref{eq:uniform-gamma-limit} and \eqref{eq:gamma*-near0} of Lemma~\ref{lem:properties} imply
+\[
+    \lim_{k\to\infty}\sup_{t\in (0,\T]} \frac{q_*(\beta,t)-q_k(\beta,t)}{\sqrt{t}}=0 \, .
+\]
+Combining the above statements concludes the proof.
+\end{proof}
+
+We next obtain control on the Hessian $\nabla^2\cuF_{\sTAP}(\;\cdot\;;\by,q)$. 
+As anticipated in Remark \ref{rmk:Beta}, this  is the only part of our proof that requires $\beta<1/2$
+ instead of $\beta<1$.
+%
+\begin{lemma}
+\label{lem:local-convex}
+Let $\beta >0$, $\by \in \R^n$ and $q \in [0,1]$. Then for all $\m\in (-1,1)^n$,
+ \begin{equation}
+  \label{eq:global-smooth}
+     \big(1-\beta\|\bA\|_{\textup{op}}\big) \D(\m) \preceq  \nabla^2\cuF_{\sTAP}(\m;\by,q)\preceq \big(1+\beta^2 + \beta\|\bA\|_{\textup{op}} \big) \D(\m) \, .
+ \end{equation}
+ In particular if $\beta\le \frac{1}{2}-c$, for $c>0$, then with probability $1-o_n(1)$, for all $\m\in (-1,1)^n$,
+ \begin{equation}  \label{eq:local-convex}
+c \, \D(\m) \preceq \nabla^2\cuF_{\sTAP}(\m;\by,q) \preceq 2 \D(\m) \, .
+ \end{equation}
+\end{lemma}
+
+
+\begin{proof}
+The upper and lower bounds in Eq.~\eqref{eq:global-smooth} are obtained from~\eqref{eq:hess-F} using the fact that $\D(\m)\succeq \bI_n$ for all $\m\in (-1,1)^n$.  
+%$\nabla^2\cuF_{\sTAP}(\m;\by;q)=-\beta \bA+\D(\m)+ \beta^2\left(1-q\right)\bI_n$, 
+Further, we use the fact that $\|\bA\|_{\text{op}}\leq 2+o_n(1)$ with probability $1-o_n(1)$. Therefore, Eq.~\eqref{eq:local-convex} follows from the assumption $\beta\le \frac{1}{2}-c$.
+\end{proof}
+
+
+As mentioned above, our convergence analysis of NGD, and proof of Lemma~\ref{lem:local-landscape}
+are given in Appendix~\ref{app:NGD}. 
+The key insight is that the main iterative step in line \ref{line:explicit-NGD-step} of 
+Algorithm~\ref{alg:NGD} can be expressed as a version of mirror descent. 
+Define the concave function $h(\m)=\sum_{i=1}^n h(m_i)$ for $\m\in (-1,1)^n$
+(recall that $h(x) := -((1+x)/2)\log((1+x)/2)-((1-x)/2)\log((1-x)/2)$). 
+Following \cite{lu2018relatively}, we define for $\m,\n\in (-1,1)^n$ the Bregman divergence
+\begin{equation}
+\begin{aligned}
+\label{eq:bregman}
+    \Dh(\m,\n)&=-\bh(\m)+\bh(\n)+\langle \nabla \bh(\n),\m-\n\rangle\ .
+\end{aligned}
+\end{equation}
+Then with $L=1/\eta$, the update in line~\ref{line:explicit-NGD-step} admits the alternate description
+\begin{equation}
+\label{eq:NGD}
+    \hm^{+,k+1}=\argmin_{\bx\in (-1,1)^n} \big\langle \nabla \cuF_{\sTAP}(\hm^{+,k};\by,q),\bx-\hm^{+,k} \big\rangle + L\cdot \Dh(\bx,\hm^{+,k})\, .
+\end{equation} 
+%
+We will use this description to prove convergence.
+
+\begin{remark}
+If the Hessian $\nabla^2 \cuF_{\sTAP}$ were bounded above and below by constant multiples of the
+ \textbf{identity} matrix instead of $\D(\m)$, then we could use simple gradient descent instead
+ of NGD in Algorithm \ref{alg:Mean}. This would also simplify the proof.
+ %
+ However, $\nabla^2 \cuF_{\sTAP}$ is not bounded above near the boundaries of $(-1,+1)^n$.
+ The use of NGD to minimize TAP free energy was introduced in \cite{celentano2021local},
+ which however considered a different regime in the planted model. 
+\end{remark}
+
+\begin{remark}\label{rmk:Beta2}
+Our proof of Lemma~\ref{lem:local-landscape} does not require $\nabla^2\cuF_{\sTAP}$ to be globally convex.
+Instead, we only use the fact that, with probability $1-o_n(1)$,
+\[
+    \nabla^2\cuF_{\sTAP}(\m;\by,q)\succeq c\D(\m),\quad\quad \forall\m\in B\left(\hm^{\sAMP},\sqrt{\eps tn}\right)\cap (-1,1).
+\]
+For $\beta\in [1/2,1)$ we expect only this weaker guarantee to hold.
+ We believe the technique of \cite{celentano2021local} could be used
+ to prove such local strong convexity in the full regime $\beta\in [0,1)$.
+\end{remark}
+

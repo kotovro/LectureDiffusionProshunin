@@ -1,0 +1,849 @@
+\newcommand{\window}{W}
+
+\section{Corrector step}
+\label{sec:corrector}
+
+% \sitan{TODO:add a line noting that we are using both the assumption that the true score is $L$-Lipschitz and that the score estimate is $L$-Lipschitz}
+
+In \S\ref{sec:over} (resp.\ \S\ref{sec:under}), we will show that if $p$, $q$ are close in Wasserstein distance, then running the corrector step based on the overdamped (resp.\ underdamped) Langevin diffusion starting from $p$ and from $q$ for some amount of time results in distributions which are close in \emph{total variation} distance.
+In the end-to-end analysis in \S\ref{sec:end_to_end}, we combine this ``total variation to Wasserstein'' regularization with the Wasserstein discretization analysis of the predictor step in \S\ref{sec:predictor} in order to establish our final results.
+
+%\sitan{change ``$T$'' in this section to $\window$ to avoid notation clash with the total amount of time the reverse process is run for over the course of all predictor steps}
+
+\subsection{Corrector via overdamped Langevin}\label{sec:over}
+
+
+We will take the potential and score estimate defining the Markov kernels $\Plan$ and $\Plans$ from \S\ref{sec:diffusion} to be $U$ and $s$ respectively. Recall that these correspond respectively to running the overdamped Langevin diffusion with stationary distribution $q \propto \exp(-U)$ and running the discretized diffusion with score estimate $s$, both for time $h$.
+
+The main result of this section is to show that $p\Plans^N$ and $q$ are close in total variation if $p$ and $q$ are close in Wasserstein.
+
+\begin{thm}[Overdamped corrector]\label{thm:main_overdamped}
+For any $\Tcorr\deq Nh \lesssim 1/L$,
+\begin{equation}
+    \TV(p\Plans^N,q) \lesssim W_2(p,q)/\sqrt{\Tcorr} + \esc\sqrt{\Tcorr} + L\sqrt{dh\Tcorr} \,.
+\end{equation}
+In particular, for $\Tcorr \asymp 1/L$,
+\begin{equation}
+    \TV(p\Plans^N,q) \lesssim \sqrt L \,W_2(p,q) + \esc/\sqrt{L} + \sqrt{Ldh} \,.
+\end{equation}
+%In particular, for any $\ep_{\sf disc} > 0$, if we define
+%\begin{equation}
+%    h\asymp \frac{\ep_{\sf disc}^2}{d L}
+%\end{equation}
+%and take $T \asymp 1/L$, then
+%\begin{equation}
+%    \TV(p\Plans^N,q) \lesssim \esc / \sqrt{L} + \ep_0 \sqrt{L} + \ep_{\sf disc}\,.
+%\end{equation}
+% \begin{enumerate}
+%     \item If $\ve{s(x)-\nb \ln \pi (x)}_{L^2(\pi)} \le \esc$ and $s$ is $L_s$-Lipschitz, then for $T\le \rc{2L}$,
+%     \[
+%     \TV(\mu_t,\pi)
+%     \le 4\sqrt T\pa{\sqrt{(L_s^2+L^2)T}\ep_0 + \esc + L\sqrt{h(Lh+1)dT} + L\ep_0} + \sqrt{2L\pa{1+\rc{4LT}}}\ep_0.
+%     \]
+%     For $T=\rc{2L}$, 
+%     \[
+%     \TV(\mu_t,\pi)
+%     \le 2\pa{\fc{L_s+L}{\sqrt L}\ep_0 + \fc{\esc}{\sqrt L} +\sqrt{Lh(Lh+1)d} + \sqrt{L}\ep_0}.
+%     \]
+%     For $L_s=L\ge 1$, this is $\lesssim \sqrt L\ep_0 + \fc{\esc}{\sqrt L} + \sqrt{Lh(Lh+1)d}$.
+% \end{enumerate}
+\end{thm}
+% \holden{This requires $h\le \rc d$. If we can work out Lemma~\ref{l:hc} for underdamped Langevin, then we only need $h\le \rc{\sqrt d}$. We should get $Lh\sqrt d$ for the last term.}
+% \sitan{I think the analogue of Lemma 4 is indeed known for underdamped Langevin, e.g. the discussion above Proposition 3 in~\cite{monmarche2021high}?}
+
+We will bound $\TV(p\Plan^N, q)$ and $\TV(p\Plans^N, p\Plan^N)$ separately. For the former, we use the following short-time regularization result:
+
+\begin{lem}[{\cite[Lemma 4.2]{bobkov2001hypercontractivity}}]\label{lem:overdamp_reg}
+    If $\Tcorr \lesssim 1/L$, then
+    \begin{equation}
+        \TV(p\Plan^N, q) \lesssim \sqrt{\KL(p\Plan^N \mmid q)} \lesssim W_2(p,q)/\sqrt{\Tcorr}\,.
+    \end{equation}
+% \begin{align*}
+%     % \KL(\nu_t\|\pi) &\le L\pa{1-\rc{e^{2LT}-1}}W_2(\nu,\pi)^2.
+%     \KL(\nu_t\|\pi) &\le L\pa{\rc{1 - e^{-2LT}} - 1}W_2(\nu,\pi)^2.
+% \end{align*}
+\end{lem}
+
+\begin{proof}
+    The first inequality is Pinsker's inequality.
+    The second inequality is a consequence of \cite[Lemma 4.2]{bobkov2001hypercontractivity}, which gives a bound of $\KL(p\Plan^{N}\mmid q) \lesssim L\,(1+1/(e^{2L\Tcorr}-1))\,W_2^2(p,q)$. The claim then follows from simplifying by using $\Tcorr \lesssim 1/L$.
+\end{proof}
+
+For the latter term, we introduce notation for two stochastic processes.
+\begin{align*}
+    \D \statx_t
+    &= -\nabla U(\statx_t) \, \D t + \sqrt 2 \, \D B_t\,, & \statx_0 \sim q\,, \\
+    \D x_t
+    &= -\nabla U(x_t) \, \D t + \sqrt 2 \,\D B_t\,, & x_0 \sim p\,.
+    %\D \wh x_t
+    %&= -s(\wh x_{\lfloor t/h\rfloor\,h}) \, \D t + \sqrt 2 \, \D B_t\,, & \wh x_0 \sim p\,.
+\end{align*}
+Note that for any integer $k \ge 0$,
+\begin{align*}
+    \statx_{kh} \sim q\Plan^k\,, \qquad x_{kh} \sim p\Plan^k\,. % \qquad \wh{x}_{kh} \sim p\Plans^k\,.
+\end{align*}
+Observe that marginally, $q\Plan^k = q$ for any $k\ge 0$ because $q$ is the stationary distribution of the Langevin diffusion. The three processes are coupled by using the same Brownian motion and by coupling $x_0 = \wh x_0 \sim p$ and $\statx_0 \sim q$ optimally.
+
+Before we proceed to bound $\TV(p\Plan^N, p\Plans^N)$, we need the following simple lemma.
+%will also need to bound the expected distance between $x_t$ and $\statx_t$, and between $\wh{x}_t$ and $\statx_t$.
+
+%We will run these processes for total time $T$. Define $N\triangleq T/h$, and given $0 \le t \le T$, define $k\triangleq \lfloor t/h\rfloor$. We will consider three different distributions at time $t$ and denote the associated processes over $\R^d$ as follows:
+
+
+\begin{lem}\label{lem:x_vs_stat}
+    If $\Tcorr \lesssim 1/L$, then 
+    \begin{equation}
+        \E[\norm{x_t - \statx_t}^2] \lesssim W_2^2(p,q)
+    \end{equation}
+    for all $0 \le t \le \Tcorr$.
+\end{lem}
+
+\begin{proof}
+    By It\^o's formula,
+    \begin{equation}
+        \D (\norm{x_t - \statx_t}^2) 
+        = - 2\,\langle x_t - \statx_t, \nabla U(x_t) - \nabla U(\statx_t)\rangle \le 2L\,\norm{x_t - \statx_t}^2\,. \label{eq:timederiv_0}
+    \end{equation}
+    By Gr\"{o}nwall's inequality, 
+    \begin{equation}
+        \norm{x_t - \statx_t}^2 \le e^{2Lt}\,\norm{x_0 - \statx_0}^2\,,
+    \end{equation}
+    so that if we couple the two processes by coupling $x_0$ and $\statx_0$ optimally, we conclude that
+    \begin{equation}
+        \E[\norm{x_t - \statx_t}^2] \le e^{2Lt} \E[\norm{x_0 - \statx_0}^2] = e^{2Lt}\,W_2^2(p,q) \lesssim W_2^2(p,q)\,,
+    \end{equation}
+    recalling that $t\le \Tcorr \lesssim 1/L$ by hypothesis.
+\end{proof}
+
+%\begin{lem}\label{lem:alg_vs_stat_over}
+%    If $T \lesssim 1/L$, then
+%    \begin{equation}
+%        \E[\norm{\wh{x}_{kh} - \statx_{kh}}^2] \lesssim W_2^2(p,q) + L^2 dhT^2 + \esc^2 T^2
+%    \end{equation}
+%    for all $k\in\{0,\ldots,N-1\}$.
+%\end{lem}
+%
+%\begin{proof}
+%    For any $k\in\{0,\ldots,N-1\}$, define the process $(\wt{x}_t)_{kh \le t \le (k+1)h}$ by
+%    \begin{align*}
+%        \D\wt x_t
+%        &= -\nabla U(\wt x_t) \, \D t + \sqrt 2\,\D B_t\,, & \wt x_{kh} = \wh x_{kh}\,,
+%    \end{align*}
+%    %$\wt{x}_t \sim p\Plans^k \Plan^{t/h - k}$, 
+%    i.e., the result of running the overdamped Langevin diffusion with potential $U$ starting from $\wh x_{kh}$. %For any $\lambda > 0$, we have
+%    Then, by the triangle inequality,
+%    \begin{align}\label{eq:wh_vs_stat_over}
+%        \norm{\wh x_{(k+1)h} - \statx_{(k+1)h}}_{L^2(\Pr)}
+%        &\le \norm{\wh x_{(k+1)h} - \wt x_{(k+1)h}}_{L^2(\Pr)}
+%        + \norm{\wt x_{(k+1)h} - \statx_{(k+1)h}}_{L^2(\Pr)}\,.
+%    \end{align}
+%    %\begin{equation}
+%    %    \E\norm{\wh{x}_{(k+1)h} - \statx_{(k+1)h}}^2 \le (1 + 1/\lambda) \,\E\norm{\wh{x}_{(k+1)h} - \wt{x}_{(k+1)h}}^2 + (1 + \lambda)\,\E\norm{\wt{x}_{(k+1)h} - \statx_{(k+1)h}}^2\,. \label{eq:wh_vs_stat_over}
+%    %\end{equation}
+%    Because $\wt{x}_{(k+1)h}$ and $\statx_{(k+1)h}$ are given by running overdamped Langevin with the same potential $U$, the same calculation as in \eqref{eq:timederiv_0} shows that
+%    \begin{equation}
+%        \norm{\wt x_{(k+1)h} - \statx_{(k+1)h}}
+%        \le e^{Lh}\,\norm{\wh{x}_{kh} - \statx_{kh}}\,. \label{eq:gronwallagain_over}
+%    \end{equation}
+%    For the first term on the right-hand side of \eqref{eq:wh_vs_stat_over},
+%    \begin{align}
+%        \E[\norm{\wh{x}_{(k+1)h} - \wt{x}_{(k+1)h}}^2]
+%        &= \E\Bigl[\Bigl\| \int^{(k+1)h}_{kh} (\nabla U(\wt{x}_t) - s(\wh{x}_{kh}))\, \D t\Bigr\|^2\Bigr] \\
+%        &\le h\int^{(k+1)h}_{kh} \E[\norm{\nabla U(\wt{x}_t) - s(\wh{x}_{kh})}^2]\,\D t\,.\label{eq:hat_vs_wt}
+%    \end{align}
+%    As $\wt{x}_{kh} = \wh{x}_{kh}$, we have
+%    \begin{align}
+%        \E[\norm{\nabla U(\wt{x}_t) - s(\wh{x}_{kh})}^2] &\lesssim \E[\norm{\nabla U(\wt{x}_t) - \nabla U(\wt{x}_{kh})}^2] + \E[\norm{\nabla U(\wt{x}_{kh}) - \nabla U(\statx_{kh})}^2] \\
+%        &\quad\quad{} + \E[\norm{s(\wt{x}_{kh}) - s(\statx_{kh})}^2] + \E[\norm{s(\statx_{kh}) - \nabla U(\statx_{kh})}^2] \\
+%        &\lesssim L^2 \E[\norm{\wt{x}_t - \wt{x}_{kh}}^2] + L^2\E[\norm{\wt{x}_{kh} - \statx_{kh}}^2] + \esc^2 \\
+%        &= L^2\E[\norm{\wt{x}_t - \wt{x}_{kh}}^2] + L^2\E[\norm{\wh{x}_{kh} - \statx_{kh}}^2] + \esc^2\,.
+%    \end{align}
+%    Substituting this into~\eqref{eq:hat_vs_wt} and using Lemma~\ref{lem:movement_over} to bound $\E[\norm{\wt{x}_t - \wt{x}_{kh}}^2]$, we find that
+%    \begin{equation}
+%        \E[\norm{\wh{x}_{(k+1)h} - \wt{x}_{(k+1)h}}^2]
+%        \lesssim L^2 dh^3 + \esc^2 h^2 + L^2h^2\E[\norm{\wh{x}_{kh} - \statx_{kh}}^2] \,. \label{eq:wh_vs_wt_final}
+%    \end{equation}
+%    %Take $\lambda \triangleq CLh$ for absolute constant $C > 0$,
+%    %\begin{equation}
+%    %    \Bigl(1 + \frac{1}{\lambda}\Bigr) L^2 h^2 = L^2 h^2 + \frac{1}{C}Lh \le \lambda\,.
+%    %\end{equation}Then if $C$ is sufficiently large, 
+%    Substituting~\eqref{eq:gronwallagain_over} and~\eqref{eq:wh_vs_wt_final} into~\eqref{eq:wh_vs_stat_over}, we conclude that
+%    \begin{align}
+%        \norm{\wh{x}_{(k+1)h} - \statx_{(k+1)h}}_{L^2(\Pr)}
+%        &\le e^{O(Lh)}\,\norm{\wh{x}_{kh} - \statx_{kh}}_{L^2(\Pr)} + O(Ld^{1/2} h^{3/2} + \esc h) \\
+%        &\lesssim e^{O(LT)}\, \bigl(W_2(p,q) + (Ld^{1/2} h^{3/2} + \esc h)\, N\bigr) \\
+%        &\lesssim W_2(p,q) + LT\sqrt{dh} + \esc T\,,
+%    \end{align}
+%    where in the last step we unrolled the recursion and used 
+%    $\E[\norm{\wh{x}_0 - \statx_0}^2] = W_2^2(p,q)$.
+%    \sinho{I simplified the proof slightly by using the triangle inequality for $L^2$ norms, please check.}
+%\end{proof}
+
+\noindent It remains to bound $\TV(p\Plans^N, p\Plan^N)$.
+
+\begin{lem}\label{lem:mut_nut_over}
+    If $\Tcorr \lesssim 1/L$, then
+    \begin{align*}
+        \TV(p\Plans^N,p\Plan^N)
+        \lesssim  \sqrt{\KL(p\Plan^N \mmid p\Plans^N)}
+        \lesssim L\sqrt{\Tcorr}\,W_2(p,q) + \esc\sqrt{\Tcorr} + L\sqrt{dh\Tcorr}\,.
+    \end{align*}
+\end{lem}
+
+\begin{proof}
+    As $x$ and $\wh x$ are driven by the same Brownian motion, by Girsanov's theorem\footnote{Although the validity of Girsanov's theorem typically requires Novikov's condition to be satisfied, this can be avoided via an approximation argument as in~\cite{Chenetal23diffmodels}.} and the data processing inequality we have
+    \begin{equation}
+        \KL(p\Plan^N\mmid p\Plans^N) \lesssim \sum^{N-1}_{k=0} \int^{(k+1)h}_{kh} \E[\norm{s(x_{kh}) - \nabla U(x_u)}^2] \, \D u\,.
+    \end{equation}
+    %\sinho{Originally the above had $s(\wh x_{kh})$ instead of $s(x_{kh})$ but I think that is not a correct application of Girsanov's theorem. I fixed the proof; please check. This also seems to remove the need for the lemma on bounding $\E\|\wh x_{kh} - \statx_{kh}\|^2$ which has been removed, and consequently the movement bounds for overdamped Langevin.} \sitan{oh derp, right}
+    We can decompose the integrand as follows:
+    %\begin{align}
+    %    \E\norm{s(\wh{x}_{kh}) - \nabla U(x_u)}^2 &\lesssim \E\bigl[\norm{s(\wh{x}_{kh}) - s(\statx_{kh})}^2 + \norm{s(\statx_{kh}) - \nabla U(\statx_{kh})}^2 \\
+    %    &\quad\quad{} + \norm{\nabla U(\statx_{kh}) - \nabla U(\statx_u)}^2 + \norm{\nabla U(\statx_u) - \nabla U(x_u)}^2\bigr] \\
+    %    &\le L^2\,\E\norm{\wh{x}_{kh} - \statx_{kh}}^2 + \esc^2 + L^2\,\E\norm{\statx_{kh} - \statx_u}^2 + L^2\,\E\norm{\statx_u - x_u}^2 \\
+    %    &\lesssim \esc^2 + L^2(\ep^2_0 + L^{-1}\esc^2T + LhdT) \\
+    %    &\quad\quad{} + L^2\ep^2_0 + L^2\,\E\norm{\statx_{kh} - \statx_u}^2\,, \label{eq:girsanov_over}
+    %\end{align}
+    \begin{align}
+        \E[\norm{s(x_{kh}) - \nabla U(x_u)}^2]
+        &\lesssim \E\bigl[\norm{s(x_{kh}) - s(\statx_{kh})}^2 + \norm{s(\statx_{kh}) - \nabla U(\statx_{kh})}^2 \\
+        &\qquad\qquad{} + \norm{\nabla U(\statx_{kh}) - \nabla U(\statx_u)}^2 + \norm{\nabla U(\statx_u) - \nabla U(x_u)}^2\bigr] \\
+        &\le L^2\E[\norm{x_{kh} - \statx_{kh}}^2] + \esc^2 + L^2\E[\norm{\statx_{kh} - \statx_u}^2] + L^2\E[\norm{\statx_u - x_u}^2] \\
+        &\lesssim L^2 \,W_2^2(p,q) + \esc^2 + L^2 \E[\norm{\statx_{kh} - \statx_u}^2]\label{eq:girsanov_over}
+    \end{align}
+    where we used Lemma~\ref{lem:x_vs_stat} to bound $\E[\norm{\statx_u - x_u}^2]$.
+
+    It remains to bound $\E[\norm{\statx_{kh} - \statx_u}^2]$. Note that
+    \begin{align*}
+        \E[\norm{\statx_{kh} - \statx_u}^2]
+        &= \E\Bigl[\Bigl\|\int^u_{kh} -\nabla U(\statx_s)\, \D s + \sqrt 2\,(B_u - B_{kh})\Bigr\|^2\Bigr]
+        \lesssim h\int^u_{kh} \E[\norm{\nabla U(\statx_s)}^2]\, \D s + dh\\
+        &\le Ldh^2 + dh \lesssim dh\,,
+    \end{align*}
+    where in the last step we used that $\E[\norm{\nabla U(\statx_u)}^2] \le Ld$. Substituting this into \eqref{eq:girsanov_over}, we obtain
+    \begin{align}
+        \KL(p\Plan^N\mmid p\Plans^N)
+        &\lesssim L^2 \Tcorr\,W_2^2(p,q) + \esc^2 \Tcorr + L^2dh\Tcorr\,.
+    \end{align}
+    The claimed bound on $\TV(p\Plan^N,p\Plans^N)$ follows by Pinsker's inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_overdamped}]
+    This is immediate from Lemma~\ref{lem:overdamp_reg} and Lemma~\ref{lem:mut_nut_over}, recalling that $\Tcorr \lesssim 1/L$ so that the bound in Lemma~\ref{lem:overdamp_reg} dominates the $W_2(p,q)$ term in Lemma~\ref{lem:mut_nut_over}.
+\end{proof}
+
+
+% \begin{proof}
+% Let $V(x)=-\ln \pi(x)$. 
+% Let $z_t$, $y_t$ be Langevin diffusion started at $\mu$ and $\pi$, and let their distributions be $\nu_t$ and $\pi_t$ respectively; note that $\pi_t=\pi$. %We couple $z_0,y_0$ such that $\E \ve{z_0-y_0}^2 \le \ep_0$, and 
+% Given a coupling $(z_0,y_0)$, we then  couple $z_t,y_t$ using the same Brownian motion.
+% %Let $\nu_t$ denote the distribution of the continuous process started at $\mu$. 
+% %We couple the distributions $\nu_t$, $\pi_t$ using the same Brownian motion.
+% \begin{align*}
+%     dz_t &= -\nb V(z_t) + \sqrt 2\,dB_t, & z_0&\sim \mu\\
+%     dy_t &= -\nb V(y_t) + \sqrt 2\,dB_t, & y_0&\sim \pi.
+% \end{align*}
+% We calculate
+% \begin{align*}
+%     \ddd t \ve{z_t - y_t}^2
+%     &= 
+%     2\an{z_t-y_t, \nb V(y_t)-\nb V(z_t) }\le 2L \ve{z_t-y_t}^2,
+% \end{align*}
+% so by Gr\"onwall and choosing the optimal coupling for $(z_0,y_0)$,
+% \begin{align*}
+%     \ve{z_t - y_t}^2 &\le e^{2Lt}\ve{z_0 - y_0}^2\\
+%     \implies 
+%     W_2(\nu_t, \pi) &\le e^{Lt} W_2(\mu,\pi).
+% \end{align*}
+% Let $t_k=kh$ and suppose $T=Nh$, $N\in \N$.
+% By Girsanov's Theorem, \holden{Actually use interpolation argument as in~\cite{chen2022improved} to avoid Novikov's condition}
+% %noting that $Z_t$ has distribution $\nu_t$,
+% \begin{align*}
+%     \KL(\nu_t\|\mu_t)
+%     &\le \E \sumz k{N-1}\int_{t_k}^{t_{k+1}} \ve{s(z_{t_k})-\nb \ln p(z_t)}^2\,dt\\
+%     &=  \sumz k{N-1}\int_{t_k}^{t_{k+1}} \E\ve{s(z_{t_k})-\nb \ln p(z_t)}^2\,dt.
+%     %\\
+%     %&\le 2 \sumz k{N-1}\int_{t_k}^{t_{k+1}} \E\ve{s(z_{t_k}) - \nb \ln p (z_{t_k})}^2 + 
+%     %\ve{\nb \ln p (z_{t_k}) - \nb \ln p(z_t)}^2\,dt.
+% \end{align*}
+% Under hypothesis 1, using the coupling between $z_t$ and $y_t$,
+% \begin{align*}
+%     &\E\ve{s(z_{t_k})-\nb \ln p(z_t)}^2\\
+%     &\le 4
+%     \E[\ve{s(z_{t_k}) - s(y_{t_k})}^2
+%     + \ve{s(y_{t_k}) - \nb \ln p(y_{t_k})}^2\\
+%     &\qquad \quad 
+%     + \ve{\nb \ln p(y_{t_k}) - \nb \ln p(y_{t})}^2
+%     + \ve{\nb \ln p(y_{t}) - \nb \ln p(z_{t})}^2]\\
+%     &\le 4
+%     \E[L_s^2\ve{z_{t_k}-y_{t_k}}^2
+%     + \ve{s(y_{t_k}) - \nb \ln p(y_{t_k})}^2 
+%     + L^2\ve{y_{t_k}-y_{t}}^2
+%     + L^2\ve{y_{t} - z_{t}}^2]\\
+%     %&= 4[L_s^2 W_2(\nu_{t_k},\pi)^2 
+%     %+ \esc^2  + L^2\E \ve{y_{t_k}-y_t}^2+ L^2W_2(\nu_{t},\pi)^2]\\
+%     &\le 4 [(L_s^2 + L^2)e^{2Lt}\ep_0^2
+%     + \esc^2 + L^2\E \ve{y_{t_k}-y_t}^2]
+% \end{align*}
+% We have 
+% \begin{align*}
+%     \E \ve{y_{t_k}-y_t}^2
+%     &= \E \ve{\int_{t_k}^t -\nb V(y_s)\,ds + \sqrt 2(B_{t}-B_{t_k})}^2\\
+%     &\le 2 (t-t_k) \int_{t_k}^t \E\ve{\nb V(y_s)}^2\,ds + 4(t-t_k)d\\
+%     &\le 4dL(t-t_k)^2 + 4(t-t_k)d
+% \end{align*}
+% by \cite[Lemma 16]{chewi2021analysis}, so
+% \begin{align*}
+%     \int_{t_k}^{t_{k+1}} \E\ve{y_{t_k}-y_t}^2\,dt
+%     &\le \fc 43dLh^3 + 2dh^2.
+% \end{align*}
+% Putting everything together gives
+% \begin{align*}
+%     \KL(\nu_t\|\mu_t)
+%     &\le \sumz k{N-1}\int_{t_k}^{t_{k+1}}4 [(L_s^2 + L^2)e^{2Lt}\ep_0^2
+%     + \esc^2 + L^2\E \ve{y_{t_k}-y_t}^2]\,dt\\
+%     &\le 2(L_s^2+L^2)\fc{e^{2LT}-1}{L}\ep_0^2 + 4\esc^2T + %8L^2(L+1)dhT\\
+%     8L^2(Lh^2 + h)dT\\
+%     &\le 8(L_s^2+L^2)T\ep_0^2 + 4\esc^2T + %8L^2(L+1)dhT
+%     8L^2(Lh^2 + h)dT
+% \end{align*}
+% when $T\le \rc{2L}$.
+
+% Under hypothesis 2, 
+% \begin{align*}
+%     &\E\ve{s(z_{t_k})-\nb \ln p(z_t)}^2\\
+%     &\le 4
+%     \E[\ve{s(z_{t_k}) - \nb \ln p(z_{t_k})}^2 + \ve{\nb \ln p(z_{t_k}) - \nb \ln p(y_{t_k})}^2
+%     \\
+%     &\qquad \quad 
+%     + \ve{\nb \ln p(y_{t_k}) - \nb \ln p(y_{t})}^2
+%     + \ve{\nb \ln p(y_{t}) - \nb \ln p(z_{t})}^2]\\
+%     &\le 4[\ep_\iy^2 + L^2\E [ \ve{z_{t_k} - y_{t_k}}^2 +
+%     \ve{y_{t_k}-y_t}^2 + \ve{y_t - z_t}^2]]
+% \end{align*}
+% and
+% \begin{align*}
+%     \KL(\nu_t\|\mu_t) 
+%     &\le 4\ep_\iy^2 T + 4L^2 \fc{e^{2LT}-1}L\ep_0^2
+%     + %8L^2(L+1)dhT\\
+%     8L^2(Lh^2 + h)dT\\
+%     &\le 4\ep_\iy^2 T + 16L^2T\ep_0^2
+%     + %8L^2(L+1)dhT
+%     8L^2(Lh^2 + h)dT
+% \end{align*}
+% when $T\le \rc{2L}$.
+% Finally, by Lemma~\ref{l:hc}, when $T\le \rc{2L}$, %\cite[Lemma 4.2]{bobkov2001hypercontractivity}, 
+% \begin{align*}
+%     \KL(\nu_t\|\pi) &\le L\pa{1+\rc{4LT}} W_2(\mu,\pi)^2.
+% \end{align*}
+% Using triangle inequality and Pinsker's inequality gives
+% \begin{align*}
+%     \TV(\mu_t,\pi) &\le 
+%     \TV(\mu_t,\nu_t) + \TV(\nu_t,\pi)\\
+%     &\le \sqrt{2\KL(\nu_t\|\mu_t)} + 
+%     \sqrt{2\KL(\nu_t\|\pi)}.
+% \end{align*}
+% Substituting our bounds gives the result.
+% We bound each term. For the first term, using the fact that $z_t$ has distribution $\nu_t$, $y_t$ has distribution $\pi_t=\pi$, and using the coupling between $z_t$ and $y_t$, under the first hypothesis we have
+% \begin{align*}
+%     &\E\ve{s(z_{t}) - \nb \ln p (z_{t})}^2\\
+%     &\le 
+%     3\E[\ve{s(z_{t}) - s(y_t)}^2
+%     + \ve{s(y_{t}) - \nb \ln p(y_t)}^2
+%     + \ve{\nb \ln p(y_t) - \nb \ln p(z_t)}^2]\\
+%     &\le3\E[L_s^2\ve{z_{t}-y_t}^2
+%     + \ve{s(y_{t}) - \nb \ln p(y_t)}^2
+%     + L^2\ve{y_t-z_t}^2]\\
+%     &\le 3[(L_s^2+L^2)e^{2Lt}\ep_0^2 + \esc^2]
+% \end{align*}
+% Under the second hypothesis, $\E\ve{s(z_{t}) - \nb \ln p (z_{t})}^2\le \ep_\iy^2$. 
+
+% For the second term, 
+% \begin{align*}
+%     \E\ve{\nb \ln p (z_{t_k}) - \nb \ln p(z_t)}^2
+%     &\le L^2 \E \ve{z_{t_k}-z_t}^2\\
+%     &\le L^2 \E \ve{\int_{t_k}^t -\nb V(z_s)\,ds + \sqrt 2(B_{t_k}-B_t)}^2\\
+%     &
+% \end{align*}
+
+% We extend $\mu_t$ to continuous time $t$ by interpolation, and couple the distributions $\mu_t,\nu_t$ using the same Brownian motion.
+% %We couple the (interpolated) discrete process starting at $\mu$ and 
+% %the continuous process starting at $\pi$ with the same Brownian motion:
+% \begin{align*}
+%     dx_t &= s(x_t) + \sqrt 2\,dB_t, & 
+%     x_0&\sim \mu,\\
+%     dz_t &= -\nb V(z_t) + \sqrt 2\,dB_t, & z_0&\sim \mu,
+% \end{align*}
+% where $t_- = h\ff{t}{h}$. We calculate
+% \begin{align*}
+%     \ddd t \ve{z_t - x_t}^2
+%     &= 
+%     2\an{z_t-x_t, -\nb V(z_t) - s(x_t)}
+% \end{align*}
+
+% \end{proof}
+%The following result can be read off from Holden's calculations.
+%
+%\begin{prop}\label{prop:corr}
+%    If $T = Nh \lesssim 1/L$, then for the Langevin diffusion with stationary distribution $q$ and for any other distribution $\tilde p$,
+%    \begin{align*}
+%        \TV(p\Plans^N, q)
+%        &\le \TV(p, \tilde p) \\
+%        &\qquad{} + O\Bigl((L_{\max}\sqrt T + \frac{1}{\sqrt T})\,W_2(\tilde p, q) + \esc\sqrt T + L\sqrt{dhT} \Bigr)\,.
+%    \end{align*}
+%\end{prop}
+%\begin{proof}
+%    By the triangle inequality and the data-processing inequality,
+%    \begin{align*}
+%        \TV(p\Plans^N, q)
+%        &\le \TV(p\Plans^N, \tilde p\Plans^N) + \TV(\tilde p\Plans^N, q) \\
+%        &\le \TV(p,\tilde p) + \TV(\tilde p\Plans^N, q)\,.
+%    \end{align*}
+%    Holden's calculations show that
+%    \begin{align*}
+%        \TV(\tilde p\Plans^N, \tilde p \Plan^N)
+%        &\lesssim \sqrt{\KL(\tilde p \Plan^N \mmid \tilde p \Plans^N)} \\
+%        &\lesssim L_{\max}\sqrt T \, W_2(\tilde p, q) + \esc\sqrt T + L\sqrt{dhT}\,.
+%    \end{align*}
+%    The regularity result yields
+%    \begin{align*}
+%        \TV(\tilde p\Plan^N, q)
+%        &\lesssim \sqrt{\KL(\tilde p\Plan^N \mmid q)}
+%        \lesssim \frac{W_2(\tilde p, q)}{\sqrt T}\,.
+%    \end{align*}
+%    Putting these bounds together and applying the triangle inequality once more finishes the proof.
+%\end{proof}
+%
+%In particular, taking $T \asymp 1/L_{\max}$ yields
+%\begin{align*}
+%    \TV(p\Plans^N, q)
+%    &\le \TV(p,\tilde p) + O\Bigl( \sqrt{L_{\max}}\,W_2(\tilde p, q) + \frac{\esc}{\sqrt{L_{\max}}} + \sqrt{Ldh}\Bigr)\,.
+%\end{align*}
+
+
+\subsection{Corrector via underdamped Langevin}\label{sec:under}
+
+% \fixme{TODO: rename $\mu$ to $p$, $\pi$ to $q$ (technically $\mu$ plays the role of $\wt{p}$ in the end-to-end section, but we'll omit the tilde in this section for notational clarity). replace $\mu_t$ with $p\Pulds^{t/h}$, and $\nu_t$ with $p\Puld^{t/h}$}
+
+% Let $p, q$ be distributions over $\R^d$. 
+% Define Hamiltonian $U\triangleq -\ln q$ and suppose we have $s$ for which $\norm{\nabla U - s}_{L^2(q)} \le \esc$. Suppose that $\nabla U$ and $s$ are both $L$-Lipschitz, and define 
+Throughout, we set the friction parameter to
+\begin{equation}
+    \fric \asymp \sqrt{L} \,.
+\end{equation}
+We will take the potential and score estimate defining the Markov kernels $\Puld$ and $\Pulds$ from \S\ref{sec:diffusion} to be $U$ and $s$ respectively. Recall that these correspond respectively to running the underdamped Langevin diffusion with stationary distribution $q$ and running the discretized diffusion with score estimate $s$, both for time $h$. 
+
+Given probability measures $p$ and $q$, we write $\bs p \deq p \otimes \gamma_d$ and $\bs q \deq q \otimes \gamma_d$, where $\gamma_d$ is the standard Gaussian measure in $\R^d$.
+
+The main result of this section is to show that $\bs p\Pulds^N$ and $\bs q$ are close in total variation if $p$ and $q$ are close in Wasserstein.
+Compared to \S\ref{sec:over}, the discretization error for the underdamped Langevin diffusion is smaller.
+
+\begin{thm}[Underdamped corrector]\label{thm:main_underdamped}
+    %Suppose $W_2(p,q) \le \ep_0$. 
+    % Let $\mu_t$ be the distribution over the process $(\wh{z}_t)$ defined in \eqref{eq:discrete_underdamped}, i.e. the distribution obtained by running underdamped Langevin Monte Carlo starting from $\mu$ with step size $h$ and score estimate $s$. 
+    % If $\nabla U$ and $s$ are $L_s$-Lipschitz, and $\norm{s - \nabla U}_{L^2(\pi)} \le \esc$, then f
+    For $\Tcorr \lesssim 1/\sqrt{L}$,
+    \begin{align*}
+        \TV(\bs p \Pulds^N, \bs q)
+        &\lesssim \frac{W_2(p,q)}{L^{1/4} \Tcorr^{3/2}} + \frac{\esc \Tcorr^{1/2}}{L^{1/4}} + L^{3/4} \Tcorr^{1/2} d^{1/2} h\,.
+    \end{align*}
+    %\begin{equation}
+    %    \TV(p\Pulds^N,q) \lesssim \esc\sqrt{T} + \ep_0 T^{-3/2}L^{-1/4} + L h \sqrt{d T}\,.
+    %\end{equation}
+    %In particular, for any $\ep_{\sf disc} > 0$, if we define
+    %\begin{equation}
+    %    h \asymp \frac{\ep_{\sf disc}}{\sqrt{d} L^{3/4}}
+    %\end{equation}
+    %and take $T\asymp 1/\sqrt{L}$, then
+    %\begin{equation}
+    %    \TV(p\Pulds^N,q) \lesssim \esc L^{-1/4} + \ep_0 L^{3/4} + \ep_{\sf disc}\,.
+    %\end{equation}
+    In particular, if we take $\Tcorr\asymp 1/\sqrt L$, then
+    \begin{align*}
+        \TV(\bs p \Pulds^N, \bs q)
+        &\lesssim \sqrt L \,W_2(p,q) + \esc/\sqrt L + \sqrt{Ld}\, h\,.
+    \end{align*}
+\end{thm}
+
+
+\noindent We will bound $\TV(\bs p\Puld^N, \bs q)$ and $\TV(\bs p\Pulds^N,\bs p\Puld^N)$ separately. For the former, we use the short-time regularization result of~\cite{guillin2012degenerate}:
+
+\begin{lem}\label{lem:underdamp_reg}
+    % Let $\nu_t$ be the distribution arising from running underdamped Langevin diffusion with Hamiltonian $U = -\ln \pi$ starting from $\nu\otimes \gamma_d$, as in \eqref{eq:nudef}. 
+    If $\Tcorr\lesssim 1/\sqrt{L}$, then
+    \begin{equation}
+        \TV(\bs p\Puld^N, \bs q) \lesssim \sqrt{\KL(\bs p \Puld^N \mmid \bs q)} \lesssim \frac{W_2(p, q)}{L^{1/4} \Tcorr^{3/2}}\,.
+    \end{equation}
+\end{lem}
+\begin{proof}
+    This is a consequence of \cite[Corollary 4.7 (1)]{guillin2012degenerate}. The condition to check therein is their Eq.\ (3.6), which in our setting is satisfied by the constants $K_1 = L$ and $K_2 = \fric$. The Corollary then states that for the cost function 
+    \begin{equation}
+        c_{\Tcorr}((z,v),(z',v')) \triangleq \inf_{t\in(0,\Tcorr]} \frac{t}{2\fric}\,\Bigl\{ \Bigl(\frac{6}{t^2} + L + \frac{3\fric}{2t}\Bigr)\,\norm{z-z'} + \Bigl(\frac{4}{t} + \frac{4Lt}{27} + \fric\Bigr)\,\norm{v-v'}\Bigr\}^2\,,
+    \end{equation}
+    we have $\KL(\bs p\Puld^N\mmid \bs q) \le W_{c_{\Tcorr}}(p\otimes \gamma_d,q\otimes\gamma_d)$. For $v = v'$ and $\Tcorr\lesssim 1/\sqrt{L}$, note that
+    \begin{equation}
+        c_{\Tcorr}((z,v),(z',v)) \lesssim \frac{1}{L^{1/2} \Tcorr^3}\,\norm{z-z'}^2\,,
+    \end{equation}
+    so the claim follows by Pinsker's inequality.
+\end{proof}
+
+Next, we define the following processes: $\D \statz_t = \statv_t \, \D t$, $\D z_t = v_t \, \D t$,
+\begin{align*}
+    \D \statv_t
+    &= -\fric \statv_t \, \D t -\nabla U(\statz_t) \, \D t + \sqrt{2\fric}\,\D B_t\,, & (\statz_0, \statv_0) \sim \bs q\,, \\
+    \D v_t
+    &= -\fric v_t \, \D t - \nabla U(z_t) \, \D t + \sqrt{2\fric}\,\D B_t\,, & (z_0, v_0) \sim \bs p\,.
+\end{align*}
+%We will run these processes for total time $T$. Define $N\triangleq T/h$, and given $0 \le t \le T$, define $k\triangleq \lfloor t/h\rfloor$. 
+% to avoid repeatedly writing $\Puld^{t/h}$, $\Puld^{T/h}$, $\Pulds^{t/h}$, and $\Pulds^{T/h}$, define
+% \begin{equation}
+%     k = t/h \qquad \text{and} \qquad N = T/h\,.
+% \end{equation}
+%We will consider three different distributions at time $t$ and denote the associated processes over $\R^d\times \R^d$ as follows:
+It follows that for any integer $k\ge 0$,
+\begin{align*}
+    (\statz_{kh}, \statv_{kh}) \sim \bs q \Puld^k = \bs q\,, \qquad (z_{kh}, v_{kh}) \sim \bs p \Puld^k\,.
+\end{align*}
+%\begin{equation}
+%    (\statz_t, \statv_t)\sim q\Puld^{t/h}\,, \qquad
+%    (z_t,v_t)\sim p\Puld^{t/h}\,, 
+%    \qquad 
+%    (\wh{z}_t, \wh{v}_t)\sim p\Pulds^{t/h}\,.
+%\end{equation}
+%Observe that marginally, $q\Puld^{t/h}$ and $q$ are identical as distributions for any $t$. 
+We couple these processes by using the same Brownian motion and coupling $q\otimes\gamma_d$ and $p\otimes\gamma_d$ optimally (in particular, $v_0 = \statv_0$).
+
+
+% We can now show that, starting from $\mu$ which is close in Wasserstein to $\pi$, the distribution $\mu_t$ obtained by running Langevin Monte Carlo for a small number of steps is close in total variation to $\pi$.
+
+% \noindent We couple $(z_t,v_t)$, $(\statz_t,\statv_t)$, and $(\wh{z}_t, \wh{v}_t)$ by using the same Brownian motion and coupling $\mu\otimes\gamma_d$ and $\pi\otimes\gamma_d$ optimally. 
+
+% Lemma~\ref{lem:underdamp_reg} and Pinsker's immediately imply the following:
+
+% \begin{lem}\label{lem:pi_nut}
+%     % For $\nu_T$ the distribution of $z_T$ obtained by running underdamped Langevin diffusion with Hamiltonian $U = -\ln \pi$ for time $T$ starting at $\mu\otimes \gamma_d$, if $W_2(\mu,\pi) \le \ep_0$, then
+%     For $T \lesssim 1/\sqrt{L}$, $\TV(p\Puld^N, q) \lesssim \frac{\ep_0}{T^{3/2}L^{1/4}}$.
+% \end{lem}
+
+\noindent Before we proceed to bound $\TV(p\Puld^N,p\Pulds^N)$, we start with the following lemma.
+%will also need to bound the expected distance between $z_t$ and $\statz_t$, and between $\wh{z}_t$ and $\statz_t$.
+
+\begin{lem}\label{lem:nu_vs_stat}
+    If $\Tcorr \lesssim 1/\sqrt{L}$, then for all $0 \le t \le \Tcorr$,
+    \begin{equation}
+        \E[\norm{z_t - \statz_t}^2] \lesssim W_2^2(p,q)\,.
+    \end{equation}
+\end{lem}
+\begin{proof}
+    We have
+    \begin{equation}
+        \nabla U(z_t) - \nabla U(\statz_t) = \Bigl(\int^1_0 \nabla^2 U(z_t + u\,(\statz_t - z_t))\, \D u\Bigr)\, (z_t - \statz_t) \triangleq \calH_t (z_t - \statz_t)\,,
+    \end{equation}
+    and the operator $\calH_t$ satisfies
+    \begin{equation}
+        \norm{\calH_t}_{\op} \le L\,. \label{eq:Hbound}
+    \end{equation}
+    Let $\alpha \triangleq 2/\fric$. For the vectors $\delta_t \triangleq (z_t + \alpha v_t) - (\statz_t + \alpha \statv_t)$ and $\eta_t \triangleq z_t - \statz_t$, we have
+    \begin{align}
+        \frac{1}{2}\,\D(\norm{\delta_t}^2 + \norm{\eta_t}^2) &= - (\delta_t, \eta_t)^\top \begin{bmatrix}
+            (\fric - \frac{1}{\alpha})\,I_d & \frac{1}{2}\,(\alpha\calH_t - \fric\,I_d) \\
+            \frac{1}{2}\,(\alpha\calH_t - \fric\,I_d) & \frac{1}{\alpha}\,I_d
+        \end{bmatrix}(\delta_t,\eta_t) \\
+        &\lesssim \sqrt{L}\,(\norm{\delta_t}^2 + \norm{\eta_t}^2) \,. \label{eq:timederiv} %\\
+        %&\le 2(L + 1) \,\norm{\delta_t} \cdot \norm{\eta_t} \le (L+1)\bigl(\norm{\delta_t}^2 + \norm{\eta_t}^2\bigr)\,. \label{eq:timederiv}
+    \end{align}
+    By Gr\"onwall's inequality, 
+    \begin{equation}
+        \norm{\delta_t}^2 + \norm{\eta_t}^2 \le e^{O(\sqrt{L} t)}\,(\norm{\delta_0}^2 + \norm{\eta_0}^2)\,,    
+    \end{equation}
+    so if we couple the two processes by coupling $z_0$ and $\statz_0$ optimally and taking $v_0 = \statv_0$, we obtain
+    \begin{equation}
+        \E[\norm{z_t - \statz_t}^2]
+        \lesssim \E[\norm{\delta_t}^2 + \norm{\eta_t}^2] \le e^{O(\sqrt{L} t)} \E[\norm{\delta_0}^2 + \norm{\eta_0}^2] \lesssim e^{O(\sqrt{L} t)}\, W_2^2(p,q) \lesssim W_2^2(p,q)\,, \label{eq:nu_vs_stat_W2}
+    \end{equation}
+    recalling that $t\le \Tcorr \lesssim 1/\sqrt{L}$ by hypothesis.
+\end{proof}
+
+%\begin{lem}\label{lem:alg_vs_stat}
+%    % Given $k\in\{0,\ldots,T/h - 1\}$, let $\wh{z}_{kh}$ and $\statz_{kh}$ be the result of running discrete-time (resp. continuous-time) underdamped Langevin with Hamiltonian $U = -\ln \pi$ starting from $\mu\otimes \gamma_d$ (resp. $\pi\otimes \gamma_d$). 
+%    If $T\lesssim 1/\sqrt{L}$, then 
+%    \begin{equation}
+%        \E\norm{\wh{z}_{kh} - \statz_{kh}}^2 \lesssim \ep^2_0 + L^{-3/2}\esc^2 T + \sqrt{L} h^2 d T
+%    \end{equation}
+%    for all $k \in \{0,\ldots,N-1\}$.
+%\end{lem}
+%
+%\begin{proof}
+%    For any $k\in\{0,\ldots,N - 1\}$, define the process $(\wt{z}_t,\wt{v}_t)_{kh\le t \le (k+1)h}$ by $(\wt{z}_t, \wt{v}_t)\sim (p\otimes\gamma_d)\Pulds^k\Puld^{t/h-k}$, i.e. the result of running underdamped Langevin diffusion with potential $U$ starting from $(p\otimes\gamma_d)\Pulds^k$. Define $\alpha \asymp \sqrt{1/(L+L_s)}$. For any $\lambda > 0$, we have
+%    \begin{align}
+%        \MoveEqLeft\E\norm{(\wh{z}_{(k+1)h} + \alpha \wh{v}_{(k+1)h}) - (\statz_{(k+1)h} + \alpha \statv_{(k+1)h})}^2 + \E\norm{\wh{z}_{(k+1)h} - \statz_{(k+1)h}}^2 \\
+%        & \le \alpha^2 (2 + 2/\lambda)\,\E\norm{\wh{v}_{(k+1)h} -\wt{v}_{(k+1)h}}^2 \\
+%        &\quad\quad{} + (3 + 3/\lambda)\,\E\norm{\wh{z}_{(k+1)h} - \wt{z}_{(k+1)h}}^2 \\
+%        & \quad\quad{} + (1 + \lambda)\,\E\norm{(\wt{z}_{(k+1)h} + \alpha \wt{v}_{(k+1)h}) - (\statz_{(k+1)h} + \alpha \statv_{(k+1)h})}^2\\
+%        & \quad\quad{} + (1 + \lambda)\,\E\norm{\wt{z}_{(k+1)h} - \statz_{(k+1)h}}^2\,. \label{eq:young}
+%    \end{align}
+%    Because $\wt{z}_{(k+1)h}$ and $\statz_{(k+1)h}$ are given by running underdamped Langevin with the same potential $U$ starting from $p\Pulds^k$ and $q$ respectively, the same calculation as in \eqref{eq:timederiv} can be used to conclude by Gr\"{o}nwall's that
+%    \begin{align}
+%        \MoveEqLeft\norm{(\wt{z}_{(k+1)h} + \alpha \wt{v}_{(k+1)h}) - (\statz_{(k+1)h} + \alpha \statv_{(k+1)h})}^2 + \norm{\wt{z}_{(k+1)h} - \statz_{(k+1)h}}^2 \\
+%        &\le e^{O(\sqrt{L}h)} \bigl(\norm{(\wh{z}_{kh} + \alpha \wh{v}_{kh}) - (\statz_{kh} + \alpha \statv_{kh})}^2 + \norm{\wh{z}_{kh} - \statz_{kh}}^2\bigr) \,.\label{eq:gronwallagain} %\\
+%        % &\le \norm{(\wh{z}_{kh} + \wh{v}_{kh}) - (\statz_{kh} + \statv_{kh})}^2 + \norm{\wh{z}_{kh} - \statz_{kh}}^2\,,
+%    \end{align}
+%    We bound the remaining two terms in \eqref{eq:young}:
+%    \begin{align}
+%        \E\norm{\wh{z}_{(k+1)h} - \wt{z}_{(k+1)h}}^2 &= \E\Bigl\|\int^{(k+1)h}_{kh} (\wh{v}_t - \wt{v}_t)\,\D t\Bigr\|^2 \le h\int^{(k+1)h}_{kh} \E\norm{\wh{v}_t - \wt{v}_t}^2 \, \D t \\
+%        &\le h\int^{(k+1)h}_{kh} \E\Bigl\|\int^t_{kh} e^{-\psi(t-u)} (\nabla  U(\wt{z}_u) - s(\wh{z}_{kh})) \, \D u\Bigr\|^2 \, \D t \\
+%        &\le h^2 \int^{(k+1)h}_{kh} \int^t_{kh} e^{-2\psi(t-u)}\,\E\norm{\nabla  U(\wt{z}_t) - s(\wh{z}_{kh})}^2 \, \D u \, \D t\,. \label{eq:hatvswt}
+%    \end{align}
+%    As $\wt{z}_{kh} = \wh{z}_{kh}$, we have
+%    \begin{align}
+%        \E\norm{\nabla  U(\wt{z}_t) - s(\wh{z}_{kh})}^2 &\lesssim \E\norm{\nabla  U(\wt{z}_t) - \nabla  U(\wt{z}_{kh})}^2 + \E\norm{\nabla U(\wt{z}_{kh}) - \nabla U(\statz_{kh})}^2 \\
+%        &\quad\quad{} + \E\norm{s(\wt{z}_{kh}) - s(\statz_{kh})}^2 + \E\norm{s(\statz_{kh}) - \nabla U(\statz_{kh})}^2 \\
+%        &\lesssim L^2\,\E\norm{\wt{z}_t - \wt{z}_{kh}}^2 + L^2\,\E\norm{\wt{z}_{kh} - \statz_{kh}}^2 + \esc^2 \\
+%        &= L^2\,\E\norm{\wt{z}_t - \wt{z}_{kh}}^2 + L^2\,\E\norm{\wh{z}_{kh} - \statz_{kh}}^2 + \esc^2 \,.\label{eq:scorediff}
+%    \end{align}
+%    % where the last step follows as $\wt{z}_{kh} - \statz_{kh}$ and $\wh{z}_{kh} - \statz_{kh}$ are identically distributed.
+%    Substituting this into \eqref{eq:hatvswt} and using Lemma~\ref{lem:movement} to bound $\E\norm{\wt{z}_t - \wt{z}_{kh}}^2$, we find that
+%    \begin{align}
+%        \E\norm{\wh{z}_{(k+1)h} - \wt{z}_{(k+1)h}}^2 &\lesssim \esc^2 h^4 + L^2 h^4 \,\E\norm{\wh{z}_{kh} - \statz_{kh}}^2 + L^2 h^6 d \\
+%        &\quad\quad{} + L^4h^8 \sum^k_{\ell = 0} \bigl(\E\norm{(\wh{z}_{\ell h} + \alpha \wh{v}_{\ell h}) - (\statz_{\ell h} + \alpha \statv_{\ell h})}^2 + \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\bigr)\,. \label{eq:zdiff}
+%    \end{align}
+%    It remains to bound the first term on the right-hand side of \eqref{eq:young}. We have
+%    \begin{align}
+%        \alpha^2 \E\norm{\wh{v}_{(k+1)h} - \wt{v}_{(k+1)h}}^2 &= \alpha^2 \E\Bigl\|\int^{(k+1)h}_{kh} e^{-\psi(k+1)h + \psi u} (\nabla  U(\wt{z}_u) - s(\wh{z}_{kh}))\, \D u\Bigr\|^2 \\
+%        &\le \alpha^2 h\int^{(k+1)h}_{kh} e^{-2\psi (k+1)h + 2\psi u} \E\norm{\nabla U(\wt{z}_u) - s(\wh{z}_{kh})}^2 \, \D u
+%    \intertext{so substituting \eqref{eq:scorediff} and Lemma~\ref{lem:movement} into this, we can bound this by}
+%        &\lesssim \alpha^2 \esc^2 h^2 + \alpha^2 L^2 h^2\,\E\norm{\wh{z}_{kh} - \statz_{kh}}^2 + \alpha^2 L^2 h^4 d \\
+%        &\quad\quad{} + \alpha^2 L^4 h^6 \sum^k_{\ell = 0} \bigl(\E\norm{(\wh{z}_{\ell h} + \alpha \wh{v}_{\ell h}) - (\statz_{\ell h} + \alpha \statv_{\ell h})}^2 + \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\bigr)\,. \label{eq:vdiff}
+%    \end{align}
+%    Take $\lambda \triangleq C \alpha L h$ for absolute constant $C > 0$. Then if $C$ is sufficiently large,
+%    \begin{equation}
+%        \Bigl(1 + \frac{1}{\lambda}\Bigr) L^2 h^4 \le \Bigl(1 + \frac{1}{\lambda}\Bigr)\alpha^2 L^2 h^2 = \alpha^2 L^2 h^2 + \frac{1}{C}\alpha L h \le \lambda\,.
+%    \end{equation}
+%    Substituting this, \eqref{eq:gronwallagain}, \eqref{eq:zdiff}, and \eqref{eq:vdiff} into \eqref{eq:young} and noting that $e^{O(\sqrt{L} h)}(1 + \lambda) + \lambda = e^{O(\sqrt{L} h)}$,
+%    we conclude that
+%    \begin{align}
+%        \MoveEqLeft\E\norm{(\wh{z}_{(k+1)h} + \alpha \wh{v}_{(k+1)h}) - (\statz_{(k+1)h} + \alpha \statv_{(k+1)h})}^2 + \E\norm{\wh{z}_{(k+1)h} - \statz_{(k+1)h}}^2 \\
+%        & \le e^{O(\sqrt{L}h)} \bigl(\E\norm{(\wh{z}_{kh} + \wh{v}_{kh}) - (\statz_{kh} + \statv_{kh})}^2 + \E\norm{\wh{z}_{kh} - \statz_{kh}}^2\bigr) \\
+%        &\quad\quad{} + \Bigl(1 + \frac{1}{\lambda}\Bigr)\cdot O\Bigl(\alpha^2 h^2\esc^2 + \alpha^2 L^2 h^4 d  \\
+%        &\qquad\qquad\qquad\qquad\qquad{} + \alpha^2 L^4 h^6 \sum^{k-1}_{\ell = 0} \bigl(\E\norm{(\wh{z}_{\ell h} + \wh{v}_{\ell h}) - (\statz_{\ell h} + \statv_{\ell h})}^2 + \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\bigr)\Bigr) \\
+%        &\lesssim (\ep^2_0 + N(L^{-3/2} h\esc^2 + \sqrt{L} h^3 d)) \cdot e^{O(\sqrt{L}(k+1)h)}\,, \label{eq:alg_vs_stat}
+%    \end{align}
+%    where in the last step we used Proposition~\ref{prop:recursion}, which we may invoke as $((1 + \frac{1}{\lambda})\cdot \alpha^2 L^4 h^6)^{1/2} \ll e^{O(\sqrt{L} h)} - 1 \lesssim h/T$, and the fact that
+%    \begin{equation}
+%        \E\norm{(\wh{z}_{0} + \wh{v}_{0}) - (\statz_{0} + \statv_{0})}^2 + \E\norm{\wh{z}_{0} - \statz_{0}}^2 = 2\E\norm{\wh{z}_0 - \statz_0}^2 = 2W_2(p,q)^2 \lesssim \ep^2_0 \,.
+%    \end{equation}
+%    The claimed bound follows upon noting that $e^{O(\sqrt{L}(k+1)h)} \le e^{O(\sqrt{L} T)} \lesssim 1$.
+%\end{proof}
+
+%\noindent The above proof used the following elementary bound:
+%
+%\begin{prop}\label{prop:recursion}
+%    Suppose the sequence $z_0, z_1, \ldots z_N \in \R_{\ge 0}$ satisfies
+%    \begin{equation}
+%        z_1 \le \alpha z_0 + \gamma, \ \ z_n \le \alpha z_{n-1} + \beta \sum^{n-2}_{i=0} z_i + \gamma \ \forall \ n \ge 2 \label{eq:recurrence}
+%    \end{equation}
+%    for parameters $\alpha\ge 1$ and $0 <\beta,\gamma \ll 1$ satisfying $\beta^{1/2} \ll \alpha - 1 \ll 1/N$. Then
+%    \begin{equation}
+%        z_n \lesssim (z_0 + \gamma n)\cdot \Bigl(\frac{1+\alpha}{2}\Bigr)^n
+%    \end{equation} for all $0 \le n \le N$.
+%\end{prop}
+%
+%\begin{proof}
+%    We may assume without loss of generality that the inequalities in \eqref{eq:recurrence} are equalities. By subtracting the recursive expression for $z_{n-1}$ from that of $z_n$ and rearranging, we find that $z_n = (1 + \alpha)z_{n-1} + (\beta - \alpha) z_{n-2}$. Solving this linear recurrence, we find that
+%    \begin{multline}
+%        z_n = \frac{1}{\sqrt{(\alpha - 1)^2 + 4\beta}} \cdot \Bigl(\frac{1+\alpha}{2}\Bigr)^{n} \cdot \biggl[\Bigl(1 + \frac{2\sqrt{(\alpha-1)^2 + 4\beta}}{1+\alpha}\Bigr)^n\cdot \Bigl(\gamma + z_0 \cdot \frac{\alpha - 1 + \sqrt{(\alpha - 1)^2 + 4\beta}}{2}\Bigr) \\
+%        - \Bigl(1 - \frac{2\sqrt{(\alpha-1)^2 + 4\beta}}{1+\alpha}\Bigr)^n\cdot \Bigl(\gamma - z_0 \cdot \frac{\sqrt{(\alpha - 1)^2 + 4\beta} - \alpha + 1}{2}\Bigr)\biggr]\,.
+%    \end{multline}
+%    The lemma follows by the assumed bounds on $\alpha,\beta$.
+%\end{proof}
+        
+\noindent It remains to bound $\TV(\bs p\Pulds^N,\bs p\Puld^N)$. 
+    
+\begin{lem}\label{lem:mut_nut}
+If $\Tcorr\lesssim 1/\sqrt{L}$, then
+\begin{align*}
+    \TV(\bs p\Pulds^N, \bs p\Puld^N)
+    &\lesssim \sqrt{\KL(\bs p\Puld^N \mmid\bs p\Pulds^N)} \\
+    &\lesssim L^{3/4} \Tcorr^{1/2} \, W_2(p,q) + L^{-1/4} \Tcorr^{1/2} \esc + L^{3/4} \Tcorr^{1/2} d^{1/2} h\,.
+\end{align*}
+\end{lem}
+\begin{proof}
+    As $(z, v)$ and $(\statz, \statv)$ are driven by the same Brownian motion, 
+    % Under the abovementioned coupling between $(\wh{z}_T,\wh{v}_T)$ and $(z_T,v_T)$, 
+    by Girsanov's theorem\footnote{Again, we can avoid checking Novikov's condition using the approximation argument of~\cite{Chenetal23diffmodels}.} and the data processing inequality we have
+    %\holden{do we need the differential inequality argument? \cite[Proposition 8]{chen2022improved}} \sitan{because both processes start from $p$, I think Girsanov and Proposition 8 are equivalent here, and we can avoid Novikov via the approximation argument on P. 13 of~\cite{chen2022sampling}}
+    \begin{equation}
+        \KL(\bs p\Puld^N\mmid\bs p\Pulds^N) \lesssim \frac{1}{\fric} \sum^{N-1}_{k=0} \int^{(k+1)h}_{kh} \E[\norm{s(z_{kh}) - \nabla U(z_u)}^2] \, \D u \,.
+    \end{equation}
+    %\sinho{Again, fixed the use of Girsanov by replacing $\wh z_{kh}$ by $z_{kh}$; also I added a $\frac{1}{\fric}$ factor in front.}
+    We can decompose the integrand as follows:
+    %\begin{align}
+    %    \E[\norm{s(\wh{z}_{kh}) - \nabla  U(z_u)}^2] &\lesssim \E\bigl[\norm{s(\wh{z}_{kh}) - s(\statz_{kh})}^2 + \norm{s(\statz_{kh}) - \nabla U(\statz_{kh})}^2 \\
+    %    &\quad\quad{} + \norm{\nabla U(\statz_{kh}) - \nabla  U(\statz_u)}^2  + \norm{\nabla  U(\statz_u) - \nabla  U(z_u)}^2\bigr] \\
+    %    &\le L^2\,\E\norm{\wh{z}_{kh} - \statz_{kh}}^2 + \esc^2 + L^2\,\E\norm{\statz_{kh} - \statz_u}^2 + L^2\,\E\norm{\statz_u - z_u}^2 \\
+    %    &\lesssim \esc^2 + L^2 \,(\ep^2_0 + L^{-3/2}\esc^2 T + \sqrt{L} h^2 d T) \\
+    %    &\quad\quad{} + L^2\ep^2_0 + L^2\,\E\norm{\statz_{kh} - \statz_u}^2\,, \label{eq:girsanov_integrand}
+    %\end{align}
+    \begin{align}
+        \E[\norm{s(z_{kh}) - \nabla  U(z_u)}^2] &\lesssim \E\bigl[\norm{s(z_{kh}) - s(\statz_{kh})}^2 + \norm{s(\statz_{kh}) - \nabla U(\statz_{kh})}^2 \\
+        &\qquad\qquad{} + \norm{\nabla U(\statz_{kh}) - \nabla  U(\statz_u)}^2  + \norm{\nabla  U(\statz_u) - \nabla  U(z_u)}^2\bigr] \\
+        &\le L^2\E[\norm{z_{kh} - \statz_{kh}}^2] + \esc^2 + L^2\E[\norm{\statz_{kh} - \statz_u}^2] + L^2\E[\norm{\statz_u - z_u}^2] \\
+        &\lesssim L^2 \,W_2^2(p, q) + \esc^2 + L^2 \E[\norm{\statz_{kh} - \statz_u}^2]\,,\label{eq:girsanov_integrand}
+    \end{align}
+    where we applied Lemma~\ref{lem:nu_vs_stat}.
+    
+    It remains to bound $\E[\norm{\statz_{kh} - \statz_u}^2]$. Note that
+    \begin{equation}
+        \E[\norm{\statz_{kh} - \statz_u}^2] = \E\Bigl[\Bigl\|\int^u_{kh} \statv_s \, \D s\Bigr\|^2\Bigr] \le h\int^u_{kh} \E[\norm{\statv_s}^2] \, \D s \le dh^2\,,
+    \end{equation}
+    where in the last step we used the fact that $\statv_s \sim \gamma_d$. Substituting this into \eqref{eq:girsanov_integrand}, we conclude that 
+    \begin{align}
+        \KL(\bs p\Puld^N\mmid \bs p\Pulds^N)
+        &\lesssim L^{3/2} \Tcorr\, W_2^2(p,q) + L^{-1/2} \Tcorr\esc^2 + L^{3/2} dh^2 \Tcorr\,.
+    \end{align}
+    %where in the last step we used that $T\lesssim 1/\sqrt{L}$. 
+    The claimed bound on $\TV(\bs p\Puld^N,\bs p\Pulds^N)$ follows by Pinsker's inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_underdamped}]
+    This is immediate from Lemma~\ref{lem:underdamp_reg} and Lemma~\ref{lem:mut_nut}, recalling that $\Tcorr \lesssim 1/\sqrt{L}$ so that the bound in Lemma~\ref{lem:underdamp_reg} dominates the $W_2(p,q)$ term in Lemma~\ref{lem:mut_nut}.
+\end{proof}
+
+%\subsection{Movement and kinetic energy bounds}
+%
+%The proofs in the preceding sections made use of the following estimates.
+
+%\subsubsection{Overdamped diffusion}
+%
+%In \S\ref{sec:over}, we used the following movement bound for the process $(\wt{x}_t)_{0\le t \le T}$ defined in the proof of Lemma~\ref{lem:alg_vs_stat_over}. Recall that for any $k\in\{0,\ldots,N-1\}$, the process $(\wt{x}_t)_{kh\le t\le (k+1)h}$ was defined by
+%\begin{align*}
+%    \D \wt x_t
+%    &= -\nabla U(\wt x_t) \, \D t + \sqrt 2 \, \D B_t\,, & \wt x_{kh} = \wh x_{kh}\,.
+%\end{align*}
+%%$(\wt{x}_t\sim p\Plans^k\Plan^{t/h - k}$, i.e. the result of running overdamped Langevin diffusion with potential $U$ starting from $p\Plans^k$.
+%
+%\begin{lem}\label{lem:movement_over}
+%    If $T\lesssim 1/L$, then for any $k\in\{0,\ldots,N-1\}$, the process $(\wt{x}_t)_{kh\le t \le (k+1)h}$ satisfies
+%    \begin{equation}
+%        \E[\norm{\wt{x}_t - \wt{x}_{kh}}^2] \lesssim dh + L^2 h^2 \E[\norm{\wh{x}_{kh} - \statx_{kh}}^2]\,.
+%    \end{equation}
+%\end{lem}
+%\begin{proof}
+%    We have
+%    \begin{align}
+%        \E[\norm{\wt{x}_t - \wt{x}_{kh}}^2]
+%        & = \E\Bigl[\Bigl\|\int^t_{kh} -\nabla U(\wt{x}_s)\,\D s + \sqrt{2}\,(B_t - B_{kh})\Bigr\|^2\Bigr] \\
+%        &\lesssim h\int^t_{kh} \E[\norm{\nabla U(\wt{x}_s)}^2]\,\D s + dh\,.
+%        \intertext{Note that for any $u$, we have $\E[\norm{\nabla U(\statx_u)}^2] \le Ld$ (Lemma~\ref{lem:score_norm_bd}), so we may bound the above by}
+%        &\lesssim h\,\bigl(Ldh + L^2 h\sup_{u\in[kh,t]}\E[\norm{\wt{x}_u - \statx_u}^2]\bigr) + dh \\
+%        &\lesssim dh + L^2h^2 \E[\norm{\wh{x}_{kh} - \statx_{kh}}^2]\,,
+%    \end{align}
+%    where in the last step we used the same reasoning that led to \eqref{eq:gronwallagain_over} as well as the assumption that $h \le T \lesssim 1/L$.
+%\end{proof}
+%
+%The following lemma is well-known and follows from integration by parts.
+%
+%\begin{lem}\label{lem:score_norm_bd}
+%    For any distribution $q \propto \exp(-U)$ on $\R^d$, where $\nabla U$ is $L$-Lipschitz, it holds that $\E_q[\norm{\nabla U}^2] \le Ld$.
+%\end{lem}
+
+%\subsubsection{Underdamped diffusion}
+%
+%We use the following explicit solution to the underdamped Langevin diffusion.
+%
+%\begin{prop}\label{prop:underdamped_soln}
+%    The solution $(z_t,v_t)$ to the underdamped Langevin diffusion with potential $U$ is
+%    \begin{align}
+%        z_t &= z_0 + \int^t_0 v_s\, \D s \\
+%        v_t &= v_0 e^{-\fric t} + \int^t_0 e^{-\fric (t-s)}\nabla  U(z_s)\,\D s+ \sqrt{2\fric}\int^t_0 e^{-\fric(t-s)}\, \D B_s\,.
+%    \end{align}
+%\end{prop}
+%
+%\noindent In Section~\ref{sec:under}, we used the following movement bound for the process $(\wt{z}_t,\wt{v}_t)$ defined in the proof of Lemma~\ref{lem:alg_vs_stat}. Recall that for any $k\in\{0,\ldots,N - 1\}$, the process $(\wt{z}_t)_{kh\le t \le (k+1)h}$ was defined by $(\wt{z}_t, \wt{v}_t)\sim (p\otimes\gamma_d)\Pulds^k\Puld^{t/h-k}$, i.e. the result of running underdamped Langevin diffusion with potential $U$ starting from $(p\otimes\gamma_d)\Pulds^k$.
+%
+%\begin{lem}\label{lem:movement}
+%    If $T\lesssim 1/\sqrt{L}$, then for any $k\in\{0,\ldots,N - 1\}$, the process $(\wt{z}_t,\wt{v}_t)_{kh \le t \le (k+1)h}$ satisfies
+%    % to be given by running underdamped Langevin diffusion with potential $U$ starting from $p\Pulds^k$. 
+%    \begin{equation}
+%        \E\norm{\wt{z}_t - \wt{z}_{kh}}^2 \lesssim dh^2 + L^2 h^4 \sum^k_{\ell = 0} \bigl(\E\norm{(\wh{z}_{\ell h} + \alpha \wh{v}_{\ell h}) - (\statz_{\ell h} + \alpha \statv_{\ell h})}^2 + \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\bigr)\,.
+%    \end{equation}
+%\end{lem}
+%
+%\begin{proof}
+%    By Proposition~\ref{prop:underdamped_soln},
+%    \begin{align}
+%        \E\norm{\wt{z}_t - \wt{z}_{kh}}^2 &\le h\int^t_{kh} \E\norm{\wt{v}_s}^2 \, \D s \\
+%        &= h\int^t_{kh} \E\Bigl\|\wh{v}_{kh} e^{-\fric(s-kh)} + \int^s_{kh} e^{-\fric(s-u)}\nabla  U(\wt{z}_u)\, \D u + \sqrt{2\fric} \int^s_{kh} e^{-\fric(s-u)}\, \D B_u\Bigr\|^2\, \D s \\
+%        &\le 3h\int^t_{kh} e^{-2\fric(s-kh)}\E\norm{\wh{v}_{kh}}^2 \, \D s + 3h^2\int^t_{kh} \int^s_{kh} e^{-2\fric(s-u)}\E\norm{\nabla U(\wt{z}_u)}^2\,\D u\, \D s \\
+%        &\qquad\qquad{}+ 3dh\int^t_{kh} (1 - e^{-2\fric(s-kh)})\, \D s \\
+%        &\lesssim h^2 \,\E\norm{\wh{v}_{kh}}^2 + h^2\int^t_{kh} \Bigl(\int^t_u e^{-2\fric(s-u)}\,\D s\Bigr) \E\norm{\nabla U(\wt{z}_u)}^2\,\D u + d h^3 \\
+%        &\le h^2\,\E\norm{\wh{v}_{kh}}^2 + h^3\int^t_{kh} \E\norm{\nabla  U(\wt{z}_u)}^2\, \D u + \fric d h^3\,. \label{eq:movement}
+%        % &\lesssim dh^2 + h^3\int^t_{kh} \E\norm{\nabla  U(\wt{z}_u)}^2\, \D u\,, 
+%    \end{align}
+%    Note that for any $u$, we have $\E\norm{\nabla  U(\statz_u)}^2 \lesssim Ld$, so we may bound the integral in \eqref{eq:movement} via
+%    \begin{align}
+%        \int^t_{kh} \E\norm{\nabla U(\wt{z}_u)}^2 &\lesssim Ldh + L^2 h\sup_{u\in[kh,t]} \E\norm{\wt{z}_u - \statz_u}^2 \\
+%        &\lesssim Ldh + L^2 h \,\bigl(\E\norm{(\wh{z}_{kh} + \alpha \wh{v}_{kh}) - (\statz_{kh} + \alpha \statv_{kh})}^2 + \E\norm{\wh{z}_{kh} - \statz_{kh}}^2\bigr)\,,
+%    \end{align}
+%    where in the second step we used the same reasoning that led to \eqref{eq:gronwallagain}, together with the fact that $h\le T\lesssim 1/\sqrt{L}$.
+%    Substituting this and Lemma~\ref{lem:kineticbound} into \eqref{eq:movement} and using the assumption that $h\le T \lesssim 1 / \sqrt{L}$ to bound $\fric d h^3 \lesssim dh^2$ and $Ldh^4 \lesssim dh^2$ concludes the proof.
+%\end{proof}
+%
+%\noindent We also used the following bounds on the kinetic energy of the processes $(\statz_t, \statv_t) \sim (q\otimes\gamma_d)\Puld^{t/h}$ and $(\wh{z}_{kh},\wh{v}_{kh})\sim (p\otimes\gamma_d)\Pulds^k$.
+%
+%\begin{lem}\label{lem:kineticbound_stat}
+%    For any $t\lesssim 1/\sqrt{L}$, $\E\norm{\statv_t}^2 \lesssim d$.
+%\end{lem}
+%
+%\begin{proof}
+%    As 
+%    \begin{equation}
+%        \statv_t = \statv_0 e^{-\fric t} + \int^{t}_{0} e^{-\fric(t  - s)} \nabla  U(\statz_s)\, \D s + \sqrt{2\fric} \int^t_0 e^{-\fric(t-s)}\,\D B_s\,,
+%    \end{equation}
+%    we have
+%    \begin{equation}
+%        \norm{\statv_t}^2 \lesssim e^{-2\fric t} \,\norm{\statv_0}^2 + t\int^t_0 e^{-2\fric(t-s)}\E\norm{\nabla U(\statz_s)}^2\,\D s + \fric dt \le d + L t^2 d + \fric dt \lesssim d\,,
+%    \end{equation}
+%    where in the second step we used that $\E\norm{\nabla  U(\statz_s)}^2 \lesssim Ld$ for all $s$, and in the last step we used that $t\le T \lesssim 1/\sqrt{L}$.
+%\end{proof}
+%
+%\begin{lem}\label{lem:kineticbound}
+%    If $T \lesssim 1/L$, then for any $k\in\{0,\ldots,N-1\}$,
+%    \begin{equation}
+%        \E\norm{\wh{v}_{kh}}^2 \lesssim d + L^2 T h \sum^{k-1}_{\ell = 0} \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2
+%    \end{equation}
+%\end{lem}
+%
+%\begin{proof}
+%    The proof is similar to that of Lemma~\ref{lem:kineticbound_stat}. As 
+%    \begin{equation}
+%        \wh{v}_{kh} = \wh{v}_{(k-1)h} e^{-\fric h} + \Bigl(\int^{kh}_{(k-1)h} e^{-\fric(kh-t)}\,\D t\Bigr)\nabla  U(\wh{z}_{(k-1)h}) + \sqrt{2\fric}\int^{kh}_{(k-1)h} e^{-\fric(kh-t)}\,\D B_t\,,
+%    \end{equation}
+%    we find that
+%    \begin{equation}
+%        \wh{v}_{kh} = \wh{v}_0 e^{-\fric kh} + \sum^{k - 1}_{\ell = 0} \Bigl(\int^{(\ell + 1)h}_{\ell h} e^{-\fric (kh - t)}\, \D t\Bigr) \nabla U(\wh{z}_{\ell h}) + \sqrt{2\fric} \int^{kh}_{0} e^{-\fric (kh - t)}\,\D B_t\,.
+%    \end{equation}
+%    Therefore,
+%    \begin{align}
+%        \E\norm{\wh{v}_{kh}}^2 &\lesssim \E\norm{\wh{v}_0}^2 + \psi d kh + kh^2 \sum^{k - 1}_{\ell = 0} \E\norm{\nabla  U(\wh{z}_{\ell h})}^2 \\
+%        &\lesssim d + \psi d kh + kh^2 \Bigl(k Ld + L^2 \sum^{k-1}_{\ell = 0} \E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\Bigr) \\
+%        &\le d + L^2 Th\sum^{k-1}_{\ell = 0}\E\norm{\wh{z}_{\ell h} - \statz_{\ell h}}^2\,,
+%    \end{align}
+%    where in the second step we used Lipschitzness of $\nabla U$ and the fact that $\E\norm{\nabla U(\statv_t)}^2 \le Ld$ for all $t$, and in the last step we used the assumption that $T \lesssim 1/\sqrt{L}$.
+%    % \begin{align}
+%    %     \E\norm{\wh{v}_{kh}}^2 - \E\norm{\wh{v}_{(k-1)h}e^{-h} }^2 &\lesssim h^2\E\norm{\nabla U(\wh{z}_{(k-1)h}}^2 + dh \\
+%    %     &\lesssim L^2 h^2\,\E\norm{\wh{z}_{(k-1)h} - \statz_{(k-1)h}}^2 + Ldh^2 + dh\,,
+%    % \end{align}
+%    % where in the second step we used Lipschitzness of $\nabla U$ and the fact that $\E\norm{\nabla U(\statv_t)}^2 \le Ld$ for all $t$.
+%    % So
+%    % \begin{equation}
+%    %     \E\norm{\wh{v}_{kh}}^2 \lesssim \E\norm{\wh{v}_{(k-1)h}}^2 + O\bigl(L^2 h^2 \,\E\norm{\wh{z}_{(k-1)h} - \statz_{(k-1)h}}^2 + Ldh^2 + dh\bigr)
+%    % \end{equation}
+%    % The lemma follows by recursing and noting that $\E\norm{\wh{v}_0}^2 = \E\norm{\gamma_d}^2 = d$.
+%\end{proof}
+%
+
+\begin{rmk}
+    In all other sections of this paper, we abuse notation as follows.
+    Given a distribution $p$ on $\R^d$, we write $p\Pulds$ to denote the projection onto the $z$-coordinate of $\bs p \Pulds$, i.e., we view $\Pulds$ as a Markov kernel on $\R^d$ rather than on $\R^d\times \R^d$ (and similarly for $\Puld$).
+\end{rmk}

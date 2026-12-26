@@ -1,0 +1,344 @@
+\section{Analysis for the accelerated deterministic sampler (Theorem~\ref{thm:main-ODE-fast})}
+
+The aim of this section is to establish Theorem~\ref{thm:main-ODE-fast}. 
+The proof follows similar arguments as that of Theorem~\ref{thm:main-ODE}. 
+
+
+
+\subsection{Proof of Theorem~\ref{thm:main-ODE-fast}}
+%
+\label{sec:pf-theorem-ode-fast}
+
+ 
+
+\paragraph{Auxiliary vectors and their properties.}
+%
+%
+Before embarking on the proof, let us introduce several pieces of notation: 
+%
+\begin{subequations}
+\label{eqn:varphi-fast}
+\begin{align}
+\varphi_{t}(x) & \defn x-u_{t}(x), 
+\end{align}
+%
+where
+%
+\begin{align}
+%
+u_{t}(x) & \defn\bigg\{\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})^{2}}-\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})^{3}}\|g_{t}(x)\|_{2}^{2}\bigg\} g_{t}(x)\notag \\
+ & \quad\quad+\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})^{3}}\mathbb{E}\left[\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)^{\top}\mymid X_{t}=x\right]g_{t}(x)\notag \\
+ & \quad\quad-\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})^{3}}\mathbb{E}\left[\big\| X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}^{2}\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}-g_{t}(X_{t})\big)\mymid X_{t}=x\right]\label{eq:defn-ut-x-thm2}\\
+ & =-\bigg\{\frac{1-\alpha_{t}}{2}+\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})}-\frac{(1-\alpha_{t})^{2}}{8}\|s_{t}^{\star}(x)\|_{2}^{2}\bigg\} s_{t}^{\star}(x) - \frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})}\mathbb{E}\left[\overline{W}_{t}\overline{W}_{t}^{\top}s_{t}^{\star}(X_{t})\mymid X_{t}=x\right]\nonumber \\
+ & \qquad-\frac{(1-\alpha_{t})^{2}}{8(1-\overline{\alpha}_{t})}\mathbb{E}\left[\big\|\overline{W}_{t}\big\|_{2}^{2}\bigg(\frac{1}{\sqrt{1-\overline{\alpha}_{t}}}\overline{W}_{t}+(1-\overline{\alpha}_{t})s_{t}^{\star}(X_{t})\bigg)\mymid X_{t}=x\right].
+%
+\end{align}
+%
+\end{subequations}
+%
+Here, we recall that $g_t(x)=-(1-\overline{\alpha}_t)s_t^{\star}(x)$  has been defined in \eqref{eq:st-MMSE-expression} 
+and that $X_t = \sqrt{\overline{\alpha}_t}X_0 + \sqrt{1-\overline{\alpha}_t}\,\overline{W}_t$ with $\overline{W}_t\sim \mathcal{N}(0,I_d)$ (see \eqref{eqn:Xt-X0}). 
+In view of Assumption~\ref{assumption:ODE-estimate} and the fact that the MMSE estimator is the conditional expectation \citep[Section~3.3.1]{hajek2015random}, 
+we have
+%
+\begin{align*}
+w_{t}(x) & =\mathbb{E}\left[\big\|\overline{W}_{t}\big\|_{2}^{2}\bigg(\frac{1}{\sqrt{1-\overline{\alpha}_{t}}}\overline{W}_{t}+(1-\overline{\alpha}_{t})s_{t}^{\star}(X_{t})\bigg) 
++\frac{1}{1-\overline{\alpha}_{t}}\overline{W}_{t}\overline{W}_{t}^{\top}s_{t}^{\star}(X_{t})\mid X_{t}=x\right],
+\end{align*}
+%
+which taken together with \eqref{eqn:varphi-fast} and \eqref{eqn:ode-sampling-R} confirms the following equivalent expression for the sampler \eqref{eqn:ode-sampling-R}: 
+%
+%
+\begin{equation}
+	Y_{t-1} = \frac{1}{\sqrt{\alpha_{t}}}\varphi_{t}\big(Y_{t}\big) = \frac{1}{\sqrt{\alpha_{t}}} Y_t - \frac{1}{\sqrt{\alpha_{t}}} u_t(Y_t).
+	\label{eq:Yt-recursion-accelerate-proof}
+\end{equation}
+% 
+%
+%Towards this, let us introduce an additional piece of notation 
+%%
+%\begin{align}
+%%
+%	\varphi_t(x) = x - u_t(x) 
+%&\defn x - \bigg(\frac{(1-\alpha_{t})}{2(1-\overline{\alpha}_{t})} + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2} - \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\|z\|_2^2\bigg) z \notag\\
+%&+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top}z \mathrm{d} x_0 \notag\\
+%&+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_0 - z\big) \mathrm{d} x_0. 
+%\end{align}
+%%
+%
+
+
+ We now single out a useful property about $u_t(\cdot)$. For any point $x_t\in \mathbb{R}^d$ obeying $-\log p_{X_t}(x_t) \leq c_6 d \log T$ for some large constant $c_6>0$ (see Lemma~\ref{lem:x0}), one has
+ %
+ \begin{subequations}
+	\label{eqn:u-prop-2323}
+%
+\begin{align}
+	\big\| u_t(x_t) \big\|_2 \lesssim (1-\alpha_{t})\Big(\frac{d\log T}{1-\overline{\alpha}_{t}}\Big)^{1/2}, \label{eq:ut-properties-thm2-crude}
+\end{align}
+%
+and one can also write
+ %
+\begin{align}
+\label{eqn:u-prop-2323-12}
+	u_t(x_t) &= \frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}g_t(x_t) + \xi_t(x_t)
+\end{align}
+%
+for some residual term $\xi_t(x_t)$ obeying
+%
+\begin{align}
+\big\|\xi_{t}(x_{t})\big\|_{2} & \lesssim(1-\alpha_{t})^{2}\bigg(\frac{d\log T}{1-\overline{\alpha}_{t}}\bigg)^{3/2}.\label{eq:zeta-t-UB-thm2}
+\end{align} 
+%
+ \end{subequations}
+ %
+To streamline presentation, we leave the proof of \eqref{eqn:u-prop-2323} to the end of this subsection.  
+
+
+
+
+%It is worth noting that \yxc{edit: need condition on $x_t$}
+%%
+%\begin{align}
+%\label{eqn:u-prop-2323}
+%	u_t(x_t) &= \frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}g_t(x_t) + O\Big((1-\alpha_{t})^2\Big(\frac{d\log T}{1-\overline{\alpha}_{t}}\Big)^{3/2}\Big) 
+%= O\Big((1-\alpha_{t})\Big(\frac{d\log T}{1-\overline{\alpha}_{t}}\Big)^{1/2}\Big).
+%\end{align}
+%%
+%
+
+
+%
+%This is the case since our learning rates are selected such that $\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t-1}} \le \frac{4c_1\log T}{T}$ for $1 \leq t\leq T$
+%and 
+%%
+%\begin{align}
+%\notag z &= \int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big) \mathrm{d} x_0 \\
+%	%
+%\notag &=\exp(-\Omega(d\log T)) + 
+%	\int_{x_0 \mid 
+%	\|x - \sqrt{\overline{\alpha}_{t}}x_0\| \lesssim \sqrt{d(1 - \overline{\alpha}_{t})\log T}
+%	} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big) \mathrm{d} x_0\\
+%&\lesssim \sqrt{d(1 - \overline{\alpha}_{t})\log T}.
+%\end{align}
+%%
+%Here, again we have invoked Lemma~\ref{lem:x0} to restrict the integration set to a small set without losing much. 
+%
+
+
+
+
+
+\paragraph{Main steps of the proof.} 
+%
+Akin to the proof of Theorem~\ref{thm:main-ODE}, the key idea lies in understanding the transformation $\Phi_t$ (cf.~\eqref{eqn:ode-sampling-R}), or equivalently, $\varphi_t$ (cf.~\eqref{eqn:varphi-fast}).
+There are several objects that play an important role in the analysis, which we single out as follows:    
+%
+\begin{subequations}
+\label{eqn:ODE-constant}
+\begin{align}
+A_{t} & \defn\frac{1}{1-\overline{\alpha}_{t}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big\| x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\mathrm{d}x_{0};\\
+B_{t} & \defn\frac{1}{1-\overline{\alpha}_{t}}\bigg\|\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\bigg\|_{2}^{2};\\
+C_{t} & \defn\frac{1}{(1-\overline{\alpha}_{t})^{2}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big\| x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{4}\mathrm{d}x_{0};\\
+D_{t} & \defn\frac{1}{(1-\overline{\alpha}_{t})^{2}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\Big(\big\langle g_{t}(x),\,x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\rangle\Big)^{2}\mathrm{d}x_{0};\\
+E_{t} & \defn\frac{1}{(1-\overline{\alpha}_{t})^{2}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big\| x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\big\langle g_{t}(x),\,x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\rangle\mathrm{d}x_{0}.
+\end{align}
+\end{subequations}
+%
+Here, we suppress the dependency on $x$ in the above five objects to simplify notation whenever it is clear from the context. In view of Lemma~\ref{lem:x0} and the properties  \eqref{eqn:properties-alpha-proof}, 
+we have the following bounds: 
+%
+\begin{subequations}
+\label{eqn:ODE-constant-bounds}
+\begin{align}
+\big|B_{t}\big|\leq\big|A_{t}\big| & \lesssim\frac{1}{1-\overline{\alpha}_{t}}\cdot d(1-\overline{\alpha}_{t})\log T\asymp d\log T;\\
+\big|C_{t}\big| & \lesssim\frac{1}{(1-\overline{\alpha}_{t})^{2}}d^{2}(1-\overline{\alpha}_{t})^{2}\log^{2}T\asymp d^{2}\log^{2}T;\\
+\big|D_{t}\big| & \leq\frac{\|g_{t}(x)\|_{2}^{2}}{(1-\overline{\alpha}_{t})^{2}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big\| x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\mathrm{d}x_{0}\lesssim d^{2}\log^{2}T;\\
+\big|E_{t}\big| & \leq\frac{\|g_{t}(x)\|_{2}^{2}}{(1-\overline{\alpha}_{t})^{2}}\int p_{X_{0}\mymid X_{t}}(x_{0}\mymid x)\big\| x-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{3}\mathrm{d}x_{0}\lesssim d^{2}\log^{2}T.
+\end{align}
+\end{subequations}
+%
+
+
+As it turns out, Theorem~\ref{thm:main-ODE-fast} can be established in a very similar way as in the proof of Theorem~\ref{thm:main-ODE}. 
+In essence, the only step that needs to be changed is to replace~\eqref{eq:ODE} in Lemma~\ref{lem:main-ODE} with~\eqref{eq:ODE-fast} in the lemma below. 
+
+
+\begin{lems} 
+\label{lem:main-ODE-fast}
+Suppose that $ \frac{d^2(1-\alpha_{t})\log T}{\alpha_{t}-\overline{\alpha}_{t}}  \lesssim 1$. For every $x \in \real$ obeying $-\log p_{X_{t}}(x) \leq c_6 d\log T$ for some large enough constant $c_6>0$,  
+we have
+%
+\begin{subequations}
+\label{eq:ODE-fast}
+%
+\begin{align} 
+\label{eq:xt-higher}
+\frac{p_{\sqrt{\alpha_t}X_{t-1}}(\varphi_t(x))}{p_{X_{t}}(x)} &= 1 + \frac{(1-\alpha_{t})(d+B_t-A_t)}{2(1-\overline{\alpha}_{t})} + O\Big(d^3\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big) \notag\\
+&\qquad+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2}\big[d(d+2) + (4+2d)(B_t-A_t) - B_t^2 + C_t + 2D_t - 3E_t + A_tB_t\big].
+\end{align}
+%
+Moreover, for any random vector $Y$, one has
+%
+\begin{align} \label{eq:yt-higher}
+\frac{p_{\varphi_t(Y)}(\varphi_t(x))}{p_{Y}(x)} &= 1 + \frac{(1-\alpha_{t})(d+B_t-A_t)}{2(1-\overline{\alpha}_{t})} + O\Big(d^6\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big) \notag\\
+&\qquad+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2}\big[d(d+2) + (4+2d)(B_t-A_t) - B_t^2 + C_t + 2D_t - 3E_t + A_tB_t\big]. 
+\end{align}
+%
+\end{subequations}
+%
+Here, the quantities $A_t,\ldots,E_t$ are defined in~\eqref{eqn:ODE-constant}.
+\end{lems}
+%
+\noindent 
+The proof of this lemma can be found in Appendix~\ref{sec:proof-lem:main-ODE-fast}. 
+Crucially, the terms in \eqref{eq:xt-higher} and those in \eqref{eq:yt-higher} coincide (except for the residual terms 
+$O\big(d^3\big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)^3\log^3 T\big)$ and $O\big(d^6\big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)^3\log^3 T\big)$), 
+which will cancel each other during the subsequent proof. 
+
+
+
+
+With Lemma~\ref{lem:main-ODE-fast} in place, we claim that for every $t \geq 1$,
+%
+\begin{align} \label{eq:claim}
+	\mathbb{P}\big(Y_t \in {\mathcal{E}}_t\big) \ge 1 - (T-t+1)\exp(-c_3d\log T)
+\end{align}
+%
+for some constant $c_{3} > 0$, where the set  $\mathcal{E}_t$ is defined as
+%
+\begin{align*}
+	{\mathcal{E}}_t \defn \bigg\{y : \Big|\frac{p_{Y_t}(y)}{p_{X_t}(y)} - 1\Big| \leq c_5 (T-t+1)\frac{d^6\log^6 T}{T^3}\bigg\}
+\end{align*}
+%
+for some constant $c_5>0$. We leave its proof to the end of this section. 
+%In comparison to the set $\mathcal{E}_t$ (cf.~\eqref{eq:defn-Et-thm1}) defined in the proof of Theorem~\ref{thm:main-ODE}, 
+%the condition that defines $\widetilde{\mathcal{E}}_t$ does not include a term $O\big(\frac{d^2\log^4T}{T^2}\big)$, which plays a crucial role in enabling faster convergence.  
+%Repeating the remaining arguments that justify  \eqref{eqn:ode-tv-1} in the proof of Theorem~\ref{thm:main-ODE} (which we omit for the sake of brevity), 
+%we have established the claimed result in Theorem~\ref{thm:main-ODE-fast}. 
+
+Suppose  for the moment that the above claim \eqref{eq:claim} is valid. 
+Then taking $t=1$ leads to 
+%
+\begin{align*}
+ \mathbb{P}(Y_{1}\in\mathcal{E}_{1})
+	=\mathbb{P}\Bigg(\bigg|\frac{q_{1}(Y_{1})}{p_{1}(Y_{1})}-1\bigg|\leq \frac{c_{5}d^{6}\log^{6}T}{T^{2}}\Bigg)\ge1- T\exp\big(- c_3 d\log T\big) , 
+\end{align*}
+%
+which also reveals that
+%
+$
+	\int_{y\notin \mathcal{E}_{1}} p_1(y) \mathrm{d}y \leq  T\exp\big(- c_3 d\log T\big)	.
+$
+%
+Additionally, we make the observation that
+%
+\begin{align*}
+{\displaystyle \int}_{y\notin\mathcal{E}_{1}}\big|p_{1}(y)-q_{1}(y)\big|\mathrm{d}y & \leq{\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y+{\displaystyle \int}_{y\notin\mathcal{E}_{1}}q_{1}(y)\mathrm{d}y={\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y+1-{\displaystyle \int}_{y\in\mathcal{E}_{1}}q_{1}(y)\mathrm{d}y\\
+ & \leq{\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y+1-{\displaystyle \int}_{y\in\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y+{\displaystyle \int}_{y\in\mathcal{E}_{1}}\big|p_{1}(y)-q_{1}(y)\big|\mathrm{d}y\\
+ & = 2{\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y+{\displaystyle \int}_{y\in\mathcal{E}_{1}}\big|p_{1}(y)-q_{1}(y)\big|\mathrm{d}y.
+\end{align*}
+%
+The above results together with the definition of the total variation distance gives 
+%
+\begin{align}
+\notag\mathsf{TV}\big(q_{1},p_{1}\big) 
+& =\frac{1}{2}\int_{y\in\mathcal{E}_1}\big|q_{1}(y)-p_{1}(y)\big|\diff y+\frac{1}{2}\int_{y\notin\mathcal{E}_1}\big|q_{1}(y)-p_{1}(y)\big|\diff y\\
+ & \leq\int_{y\in\mathcal{E}_1}\big|q_{1}(y)-p_{1}(y)\big|\diff y+{\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y\notag\\
+ & =\Exs_{Y_{1}\sim p_{1}}\bigg[\Big|\frac{q_{1}(Y_{1})}{p_{1}(Y_{1})}-1\Big|\cdot\ind\left\{ Y_{1}\in\mathcal{E}_{1}\right\} \bigg]+{\displaystyle \int}_{y\notin\mathcal{E}_{1}}p_{1}(y)\mathrm{d}y\notag\\
+%
+ & \leq \frac{c_{5}d^{6}\log^{6}T}{T^{2}}+\exp\big(-c_{3}d\log T\big) \notag\\
+ & \asymp \frac{d^{6}\log^{6}T}{T^{2}}.
+\label{eqn:ode-tv-1}
+\end{align}
+%
+This establishes the advertised result in Theorem~\ref{thm:main-ODE-fast}, 
+provided that Claim~\eqref{eq:claim} can be verified. 
+
+%Here, we omit the details for simplicity.
+
+
+
+
+
+
+
+
+%
+\begin{proof}[Proof of properties~\eqref{eqn:u-prop-2323}]
+To justify the above results \eqref{eqn:u-prop-2323}, note that Lemma~\ref{lem:x0} implies that
+%
+\begin{subequations}
+\label{eq:gt-UB-all-thm2}
+%
+\begin{align}
+	\big\| g_{t}(x_{t})\big\|_{2}  \leq\mathbb{E}\left[\big\| X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}\mymid X_{t}=x_{t}\right] &\lesssim\sqrt{d(1-\overline{\alpha}_{t})\log T},\label{eq:gt-UB-typical-thm2}\\
+	\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\big\| g_{t}(x_{t})\big\|_{2}\lesssim\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\sqrt{d(1-\overline{\alpha}_{t})\log T} &\asymp(1-\alpha_{t})^{2}\sqrt{\frac{d\log T}{1-\overline{\alpha}_{t}}}, \\
+%	
+	\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{2}}\big\| g_{t}(x_{t})\big\|_{2}  \lesssim\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{2}}\sqrt{d(1-\overline{\alpha}_{t})\log T} &\asymp(1-\alpha_{t})^{2}\frac{\sqrt{d\log T}}{(1-\overline{\alpha}_{t})^{3/2}},\label{eq:gt-UB-typical-thm2-w1}\\
+	\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{3}}\|g_{t}(x_{t})\|_{2}^{3}  \lesssim\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{3}}\left(d(1-\overline{\alpha}_{t})\log T\right)^{3/2} &\asymp(1-\alpha_{t})^{2}\bigg(\frac{d\log T}{1-\overline{\alpha}_{t}}\bigg)^{3/2},\label{eq:eq:gt-UB-typical-thm2-w2}\\
+	\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{3}}\left\Vert \mathbb{E}\left[\big(x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)\big(x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)^{\top}\mymid X_{t}=x_t\right]g_{t}(x_{t})\right\Vert _{2} & \lesssim\frac{(1-\alpha_{t})^{2}\big\| g_{t}(x_{t})\big\|_{2}}{(1-\overline{\alpha}_{t})^{3}}\mathbb{E}\left[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}^{2}\mymid X_{t}=x_t\right]\nonumber \\
+ & \lesssim(1-\alpha_{t})^{2}\bigg(\frac{d\log T}{1-\overline{\alpha}_{t}}\bigg)^{3/2},\label{eq:eq:gt-UB-typical-thm2-w3}
+\end{align}
+%
+and 
+%
+\begin{align}
+ & \frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{3}}\left\Vert \mathbb{E}\left[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}^{2}\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}-g_{t}(X_{t})\big)\mymid X_{t}=x_{t}\right]\right\Vert _{2} \notag\\
+ & \leq\frac{(1-\alpha_{t})^{2}}{(1-\overline{\alpha}_{t})^{3}}\left\{ \left\Vert \mathbb{E}\left[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}^{3}\mymid X_{t}=x_{t}\right]\right\Vert _{2}+\big\| g_{t}(x_{t})\big\|_{2}\left\Vert \mathbb{E}\left[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}^{2}\mymid X_{t}=x_{t}\right]\right\Vert _{2}\right\} \notag\\
+ & \lesssim(1-\alpha_{t})^{2}\bigg(\frac{d\log T}{1-\overline{\alpha}_{t}}\bigg)^{3/2}.
+\end{align}
+%
+\end{subequations}
+%
+Substituting the bounds \eqref{eq:gt-UB-all-thm2} into \eqref{eq:defn-ut-x-thm2} immediately establishes \eqref{eqn:u-prop-2323}. 
+%
+\end{proof}
+
+
+\begin{proof}[Proof of the claim~\eqref{eq:claim}]
+We would like to prove this claim by induction, 
+for which we start with the base case with $t = T$. 
+Recall that $X_T \overset{\mathrm{d}}{=} \sqrt{\overline{\alpha}_{T}}X_0 + \sqrt{1 - \overline{\alpha}_{T}} B$ and $Y_T \overset{\mathrm{d}}{=} B$ 
+with $B\sim\mathcal{N}(0, I_d)$ independent of $X_{0}$, 
+and that $\|X_0\|_2\leq R$ with $R=T^{c_R}$ for some constant $c_R>0$.  
+For large enough $T$, it immediately follows from \eqref{eqn:properties-alpha-proof-alphaT} that 
+%
+\begin{align} \label{eq:claim-Py-1}
+\mathbb{P}(Y_T \in {\mathcal{E}}_t) \ge 1 - \exp(-c_3d\log T)
+\end{align}
+%
+for some constant $c_3>0$ large enough. 
+
+
+Suppose now that the claim~\eqref{eq:claim} holds for some $t\geq 2$, and we wish to prove the claim for $t-1.$ 
+We would first like to claim that with probability at least $1 - (T-t)\exp(-c_{3}d\log T)$ for some constant $c_3>0$, 
+one has
+%
+\begin{align}
+\label{eqn:x-paganini}
+	q_t(Y_t) \geq \exp\big(- c_6 d\log T \big).
+\end{align}
+%
+With \eqref{eqn:x-paganini} in place, one sees that Lemma~\ref{lem:main-ODE-fast} is applicable to $x = Y_t$ with high probability. 
+
+
+Next, consider any $y$ obeying $-\log p_{X_t}(y)\leq c_6d \log T$. 
+With these bounds~\eqref{eqn:ODE-constant-bounds} in mind, applying relations~\eqref{eq:xt-higher} and~\eqref{eq:yt-higher} in Lemma~\ref{lem:main-ODE-fast} leads to
+%
+\begin{align*}
+\frac{p_{\sqrt{\alpha_{t}}Y_{t-1}}\big(\phi_{t}(y)\big)}{p_{Y_{t}}(y)}\bigg(\frac{p_{\sqrt{\alpha_{t}}X_{t-1}}\big(\phi_{t}(y)\big)}{p_{X_{t}}(y)}\bigg)^{-1} & =\frac{p_{\phi_{t}(Y_{t})}\big(\phi_{t}(y)\big)}{p_{Y_{t}}(y)}\bigg(\frac{p_{\sqrt{\alpha_{t}}X_{t-1}}\big(\phi_{t}(y)\big)}{p_{X_{t}}(y)}\bigg)^{-1}\\
+ & =1+O\Bigg(d^{6}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{3}\log^{3}T\Bigg).
+\end{align*}
+%
+Replacing $y$ with $Y_t$ in the above display, using the fact that $Y_{t-1}=\frac{1}{\sqrt{\alpha_t}} \phi_t(Y_t)$, and invoking the relation \eqref{eq:recursion},  
+we immediately arrive at
+%
+\begin{align*}
+\frac{p_{t-1}(Y_{t-1})}{q_{t-1}(Y_{t-1})} & =\left\{ 1+O\Bigg(d^{6}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{3}\log^{3}T\Bigg)\right\} \cdot\frac{p_{t}(Y_{t})}{q_{t}(Y_{t})}
+\end{align*}
+%
+with probability exceeding  $1 - (T-t)\exp(-c_{3}d\log T)$. This concludes the proof of Claim~\eqref{eq:claim} via standard induction arguments. 
+\end{proof}
+
+

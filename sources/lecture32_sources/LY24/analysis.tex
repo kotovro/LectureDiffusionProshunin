@@ -1,0 +1,367 @@
+
+\section{Proof of Theorem~\ref{thm:main} \protect\protect\label{sec:proof-main}}
+
+\subsection{Preliminaries}
+
+For each $1\leq t\leq T$ and any $x\in\mathbb{R}^{d}$, it is known
+that the score function $s_{t}^{\star}(x)$ associated with $p_{X_{t}}$
+admits the following expression 
+\[
+s_{t}^{\star}(x)=-\frac{1}{1-\overline{\alpha}_{t}}\int p_{X_{0}|X_{t}}(x_{0}\mymid x)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\eqqcolon-\frac{1}{1-\overline{\alpha}_{t}}g_{t}(x).
+\]
+Let $J_{t}(x)=\partial g_{t}(x)/\partial x$ be the Jacobian matrix
+of $g_{t}(x)$, which can be expressed as 
+\begin{align}
+J_{t}(x) & =I+\frac{1}{1-\overline{\alpha}_{t}}\bigg\{\Big(\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\Big)\Big(\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\Big)^{\top}\nonumber \\
+ & \qquad\qquad\qquad\quad-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\big(x-\sqrt{\overline{\alpha}_{t}}x_{0}\big)^{\top}\mathrm{d}x_{0}\bigg\}.\label{eq:Jt-defn}
+\end{align}
+It is straightforward to check that $I-J_{t}(x_{t})\succeq0$. The
+following lemma will be useful in the analysis.
+
+\begin{lemma} \label{lem:typical} Suppose that $x\in\mathbb{R}^{d}$
+satisfies $-\log p_{X_{t}}(x)\le\theta d\log T$ for any given $\theta\ge1$.
+Then we have 
+\[
+\|s_{t}^{\star}(x)\|_{2}\leq5\sqrt{\frac{(\theta+c_{0})d\log T}{1-\overline{\alpha}_{t}}}\qquad\text{and}\qquad\mathsf{Tr}(I-J_{t}(x))\leq12(\theta+c_{0})d\log T,
+\]
+where the constant $c_{0}>0$ is defined in (\ref{eq:learning-rate}).
+In addition, there exists universal constant $C_{0}>0$ such that
+\[
+\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\int_{x_{t}}\Vert J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}\,p_{X_{t}}(x_{t})\mathrm{d}x_{t}\leq C_{0}d\log T.
+\]
+\end{lemma}\begin{proof}See Appendix~\ref{sec:proof-lemma-typical}.\end{proof}
+
+For some sufficiently large constants $C_{1},C_{2}>0$, we define
+for each $2\leq t\leq T$ the set
+\begin{align}
+\mathcal{E}_{t,1} & \coloneqq\big\{ x_{t}:-\log p_{X_{t}}(x_{t})\leq C_{1}d\log T,\|x_{t}\|_{2}\leq\sqrt{\overline{\alpha}_{t}}T^{2c_{R}}+C_{2}\sqrt{d(1-\overline{\alpha}_{t})\log T}\big\}\label{eq:defn-E-t-1}
+\end{align}
+Define the extended $d$-dimensional Euclidean space $\mathbb{R}^{d}\cup\{\infty\}$
+by adding a point $\infty$ to $\mathbb{R}^{d}$. From now on, the
+random vectors can take value in $\mathbb{R}^{d}\cup\{\infty\}$,
+namely, they can be constructed in the following way: 
+\[
+X=\begin{cases}
+X', & \text{with probability }\theta,\\
+\infty, & \text{with probability }1-\theta,
+\end{cases}
+\]
+where $\theta\in[0,1]$ and $X'$ is a random vector in $\mathbb{R}^{d}$
+in the usual sense. If $X'$ has a density, denoted by $p_{X'}(\cdot)$,
+then the generalized density of $X$ is 
+\[
+p_{X}(x)=\theta p_{X'}(x)\ind\{x\in\mathbb{R}^{d}\}+(1-\theta)\delta_{\infty}.
+\]
+To simplify presentation, we will abbreviate generalized density to
+density.
+
+\subsection{Step 1: introducing auxiliary sequences}
+
+We first define an auxiliary reverse process that uses the true score
+function: 
+\begin{equation}
+Y_{T}^{\star}\sim\mathcal{N}(0,I_{d}),\qquad Y_{t-1}^{\star}=\frac{1}{\sqrt{\alpha_{t}}}\Big(Y_{t}^{\star}+(1-\alpha_{t})s_{t}^{\star}(Y_{t}^{\star})+\sqrt{1-\alpha_{t}}Z_{t}\Big)\quad\text{for }t=T,\ldots,1.\label{eq:SDE-Ystar}
+\end{equation}
+To control discretization error, we introduce an auxiliary sequence
+$\{\overline{Y}_{t}:t=T,\ldots,1\}$ along with intermediate variables
+$\{\overline{Y}_{t}^{-}:t=T,\ldots,1\}$ as follows. \begin{subequations}\label{subeq:defn-Y-bar}
+\begin{enumerate}
+\item (Initialization) Define $\overline{Y}_{T}^{-}=Y_{T}$ if $Y_{T}\in\mathcal{E}_{T,1}$
+and $\overline{Y}_{T}^{-}=\infty$ otherwise. The density of $\overline{Y}_{T}^{-}$
+is 
+\begin{equation}
+p_{\overline{Y}_{T}^{-}}(y_{T}^{-})=p_{Y_{T}}(y_{T}^{-})\ind\big\{ y_{T}^{-}\in\mathcal{E}_{T,1}\big\}+\int_{y\in\mathcal{E}_{T,1}^{\mathrm{c}}}p_{Y_{T}}(y)\mathrm{d}y\delta_{\infty}.\label{eq:transition-YTbarminus}
+\end{equation}
+\item (Transition from $\overline{Y}_{t}^{-}$ to $\overline{Y}_{t}$) For
+$t=T,\ldots,1$, the conditional density of $\overline{Y}_{t}$ given
+$\overline{Y}_{t}^{-}=y_{t}^{-}$ is 
+\begin{equation}
+p_{\overline{Y}_{t}|\overline{Y}_{t}^{-}}(y_{t}\mymid y_{t}^{-})=\min\big\{ p_{X_{t}}(y_{t}^{-})/p_{\overline{Y}_{t}^{-}}(y_{t}^{-}),1\big\}\delta_{y_{t}^{-}}+\big(1-\min\big\{ p_{X_{t}}(y_{t}^{-})/p_{\overline{Y}_{t}^{-}}(y_{t}^{-}),1\big\}\big)\delta_{\infty}.\label{eq:transition-Ytbarminus-Ytbar}
+\end{equation}
+\item (Transition from $\overline{Y}_{t}$ to $\overline{Y}_{t-1}^{-}$)
+For $t=T,\ldots,2$, the conditional density of $\overline{Y}_{t-1}^{-}$
+given $\overline{Y}_{t}=y_{t}$ is defined as follows: if $y_{t}\in\mathcal{E}_{t,1}$,
+then 
+\begin{equation}
+p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}}(y_{t-1}^{-}\mymid y_{t})=p_{Y_{t-1}^{\star}|Y_{t}^{\star}}(y_{t-1}^{-}\mymid y_{t});\label{eq:transition-Ytbar-Yt-1barminus}
+\end{equation}
+otherwise, we let $p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}}(y_{t-1}^{-}\mymid y_{t})=\delta_{\infty}$. 
+\end{enumerate}
+\end{subequations}This defines a Markov chain 
+\begin{equation}
+Y_{T}\to\overline{Y}_{T}^{-}\to\overline{Y}_{T}\to\overline{Y}_{T-1}^{-}\to\overline{Y}_{T-1}\to\cdots\to\overline{Y}_{1}^{-}\to\overline{Y}_{1}.\label{eq:Ybar-chain}
+\end{equation}
+An important consequence of the construction (\ref{eq:transition-Ytbarminus-Ytbar})
+is that, for any $y_{t}\neq\infty$, 
+\begin{align}
+p_{\overline{Y}_{t}}(y_{t}) & =\int_{\mathbb{R}^{d}}p_{\overline{Y}_{t}|\overline{Y}_{t}^{-}}(y_{t}\mymid y_{t}^{-})p_{\overline{Y}_{t}^{-}}(y_{t}^{-})\mathrm{d}y_{t}^{-}=\min\big\{ p_{X_{t}}(y_{t}),p_{\overline{Y}_{t}^{-}}(y_{t})\big\}.\label{eq:transition-fact-1}
+\end{align}
+To control estimation error, we introduce another auxiliary sequence
+$\{\widehat{Y}_{t}:t=T,\ldots,1\}$ along with intermediate variables
+$\{\widehat{Y}_{t}^{-}:t=T,\ldots,1\}$ as follows. \begin{subequations}\label{subeq:defn-Y-hat}
+\begin{enumerate}
+\item (Initialization) Let $\widehat{Y}_{T}^{-}=\overline{Y}_{T}^{-}$. 
+\item (Transition from $\widehat{Y}_{t}^{-}$ to $\widehat{Y}_{t}$) For
+$t=T,\ldots,1$, the conditional density of $\widehat{Y}_{t}$ given
+$\widehat{Y}_{t}^{-}=y_{t}^{-}$ is 
+\begin{equation}
+p_{\widehat{Y}_{t}|\widehat{Y}_{t}^{-}}(y_{t}\mymid y_{t}^{-})=p_{\overline{Y}_{t}|\overline{Y}_{t}^{-}}(y_{t}\mymid y_{t}^{-}).\label{eq:transition-Ythatminus-Ythat}
+\end{equation}
+\item (Transition from $\widehat{Y}_{t}$ to $\widehat{Y}_{t-1}^{-}$) For
+$t=T,\ldots,2$, the conditional density of $\widehat{Y}_{t-1}^{-}$
+given $\widehat{Y}_{t}=y_{t}$ is defined as follows: if $y_{t}\in\mathcal{E}_{t,1}$,
+then 
+\begin{equation}
+p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}}(y_{t-1}^{-}\mymid y_{t})=p_{Y_{t-1}|Y_{t}}(y_{t-1}^{-}\mymid y_{t});\label{eq:transition-Ythat-Yt-1hatminus}
+\end{equation}
+otherwise, we let $p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}}(y_{t-1}^{-}\mymid y_{t})=\delta_{\infty}$. 
+\end{enumerate}
+\end{subequations} This defines another Markov chain 
+\begin{equation}
+Y_{T}\to\widehat{Y}_{T}^{-}\to\widehat{Y}_{T}\to\widehat{Y}_{T-1}^{-}\to\widehat{Y}_{T-1}\to\cdots\to\widehat{Y}_{1}^{-}\to\widehat{Y}_{1},\label{eq:Yhat-chain}
+\end{equation}
+which is similar to (\ref{eq:Ybar-chain}) except that now the transitions
+from $\widehat{Y}_{t}$ to $\widehat{Y}_{t-1}^{-}$ are constructed
+using the estimated score functions. We can use induction to show
+that 
+\begin{equation}
+p_{Y_{t}}(y_{t})\ge p_{\widehat{Y}_{t}}(y_{t}),\qquad\forall\,y_{t}\ne\infty\label{eq:transition-fact-2}
+\end{equation}
+holds for all $t=T,\ldots,1$. First, it is straightforward to check
+that (\ref{eq:transition-fact-2}) holds for $t=T$. Suppose that
+(\ref{eq:transition-fact-2}) holds for $t+1$. Then for any $y_{t}\neq\infty$,
+we have 
+\begin{align*}
+p_{\widehat{Y}_{t}}(y_{t}) & =\int_{\mathbb{R}^{d}}p_{\widehat{Y}_{t}|\widehat{Y}_{t}^{-}}(y_{t}\mymid y_{t}^{-})p_{\widehat{Y}_{t}^{-}}(y_{t}^{-})\mathrm{d}y_{t}^{-}\overset{\text{(i)}}{=}\min\big\{ p_{X_{t}}(y_{t})/p_{\overline{Y}_{t}^{-}}(y_{t}),1\big\} p_{\widehat{Y}_{t}^{-}}(y_{t})\leq p_{\widehat{Y}_{t}^{-}}(y_{t})\\
+ & =\int_{\mathbb{R}^{d}}p_{\widehat{Y}_{t}^{-}|\widehat{Y}_{t+1}}(y_{t}\mymid y_{t+1})p_{\widehat{Y}_{t+1}}(y_{t+1})\mathrm{d}y_{t+1}\overset{\text{(ii)}}{\leq}\int p_{Y_{t}|Y_{t+1}}(y_{t}\mymid y_{t+1})p_{Y_{t+1}}(y_{t+1})\mathrm{d}y_{t+1}=p_{Y_{t}}(y_{t}).
+\end{align*}
+Here step (i) follows from (\ref{eq:transition-Ythatminus-Ythat})
+and (\ref{eq:transition-Ytbarminus-Ytbar}), while step (ii) follows
+from the induction hypothesis and (\ref{eq:transition-Ythat-Yt-1hatminus}).
+
+\subsection{Step 2: controlling discretization error\protect\label{subsec:proof-main-discretization}}
+
+In this section, we will bound the total variation distance between
+$p_{X_{1}}$ and $p_{\overline{Y}_{1}}$. For each $t=T,\ldots,1$,
+let 
+\begin{equation}
+\Delta_{t}(x)\coloneqq p_{X_{t}}(x)-p_{\overline{Y}_{t}}(x),\qquad\forall\,x\in\mathbb{R}^{d}.\label{eq:induction-1}
+\end{equation}
+We emphasize that $\Delta_{t}(\cdot)$ is not defined at $\infty$.
+In view of (\ref{eq:transition-fact-1}), we know that $\Delta_{t}(x_{t})\ge0$
+for any $x_{t}\neq\infty$. The following lemma characterizes the
+propagation of the error $\int\Delta_{t}(x)\mathrm{d}x$ through the
+reverse process.
+
+\begin{lemma}\label{lemma:recursion} There exists some universal
+constant $C_{4}>0$ such that, for $t=T,\ldots,2$, 
+\[
+\int\Delta_{t-1}(x)\mathrm{d}x\le\int\Delta_{t}(x)\mathrm{d}x+C_{4}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(d\log T+\|J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-3}.
+\]
+In addition, we have $\int\Delta_{T}(x)\mathrm{d}x\leq T^{-4}$. \end{lemma}\begin{proof}See
+Appendix~\ref{sec:proof-lemma-recursion}.\end{proof}
+
+We can apply Lemma~\ref{lemma:recursion} recursively to achieve
+\begin{align*}
+\int\Delta_{1}(x)\mathrm{d}x & \leq\int\Delta_{T}(x)\mathrm{d}x+\sum_{t=2}^{T}\Big[C_{4}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(d\log T+\|J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-3}\Big]\\
+ & \overset{\text{(a)}}{\leq}8c_{1}C_{4}\frac{\log T}{T}\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\int_{x_{t}\in\mathcal{E}_{t,1}}\|J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}p_{X_{t}}(x_{t})\mathrm{d}x_{t}+64c_{1}^{2}C_{4}\frac{d\log^{3}T}{T}+T^{-2}\\
+ & \overset{\text{(b)}}{\leq}8c_{1}C_{4}C_{0}\frac{d\log^{2}T}{T}+64c_{1}^{2}C_{4}\frac{d\log^{3}T}{T}+T^{-3}\leq C_{5}\frac{d\log^{3}T}{T}.
+\end{align*}
+Here step (a) utilizes Lemma~\ref{lemma:step-size}; step (b) follows
+from Lemma~\ref{lem:typical}; while step (c) holds provided that
+$C_{5}\gg c_{1}^{2}C_{4}C_{0}$. This further implies that 
+\begin{align}
+\mathsf{TV}(p_{X_{1}},p_{\overline{Y}_{1}}) & =\int_{p_{X_{1}}(x)>p_{\overline{Y}_{1}}(x)}\big(p_{X_{1}}(x)-p_{\overline{Y}_{1}}(x)\big)\mathrm{d}x=\int\Delta_{1}(x)\mathrm{d}x\leq C_{5}\frac{d\log^{3}T}{T}.\label{eq:proof-TV-1}
+\end{align}
+
+
+\subsection{Step 3: controlling estimation error\protect\label{subsec:proof-main-estimation}}
+
+In this section, we will bound the total variation distance between
+$p_{Y_{1}}$ and $p_{\overline{Y}_{1}}$. Note that 
+\begin{align}
+\mathsf{TV}\big(p_{Y_{1}},p_{\overline{Y}_{1}}\big) & =\int_{\mathbb{R}^{d}}\big(p_{\overline{Y}_{1}}(x)-p_{Y_{1}}(x)\big)\ind\big\{ p_{\overline{Y}_{1}}(x)>p_{Y_{1}}(x)\big\}\mathrm{d}x+\mathbb{P}\big(\overline{Y}_{1}=\infty\big)\nonumber \\
+ & \overset{\text{(i)}}{\leq}\int_{\mathbb{R}^{d}}\big(p_{\overline{Y}_{1}}(x)-p_{\widehat{Y}_{1}}(x)\big)\ind\big\{ p_{\overline{Y}_{1}}(x)>p_{\widehat{Y}_{1}}(x)\big\}\mathrm{d}x+\mathbb{P}\big(\overline{Y}_{1}=\infty\big)\nonumber \\
+ & \overset{\text{(ii)}}{\leq}\mathsf{TV}\big(p_{\overline{Y}_{1}},p_{\widehat{Y}_{1}}\big)+\mathsf{TV}\big(p_{X_{1}},p_{\overline{Y}_{1}}\big)\overset{\text{(iii)}}{\leq}\sqrt{\mathsf{KL}\big(p_{\overline{Y}_{1}}\Vert p_{\widehat{Y}_{1}}\big)}+C_{5}\frac{d\log^{3}T}{T}.\label{eq:proof-main-6}
+\end{align}
+Here step (i) follows from (\ref{eq:transition-fact-2}); step (ii)
+follows from $\mathbb{P}(\overline{Y}_{1}=\infty)\leq\mathsf{TV}(p_{X_{1}},p_{\overline{Y}_{1}})$,
+which holds since $X_{1}$ does not take value at $\infty$; step
+(iii) utilizes Pinsker's inequality and (\ref{eq:proof-TV-1}). Hence
+it suffices to bound $\mathsf{KL}(p_{\overline{Y}_{1}}\parallel p_{\widehat{Y}_{1}})$,
+which can be decomposed into 
+\begin{align}
+ & \mathsf{KL}\big(p_{\overline{Y}_{1}}\Vert p_{\widehat{Y}_{1}}\big)\overset{\text{(a)}}{\leq}\mathsf{KL}\big(p_{\overline{Y}_{1},\overline{Y}_{1}^{-},\ldots,\overline{Y}_{T},\overline{Y}_{T}^{-}}\Vert p_{\widehat{Y}_{1},\widehat{Y}_{1}^{-},\ldots,\widehat{Y}_{T},\widehat{Y}_{T}^{-}}\big)\nonumber \\
+ & \quad\overset{\text{(b)}}{=}\mathsf{KL}\big(p_{\overline{Y}_{T}^{-}}\Vert p_{\widehat{Y}_{T}^{-}}\big)+\sum_{t=2}^{T}\mathop{\mathbb{E}}_{x_{t}\sim p_{\overline{Y}_{t}}}\hspace{-1ex}\big[\mathsf{KL}\big(p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t}}\Vert p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t}}\big)\big]+\sum_{t=1}^{T}\mathop{\mathbb{E}}_{x_{t}\sim p_{\overline{Y}_{t}^{-}}}\hspace{-1ex}\big[\mathsf{KL}\big(p_{\overline{Y}_{t}|\overline{Y}_{t}^{-}=x_{t}}\Vert p_{\widehat{Y}_{t}|\widehat{Y}_{t}^{-}=x_{t}}\big)\big]\nonumber \\
+ & \quad\overset{\text{(c)}}{=}\sum_{t=2}^{T}\mathbb{E}_{x_{t}\sim p_{\overline{Y}_{t}}}\big[\mathsf{KL}\big(p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t}}\Vert p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t}}\big)\big].\label{eq:proof-main-7}
+\end{align}
+Here step (a) follows from the data-processing inequality; step (b)
+uses the chain rule of KL divergence, where we use the fact that (\ref{eq:Ybar-chain})
+and (\ref{eq:Yhat-chain}) are both Markov chains; step (c) follows
+from the facts that, by construction, $\overline{Y}_{T}^{-}=\widehat{Y}_{T}^{-}$,
+and for any $x\neq\infty$, the conditional distributions of $\widehat{Y}_{t}$
+given $\widehat{Y}_{t}^{-}=x$ and $\overline{Y}_{t}$ given $\overline{Y}_{t}^{-}=x$
+are identical. For any $x_{t}\in\mathcal{E}_{t,1}$, we have
+\begin{align}
+\mathsf{KL}\big(p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t}}\Vert p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t}}\big) & \overset{\text{(i)}}{=}\frac{1-\alpha_{t}}{2}\Vert s_{t}(x_{t})-s_{t}^{\star}(x_{t})\Vert_{2}^{2}\overset{\text{(ii)}}{\leq}\frac{c_{1}\log T}{2T}\Vert s_{t}(x_{t})-s_{t}^{\star}(x_{t})\Vert_{2}^{2}.\label{eq:proof-main-8}
+\end{align}
+Here step (i) follows from the transition probability (\ref{eq:transition-Ytbar-Yt-1barminus})
+and (\ref{eq:transition-Ythat-Yt-1hatminus}), which give
+\begin{align*}
+\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t} & \sim\mathcal{N}\left(\frac{x_{t}+(1-\alpha_{t})s_{t}^{\star}(x_{t})}{\sqrt{\alpha_{t}}},\frac{1-\alpha_{t}}{\alpha_{t}}I_{d}\right)\quad\text{and}\\
+\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t} & \sim\mathcal{N}\left(\frac{x_{t}+(1-\alpha_{t})s_{t}(x_{t})}{\sqrt{\alpha_{t}}},\frac{1-\alpha_{t}}{\alpha_{t}}I_{d}\right),
+\end{align*}
+and the KL divergence between two Gaussian measures can be computed
+in closed-form; step (ii) utilizes Lemma~\ref{lemma:step-size}.
+On the other hand, for any $x_{t}\in\mathcal{E}_{t,1}^{\mathrm{c}}$,
+we have 
+\begin{equation}
+\mathsf{KL}\big(p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t}}\parallel p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t}}\big)=0.\label{eq:proof-main-9}
+\end{equation}
+Therefore we have 
+\begin{align}
+\mathsf{KL}\big(p_{\overline{Y}_{1}}\parallel p_{\widehat{Y}_{1}}\big) & \overset{\text{(i)}}{\leq}\sum_{t=2}^{T}\mathbb{E}_{x_{t}\sim p_{X_{t}}}\Big[\mathsf{KL}\big(p_{\overline{Y}_{t-1}^{-}|\overline{Y}_{t}=x_{t}}\parallel p_{\widehat{Y}_{t-1}^{-}|\widehat{Y}_{t}=x_{t}}\big)\Big]\overset{\text{(ii)}}{\leq}\frac{c_{1}}{2}\varepsilon_{\mathsf{score}}^{2}\log T.\label{eq:proof-main-10}
+\end{align}
+Here step (i) follows from (\ref{eq:proof-main-7}) and the relation
+$p_{\overline{Y}_{t}}(x)\leq p_{X_{t}}(x)$ for any $x\neq\infty$
+(see (\ref{eq:transition-fact-1})); while step (ii) follows from
+(\ref{eq:proof-main-8}) and (\ref{eq:proof-main-9}). Substitution
+of the bound (\ref{eq:proof-main-10}) into (\ref{eq:proof-main-6})
+yields 
+\begin{equation}
+\mathsf{TV}\big(p_{Y_{1}},p_{\overline{Y}_{1}}\big)\leq\sqrt{\frac{c_{1}}{2}\log T}\varepsilon_{\mathsf{score}}+C_{5}\frac{d\log^{3}T}{T}.\label{eq:proof-TV-2}
+\end{equation}
+Taking the two bounds (\ref{eq:proof-TV-1}) and (\ref{eq:proof-TV-2})
+collectively, we achieve the desired result 
+\[
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\leq\mathsf{TV}(p_{X_{1}},p_{\overline{Y}_{1}})+\mathsf{TV}\big(p_{Y_{1}},p_{\overline{Y}_{1}}\big)\leq C\frac{d\log^{3}T}{T}+C\varepsilon_{\mathsf{score}}\sqrt{\log T}
+\]
+for some constant $C\gg\sqrt{c_{1}}+C_{5}$.
+
+\section{Proof of Theorem~\ref{thm:main-low-d} \protect\label{sec:proof-main-low-d}}
+
+This section provides the proof of Theorem \ref{thm:main-low-d}.
+While the high-level analysis idea is similar to the proof of Theorem~\ref{thm:main},
+we need to carry out more careful analysis in order to precisely capture
+the low-dimensional structure. The constants $C_{1},C_{2},\ldots$
+in this section are different from the ones in Section~\ref{sec:proof-main}.
+
+\subsection{Preliminaries}
+
+For simplicity of presentation, we assume without loss of generality
+that $k\geq\log d$. In fact, if $k<\log d$, we can simply redefine
+$k\coloneqq\log d$, which does not change the desired bound (\ref{eq:error-bound-low-d}).
+Let $\{x_{i}^{\star}\}_{1\leq i\leq N_{\varepsilon}}$ be an $\varepsilon$-net
+of $\mathcal{X}=\mathsf{supp}(p_{\mathsf{data}})$, where $\varepsilon$
+is sufficiently small
+\begin{equation}
+\varepsilon\ll\sqrt{\frac{1-\overline{\alpha}_{t}}{\overline{\alpha}_{t}}}\min\left\{ 1,\sqrt{\frac{k\log T}{d}}\right\} ,\label{eq:eps-condition}
+\end{equation}
+ and let $\{\mathcal{B}_{i}\}_{1\leq i\leq N_{\varepsilon}}$ be a
+disjoint $\varepsilon$-cover for $\mathcal{X}$ such that $x_{i}^{\star}\in\mathcal{B}_{i}$.
+Let 
+\begin{align*}
+\mathcal{I} & \coloneqq\left\{ 1\leq i\leq N_{\varepsilon}:\mathbb{P}(X_{0}\in\mathcal{B}_{i})\geq\exp(-\theta k\log T)\right\} ,\\
+\mathcal{G} & \coloneqq\big\{\omega\in\mathbb{R}^{d}:\Vert\omega\Vert_{2}\leq2\sqrt{d}+\sqrt{\theta k\log T},\quad\text{and}\\
+ & \qquad\qquad\qquad\vert(x_{i}^{\star}-x_{j}^{\star})^{\top}\omega\vert\leq\sqrt{\theta k\log T}\Vert x_{i}^{\star}-x_{j}^{\star}\Vert_{2}\quad\text{for all}\quad1\leq i,j\leq N_{\varepsilon}\big\},
+\end{align*}
+where $\theta>0$ is some sufficiently large constant. Then $\cup_{i\in\mathcal{I}}\mathcal{B}_{i}$
+and $\mathcal{G}$ can be interpreted as high probability sets for
+the random variable $X_{0}$ and a standard Gaussian variable in $\mathbb{R}^{d}$.
+For each $t=1,\ldots T$, we define a typical set for each $X_{t}$
+as follows 
+\begin{equation}
+\mathcal{E}_{t,1}\coloneqq\left\{ \sqrt{\overline{\alpha}_{t}}x_{0}+\sqrt{1-\overline{\alpha}_{t}}\omega:x_{0}\in\cup_{i\in\mathcal{I}}\mathcal{B}_{i},\omega\in\mathcal{G}\right\} .\label{eq:E-t-1-low-d}
+\end{equation}
+This means that for any $x_{t}\in\mathcal{E}_{t,1}$, there exists
+an index $i(x_{t})\in\mathcal{I}$ and two points $x_{0}(x_{t})\in\mathcal{B}_{i(x_{t})}$
+and $\omega\in\mathcal{G}$ such that 
+\begin{equation}
+x_{t}=\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{1-\overline{\alpha}_{t}}\omega.\label{eq:xt-decom}
+\end{equation}
+It is worth mentioning that such $i(x_{t})$, $x_{0}(x_{t})$ and
+$\omega$ might not be unique, and we only need to arbitrarily choose
+and fix one of them. For any $x_{t}\in\mathcal{E}_{t,1}$ and any
+$r>0$, define
+\begin{equation}
+\mathcal{I}\left(x_{t};r\right)\coloneqq\left\{ 1\leq i\leq N_{\varepsilon}:\overline{\alpha}_{t}\Vert x_{i}^{\star}-x_{i(x_{t})}^{\star}\Vert_{2}^{2}\leq r\cdot k(1-\overline{\alpha}_{t})\log T\right\} .\label{eq:I-defn}
+\end{equation}
+The following technical lemma will be crucial in the analysis.
+
+\begin{lemma} \label{lem:cond-low-dim} There exists some universal
+constant $C_{1}\gg\theta$ such that
+\begin{align*}
+\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right) & \leq\exp\left(-\frac{\overline{\alpha}_{t}}{16\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\right)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)
+\end{align*}
+for any $x_{t}\in\mathcal{E}_{t,1}$ and $i\notin\mathcal{I}(x_{t};C_{1}\theta)$.
+\end{lemma}\begin{proof} The proof can be found in \cite[Appendix A.2]{li2024adapting}
+and is omitted here for brevity.\end{proof}
+
+\subsection{Main proof}
+
+We first define an auxiliary reverse process that uses the true score
+function: 
+\begin{equation}
+Y_{T}^{\star}\sim\mathcal{N}(0,I_{d}),\qquad Y_{t-1}^{\star}=\frac{1}{\sqrt{\alpha_{t}}}(Y_{t}^{\star}+\eta_{t}^{\star}s_{t}^{\star}(Y_{t}^{\star})+\sigma_{t}^{\star}Z_{t})\quad\text{for }t=T,\ldots,1.\label{eq:SDE-Ystar-low-d}
+\end{equation}
+We introduce auxiliary sequences $\{\overline{Y}_{t}:t=T,\ldots,1\}$
+and $\{\overline{Y}_{t}^{-}:t=T,\ldots,1\}$ as in \eqref{subeq:defn-Y-bar},
+as well as $\{\widehat{Y}_{t}:t=T,\ldots,1\}$ and $\{\widehat{Y}_{t}^{-}:t=T,\ldots,1\}$
+as in \eqref{subeq:defn-Y-hat}. It is worth mentioning that here
+we use $\mathcal{E}_{t,1}$ in (\ref{eq:E-t-1-low-d}) as well as
+the sequence $\{Y_{t}^{\star}:t=T,\ldots,1\}$ in (\ref{eq:SDE-Ystar-low-d})
+when defining these auxiliary sequences. In addition, we define $\Delta_{t}(x)=p_{X_{t}}(x)-p_{\overline{Y}_{t}}(x)$
+as in (\ref{eq:induction-1}).
+
+The following lemma establishes bounds similar to Lemma~\ref{lem:typical}.
+In order to avoid incurring polynomial dependency in $d$, it is important
+to focus on $I-J_{t}(x_{t})$ instead of $J_{t}(x)$ itself. 
+
+\begin{lemma} \label{lem:Jt} There exists some universal constant
+$C_{2}\gg C_{1}$ such that for any $x_{t}\in\mathcal{E}_{t,1}$,
+\begin{equation}
+\|I-J_{t}(x_{t})\|\le\|I-J_{t}(x_{t})\|_{\mathrm{F}}\leq\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert\leq C_{2}\theta k\log T,\label{eq:I-Jt-bound-low-d}
+\end{equation}
+where $J_{t}(\cdot)$ is defined in (\ref{eq:Jt-defn}). In addition,
+there exists universal constant $C_{0}>0$ such that 
+\begin{equation}
+\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\int_{x_{t}}\Vert I-J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}\,p_{X_{t}}(x_{t})\mathrm{d}x_{t}\leq C_{0}k\log T.\label{eq:Jt_sum-low-d}
+\end{equation}
+ \end{lemma}\begin{proof} See Appendix~\ref{subsec:proof-lem-Jt}.\end{proof}
+
+It is worth mentioning that unlike $I-J_{t}(x_{t})$, the order of
+$s_{t}^{\star}(x_{t})$ scales linearly with $\sqrt{d}$ even for
+$x_{t}\in\mathcal{E}_{t,1}$ as in Lemma~\ref{lem:typical}. Therefore
+the key difficulty of this proof is to avoid introducing any error
+term that scales with $\Vert s_{t}^{\star}(x_{t})\Vert_{2}$. Next,
+we establish the following lemma in analogy to Lemma~\ref{lemma:recursion}.
+
+\begin{lemma}\label{lemma:recursion-low-d} There exists some universal
+constant $C_{3}>0$ such that, for $t=T,\ldots,2$, 
+\[
+\int\Delta_{t-1}(x)\mathrm{d}x\le\int\Delta_{t}(x)\mathrm{d}x+C_{4}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-3}.
+\]
+In addition, we have $\int\Delta_{T}(x)\mathrm{d}x\leq T^{-4}$. \end{lemma}
+
+\begin{proof}See Appendix~\ref{sec:proof-lemma-recursion-low-d}.
+\end{proof}
+
+We can apply Lemma~\ref{lemma:recursion} recursively to achieve
+\begin{align*}
+\int\Delta_{1}(x)\mathrm{d}x & \leq\int\Delta_{T}(x)\mathrm{d}x+\sum_{t=2}^{T}\Big[C_{4}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-3}\Big]\\
+ & \overset{\text{(a)}}{\leq}8c_{1}C_{4}\frac{\log T}{T}\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\int_{x_{t}\in\mathcal{E}_{t,1}}\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}p_{X_{t}}(x_{t})\mathrm{d}x_{t}+64c_{1}^{2}C_{4}\frac{\theta k\log^{3}T}{T}+T^{-2}\\
+ & \overset{\text{(b)}}{\leq}8c_{1}C_{4}C_{0}\frac{k\log^{2}T}{T}+64c_{1}^{2}C_{4}\frac{\theta k\log^{3}T}{T}+T^{-3}\leq C_{5}\frac{k\log^{3}T}{T}.
+\end{align*}
+Here step (a) utilizes Lemma~\ref{lemma:step-size}; step (b) follows
+from Lemma~\ref{lem:typical}; while step (c) holds provided that
+$C_{5}\gg c_{1}^{2}C_{4}C_{0}\theta$. This further implies that 
+\begin{align}
+\mathsf{TV}(p_{X_{1}},p_{\overline{Y}_{1}}) & =\int_{p_{X_{1}}(x)>p_{\overline{Y}_{1}}(x)}\big(p_{X_{1}}(x)-p_{\overline{Y}_{1}}(x)\big)\mathrm{d}x=\int\Delta_{1}(x)\mathrm{d}x\leq C_{5}\frac{k\log^{3}T}{T}.\label{eq:proof-TV-1-low-d}
+\end{align}
+Equipped with (\ref{eq:proof-TV-1-low-d}), we can follow the same
+steps in Section~\ref{subsec:proof-main-estimation} to control the
+estimation error, which gives
+\[
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\leq C\frac{k\log^{3}T}{T}+C\varepsilon_{\mathsf{score}}\sqrt{\log T}
+\]
+as claimed, provided that $C\gg\sqrt{c_{1}}+C_{5}$.

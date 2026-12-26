@@ -1,0 +1,86 @@
+In this section, we provide details for the discretisation scheme considered in Section \ref{sec:sampling} and give the proof for Proposition \ref{prop:coarse} and Corollary \ref{cor:coarse_opt}. In the work of \cite{Potaptchik2024-ue}, they consider the following discretisation scheme, based on the scheme of \citep{Benton2023-ov}:
+\begin{gather*}
+    \hat{y}_{k+1} = \mu_{t_{k+1} - t_k}^{-1} \hat{y}_k + \frac{\sigma^2_{t_{k+1} - t_k}}{\mu_{t_{k+1} - t_k}} s(\hat{y}_k, T - t_k) + \sigma_{t_{k+1} - t_k} \frac{\sigma_{T - t_{k+1}}}{\sigma_{T - t_k}} \zeta_k, \qquad k \in \{0, ..., K-1\},
+\end{gather*}
+where \(\zeta_k \sim N(0, I_d)\) and we recall that the timesteps \((t_k)_{k=0}^K\) are given by,
+\begin{equation*}
+    t_k =\begin{cases}
+        \kappa k, & \text{if } k < \frac{T-1}{\kappa},\\
+        T - (1 + \kappa)^{\frac{T-1}{\kappa}-k}, & \text{if } \frac{T-1}{\kappa} \leq k \leq K,
+    \end{cases} 
+\end{equation*}
+where \(L = \frac{T-1}{\kappa} > 0\), \(K = \lfloor L + \log(\epsilon^{-1})/\log(1+\kappa) \rfloor\) and \(\kappa > 0, T \geq 1\) is chosen freely. We recall the following result from \cite{Potaptchik2024-ue}.
+\begin{lemma}\label{lem:disc_err}
+Suppose that \(\alpha = 1\) and Assumption \ref{ass:manifold} holds with \(\diam \, \supp(\nud) \leq 1\). Then, it holds that,
+\begin{gather*}
+    D(p_\epsilon\|A_\emm(s)) \lesssim \ell_\sm(s; \hat{\tau}) + D(p_T \| p_\infty) + \Delta_{\kappa, K},\\
+    \Delta_{\kappa, K} = \kappa + d^* \kappa^2 (K-L) (\log(\epsilon^{-1}) + \sup |\log(p_\nu)|
+    ),
+\end{gather*}
+where we define the measure,
+\begin{equation*}
+    \hat{\tau}(dt) = \frac{1}{K} \sum_{k=0}^{K-1} \delta_{T-t_k}(dt).
+\end{equation*}
+\end{lemma}
+Thus, taking \(\kappa\) small recovers the upper bound for the backwards process in \eqref{eq:early_stop}.
+
+\subsection{Coarse discretisation and regularisation}
+
+Fix \(\epsilon > 0\) and suppose that \(\kappa\) is such that \(\log(\epsilon^{-1})/\log(1 + \kappa)\) is an integer. Set \(K = L + \log(\epsilon^{-1})/\log(1+\kappa)\) so that, according to the discretisation scheme,
+\begin{equation*}
+    t_K = T - (1 + \kappa)^{- \log(\epsilon^{-1})/\log(1+\kappa)} = T - \epsilon.
+\end{equation*}
+
+
+\begin{proof}[Proof of Proposition \ref{prop:coarse}]
+Let \(\hat{s} = A_\erm(S)\). We begin with Lemma \ref{lem:disc_err}, which provides the bound,
+\begin{equation*}
+    \E[D(p_\epsilon\|A_\emm(\hat{s}))] \lesssim \E[\ell_\sm(\hat{s}; S, \hat{\tau})] + D(p_T \| p_\infty) + \Delta_{\kappa, K}.
+\end{equation*}
+For \(\epsilon\) sufficiently small we have the bound,
+\begin{align*}
+    \Delta_{\kappa, K} &= \kappa + d^* \kappa^2 \frac{\log(\epsilon^{-1})}{\log(1 + \kappa)} (\log(\epsilon^{-1}) + \sup |\log(p_\nu)|)\\
+    &\lesssim \kappa (1 + \kappa) d^* \log(\epsilon^{-1})^2.
+\end{align*}
+Using Theorem \ref{thm:dsm_stability}, we obtain that if the algorithm is \(\stab\)-score stable, we have
+\begin{align*}
+    \E[\ell_\sm(\hat{s}; \hat{\tau})] &\lesssim \E[\hat{\ell}_\sm(\hat{s}; S, \hat{\tau})] + \stab \E[\hat{\ell}_\dsm(\hat{s}; S, \hat{\tau})]^{1/2} + \stab^2\\
+    &\lesssim \E[\hat{\ell}_\sm(\hat{s}; \hat{\tau})] + \stab C_\sm^{1/2} + \stab^2
+\end{align*}
+Using Proposition \ref{prop:stability_erm} we obtain that with \(\tau = \hat{\tau}\), \(A_\erm\) is score stable, with constant,
+\begin{align*}
+    \stab^2 &\lesssim C \Big ( C C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \Big )^c\\
+    &\lesssim c_\nu^{-1} \sigma_{T - t_{K-1}}^{-d^*} \Big ( c_\nu^{-1} \sigma_{T - t_{K-1}}^{-d^*} C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \Big )^c.
+\end{align*}
+Now by definition, we have that
+\begin{equation*}
+    T - t_{K-1} = (1 + \kappa)^{L - K + 1} = \epsilon (1 + \kappa),
+\end{equation*}
+so if we take \(\epsilon, \kappa\) sufficiently small so that \(\epsilon (1 + \kappa) \leq \frac{1}{2}\), we also have \(\sigma_{\epsilon (1 + \kappa)}^2 \geq \epsilon (1 + \kappa)\) and thus we obtain,
+\begin{align*}
+    \stab^2 &\lesssim c_\nu^{-1} \epsilon^{-d^*/2} (1 + \kappa)^{-d^*/2} \Big ( c_\nu^{-1} \epsilon^{-d^*/2} (1 + \kappa)^{-d^*/2} C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \Big )^c.\\
+    &\lesssim c_\nu^{-1} \epsilon^{-d^*} (1 + \kappa)^{-d^*} \Big ( c_\nu^{-1} C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \Big )^c,
+\end{align*}
+where in the last inequality, we use that \(\epsilon (1 + \kappa) \leq 1/2\).
+\end{proof}
+
+We now proceed by proving Corollary \ref{cor:coarse_opt} in which the bound in Proposition \ref{prop:coarse} is optimised.
+
+\begin{proof}[Proof of Corollary \ref{cor:coarse_opt}]
+Let \(\tilde{\tau}_\epsilon\) denote the weak limit of the measure \(\tau_\kappa\) as \(\kappa \to 0^+\). Since \(\supp(\tilde{\tau}_\epsilon) \subseteq [\epsilon, T]\) and \(\epsilon > 0\), we know that \(\inf_{\mathcal{H}} \hat{\ell}_\sm(\cdot; S, \tilde{\tau}_\epsilon) < \infty\). From this, we deduce that \(\lim_{\kappa \to 0^+} B_\kappa < \infty\).
+
+With this there exists \(\kappa^* \geq 1\) which is the smallest quantity satisfying,
+\begin{equation*}
+    (1 + \kappa^*)^{2d^* + 2} = \frac{B_{\kappa^*}}{\log(\epsilon^{-1})^2} \vee 1.
+\end{equation*}
+In the case that \(B_{\kappa^*} > \log(\epsilon^{-1})\), we have that
+\begin{align*}
+    B_{\kappa^*}^{1/2} (1 + \kappa^*)^{-d^*} + \frac{B_{\kappa^*}}{C_\sm} (1 + \kappa^*)^{-2d^*} + \kappa^* (1 + \kappa^*) d^* \log(\epsilon^{-1})^2 &= B_{\kappa^*}^{\frac{1}{2(d^* + 1)}} \log(\epsilon^{-1})^{\frac{d^*}{d^* + 1}} + (C_\sm^{-1} + d^*) B_{\kappa^*}^{\frac{1}{d^* + 1}} \\
+    &\leq B_{\kappa^*}^{\frac{1}{2(d^* + 1)}} \log(\epsilon^{-1}) + (C_\sm^{-1} + d^*) B_{\kappa^*}^{\frac{1}{d^* + 1}} \log(\epsilon^{-1})^2.
+\end{align*}
+Plus, if \(B_{\kappa^*} \leq \log(\epsilon^{-1})\) and therefore \(\kappa^* = 1\), then there exists \(\kappa\) such that,
+\begin{equation*}
+    B_{\kappa}^{1/2} (1 + \kappa)^{-d^*} + \frac{B_{\kappa}}{C_\sm} (1 + \kappa)^{-2d^*} + \kappa (1 + \kappa) d^* \log(\epsilon^{-1})^2 \lesssim B_{\kappa}^{1/2} + \frac{B_{\kappa}}{C_\sm} + d e^{-T}.
+\end{equation*}
+Combining these leads to the bound in the statement.
+\end{proof}

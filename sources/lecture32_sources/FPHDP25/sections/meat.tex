@@ -1,0 +1,353 @@
+
+
+
+
+\section{Geometry-adaptivity of log-domain smoothing}\label{sec:geometry-adaptivity-of-log-domain-smoothing}
+
+In this section, we provide theoretical results that aim to capture and make concrete the intuition presented in \Cref{sec:preserves}, examining the smoothed density $\hat{p}_\epsilon^k$ in \eqref{eq:log_smoothed_density} as a tractable proxy for the diffusion model output. We also consider a \textit{manifold-adapted} counterpart to $\hat{p}_\epsilon^k$, denoted by $\hat{p}_\epsilon^{k^\mathcal{M}}$. The kernel $k^\mathcal{M}$ acts similarly to $k$, but restricts the smoothing to occur only along level sets of the manifold, spreading mass along the manifold without destroying the geometric structure. Note that a priori, one may not have knowledge of the manifold structure and thus could not construct such a kernel $k^\M$---here, we use it merely as a theoretical tool to represent a desirable behaviour of a generative model: that interpolation is performed in a way that identifies and preserves geometric structure. That is, to show that smoothing with a generic kernel \(k\) is geometry-adaptive, we show that $\hat{p}_\epsilon^k$ is \textit{close} to its manifold-adapted counterpart, $\hat{p}_\epsilon^{k^\mathcal{M}}$.
+
+This raises the following natural questions: How do these two objects $\hat{p}_\epsilon^k$ and $\hat{p}_\epsilon^{k^\mathcal{M}}$ relate? Ideally, they should be similar as this would show that the uninformed kernel $k$ can automatically adapt to manifold structure. Moreover, this raises the question of which properties of the data manifold and the diffusion model influence this relation?
+In this section, we present theoretical results addressing these questions.
+
+
+\subsection{Warm-up: linear setting}\label{sec:warmup}
+We first restrict our analysis to the setting where the data distribution is supported on a \(d^*\)-dimensional affine subspace \(\M = \{x \in \R^d: Ax = b\}\), where \(A \in \R^{d^* \times d}\) is a row-orthonormal matrix and \(b \in \R^{d^*}\). This allows us to provide intuition for our main result in \cref{sec:main_result} where we generalise to the more complex general case. Consider the simplified setting where the kernel $k$ is location-independent, i.e. it is of the form
+\begin{equation*}
+    k_x := \law(x + \xi),
+\end{equation*}
+where \(\law(\cdot)\) denotes the distribution of a given random variable and \(\xi\) is a zero-mean random variable, independent of \(x\). In this setting, we establish the following result.
+\begin{proposition}\label{prop:linear_result}
+The log-domain smoothed density satisfies the property,
+\begin{equation}\label{eq:warmup_manifold_kernel}
+    \hat{p}^k_\epsilon = \hat{p}^{k^\M}_\epsilon, \qquad \text{where } k^{\M}_x := \law(x + P\xi),
+\end{equation}
+where \(P := I-A^T A\) is the projection onto $\text{Null}(A) =  \{x \in \R^d: Ax = 0\}$.
+\end{proposition}
+The kernel \(k^{\M}_x\) is a modification of \(k_x\) that smooths only along the plane parallel to $\M$ passing through $x$. From this proposition, we see that in the affine setting, smoothing in the log-domain with respect to a generic kernel \(k\) is equivalent to smoothing with the geometry-adapted kernel \(k^\M\). In other words, log-domain smoothing is fundamentally \textit{geometry-adaptive}.
+
+We now provide a brief exposition of the proof technique which also forms the basis of the proof in the more general setting. Given the training set $\{x_i\}_{i = 1}^N$, we can directly compute the noised empirical densities $\hat{p}_t(x)$ and the corresponding score functions. Recall that the LogSumExp ($\lse$) function is defined on any finite set \(\{r_i\}_i \subset \R\) and is given by \(\lse(\{r_i\}_i) := \log(\sum_i \exp(r_i))\). Using this function, we can succinctly express the empirical log-density as
+\begin{equation}\label{eqn:emp_density_lse}
+    \log \hat{p}_t(x) = \lse \Big ( \big \{ - \|x - \mu_t x_i\|^2/(2 \sigma^2_t) \big \}_{i=1}^N \Big ) +C_t,
+\end{equation}
+for data-independent quantities \(C_t, \mu_t, \sigma_t\) given in Appendix \ref{app:diffusion_details}. This allows us to utilise the following property of the \(\lse\) function.
+\begin{fact}\label{fact:lse_shift}
+For any \(\{r_i\}_i \subset \R\) and any constant \(c \in \R\), $ \lse(\{r_i + c\}_i) = \lse(\{r_i\}_i) + c.$
+\end{fact}
+
+Using this fact, we can decompose the log-density into directions tangent and normal to the data manifold. Indeed, using the fact that \(x_i \in \M\) we obtain,
+\begin{align}
+    \log \hat{p}_t(x + \xi) &= \lse \Big ( \big \{ -(\|P(x + \xi - x_i)\|^2 + \|A^T A(x + \xi - x_i)\|^2)/(2 \sigma_t^2) \big\}_{i} \Big ) + C_t \nonumber \\
+    &= \lse \Big ( \big \{ -(\|P(x + \xi - x_i)\|^2 + \|A(x + \xi) - b\|^2)/(2 \sigma_t^2) \big\}_{i} \Big ) + C_t \nonumber \\
+    &= \underbrace{\lse \Big ( \big \{ -\|P(x + \xi - x_i)\|^2/(2 \sigma_t^2) \big\}_{i} \Big )}_{\text{tangent}} 
+    - \underbrace{\|A(x + \xi) - b\|^2 / (2 \sigma_t^2)}_{\text{normal}} + C_t,\label{eqn:tang_norm_decomp}
+\end{align}
+In other words, interactions between the noise \(\xi\) and the data occur only in the tangent direction, and the normal direction is constant with respect to the examples \(\{x_i\}_i\). Once taking the expectation of the above expression, we obtain that the log-density of \(\hat{p}_t^k\) is identical, up to a constant, to the log-density of \(\hat{p}^{k^\M}_t\), which only applies smoothing in directions tangent to the manifold. We refer to Appendix \ref{app:linear} for the complete derivation.
+
+\subsection{The case of curved manifolds}\label{sec:main_result}
+In this section, we state the main theoretical contribution of this work in which we show that smoothing in log-density is fundamentally geometry-adaptive. Similar to the analysis in Section \ref{sec:warmup}, we do this by deriving a relationship between $p_\epsilon^k$ using an uninformed kernel $k$, and $p_\epsilon^{k^\mathcal{M}}$ using its manifold-adapted counterpart $k^\mathcal{M}$. We depart from the linear case, allowing for curved manifolds satisfying the following assumption.
+
+\begin{assumption}\label{ass:manifold}
+Suppose that \(\mud\) lies on a smooth compact submanifold \(\M \subset \R^d\), and that \(\mud\) restricted to \(\M\) admits a density \(p_\mu\) satisfying \(c_\mu := \inf_{\M} p_{\mu} > 0\).\footnote{Here, we take \(p_\mu\) to be the density with respect to the volume measure of the manifold \(\M\), which is itself inherited from the Lebesgue measure.}
+\end{assumption}
+
+Our approach to generalising the proof from the previous section is to use the defining feature of Riemannian manifolds---that in proximity, the manifold behaves as if it were flat. The distance that one must be to the manifold depends on the curvature of the manifold, which we control with an object from differential geometry called the \textit{reach}. This object defines the maximum distance from the manifold for which the projection to the manifold, \(\Pi_\M\), is well-defined, i.e. a unique element of the manifold is closest.
+\begin{assumption}[Manifold reach]\label{ass:reach}
+The manifold \(\M\) has a reach no smaller than \(\tau > 0\), i.e. for all \(x \in \R^d\) with \(\dist(x, \M) < \tau\), there exists a \textit{unique} \(x^\star \in \M\) such that \(\dist(x, \M) = \|x - x^\star\|\).
+\end{assumption}
+For example, if \(\M\) were a sphere, the projection to the manifold would be unique as soon as the distance to the manifold is restricted to be less than the radius. Hence, the reach in this case is given by the radius. In the case where the manifold is an affine subspace, the projection is always well-defined, and so the reach is infinite. The reach is related to the maximum curvature of the manifold, becoming smaller as the manifold becomes more curved. By assuming that the reach is bounded below, we are effectively requiring that the curvature of the manifold is globally upper-bounded. This assumption, as well as the lower bound on the density, has been used in several recent works and is common in the manifold hypothesis and manifold learning literature \citep{Aamari2017-he, potaptchik2024linearconvergencediffusionmodels, azangulov2024convergencediffusionmodelsmanifold}. We refer to Appendix \ref{app:reach} for further discussion and details regarding the reach of the manifold.
+
+To generalise the manifold-adapted kernel in \eqref{eq:warmup_manifold_kernel} to this more general setting, we consider the projection of the kernel onto the level sets of the manifold \(\M_r = \{x \in \R^d: \dist(x, \M) = r\}\). We define this manifold-adapted modification by
+\begin{equation}\label{eq:man_adapt_curved}
+    k^\M_x := ( \Pi_{\mu_\epsilon \M_{r(x)}} )_* k_x, \qquad r(x) := \E_{Y \sim k_x}[\dist(Y, \mu_\epsilon \M)^2]^{1/2}
+\end{equation}
+where \(\mu_\epsilon \M\) is the element-wise scaling of \(\M\) by \(\mu_\epsilon\) and \((\Pi_{\mu_\epsilon \M_{r(x)}})_*\) denotes the push-forward by the projection mapping \(\Pi_{\mu_\epsilon \M_{r(x)}}\), that is, the distribution of \(\Pi_{(\mu_\epsilon \M)_{r(x)}}(Y), Y \sim k_x\). The function \(r(x)\) approximates the distance of \(x\) to the manifold, but with some correction according to the variance of the kernel in directions normal to the manifold. Therefore, similar to the definition in \eqref{eq:warmup_manifold_kernel}, the kernel \(k^\M_x\) is a modification of \(k_x\) adapted to the geometry of \(\M\) by smoothing only in directions tangential to the manifold. We refer to Appendix \ref{app:projection_details} for some additional details regarding the definition of \(k^\M\), including a discussion on the well-posedness of the projection function.
+
+The variance of the smoothing kernel \(k\) in directions normal to the manifold will prove to be an important object in our bound, leading us to make the following assumption.
+\begin{assumption}\label{ass:sg_smooth}
+There are constants \(K, K_{\max} \geq 0\) such that for all \(x \in \R^d\), \(Y \sim k_x\),
+\begin{equation*}
+    \E \big [ | \dist(Y, \M) - \dist(x, \M) |^2 \big ] \leq K^2, \qquad | \dist(Y, \M) - \dist(x, \M) | \leq K_{\max}, \ \text{ almost surely.}
+\end{equation*}
+\end{assumption}
+By measuring the change in distance to the manifold caused by the smoothing, the quantities \(K\) and \(K_{\max}\) capture the scale of the noise applied in directions normal to the manifold. This quantity also captures how adapted the smoothing kernel \(k\) already is to the manifold structure since if the majority of the mass of \(k\) lies tangential to the manifold, then \(Y \sim k_x\) will remain close to the level set going through \(x\) and so \(K\) can be chosen to be small. For example, in the Gaussian case \(k_x = \mathcal{N}(x, \sigma^2 I_d)\), we have that \(K^2 \approx (d-d^*) \sigma^2\) whenever \(\sigma\) is taken small.
+
+Unlike in the affine case, we cannot obtain equivalence between \(\hat{p}^k_\epsilon\) and its manifold-adapted counterpart \(p_\epsilon^{k^\M}\) in general, so instead we show that these distributions are \emph{close}. The notion of closeness we consider is the R\'enyi divergence, \(D_q\)---a natural generalisation of the Kullback-Leibler divergence (the case of \(q = 1\)) that interpolates between stronger divergences as \(q\) is taken larger. For the sake of brevity, we leave the definition and a brief exposition on the R\'enyi divergence to Appendix \ref{app:renyi} and we state our main result.
+
+\begin{theorem}\label{thm:density_ratio_bound_simplified}
+Suppose that assumptions \ref{ass:manifold}, \ref{ass:reach}, and \ref{ass:sg_smooth} hold and that \(K_{\max} < \tau/96\). Then, for any \(q \in [1, 1+\tau/96K], \delta \in (0, 1]\), whenever \(N > N_{\min}(\delta), \epsilon < \epsilon_{\max}\) we obtain with probability at least \(1 - \delta\) that,
+\begin{equation*}
+    D_q \big ( \hat{p}_\epsilon^{k^\M} \big \| \hat{p}_\epsilon^k \big ) \lesssim \frac{K}{\tau} \, \max \Big \{ d^* + 1, \, \big ( c_\mu^2 N \big )^{-\frac{1}{d^*}} \epsilon^{-1} \Big \}\,,
+\end{equation*}
+where the quantities \(\epsilon_{\max}\) and \(N_{\min}(\delta) \lesssim (d^* + \log(\delta^{-1})) \tau^{-2d^*}\) are defined in \eqref{eq:epsilon_min} and \eqref{eq:N_min}, respectively.\footnote{Here, \(\lesssim\) denotes an upper bound that ignores multiplicative logarithmic factors.}
+\end{theorem}
+For large \(N\), the right-hand side becomes a function of three terms capturing dimensionality, curvature of the manifold and scale of the smoothing kernel. This bound shows that for log-domain smoothing to become geometry-adaptive, it is sufficient for the scale of smoothing normal to the manifold to be small relative to the manifold curvature and dimension. When \(N\) is small relative to \(\epsilon^{-d^*}\), the bound becomes \(K/\tau \epsilon\), highlighting the role that early stopping plays in the data-sparse setting. The dependence on $K$ also provides insight for how the behaviour of $\hat{p}_\epsilon^k$ depends on the kernel's manifold-alignment---when $k$ is already more aligned with the manifold structure, $K$ is smaller, and the closer $\hat{p}_\epsilon^k$ is to its manifold-adapted counterpart $\hat{p}_\epsilon^{k^\mathcal{M}}$.
+
+We once again emphasise the key difference between the log-domain smoothing that we consider, and the traditional KDE approach which instead smooths the empirical measure in the density-domain. As KDE bandwidth increases, samples rapidly leave the data manifold, whereas smoothed-score diffusion models produce new samples along the manifold structure without deviating far from it.
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[t]{0.65\textwidth}
+        \vspace{-13em}  %
+        \includegraphics[width=\linewidth]{images/2d_circle_samples.pdf}
+    \end{minipage}%
+    \hspace{1em}%
+    \begin{minipage}[t]{0.3\textwidth}
+        \includegraphics[width=\linewidth]{images/2d_circle_negative_log_likelihood.pdf}
+    \end{minipage}
+    \caption{\textbf{Score smoothing can promote generalisation along curved manifolds, but too much smoothing can distort the desired structure.}
+    Left: Training data ($\textcolor{red}{\blacktriangle}$) against generated samples ($\textcolor{MidnightBlue}{\bullet}$) using isotropic Gaussian score smoothing with variance \(\sigma^2\). Right: Corresponding population negative log-likelihood, calculated for 1000 points on the true circular manifold. See Appendix \ref{app:circle_details} for details.}
+    \label{fig:2d_circle_smoothing}
+\end{figure}
+
+\subsection{Log-domain smoothing and generalisation}\label{sec:theory-manifold-adapted-smoothing}
+So far, we have presented theoretical results pertaining to the similarity of $\hat{p}_\epsilon^k$ and its manifold-adapted counterpart $\hat{p}_\epsilon^{k^\mathcal{M}}$. While it is intuitively clear that smoothing with the manifold adapted kernel $k^\mathcal{M}$ will help promote the kind of generalisation behaviour that we desire, we provide two results to validate that this is indeed the case. The following result demonstrates that \(\hat{p}_\epsilon^{k}\) preserves mass concentration around the manifold structure.
+\begin{corollary}
+\label{prop:manifold_concentration}
+Consider the setting of Theorem \ref{thm:density_ratio_bound_simplified}, then for any \(\delta \in (0, 1]\), whenever \(\epsilon < \epsilon_{\max}, N > \max\{N_{\min}(\delta), \epsilon^{-2}\}\), we obtain that with probability at least \(1-2\delta\) that,
+\begin{equation*}
+    \prob_{Y \sim \hat{p}^{k}_\epsilon} \Big ( \operatorname{dist}(Y, \M) \geq r + m \Big | S \Big ) \leq 2 \exp \Big (- r^2 / 8 \epsilon \Big ), \qquad \text{for all } r \geq 0,
+\end{equation*}
+where \(m > 0\) is some quantity satisfying,
+\begin{equation*}
+    m^2 \lesssim K^2 + \frac{K}{\tau} \, \max \Big \{ d^* + 1, \, \big ( c_\mu^2 N \big )^{-\frac{1}{d^*}} \epsilon^{-1} \Big \} + \epsilon d + (\epsilon/c_\mu)^{2/d^*}.
+\end{equation*}
+\end{corollary}
+
+This corollary shows that the distance to the manifold decays exponentially fast, obtaining nearly the same rate of concentration as the noised empirical measure \(\hat{p}_\epsilon\), prior to smoothing. In other words, smoothing in the log-density domain \textit{preserves} concentration to the manifold. We note that when \(K\) is large, the concentration bound becomes less strong.
+
+Next, we show that smoothing with $k^\M$ does indeed distribute mass along the manifold structure. We let \(T_x \M\) denote the tangent space of \(\M\) at \(x\), i.e the set of vectors tangent to \(\M\) at \(x\).
+\begin{proposition}
+\label{prop:distributed_on_manifold}
+Consider the setting of Theorem \ref{thm:density_ratio_bound_simplified}, let \(\delta \in (0, 1]\) and suppose that \(N > N_{\min}(\delta)\). Then, with probability at least \(1-\delta\), it holds that for any \(x \in \M\),
+\begin{equation*}
+     \hat{p}^{k}_\epsilon(x) \geq \hat{p}^{k}_\epsilon(x_i^\star) \exp \bigg ( - \frac{C F (K K_{\max} + (c_\mu^2 N)^{-1/2d^*})}{\sigma_\epsilon^{2}}  \|x - x_i^\star\| \bigg ), \qquad x_i^\star := \operatorname{argmin}_{\{x_i\}_{i=1}^N} \|x - x_i\|,
+\end{equation*}
+for some \(C \lesssim 1\) where we define \(F^2 := \sup_{x \in \M, v \in T_x \M} \frac{v^T \mathcal{I}(x) v}{\|v\|^2}\) and \(\mathcal{I}(x) \in \R^{d \times d}\) is the Fisher information matrix of \(k_x\).
+\end{proposition}
+The quantity \(F\) is an upper bound on the Fisher information of the kernel along the manifold. In the case where \(k\) is a Gaussian kernel with variance \(\sigma^2 I_d\), we have that \(F \approx 1/\sigma^2\) for \(\sigma^2\) small. Thus, whenever \(\sigma_\epsilon^2 = \mathcal{O}(\epsilon)\) is small relative to \(\sigma^2\), we obtain that arbitrary points on the manifold receive similar density as the training data.
+
+The combination of these two results show that log-domain smoothing distributes probability mass along the manifold (\Cref{prop:distributed_on_manifold}) while preserving geometric structure (\Cref{prop:manifold_concentration}). While further work must be done to obtain rigorous generalisation bounds, the above results already suggest an interesting relationship between the scale of log-domain smoothing and generalisation. As the scale of the smoothing grows, the quantity \(K\) grows also, and once it becomes large relative to \(\tau/\epsilon d^*\) the strength of the bound in Corollary \ref{prop:manifold_concentration} weakens. Simultaneously, as the scale of smoothing grows, \(F\) decays, increasing the distribution of mass along the manifold. This suggests a possible trade-off in the generalisation error that is governed by the scale of the smoothing and its relationship to \(\epsilon, d^*\) and \(\tau\). We explore this in Figure \ref{fig:2d_circle_smoothing} where we plot population error (given by the negative log-likelihood) against scale of smoothing for a simple 2\(d\) example. This produces a U-shaped curve, suggesting that such a trade-off is indeed present and that the smoothing parameter can be tuned to obtain generalisation gains over the empirical measure \(\hat{p}_\epsilon\), with too much smoothing worsening generalisation.
+
+\section{Rethinking the manifold hypothesis: geometry and inductive bias} \label{sec:geometric_bias}
+So far, we have considered the traditional setting of the manifold hypothesis, where the goal is to identify the \emph{true} geometry hidden within the data. In Section \ref{sec:geometry-adaptivity-of-log-domain-smoothing}, we perform our analysis under the assumption that the data distribution is supported on a well-defined ground truth manifold.
+However, given a finite dataset there are often many plausible ways to interpolate between data---particularly in high dimensions, where the distance between neighbouring examples becomes large. In practice, the notion of a \textit{correct} interpolation is task-specific and subjective: as long as the interpolation aligns with application-specific criteria, the resulting generative model is deemed successful. This is exemplified by the use of evaluation metrics such as FID, which are designed to align with human visual perception rather than reflect distances in the original data space.
+Therefore, we argue that practitioners are not aiming to recover the \emph{true} interpolation, but are instead implicitly designing for biases, through network architectures and training algorithms, that steer the model towards desirable generative behaviour. The success of the bias is then judged by how well the generated samples align with subjective or task-specific criteria.
+
+This motivates the shift in perspective in this section: rather than assuming the existence of a ground truth manifold, we advocate for studying how inductive biases in these models influence how training data is interpolated---that is, how the model \textit{chooses} an interpolating manifold. We refer to this form of bias as the \textit{geometric bias} of the model. In the setting of diffusion models, understanding how geometric bias manifests requires not only understanding inductive bias at the stage of score matching, but also how that inductive bias is transformed into geometry by the sampling algorithm. By analysing this transformation, we can begin to understand which kinds of generalisation are possible, how inductive bias shapes the nature of samples produced, and how such biases can be purposefully engineered to match the needs of specific applications.
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Geometric bias of log-domain smoothing}\label{sec:geometric_bias_theory}
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.25\linewidth}
+      \centering
+      \caption*{$\sigma=0.1$}
+      \includegraphics[width=0.9\textwidth]{images/circle_adapted_smoothing_gaussian_large.png}
+    \end{subfigure}%
+    \begin{subfigure}[b]{0.25\linewidth}
+      \centering
+      \caption*{$\sigma=0.25$}
+      \includegraphics[width=0.9\textwidth]{images/circle_adapted_smoothing_gaussian_small.png}
+    \end{subfigure}%
+    \begin{subfigure}[b]{0.25\linewidth}
+      \centering
+      \caption*{$\sigma=1.0$}
+      \includegraphics[width=0.9\textwidth]{images/circle_adapted_smoothing_gaussian_very_large.png}
+    \end{subfigure}
+    \caption{\textbf{Different smoothing kernels can isolate alternative manifolds, given the same training data.} Training data ($\textcolor{red}{\blacktriangle}$) against generated samples ($\textcolor{MidnightBlue}{\bullet}$) using isotropic Gaussian score smoothing. By changing the smoothing variance \(\sigma^2\), different geometries are realised.}
+    \label{fig:choosing_different_manifolds}
+\end{figure}
+
+
+
+
+In this section, we consider this alternative perspective from the viewpoint of log-domain smoothing, inspecting how the smoothing kernel influences the choice of manifold that the resulting diffusion model is attracted to. We begin with some experiments in simple toy settings.
+
+In Figure \ref{fig:toy_different_smoothing}, we investigate settings where the data (red triangles) could reasonably be interpolated by several different manifolds with the generated samples (blue) revealing how different choices of smoothing kernel influences the recovered manifold. The two figures on the left-hand side of Figure \ref{fig:toy_different_smoothing} consider a setting where data is sampled from a wavy circle. The plots demonstrate that when smoothing is adapted to level sets of the wavy structure, samples remain faithful to this geometry, whereas when smoothing aligns with level sets of the base circle, the samples conform to this simpler shape. These observations demonstrate that choosing a kernel that smooths the empirical score \emph{parallel} or \emph{tangentially} to a target manifold $\mathcal{M}$ induces a bias towards that manifold. On the right-hand side of Figure \ref{fig:toy_different_smoothing}, we show that by tailoring the kernel to favour particular geometric structures, the diffusion model can interpolate between drastically different geometries, altering both the dimension and the connectedness of the resulting manifold. In Figure \ref{fig:choosing_different_manifolds}, we once again consider the wavy circle example but with isotropic Gaussian smoothing, and identify how the choice of the manifold can be influenced also by the \emph{scale} of the smoothing. At small scales, the generated samples preserve the finer details of the wavy structure, while at larger scales the broader circular shape is recovered. Increasing the noise level further results in samples collapsing to the centre point, which can be considered an overly-simplified manifold representation of the training data.
+
+
+
+
+\subsection{Geometry-adaptivity and geometric bias}\label{sec:theoretical-geometric-bias}
+The theoretical analysis of Section \ref{sec:main_result} can also be extended to the present setting, allowing us to further elucidate the relationship between the smoothing kernel and geometric bias. In particular, we provide a modification of Theorem \ref{thm:density_ratio_bound_simplified} that quantifies how well log-domain smoothing adapts to different manifolds, without the requirement for the data to belong to that manifold.
+
+We define the set of \textit{permissible manifolds} \(\mathbb{M}_\mu\) to be the set of all smooth compact submanifolds \(\M \subseteq \R^d\) with non-zero reach \(\tau_\M > 0\), satisfying the property \(c_\M := \operatorname{ess \, inf}_{\mud} p_{\mu, \M} > 0\) where \(p_{\mu, \M}\) denotes the density of \((\Pi_\M)_* \mud\) with respect to the volume measure on \(\M\). In other words, \(\mathbb{M}_\mu\) consists of all manifolds with bounded curvature, such that the projection of \(\mud\) onto \(\M\) has full support. Furthermore, given any \(\M \in \mathbb{M}_\mu\), we let \(d^*_\M\) denote the manifold dimension and we define,
+\begin{equation*}
+    K_\M^2 := \sup_{x \in \R^d} \E_{Y \sim k_x} \big [ | \dist(Y, \M) - \dist(x, \M) |^2 \big ], \qquad K_{\max, \M} := \| \dist(Y, \M) - \dist(x, \M) \|_{L^\infty}.
+\end{equation*}
+With this, we can state our second main result.
+
+\begin{theorem}
+\label{thm:geometric_bias}
+Let \(\M \in \mathbb{M}_{\mu}\) and \(\Delta_\M := \dist(\{x_i\}_{i=1}^N, \M)\). Then, for any \(\delta \in (0, 1]\), whenever \(K_{\M, \max} + \gap \leq \tau_\M/96\) and \(N, \epsilon^{-1}\) is taken sufficiently large, we obtain with probability at least \(1 - \delta\) that,
+\begin{equation}\label{eq:geometric_bias_00}
+    D_2 \big ( \hat{p}_\epsilon^{k^{\M}} \big \| \hat{p}^k_\epsilon \big ) \lesssim \frac{K_\M (d_\M^* + 1)}{\tau_\M} + \frac{K_\M \gap}{\epsilon} + \frac{K_\M^2 \gap^2 d_\M^*}{\tau_\M \, \epsilon}.
+\end{equation}
+\end{theorem}
+
+While Theorem \ref{thm:density_ratio_bound_simplified} controls how closely log-domain smooths adapts to an underlying true geometry, Theorem \ref{thm:geometric_bias} instead bounds how well \emph{any given} manifold describes the geometry produced by log-domain smoothing. When a manifold \(\M \in \mathbb{M}_\mu\) causes the right-hand side of this bound to be small, this indicates that smoothing with respect to a generic kernel \(k\) is similar to smoothing with respect to the kernel \(k^\M\) which is adapted to \(\M\). Indeed, any manifold \(\M\) that makes the right-hand side small is one that \emph{effectively captures the geometric bias of the smoothing kernel \(k\)}. With this, we have a strategy for identifying which manifolds log-domain smoothing will adapt to: by optimising the right-hand side with respect to \(\M \in \mathbb{M}_\mu\).
+
+Furthermore, by analysing the effects of different parameters on this optimisation problem, we can begin to understand the logic that dictates the relationship between the smoothing kernel and the geometric bias of the resulting diffusion model. Indeed, the two terms of the bound in \eqref{eq:geometric_bias_00} represent a trade-off between decreasing the curvature \(\tau_\M^{-1}\), and decreasing the accuracy of the interpolating manifold \(\gap\), where the trade-off is dictated by the parameters, \(K_\M\), \(d_\M^*\) and \(\epsilon\). Since \(\epsilon\) is small, the second term can be large in magnitude and so optimising with respect to \(\M\) will prioritise manifolds with small \(\Delta_\M\), even if it comes at the expense of a larger \(\tau_\M\). However, as the scale of the smoothing grows, \(K_\M\) grows with it and so the term that is quadratic in \(K_\M\) will dominate. As a result, the optimisation of this bound will prioritise manifolds with lower curvature. This captures the phenomenon in Figure \ref{fig:choosing_different_manifolds} where larger smoothing scales results in the diffusion model selecting lower curvature geometries. Additionally, this analysis is consistent with the outcome of the experiment in Figure \ref{fig:toy_different_smoothing}. Indeed, if \(k_x\) prioritises particular directions in its smoothing, then choosing \(\M\) tangent to those directions will make \(K_\M\) small and so optimising \eqref{eq:geometric_bias_00} will produce the manifold tangent to those directions that minimises \(\gap\) and \(d^*_\M\). That is, a low-dimensional manifold that is tangent to the smoothing directions while best interpolating the data.
+
+While our analysis agrees with our empirical findings, fully characterising the geometric bias of score function smoothing through this strategy requires the development of a matching lower bound. This  would require significant additional analysis and would likely require different techniques to the upper bound, so we leave this for future work.
+
+
+\section{High-dimensional experiments}\label{sec:high-dim-experiments}
+
+\begin{figure}[!t]
+    \begin{minipage}[t]{0.55\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/mnist_KDE_smoothing_plots_4s.pdf}%
+        \captionof{figure}{As smoothing level increases, generations from the score-smoothed diffusion model remain in the manifold structure. In contrast, samples from KDE quickly deviate from the manifold as the kernel scale increases, leading to poor reconstructions.}
+        \label{fig:mnist_KDE_smoothing_plots_4s}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=0.85\textwidth]{images/mnist_KDE_smoothing_L2_4s.pdf}
+        \captionof{figure}{Comparison of distance to closest point in training data and closest point in $\mathcal{M}$, for score-smoothed diffusion and KDE. Arrows indicate increasing amounts of smoothing.}
+        \label{fig:mnist_KDE_smoothing_L2_4s}
+    \end{minipage}%
+\end{figure}
+
+Up until this section, our experiments have focused on illustrative low-dimensional settings to complement our theoretical presentation. In this section, we consider higher-dimensional settings to investigate the extent to which the identified phenomena extend to scenarios more representative of practical diffusion model applications. Specifically, we focus on the setting of image synthesis.
+
+\subsection{Generation in latent space}
+\label{sec:KDE_vs_smooth_experiments}
+We first present an experiment on the MNIST dataset that illustrates how score-function smoothing can preserve the geometry of the data, in contrast to density-level smoothing which quickly loses such structure.
+In order to consider a well-structured manifold, we follow \citet{rombach2022_latentdm} and use a 32-dimensional VAE latent-space encoding of MNIST digits, and perform generation in the latent space. We consider $\mathcal{M}$ to be the set corresponding to the digit \(4\), which comprises a lower-dimensional structure in the latent space. This ground-truth manifold is approximated using all samples of the digit 4, from which we use a subset of 100 samples as our training dataset. We consider a smoothed-score diffusion model using an isotropic Gaussian kernel, and compare with kernel density estimation which corresponds to smoothing at the density level. For details regarding the experimental setup, see Appendix \ref{app:KDE_vs_smooth_experiments}.
+
+We wish to assess how well the manifold structure is preserved and therefore how well generated samples decode to resemble the digit \(4\).
+On the top row of \cref{fig:mnist_KDE_smoothing_plots_4s}, we display samples from a score-smoothed diffusion model as the scale of smoothing increases. For small scales of smoothing, the samples perfectly recover one of the training examples (plotted on the left). As the amount of smoothing increases, the samples become novel images that are not present in the dataset yet nonetheless decode to resemble samples from the class of \(4\)'s, suggesting that they remain close to the underlying geometry. The bottom row displays KDE samples centred on the same training example at different scales of smoothing. We see that the quality of the reconstructed quickly deteriorates, indicating that in order to induce the same degree of novelty and difference from the training set, the KDE moves significantly further off-manifold, thereby failing to preserve the geometric structure of the data.
+
+We also provide a quantitative assessment of this behaviour in \cref{fig:mnist_KDE_smoothing_L2_4s}, which plots the average distance to the manifold against the average distance to the training dataset. As the KDE smoothing kernel increases in scale, the distance to the manifold increases identically with the distance to the data. By contrast, as smoothing increases the score-smoothed diffusion samples sometimes become closer to other points outside of the training dataset that are still within the class of \(4\)'s, indicating that mass is being spread along the manifold structure.
+
+
+
+
+
+
+\subsection{Generation in pixel space}
+
+
+
+While image generation in latent space is common, diffusion models are also known to succeed when learning in pixel space directly. Thus, in this section, we consider the effect of different types of smoothing in this setting. As working in pixel space is more challenging, we will focus on simple one-dimensional image manifolds.
+
+
+
+Now that we are operating in the pixel space, the training datapoints are further apart and thus there are many permissible manifolds that interpolate the data. In \Cref{sec:geometric_bias}, we considered how the \textit{type} of smoothing can induce different structures in the generated samples, and illustrated this effect with low-dimensional experiments. In this section, we assess to what extent this intuition transfers to higher-dimensional settings by also considering smoothing kernels adapted to the manifold structure, and seeing whether this can influence the geometric structure of the sampling distribution.
+
+\subsubsection{Synthetic image manifold}
+\label{sec:synthetic image manifold}
+
+We begin with a synthetic image setting in which the data is constructed to lie on a 1-dimensional manifold produced by a closed curve $\phi : [0, 2\pi) \to \R^{\text{64} \times \text{64}}$. The curve maps each angle to an image of a bump function centred at the corresponding angle around a circle. This construction yields a closed manifold in pixel space, and enables precise control over the geometric structure whilst retaining key properties of image-like data.  A visualisation showing the traversal of the manifold is provided in \cref{fig:gaussian_bump_manifold}. The training dataset is then constructed using 16 equidistant points along the synthetic manifold.
+For full details of the experimental setup, see Appendix \ref{app:synthetic_image}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.52\textwidth]{images/gaussian_bump_manifold.pdf}
+    \caption{Visualisation of traversing the synthetic image manifold.}
+    \label{fig:gaussian_bump_manifold}
+\end{figure}
+
+In \Cref{fig:synth_images_smoothing_comparison}, we again compare isotropic Gaussian score function smoothing to the KDE by examining the average distances to the manifold relative to the empirical dataset, for different scales of smoothing. 
+For the KDE, we again observe that the distance to the manifold increases identically with the distance to the data, while the Gaussian score-smoothing exhibits a slight downwards curve.
+
+
+We additionally consider a smoothed-score diffusion model using a \textit{manifold-adapted} kernel, constructed by smoothing along the a translated version of the manifold $\mathcal{M}$ passing through the current point. Importantly, the sampling process incorporates knowledge of the true manifold only through the smoothing mechanism---the empirical score function that is being smoothed only contains information about the training dataset. We see in \Cref{fig:synth_images_smoothing_comparison} that the manifold-adapted smoothing generates samples significantly closer to the true manifold compared to simple isotropic Gaussian smoothing---this illustrates that the \textit{type} of smoothing can influence the geometric structure of the generated samples, supporting the discussion in \Cref{sec:geometric_bias}. We include additional plots that further elucidate this effect in the Appendix \ref{app:synthetic_image}.
+
+We also observe in \cref{fig:circle_images_curvature} that changing the width of the bump function, which we denote by $\eta$, influences the degree to which this effect occurs. For larger $\eta$, manifold-adapted smoothing is able to effectively generate samples close to the manifold, but far from training data, avoiding direct memorization of training data. However, as $\eta$ decreases, the generated samples deviate further from the manifold. We anticipate that this reflects our theoretical results which suggest that higher manifold curvature makes it less likely that samples remain close to the manifold.
+
+
+
+
+\subsubsection{Image manifolds}
+\label{sec:image manifold}
+We now return to the MNIST dataset, and consider generations in pixel space. Following a similar setup to above, we define a 1-dimensional image manifold given by a curve $\phi : [0,1] \to \R^{\text{32} \times \text{32}}$. This is constructed by interpolating between three datapoints from the same class, drawing a triangle between their latent representations using the same VAE as in \cref{sec:KDE_vs_smooth_experiments}, and decoding this triangular latent path to obtain the closed loop $\phi(t)$ in pixel space. We take 10 points along this curve to form the dataset and, as above, we consider Gaussian and manifold-adapted smoothing kernels. We emphasise that the diffusion procedure takes place in \textit{pixel space}; the VAE is used only to define the manifold structure.
+
+To quantitively assess the generated samples, in \cref{fig:mnist_L2_4s} we again plot distance to the manifold $\mathcal{M}$ versus distance to the training dataset. The same pattern as before is observable in the $L_2$ distances as previously; samples generated using manifold-adaptive smoothing remain comparatively closer to the manifold compared to those generated using Gaussian smoothing. As a measure of generalisation and visual sample quality, we also report the Fréchet inception distance (FID) \citep{heusel17_FID} of samples compared to a held-out test set. We plot this in \cref{fig:mnist_fid_4s} for both smoothing kernels, demonstrating a generalisation benefit to score function smoothing. 
+The Gaussian smoothing is known to produce barycentres of training datapoints \citep{scarvelis2023closedformdiffusionmodels}, which is not well-suited for generations in pixel space as it results in `blurring' as the smoothing level increases. This is observed in a steep increase in the FID value for large enough smoothing. In contrast, the manifold-adapted smoothing tends to suffer less from this blurring phenomenon and therefore avoids the same steep increase in FID value. We include full details, and additional plots for different curves $\phi$, in \cref{app:MNIST_compare_smoothing}.
+
+\begin{figure}[!t]
+    \noindent
+    \begin{minipage}[t]{0.48\textwidth}
+        \begin{figure}[H]
+            \centering
+            \begin{subfigure}[b]{0.48\linewidth}
+                \includegraphics[width=\textwidth]{images/gaussian_bump_L2s.pdf}
+                \caption{Comparing $L_2$ distance to data and $\mathcal{M}$.}
+                \label{fig:synth_images_smoothing_comparison}
+            \end{subfigure}
+            \vspace{0.5em}
+            \begin{subfigure}[b]{0.47\linewidth}
+                \includegraphics[width=\textwidth]{images/eta_L2s_n32.pdf}
+                \caption{Effect of bump width $\eta$, for adapted smoothing.}
+                \label{fig:circle_images_curvature}
+            \end{subfigure}
+            \caption{Comparison of Gaussian and manifold-adapted smoothing kernels for the synthetic image manifold. Arrows indicate increasing smoothing.}
+            \label{fig:circle_images_plots}
+        \end{figure}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \begin{figure}[H]
+            \centering
+            \begin{subfigure}[b]{0.48\linewidth}
+                \vspace{-2em}
+                \includegraphics[width=\textwidth]{images/mnist_L2_4s.pdf}
+                \caption{Comparing $L_2$ distance to data and $\mathcal{M}$.}
+                \label{fig:mnist_L2_4s}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[b]{0.48\linewidth}
+                \includegraphics[width=\textwidth]{images/mnist_fid_4s.pdf}
+                \caption{FID of generated samples.}
+                \label{fig:mnist_fid_4s}
+            \end{subfigure}
+            \caption{Comparison of Gaussian and manifold-adapted smoothing kernels for the MNIST image manifold.}
+            \label{fig:mnist_experiments}
+        \end{figure}
+    \end{minipage}
+    \vspace{-1em}
+\end{figure}
+
+
+\section{Discussion}
+
+
+\input{sections/related}
+
+
+\subsection{Limitations and further investigations}
+
+Our argument that the log-domain smoothed measure \(\hat{p}^k_{\epsilon}\) approximates the output of the diffusion model with score smoothing relies on the exchangeability of gradients (see \eqref{eq:gradexch}), a property that holds for location-independent kernels. Extending our framework to the more general case of location-dependent kernels is an important next step. Similarly, our key theorems (Theorem \ref{thm:density_ratio_bound_simplified} and \ref{thm:geometric_bias}) currently require the scale of noise normal to the manifold, \(K\), to be small relative to its curvature, \(\tau\). A more complete characterisation of the geometric bias would therefore require relaxing this assumption. Furthermore, a more robust characterisation of the geometric bias of log-domain smoothing would also benefit from a matching lower bound on the R\'enyi divergence. While we have demonstrated through heuristic arguments how our results show the generalisation potential of log-domain smoothing, our work stops short of deriving a formal generalisation error bound. Whether log-domain smoothing alone could produce optimal generalisation bounds is a question that we leave open for future investigation. Finally, we believe this theoretical framework could be a valuable tool for the related literature analysing the memorisation and privacy properties of diffusion models.
+
+The experiments presented here illustrate that the \textit{type} of smoothing can influence the geometric structure of the generated samples. 
+However, they also highlight the challenges posed by high-curvature manifolds, where smoothing the empirical score alone may not suffice.
+Real-world image manifolds tend to be highly curved, yet diffusion models still generalize well from relatively few training samples \citep{kadkhodaie2024generalization}. Furthermore, in practical settings we do not have knowledge of the ground-truth manifold structure to explicitly apply manifold-adaptive smoothing. If such adaptation occurs, it must arise implicitly from the model's inductive biases. This suggests that other factors must also be at play, such as biases induced by neural architectural choices like convolutions and attention \citep{kamb2024_creativity}. We do not examine the behaviour of such practical architectures in this work, but remark that understanding to what extent architectural designs choices interact with the ideas presented here is an interesting direction for future study.
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,870 @@
+%-----------------------------------------------------------------------
+\documentclass[11pt]{article}
+
+% \addtolength{\textwidth}{1.4in}
+% \addtolength{\oddsidemargin}{-0.5in}
+% \addtolength{\evensidemargin}{-0.5in}
+% %\addtolength{\topmargin}{-0.5in}
+% \addtolength{\topmargin}{-1.0in}
+% \addtolength{\textheight}{1.7in}
+% \newlength{\defbaselineskip}
+% \setlength{\defbaselineskip}{\baselineskip}
+
+\usepackage[top=1in, bottom=1.25in, left=0.75in, right=0.75in]{geometry}
+%\usepackage{witharrows}
+\usepackage{hyperref}
+\usepackage{amssymb}
+%\usepackage[noend]{algorithmic}
+\usepackage[linesnumbered,lined,ruled]{algorithm2e}
+\usepackage{amsmath,amsthm,amsfonts,dsfont,mathtools,bm}
+\usepackage{url}
+\usepackage{rotating}
+\usepackage{multirow}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+% Copied from mathrsfs.sty
+\DeclareSymbolFont{rsfs}{U}{rsfs}{m}{n}
+\DeclareSymbolFontAlphabet{\mathscrsfs}{rsfs}
+
+\hypersetup{
+  colorlinks   = true, %Colours links instead of ugly boxes
+  urlcolor     = blue, %Colour for external hyperlinks
+  linkcolor    = blue, %Colour of internal links
+  citecolor   = blue %Colour of citations
+}
+
+%% Proof macros
+%\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}[theorem]{Definition}
+
+
+\newtheoremstyle{myremark} % name
+    {\topsep}                    % Space above
+    {\topsep}                    % Space below
+    {\rm}                        % Body font
+    {}                           % Indent amount
+    {\bf}                        % Theorem head font
+    {.}                          % Punctuation after theorem head
+    {.5em}                       % Space after theorem head
+    {}  % Theorem head spec (can be left empty, meaning normal)
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}[theorem]{Proposition}
+ \newenvironment{proofof}[1]{{\bf {\em Proof of #1.}}}{\hfill \rule{2mm}{2mm} %\qed 
+ }
+
+
+\theoremstyle{myremark}
+\newtheorem{remark}{Remark}[section]
+
+%\newcommand{N}{\ensuremath{\mathcal{N}}}
+% Probability / Expectation
+\renewcommand{\P}{\operatorname{\mathbb{P}}}
+\newcommand{\Q}{\operatorname{\mathbb{Q}}}
+\newcommand{\W}{\operatorname{\mathbb{W}}}
+\newcommand{\E}{\operatorname{\mathbb{E}}}
+\newcommand{\N}{\mathbb{N}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}_{+}}
+%\newcommand{\T}{t_{\mbox{\tiny\rm stop}}}
+\newcommand{\T}{T}
+
+
+\newcommand{\D}{\boldsymbol{D}}
+\newcommand{\Dm}{\D(\m)}
+\newcommand{\F}{\mathcal{F}}
+%indicator
+\newcommand{\indi}{\mathds{1}}
+\renewcommand{\H}{\mathcal{H}}
+\def\sH{{\mathscr{H}}}
+
+\newcommand{\lbh}{\underline{h}}
+\newcommand{\ubh}{\bar{h}}
+\newcommand{\rmd}{\mathrm{d}}
+\newcommand{\sign}{\operatorname{sign}}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\cov}{\mathrm{cov}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\sHS}{\mathrm{\tiny{HS}}}
+\newcommand{\bigo}{\ensuremath{\mathcal{O}}}
+\newcommand{\smallo}{\ensuremath{o}}
+\newcommand{\aelcomment}[1]{\textcolor{blue}{\textbf{[#1 --Ahmed]}}}
+\newcommand{\mscomment}[1]{\textcolor{red}{\textbf{[#1 --Mark]}}}
+\newcommand{\amcomment}[1]{\textcolor{purple}{\textbf{[#1 --Andrea]}}}
+\renewcommand{\hat}{\widehat}
+
+
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newcommand{\bA}{\bm{A}}
+\newcommand{\bB}{\bm{B}}
+\newcommand{\bI}{\bm{I}}
+\newcommand{\bY}{\bm{Y}}
+\newcommand{\bW}{\bm{W}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{{\mathcal Y}}
+\newcommand{\cF}{{\mathcal F}}
+\newcommand{\cG}{{\mathcal G}}
+\def\hF{\widehat{F}}
+\newcommand{\hbtheta}{\hat{\boldsymbol\theta}}
+\newcommand{\btheta}{{\boldsymbol\theta}}
+\newcommand{\bsigma}{{\boldsymbol\sigma}}
+\newcommand{\wtSigma}{\widetilde{\Sigma}}
+\newcommand{\wtbG}{\widetilde{\boldsymbol G}}
+\newcommand{\wtG}{\widetilde{G}}
+\newcommand{\wtsigma}{\widetilde{\sigma}}
+\newcommand{\wtgamma}{\widetilde{\gamma}}
+\newcommand{\wtbeta}{\widetilde{\beta}}
+\newcommand{\wtbx}{\widetilde{\bx}}
+\newcommand{\wtby}{\widetilde{\by}}
+\newcommand{\wtbz}{\widetilde{\bz}}
+\newcommand{\wtbu}{\widetilde{\bu}}
+\newcommand{\wtbv}{\widetilde{\bv}}
+\newcommand{\wtm}{\widetilde{\m}}
+\newcommand{\bsig}{{\boldsymbol\sigma}}
+\newcommand{\Unif}{{\sf Unif}}
+\newcommand{\onu}{\overline{\nu}}
+\newcommand{\hnu}{\hat{\nu}}
+\newcommand{\salg}{\mbox{\rm\tiny alg}}
+\newcommand{\sdec}{\mbox{\rm\tiny dec}}
+\newcommand{\se}{\mbox{\rm\tiny e}}
+\newcommand{\sv}{\mbox{\rm\tiny v}}
+\newcommand{\sTV}{\mbox{\rm\tiny TV}}
+\newcommand{\sKL}{\mbox{\rm\tiny KL}}
+\newcommand{\sTAP}{\mbox{\rm\tiny TAP}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\n}{\boldsymbol{n}}
+\newcommand{\kalg}{k_{\salg}}
+\DeclareMathOperator{\atanh}{arctanh}
+
+\newcommand{\Dh}{D_{-\bh}}
+
+\newcommand{\pl}{{\mbox{\rm\tiny pl}}}
+\newcommand{\rd}{{\mbox{\rm\tiny rd}}}
+\newcommand{\ssym}{{\mbox{\rm\tiny sym}}}
+
+
+\def\SK{{\sf SK}}
+\def\mir{{\sf mir}}
+\def\sSK{{\tiny \sf SK}}
+\def\GOE{{\sf GOE}}
+\def\sGOE{{\tiny \sf GOE}}
+\newcommand{\half}{\frac{1}{2}}
+\def\info{{\sf I}}
+
+\def\tu{\tilde{u}}
+\def\hb{\hat{b}}
+\def\bgamma{{\boldsymbol \gamma}}
+\def\bG{{\boldsymbol{G}}}
+\def\bSigma{{\boldsymbol{\Sigma}}}
+\def\bD{{\boldsymbol{D}}}
+\def\bu{{\boldsymbol{u}}}
+\def\bv{{\boldsymbol{v}}}
+\def\bw{{\boldsymbol{w}}}
+\def\bx{{\boldsymbol{x}}}
+\def\hbx{\hat{\boldsymbol x}}
+\def\by{{\boldsymbol{y}}}
+\def\hby{\hat{\boldsymbol y}}
+\def\bz{{\boldsymbol{z}}}
+\def\hbz{\hat{\boldsymbol{z}}}
+% \def\bh{{\boldsymbol{h}}}
+\def\bh{h}
+\def\sfh{{\sf h}}
+\def\m{{\boldsymbol{m}}}
+% \def\bm{{\boldsymbol{m}}}
+\def\hm{\hat{\boldsymbol{m}}}
+\def\b0{{\boldsymbol{0}}}
+\def\bfone{{\boldsymbol{1}}}
+\def\normal{{\sf N}}
+\def\AMP{{\sf AMP}}
+\def\NGD{{\sf NGD}}
+\def\tG{\widetilde{G}}
+
+\def\bfe{{\boldsymbol e}}
+\def\cE{{\mathcal E}}
+
+\def\sNGD{\mbox{\tiny \sf NGD}}
+\def\sAMP{\mbox{\tiny \sf AMP}}
+\def\ALG{{\sf ALG}}
+\def\sNGD{\mbox{\tiny \sf NGD}}
+\def\mmse{{\sf mmse}}
+\def\MSE{{\sf MSE}}
+\def\Par{{\sf P}}
+\def\ed{\stackrel{{\rm d}}{=}}
+\def\cuC{\mathscrsfs{C}}
+\def\cuD{\mathscrsfs{D}}
+\def\cuP{\mathscrsfs{P}}
+\def\cuF{\mathscrsfs{F}}
+\def\cuE{\mathscrsfs{E}}
+\def\sfQ{{\sf Q}}
+\def\Law{{\rm Law}}
+\def\cL{{\mathcal L}}
+\def\hx{\hat{x}}
+\def\hf{\hat{f}}
+\def\ov{{\overline v}}
+\def\oF{{\overline F}}
+\def\tY{\tilde{Y}}
+\def\tell{\tilde{\ell}}
+
+\def\<{{\langle}}
+\def\>{{\rangle}}
+\def\de{{\rm d}}
+\def\cC{{\mathcal C}}
+\def\bX{{\boldsymbol{X}}}
+\def\bY{{\boldsymbol{Y}}}
+\def\sb{{\sf b}}
+\DeclareMathOperator*{\plim}{p-lim}
+
+\def\diag{{\rm diag}}
+\def\id{{\boldsymbol I}}
+
+\numberwithin{equation}{section}
+\numberwithin{theorem}{section}
+
+
+
+\begin{document}
+
+\title{Sampling from the Sherrington-Kirkpatrick Gibbs measure via algorithmic stochastic localization}
+
+\author{Ahmed El Alaoui\thanks{Department of Statistics and Data Science, Cornell University}, 
+\;\; Andrea Montanari\thanks{Department of Electrical Engineering and Department of Statistics, 
+Stanford University}, \;\; Mark Sellke\thanks{Department of Mathematics, Stanford University}}
+
+\date{}
+\maketitle
+
+
+
+
+\begin{abstract}
+We consider the Sherrington-Kirkpatrick model of spin glasses at high-temperature and
+no external field, and study the problem of sampling from the Gibbs distribution 
+$\mu$ in polynomial time. We prove that, for any inverse temperature 
+$\beta<1/2$, there exists an algorithm
+with complexity $O(n^2)$ that samples from a distribution $\mu^{\salg}$
+which is close in normalized Wasserstein distance to $\mu$.
+Namely, there exists a coupling of $\mu$ and  $\mu^{\salg}$ such that
+if $(\bx,\bx^{\salg})\in\{-1,+1\}^n\times \{-1,+1\}^n$ is a pair drawn from this coupling,
+then $n^{-1}\E\{\|\bx-\bx^{\salg}\|_2^2\}=o_n(1)$.
+The best previous results, by Bauerschmidt and Bodineau \cite{bauerschmidt2019very}
+and by Eldan, Koehler, Zeitouni \cite{eldan2021spectral}, implied efficient algorithms to 
+approximately sample (under a stronger metric) for $\beta<1/4$.
+
+We complement this result with a negative one, by introducing a suitable 
+``stability'' property for sampling algorithms, which is verified by many standard techniques.
+We prove that no stable algorithm can approximately sample for $\beta>1$,
+even under the normalized Wasserstein metric.
+
+Our sampling method is based on an algorithmic implementation of stochastic localization, which
+progressively tilts the measure $\mu$ towards a single configuration, together 
+with an approximate message passing algorithm that is used to approximate the mean of 
+the tilted measure.
+\end{abstract}
+
+
+\tableofcontents
+
+\section{Introduction}
+
+
+ 
+This Sherrington-Kirkpatrick (SK) Gibbs measure 
+is the probability distribution over $\Sigma_n = \{-1,+1\}^n$ given by 
+\begin{align}\label{eq:sk}
+\mu_{\bA}(\bx) = \frac{1}{Z(\beta,\bA)}\, \exp \Big\{  \frac{\beta}{2}  \langle \bx, \bA \bx \rangle   \Big\} \, ,
+\end{align}  
+where $\beta \ge  0$ is an inverse temperature parameter and  $\bA \sim \GOE(n)$; i.e., $\bA$ 
+is symmetric, $A_{ij} \sim \normal(0,1/n)$ i.i.d.\, for $i \leq j\le n$ and 
+$A_{ii} \sim \normal(0,2/n)$, $i\le n$.  The parameter $\beta$ is fixed and we will leave implicit the dependence of $\mu$ upon $\beta$, unless mentioned otherwise.
+
+In this paper, we consider the problem of efficiently sampling from the  
+Sherrington-Kirkpatrick spin glass measure. Namely, we seek a 
+randomized algorithm that accepts as input $\bA$ and generates $\bx^{\salg}\sim \mu^{\salg}_{\bA}$,
+such that: $(i)$~The algorithm runs in polynomial time (for any $\bA$); 
+$(ii)$~The distribution  $\mu^{\salg}_{\bA}$ is close to $\mu_{\bA}$ for 
+typical realizations of $\bA$. Given  a bounded distance ${\sf dist}(\mu,\nu)$ 
+between probability distributions $\mu,\nu$, the second condition can be formalized by 
+requiring $\E \{{\sf dist}(\mu_{\bA},\mu^{\salg}_{\bA})\}=o_n(1)$.
+
+Gibbs sampling (also known in this context as Glauber dynamics) provides
+an algorithm to approximately sample from $\mu_{\bA}$. However, standard techniques to 
+bound its mixing time (e.g., Dobrushin condition \cite{aizenman1987rapid})
+only imply polynomial mixing for a vanishing interval of temperatures
+$\beta=O(n^{-1/2})$. By contrast, physicists \cite{sompolinsky1981dynamic,SpinGlass} predict fast
+convergence to equilibrium (at least for certain observables) for all $\beta<1$.
+
+Significant progress on this question was achieved only recently. In \cite{bauerschmidt2019very},
+Bauerschmidt and Bodineau showed that, for $\beta<1/4$, the measure 
+$\mu_{\bA}$ can be decomposed into a log-concave mixture of product measures.
+They use this decomposition to prove that $\mu_{\bA}$ satisfies a log-Sobolev inequality, although
+not for the Dirichlet form of Glauber 
+dynamics\footnote{We note in passing that their result immediately suggests a sampling algorithm:
+ sample from the log-concave mixture using Langevin dynamics, and then sample from the corresponding
+ component using the product form.}.
+Eldan, Koehler, Zeitouni \cite{eldan2021spectral} prove that, in the same region $\beta<1/4$,
+ $\mu_{\bA}$ satisfies a Poincar\'e inequality for the Dirichlet form of Glauber dynamics. 
+ Hence Glauber dynamics mixes in $O(n^2)$ spin flips in total variation distance. This mixing time estimate was improved to $O(n\log n)$ by \cite{anari2021entropic} using a modified log Sobolev inequality, see also \cite[Corollary 51]{chen2022localization}.
+ The aforementioned results apply
+ deterministically to any matrix $\bA$ satisfying $\beta(\lambda_{\max}(\bA)-\lambda_{\min}(\bA))
+ \le 1-\eps$ (for some constant $\eps>0$). 
+ 
+For \emph{spherical} spin glasses, it is shown in \cite{gheissari2019spectral} that Langevin dynamics have a polynomial spectral gap at high temperature. Meanwhile \cite{ben2018spectral} proves that at sufficiently low temperature, the mixing times of Glauber and Langevin dynamics are exponentially large in Ising and spherical spin glasses, respectively.
+ 
+In this paper we develop a different approach which is not based on a 
+Monte Carlo Markov Chain strategy. We build on the well known remark that 
+approximate sampling can be reduced to approximate computation of expectations of 
+the measure $\mu_{\bA}$, and of a family of measures obtained from $\mu_{\bA}$.
+One well known method to achieve this reduction is via sequential sampling 
+\cite{jerrum1986random,chen2005sequential,blitzstein2011sequential}. 
+A sequential sampling approach to $\mu_{\bA}$ would proceed as follows.
+Order the variables $x_1,\dots, x_n\in \{-1,+1\}$ arbitrarily. At step $i$ compute
+the marginal distribution of $x_i$, conditional to 
+$x_1,\dots,x_{i-1}$ taking the previously chosen values:
+$p^{(i)}_s := \mu_{\bA}(x_i=s|x_1,\dots,x_{i-1})$, $s\in\{-1,+1\}$. 
+Fix $x_i=+1$ with probability $p^{(i)}_{+1}$ and  $x_i=-1$ with probability $p^{(i)}_{-1}$. 
+
+We follow a different route, which is similar in spirit, but that we find
+more convenient technically, and of potential  practical interest.
+Our approach is motivated by the stochastic localization process \cite{eldan2020taming}. 
+Given any probability measure $\mu$ on $\R^n$ with finite second moment, positive time $t>0$,
+and vector $\by \in \R^n$, define the tilted measure
+\begin{equation}\label{eq:sktilted}
+\mu_{\by,t}(\de \bx) :=\frac{1}{Z(\by)} e^{\<\by,\bx\>-\frac{t}{2}\|\bx\|_2^2}\, \mu(\de\bx )\, ,
+\end{equation}  
+and let its mean vector be
+\begin{equation}\label{eq:meanvec}
+\m(\by,t) := \int_{\R^n}  \bx \, \mu_{\by,t}(\de\bx)\,.
+\end{equation}  
+Consider the stochastic differential 
+equation\footnote{If $\mu$ is has finite variance, then $\by \to \m(\by,t)$ is Lipschitz 
+and so this  SDE is well posed with unique strong solution.} (SDE)
+%
+\begin{equation}\label{eq:GeneralSDE}
+\rmd \by(t) = \m(\by(t),t) \rmd t + \rmd \bB(t),~~~~ \by(0)=0 \, ,
+\end{equation}  
+%
+where $(\bB(t))_{t \ge 0}$ is a standard Brownian motion in $\R^n$. 
+Then,  the measure-valued process 
+$(\mu_{\by(t),t})_{t \ge 0}$ is a martingale
+and (almost surely) $\mu_{\by(t),t}\Rightarrow \delta_{\bx^\star}$ as $t\to\infty$,
+for some random $\bx^{\star}$
+(i.e. the measure localizes). As a consequence of the martingale property, 
+$\E[\int \varphi(\bx)\mu_{\by(t),t}(\de\bx)]$  is a constant for any 
+bounded continuous function $\varphi$, whence
+$\E[\varphi(\bx^{\star})] = \int \varphi(\bx)\mu(\de\bx)$. In other words, $\bx^{\star}$
+is a sample from $\mu$.
+%
+ For further information on this process, we refer to Section~\ref{sec:stochloc}.  
+
+
+In order to use this process as an algorithm to sample from the SK measure
+$\mu=\mu_{\bA}$, we need to overcome two problems:
+%
+\begin{itemize}
+\item \emph{Discretization.} We need to discretize the SDE \eqref{eq:GeneralSDE} in time,
+and still guarantee that the discretization closely tracks the original process.  
+This is of course possible only if the map $\by\mapsto \m(\by,t)$ is sufficiently regular.
+%
+\item \emph{Mean computation.} We need to be able to compute the mean vector 
+$\m(\by,t)$ efficiently. To this end, we use an approximate message passing (AMP) algorithm
+for which we can leverage earlier work \cite{deshpande2017asymptotic} to establish that
+$\|\m(\by)-\hm_{\AMP}(\by)\|^2_2/n=o_n(1)$ along the algorithm trajectory.
+(Note that the SK measure is supported on vectors with $\|\bx\|_2^2=n$, and
+hence the quadratic component of the tilt in Eq.~\eqref{eq:sktilted} drops out.
+We will therefore write $\m(\by)$ or $\m(\bA,\by)$ instead $\m(\by,t)$ for the mean of the Gibbs measure.)
+%
+\end{itemize}
+%
+To our knowledge, ours is the first algorithmic implementation of the 
+stochastic localization process, although a recent paper by Nam, Sly and Zhang~\cite{nam2022ising} uses this process (without naming it as such) to show that the Ising measure on the infinite regular tree is a factor of IID process up to a constant factor away from the Kesten--Stigum, or ``reconstruction'', threshold. Their construction can easily be transformed into a sampling algorithm.       
+
+
+In order to state our results, we define the normalized 2-Wasserstein distance between two probability 
+measures $\mu , \nu$ on $\R^n$ with finite second moments as
+\begin{equation}  
+W_{2,n}(\mu,\nu)^2 =  \inf_{\pi \in \cC(\mu,\nu)} \frac{1}{n} 
+\E_{\pi} \Big[\big\|\bX - \bY\big\|_2^2\Big] \, , 
+\end{equation}   
+where the infimum is over all couplings $(\bX,\bY) \sim \pi$ with marginals $\bX \sim \mu$ and 
+$\bY \sim \nu$.  
+
+In this paper, we establish two main results.
+%
+\begin{description}
+\item[Sampling algorithm for $\beta<1/2$.] We prove that the strategy outlined
+above yields an algorithm with complexity $O(n^2)$, which samples
+from a distribution $\mu_{\bA}^{\salg}$ such that 
+$W_{2,n}(\mu_{\bA}^{\salg},\mu_{\bA}) = o_{\mathbb P,n}(1)$.
+\item[Hardness for stable algorithms, for $\beta>1$.] We prove that no algorithm satisfying a certain \emph{stability}
+property can sample from the SK measure (under the
+same criterion $W_{2,n}(\mu_{\bA}^{\salg},\mu_{\bA}) = o_{\mathbb P,n}(1)$) for 
+$\beta>1$, i.e., when replica symmetry is broken. Roughly speaking, stability formalizes the notion that the algorithm output 
+behaves continuously with respect to the matrix $\bA$. 
+\end{description}
+%
+It is worth pointing out that we expect our algorithm to be successful (in the sense described above)
+for all $\beta<1$ and that closing the gap between $\beta=1/2$ and $\beta=1$
+should be within reach of existing techniques, at the price of a longer technical argument. We expound on this point in Remark~\ref{rmk:Beta} further below, and in Section~\ref{sec:ngd}.  
+
+%
+The hardness results for $\beta>1$ are proven using the notion of 
+disorder chaos, in a similar spirit to the use of the \emph{overlap gap property} for
+random optimization, estimation, and constraint satisfaction 
+problems~\cite{gamarnik2014limits, rahman2017independent, gamarnik2017performance, 
+chen2019suboptimality, gamarnik2019overlap, gamarnik2020optimization, wein2020independent,
+ gamarnik2021partitioning, bresler2021ksat, gamarnik2021circuit, huang2021tight}. 
+ While the overlap gap property has been used to rule out stable algorithms for this class of 
+ problems, and variants have been used to rule out efficient sampling by specific Markov chain 
+ algorithms, to the best of our knowledge we are the first to rule out stable sampling algorithms 
+ using these ideas. In sampling there is no hidden solution or set of solutions to be found, 
+ and therefore no notion of an overlap gap in the most natural sense. Instead, we argue directly that the distribution to be sampled from is unstable in a $W_{2,n}$ sense at low temperature, and hence cannot be approximated by any stable algorithm.
+%
+
+
+The rest of the paper is organized as follows. In Section \ref{sec:Main}
+we formally state our results. In Section \ref{sec:stochloc} we collect some useful properties of the
+stochastic localization process, and we present the analysis of our algorithm in 
+Section \ref{sec:analysis}. Finally, the proof of hardness under stability 
+is given in Section \ref{sec:stable}.
+
+\section{Main results}
+\label{sec:Main}
+
+\subsection{Sampling algorithm for $\beta<1/2$}
+
+In this section we describe the sampling algorithm, and formally
+state the result of our analysis. As pointed out in the introduction, 
+a main component is the computation of the mean of the tilted SK measure:
+\begin{align}\label{eq:mu_tilted}
+%
+\mu_{\bA,\by}(\bx):= \frac{1}{Z(\bA,\by)} \exp\Big\{\frac{\beta}{2}
+\<\bx,\bA\bx\>+ \<\by,\bx\>\Big\}\, ,\;\;\;\; \bx\in\{-1,+1\}^n\, .
+%
+\end{align}
+%
+We describe the algorithm to approximate this mean in Section 
+\ref{sec:MeanApprox}, the overall sampling procedure 
+(which uses this estimator as a subroutine) in Section \ref{sec:SamplingAlg},
+and our Wasserstein-distance guarantee in  Section \ref{sec:SamplingTheorem}.
+
+
+\subsubsection{Approximating the mean of the Gibbs measure}
+\label{sec:MeanApprox}
+
+
+\begin{algorithm}
+\label{alg:Mean}
+\DontPrintSemicolon % Some LaTeX compilers require you to use \dontprintsemicolon instead
+\KwIn{Data $\bA\in\R^{n\times n}$, $\by\in \mathbb R^n$, parameters $\beta,\eta>0$, $q\in (0,1)$, iteration numbers 
+$K_{\sAMP}$, $K_{\sNGD}$.}
+$\hm^{-1} = \bz^{0}= 0$,\\
+\For{$k = 0,\cdots,K_{\sAMP}-1$} { 
+$\hm^{k} = \tanh(\bz^{k} ) , ~~~~~~~ \sb_{k}= \frac{\beta^2}{n}\sum_{i=1}^n 
+\big(1-\tanh^2(z^{k}_i) \big)$\, ,\\
+$\bz^{k+1} = \beta \bA \hm^{k} + \by - \sb_{k} \hm^{k-1}$\, , \label{eq:AMP-main-step}\\
+}
+$\bu^0 = \bz^{K_{\sAMP}}$, \label{alg:NGD-begin}\\
+\For{$k = 0,\cdots,K_{\sNGD}-1$} { 
+$\bu^{k+1} = \bu^k - \eta \cdot\nabla \cuF_{\sTAP}(\hm^{+,k};\by,q)$,   \\
+$\hm^{+,k+1} = \tanh(\bu^{k+1})$,
+}
+\Return{$\hm^{+,K_{\sNGD}}$}\label{alg:NGD-end}\\
+\caption{{\sc Mean of the tilted Gibbs measure}}
+\end{algorithm}
+
+We will denote our approximation of the mean of the Gibbs measure 
+$\mu_{\bA,\by}$ by $\hm(\bA,\by)$, while the actual mean will be $\m(\bA,\by)$.
+
+
+ The algorithm to compute
+$\hm(\bA,\by)$ is given in Algorithm \ref{alg:Mean}, and is composed of two phases: 
+%
+\begin{enumerate}
+\item An Approximate Message Passing (AMP) 
+algorithm is run for $K_{\sAMP}$ iterations and constructs a first estimate  of
+the mean. 
+We denote by $\AMP(\bA,\by ; k)$ the estimate produced after $k$
+AMP iterations
+\begin{equation} 
+\label{eq:AMP}
+\AMP(\bA,\by ; k) := \hm^{k}\,.
+\end{equation}
+%
+\item Natural gradient descent (NGD) is run for $K_{\sNGD}$ iterations
+with initialization given by vector computed at the end of the first phase.
+This phase attempts to minimize the following version of the TAP free energy (for a specific value of $q$):
+\begin{align}
+\cuF_{\sTAP}(\m ; \by, q) &:= -\frac{\beta}{2}  \langle \m, \bA \m \rangle - \langle \by , \m \rangle - \sum_{i=1}^n h(m_i) - \frac{n \beta^2 (1-q)(1+q - 2Q(\m))}{4} \, , \\
+Q(\m) &= \frac{1}{n} \|\m\|^2 ,~~~~~~ h(m) = -\frac{1+m}{2}\log \left(\frac{1+m}{2}\right) - \frac{1-m}{2}\log \left(\frac{1-m}{2}\right)  \, .
+\end{align}
+\end{enumerate}
+%
+The second stage is motivated by the TAP (Thouless-Anderson-Palmer) equations for the Gibbs mean of a high-temperature spin glass \cite{SpinGlass,TalagrandVolI}. Essentially by construction, stationary points for the function $\cuF_{\sTAP}(\m ; \by, q)$ satisfy the TAP equations, and we show in Lemma~\ref{lem:TAP-stationary} that the first stage above constructs an approximate stationary point for $\cuF_{\sTAP}(\m ; \by, q)$. The effect of the second stage is therefore numerically small, but it turns out to reduce the error incurred by discretizing time in line~\ref{step:DiscreteSDE} of Algorithm~\ref{alg:Sampling}.
+
+
+Let us emphasize that this two-stage construction is considered for technical reasons. 
+Indeed a simpler algorithm, that runs AMP for a larger number of 
+iteration, and does not run NGD at all, is expected to work but our arguments do not go through. 
+The hybrid algorithm above allows us to exploit known properties of AMP (precise analysis via state evolution)
+and of $\cuF_{\sTAP}(\m ; \by, q)$ (Lipschitz continuity of the minimizer in $\by$).
+
+\subsubsection{Sampling via stochastic localization}
+\label{sec:SamplingAlg}
+
+
+
+\begin{algorithm}
+\label{alg:Sampling}
+\DontPrintSemicolon % Some LaTeX compilers require you to use \dontprintsemicolon instead
+\KwIn{Data $\bA\in\R^{n\times n}$, parameters $(\beta,\eta,K_{\sAMP},K_{\sNGD},L,\delta)$}
+$\hby_0=0$,\\
+\For{$\ell = 0,\cdots,L-1$} {
+Draw $\bw_{\ell+1}\sim\normal(0,\bI_n)$ independent of everything so far;\\
+Set $q= q_{*}(\beta,t=\ell\delta)$;\\
+Set $\hm(\bA,\hby_{\ell})$ the output of Algorithm \ref{alg:Mean}, 
+with parameters $(\beta,\eta,q,K_{\sAMP},K_{\sNGD})$;\\
+Update $\hby_{\ell+1} = \hby_{\ell} + \hm(\bA,\hby_{\ell}) \, \delta + \sqrt{\delta} \, \bw_{\ell+1}$
+\label{step:DiscreteSDE}
+}
+Set $\hm(\bA,\hby_{L})$ the output of Algorithm \ref{alg:Mean}, 
+with parameters $(\eta,q,K_{\sAMP},K_{\sNGD})$;\\
+Draw $\{x_i^{\salg}\}_{i\le n}$  conditionally independent
+with 
+$\E[x_i^{\salg}|\by,\{\bw_{\ell}\}] = \widehat{m}_i(\bA,\hby_{L})$\\
+\Return{$\bx^{\salg}$}\;
+\caption{{\sc Approximate sampling from the SK Gibbs measure}}
+\end{algorithm}
+
+
+Our sampling algorithm is presented as Algorithm \ref{alg:Sampling}.
+The algorithm makes uses of constants $q_k:=q_k(\beta,t)$. With $W\sim \normal(0,1)$ a standard Gaussian, these constants are defined 
+for $k,\beta,t\ge 0$ by the recursion
+%
+\begin{align}
+q_{k+1}& = \E\Big\{\tanh\big(\beta^2q_k+t+\sqrt{\beta^2q_k+t}\,W\big)^2\Big\}\, ,\;\;\; q_0=0\, ,
+\;\;\;
+q_* = \lim_{k\to\infty}q_k\, .
+\end{align}
+%
+This iteration can be implemented via a one-dimensional integral,
+and the limit $q_*$ is approached exponentially fast in $k$ (see Lemma \ref{lem:properties} below). 
+The values
+$q_*(\beta,t=\ell\delta)$ for $\ell\in\{0,\dots,L\}$ can be precomputed
+and are independent of the input $\bA$. For the sake of simplicity, we will neglect errors
+in this calculation. 
+
+The core of the sampling procedure is step \ref{step:DiscreteSDE},
+which is a standard Euler discretization of the SDE \eqref{eq:GeneralSDE},
+with step size $\delta$, over the time interval $[0,T]$, $T=L\delta$. The
+mean of the Gibbs measure $\m(\bA,\by)$ is replaced by the output 
+of Algorithm \ref{alg:Mean} which we recall is denoted by $\hm(\bA,\by)$.
+We reproduce the Euler iteration here for future reference
+\begin{equation}\label{eq:approx}
+\hby_{\ell+1} = \hby_{\ell} + \hm(\bA,\hby_{\ell}) \, \delta + \sqrt{\delta} \, \bw_{\ell+1}\, .
+\end{equation}
+
+The output of the iteration is $\hm(\bA,\hby_{L})$, which should be thought of as an approximation of 
+$\m(\bA,\by(T))$, $T=L\delta$, that is the mean of $\mu_{\bA,\by(T)}$. 
+According to the discussion in the introduction,
+for large $T$, $\mu_{\bA,\by(T)}$ concentrates around $\bx^{\star}\sim \mu_{\bA}$. In other words,
+$\m(\bA,\by(T))$ is close to the corner $\bx^{\star}$ of the hypercube. We
+round its coordinates independently to produce the output $\bx^{\salg}$.
+
+\subsubsection{Theoretical guarantee}
+\label{sec:SamplingTheorem}
+
+Our main positive result is the following.
+%
+\begin{theorem}
+\label{thm:main}
+For any $\eps>0$ and $\beta_0< 1/2$ there exist 
+$\eta,K_{\sAMP},K_{\sNGD},L,\delta$ independent of $n$, so that the following
+holds for all $\beta\le \beta_0$.
+The sampling algorithm~\ref{alg:Sampling} takes as input $\bA$  and
+parameters  $(\eta,K_{\sAMP},K_{\sNGD},L,\delta)$
+and outputs a random point
+ $\bx^{\salg} \in \{-1,+1\}^n$ with law $\mu_{\bA}^{\salg}$ such that with probability $1-o_n(1)$ 
+ over $\bA\sim\GOE(n)$,
+%
+\begin{equation}
+\label{eq:main}
+    W_{2,n}( \mu_{\bA}^{\salg} , \mu_{\bA}^{\phantom{\salg}} ) \leq \eps \, .
+\end{equation}    
+%
+The total complexity of this algorithm is $O(n^2)$.
+\end{theorem}
+%
+\begin{remark}\label{rmk:Beta}
+The condition $\beta<1/2$ arises because our proof requires
+the Hessian of the TAP free energy to be positive definite at its minimizer.
+A simple calculation yields
+%
+\begin{align}
+\nabla^2\cuF_{\sTAP}(\m;\by,q) = -\beta\bA +\bD(\m)
++\beta^2(1-q)\, \id_n\, ,\;\;\;\;\;\;\, \bD(\m):={\rm diag}\big(\{(1-m_i^2)^{-1}\}_{i\le n}\big).
+\end{align}
+%
+A crude bound yields $\nabla^2\cuF_{\sTAP}(\m;\by,q) \succeq -\beta\bA+\id_n
+\succeq (1-\beta\lambda_{\max}(\bA))\id_n$. Since
+$\plim_{n\to\infty}\lambda_{\max}(\bA)= 2$ the desired condition holds trivially for $\beta<1/2$. 
+However, we expect that a more careful treatment will reveal that the Hessian is locally positive in a neighborhood of the minimizer for all $\beta<1$.
+\end{remark}
+
+
+\subsection{Hardness for stable algorithms, for $\beta>1$}
+
+
+The sampling algorithm \ref{alg:Sampling} enjoys stability properties
+with respect to changes in the inverse temperature $\beta$ and the matrix $\bA$
+which are shared by many natural efficient algorithms. We will 
+use the fact that the actual Gibbs measure does not enjoy this stability property
+for $\beta>1$ to conclude that sampling is hard for
+all stable algorithms.
+
+
+Throughout this section, we denote the
+Gibbs and algorithmic output distributions by $\mu_{\bA,\beta}$ and $\mu_{\bA,\beta}^{\salg}$ 
+respectively to emphasize the dependence on $\beta$.
+%
+\begin{definition}\label{def:Stable}
+Let $\{\ALG_n\}_{n\geq 1}$ be a family of randomized sampling algorithms, i.e., measurable 
+maps  
+\[
+    \ALG_n:(\bA,\beta,\omega) \mapsto \ALG_n(\bA,\beta,\omega)\in [-1,1]^n \, ,
+\]
+where $\omega$ is a random seed (a point in a probability space $(\Omega,\cF,\P)$). 
+Let $\bA'$ and $\bA\sim \GOE(n)$ be independent copies of the coupling matrix, and
+consider perturbations $\bA_s=\sqrt{1-s^2} \bA + s \bA'$ for $s \in [0,1]$.
+Finally, denote by $\mu_{\bA_s,\beta}^{\salg}$ the law of the algorithm output,
+i.e., the distribution of $\ALG_n(\bA_s,\beta,\omega)$ when $\omega\sim \P$ independent 
+of $\bA_s,\beta$ which are fixed.
+
+We say $\ALG_n$ is \emph{stable with respect to disorder}, at inverse temperature $\beta$, if
+%
+\begin{align}
+\lim_{s\to 0} \, \plim_{n\to\infty} \, W_{2,n}(\mu_{\bA,\beta}^{\salg},\mu_{\bA_s,\beta}^{\salg})=0\, .
+\end{align}
+
+We say $\ALG_n$ is \emph{stable with respect to temperature} at inverse temperature $\beta$, if
+%
+\begin{align}
+\lim_{\beta'\to\beta}\, \plim_{n\to\infty} \, W_{2,n}(\mu_{\bA,\beta}^{\salg},\mu_{\bA,\beta'}^{\salg})=0\, .
+\end{align}
+\end{definition}
+
+
+We begin by establishing the stability of the proposed sampling algorithm. 
+%
+\begin{theorem}[Stability of the sampling Algorithm \ref{alg:Sampling}]
+\label{thm:stable}
+For any $\beta\in (0,\infty)$ and fixed parameters 
+$(\eta,$ $K_{\sAMP},$ $K_{\sNGD},$ $L,$ $\delta)$, Algorithm \ref{alg:Sampling} is
+stable with respect to disorder and with respect to temperature. 
+\end{theorem}
+
+This theorem is proved in Section~\ref{sec:algo_stable}.
+%
+As a consequence, the Gibbs measures $\mu_{\bA,\beta}$ enjoy similar stability 
+properties for $\beta<1/2$, which amount (as discussed below) to the absence of chaos in 
+both temperature and disorder:
+%
+\begin{corollary}
+\label{cor:stable}
+For any $\beta<1/2$, the following properties hold for the Gibbs measure 
+$\mu_{\bA,\beta}$ of the Sherrington-Kirkpatrick model, cf. Eq.~\eqref{eq:sk}:
+\begin{enumerate}
+    \item \label{it:disorder-stability} $\lim_{s\to 0}\plim_{n\to\infty} W_{2,n}(\mu_{\bA,\beta},\mu_{\bA_s,\beta})=0$.
+    \item $\lim_{\beta'\to\beta}\plim_{n\to\infty} W_{2,n}(\mu_{\bA,\beta},\mu_{\bA,\beta'})=0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Take $\eps>0$ arbitrarily small and choose  parameters 
+$(\eta,K_{\sAMP},K_{\sNGD},L,\delta)$ of Algorithm \ref{alg:Sampling}
+with the desired tolerance $\eps$ so that Theorem~\ref{thm:main} holds. 
+Combining with Theorem~\ref{thm:stable} using the same parameters $(\eta,K_{\sAMP},K_{\sNGD},L,\delta)$
+implies the result since $\eps$ is arbitrarily small. 
+(Recall that $(\eta,K_{\sAMP},K_{\sNGD},L,\delta)$ can be chosen independent of $\beta$
+for $\beta\leq \beta_0<1/2$.)
+\end{proof}
+
+%
+\begin{remark}
+ We emphasize that Corollary \ref{cor:stable} makes no 
+reference to the sampling algorithm, and is instead a purely structural property of
+the Gibbs measure. The sampling algorithm, however, is the key tool of our proof.
+\end{remark}
+
+Stability is related to chaos, which is a well studied and 
+important property of spin glasses, see e.g.
+\cite{chatterjee2009disorder,chen2013disorder,chatterjee2014superconcentration,chen2015disorder,
+chen2018disorder}. In particular, ``disorder chaos'' refers to 
+the following phenomenon. Draw $\bx^0\sim \mu_{\bA,\beta}$ independently of  
+$\bx^s\sim \mu_{\bA_s,\beta}$, and denote by $\mu^{(0,s)}_{\bA,\beta}:=\mu_{\bA,\beta}\otimes
+\mu_{\bA^s,\beta}$ their joint distribution. Disorder chaos holds at inverse temperature
+$\beta$ if 
+%
+\begin{align}
+\lim_{s\to 0}\lim_{n\to\infty}\E\mu^{(0,s)}_{\bA,\beta} \Big\{\Big(\frac{1}{n}\<\bx^0,\bx^s\>\Big)^2\Big\}= 0
+\, .\label{eq:FirstDisorderChaos}
+\end{align}
+%
+Note that disorder chaos is not necessarily a surprising property.
+For instance when $\beta=0$, the distribution $\mu_{\bA_s,\beta}$ is simply the uniform measure over the hypercube $\{-1,+1\}^n$ for all $s$, and this example exhibits disorder chaos
+in the sense of Eq.~\eqref{eq:FirstDisorderChaos}. 
+In fact, the SK Gibbs measure exhibits disorder chaos at all $\beta\in [0,\infty)$ 
+\cite{chatterjee2009disorder}. However, for $\beta>1$, 
+Eq.~\eqref{eq:FirstDisorderChaos} leads to a stronger conclusion.
+%
+\begin{theorem}[Disorder chaos in $W_{2,n}$ distance] \label{thm:disorder_chaos_sk}
+For all $\beta>1$, 
+\[
+   \inf_{s\in (0,1)} \, \liminf_{n\to\infty} \, \E\big[W_{2,n}(\mu_{\bA,\beta},\mu_{\bA_s,\beta})\big]>0 \, .
+\]
+%(In the above, the expectation is with respect to the matrix $\bA$ and $\beta$.)
+\end{theorem}
+
+
+ 
+ Finally, we obtain the desired hardness result by reversing the implication 
+ in Corollary \ref{cor:stable}:
+ no stable algorithm which can approximately sample from the measure 
+ $\mu_{\bA,\beta}$ in the $W_{2,n}$ sense for $\beta>1$.
+%
+\begin{theorem}  
+\label{thm:disorder-stable-LB}
+Fix $\beta>1$, and let $\{\ALG_n\}_{n\geq 1}$ be a family of randomized algorithms  
+which is stable with respect to disorder as per Definition \ref{def:Stable}
+at inverse temperature $\beta$. 
+Let $\mu^{\salg}_{\bA,\beta}$ be the law of the output 
+$\ALG_n(\bA,\beta,\omega)$ conditional on $\bA$. Then
+\[
+   \liminf_{n\to\infty} \E \big[W_{2,n}(\mu^{\salg}_{\bA,\beta},~\mu_{\bA,\beta}) \big] >0 \, .
+\]
+\end{theorem}
+%
+ We refer the  reader to Section~\ref{sec:disorder} for the proof of this theorem.  
+
+
+
+\subsection{Notations}
+
+
+We use $o_n(1)$ to indicate a quantity tending to $0$ as $n\to\infty$. We use $o_{n,\P}(1)$ 
+for a quantity tending to $0$ in probability. If $X$ is a random variable, 
+then $\mathcal L(X)$ indicates its law. The quantity $C(\beta)$ refers to a constant depending 
+on $\beta$. For $\bx\in\R^n$ and $\rho\in\R_{\geq 0}$, we denote the open ball 
+of center $\bx$ and radius $\rho$ by 
+$B(\bx,\rho):=\{\by\in \R^n: \|\by-\bx\|_2<\rho\}$. The uniform distribution on the interval 
+$[a,b]$ is denoted by $\Unif([a,b])$.
+The set of probability distributions over a measurable space $(\Omega,\cF)$
+is denoted by $\cuP(\Omega)$.
+
+\section{Properties of stochastic localization}
+\label{sec:stochloc}
+
+\input{stochloc.tex}
+
+%%%%%%%%%%%%%%%%%
+  
+
+
+\section{Analysis of the sampling algorithm and proof of Theorem \ref{thm:main}}
+\label{sec:analysis}
+
+This section is devoted to the analysis of Algorithm~\ref{alg:Sampling} described in the previous section.
+An important simplification is obtained by reducing ourselves to 
+working with a corresponding \emph{planted} model. This approach has two advantages:
+$(i)$~The joint distribution of the matrix $\bA$ and the process $(\by(t))_{t\ge 0}$ 
+in~\eqref{eq:GeneralSDE} is significantly simpler in the planted model;
+$(ii)$~Analysis in the planted model can be cast as a statistical estimation problem.
+In the latter, Bayes-optimality considerations can be exploited to relate the output of 
+the AMP algorithm $\AMP(\bA,\by;k)$ to the true mean vector 
+$\m(\bA,\by)$.       
+
+This section is organized as follows. Section \ref{sec:planted} introduces the 
+planted model and its relation to the original model. We then analyze the AMP
+component of our algorithm in Section \ref{sec:AMP}, and the NGD component in
+Section \ref{sec:ngd}. Finally, Section \ref{sec:proofMain} puts the various elements
+together and proves Theorem \ref{thm:main}.
+
+
+
+%%%%%%%%%%%%%%%%
+\subsection{The planted model and contiguity}
+\label{sec:planted}
+\input{planted_update.tex}
+
+
+
+
+%%%%%%%%%%%%%%%%
+\subsection{Approximate Message Passing}
+\label{sec:AMP}
+
+\input{amp_update.tex}
+
+
+
+
+%%%%%%%%%%%%%%%
+\subsection{Natural Gradient Descent}
+\label{sec:ngd}
+\input{ngd.tex}
+
+
+%%%%%%%%%%%%%%%
+\subsection{Continuous limit and proof of Theorem~\ref{thm:main}}
+\label{sec:proofMain}
+\input{proofmain.tex}
+
+%%%%%%%%%%%%%%%
+\section{Algorithmic stability and disorder chaos}
+\label{sec:stable}
+\input{stability.tex}
+
+%\vspace{5mm}
+%\textbf{Acknowledgments.}
+%\vspace{5mm}
+
+
+
+
+% \newpage
+\bibliographystyle{amsalpha}
+% \bibliography{all-bibliography}
+\bibliography{all-bibliography}
+
+\newpage
+
+\appendix
+
+
+
+\section{Convergence analysis of Natural Gradient Descent}
+
+\label{app:NGD}
+
+\input{appendix.tex}
+
+
+
+
+
+\end{document}

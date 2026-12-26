@@ -1,0 +1,50 @@
+\documentclass{article}
+
+\usepackage[colorlinks=true,citecolor={blue!80!black},linkcolor={blue!80!black}]{hyperref}
+\usepackage[backend=biber,style=alphabetic,]{biblatex}
+\usepackage[top=0.9in,bottom=1.1in,left=1.1in,right=1.1in]{geometry}
+\usepackage{graphicx}
+
+\addbibresource{bibliography.bib}
+
+\input{macros}
+
+\newcommand{\m}{\mb{m}}
+\newcommand{\Sig}{\mb{\Sigma}}
+\renewcommand{\A}{\mb{A}}
+\newcommand{\rmd}{\mathrm{d}}
+
+\title{Linear Convergence Bounds for Diffusion Models \\ via Stochastic Localization}
+
+\author{
+  Joe Benton\thanks{Department of Statistics, University of Oxford, \texttt{benton@stats.ox.ac.uk}}\quad\quad
+  Valentin De Bortoli\thanks{CNRS, ENS Ulm, Paris, \texttt{valentin.debortoli@gmail.com}}\quad\quad
+  Arnaud Doucet\thanks{Department of Statistics, University of Oxford, \texttt{doucet@stats.ox.ac.uk}}\quad\quad
+  George Deligiannidis\thanks{Department of Statistics, University of Oxford, \texttt{deligian@stats.ox.ac.uk}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\input{content}
+
+\section*{Acknowledgments}
+
+\input{acknowledgments}
+
+% \bibliographystyle{alpha}
+% \bibliography{bibliography}
+
+\printbibliography
+
+\newpage
+
+\appendix
+
+\input{appendix}
+
+\end{document}

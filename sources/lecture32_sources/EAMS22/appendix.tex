@@ -1,0 +1,653 @@
+The main objective of this appendix is to prove Lemma \ref{lem:local-landscape},
+which we will do in Section \ref{app:local-landscape}, after some technical preparations in Section \ref{app:Preliminaries}.
+
+\subsection{Technical preliminaries}
+\label{app:Preliminaries}
+
+\begin{definition}
+\label{defn:c-strongly-convex}
+Let $Q\subseteq (-1,1)^n $ be a convex set. We say that a twice differentiable function 
+$\F:Q\to \mathbb R$ is relatively 
+$c$-strongly convex if it satisfies 
+\begin{equation}
+\label{eq:c-strongly-convex}
+    \nabla^2 \F(\m) \succeq  c \Dm \;\;\;\forall\;\m\in Q \, .
+\end{equation}
+We say it is relatively $C$-smooth if 
+it satisfies 
+\begin{equation}
+\label{eq:C-smooth}
+    \nabla^2 \F(\m) \preceq   C\Dm \;\;\;\forall\;\m\in Q \, .
+\end{equation}
+\end{definition}
+
+
+As $\Dm=\nabla^2 (-\bh(\m))\succeq \bI_n$, it follows that \eqref{eq:c-strongly-convex} 
+implies ordinary $c$-strong convexity in Euclidean norm. The next proposition connects 
+relative strong convexity with the Bregman divergence introduced in Eq.~\ref{eq:bregman}.
+%
+\begin{proposition}[Proposition 1.1 in \cite{lu2018relatively}]
+A twice differentiable function 
+$\F:Q\to \mathbb R$ is relatively 
+$c$-strongly convex if  and only if
+\begin{equation}
+\label{eq:alt-strongly-convex}
+    \F(\m)\geq \F(\n)+\langle \nabla\F(\n),\m-\n\rangle + c \Dh(\m,\n),\quad\quad \forall\m,\n\in Q \, .
+\end{equation}
+
+\end{proposition}
+
+
+\begin{lemma}
+\label{lem:Bregman}
+For $\m,\n\in (-1,1)^n$, 
+\begin{align}
+    \label{eq:Bregman-bigger}
+    \Dh(\m,\n) &\geq \frac{\|\m-\n\|_2^2}{2} \, ,\\
+    \label{eq:Bregman-bound}
+    \Dh(\m,\n)&\leq 10 n\left(1+\frac{\|\atanh(\n)\|_2}{\sqrt{n}}\right)\, ,\\
+\label{eq:Bregman-Lip}
+    \Dh(\m,\n)&\leq \|\atanh(\m)-\atanh(\n)\|_2^2 \, .
+\end{align}
+
+
+\end{lemma}
+
+
+
+\begin{proof}
+
+
+Observe that $h''(x)=-1/(1-x^2)\leq -1$ for all $x\in (-1,1)$ with equality if and only if $x=0$. 
+Therefore
+\begin{align*}
+    \Dh(\m,\n)&=
+    \sum_{i=1}^n \int_{m_i}^{n_i}  (x-m_i) (-h''(x))\, \rmd x \\
+    & = \sum_{i=1}^n \frac{(n_i-m_i)^2}{2} \, .
+\end{align*}
+This proves Eq.~\eqref{eq:Bregman-bigger}.
+
+ Next, Eq.~\eqref{eq:Bregman-bound} follows from Eq.~\eqref{eq:bregman} and the fact that the binary 
+ entropy $h:\mathbb R\to\mathbb R$ is uniformly bounded. 
+ 
+ Finally Eq.~\eqref{eq:Bregman-Lip} follows from
+\begin{align*}
+    \Dh(\m,\n)&\le \<\nabla h(\n)-\nabla h(\m), \m-\n\>\\
+    & = \big\langle \atanh(\m)-\atanh(\n),\m-\n\big\rangle \\
+    & \leq \big\|\atanh(\m)-\atanh(\n)\big\|_2^2\, .
+\end{align*}
+Here in the last step we used that $\tanh(\cdot)$ is $1$-Lipschitz.
+\end{proof}
+
+
+
+\begin{lemma}
+If $\F:Q\to \mathbb R$ is relatively $c$-strongly convex for some convex set $Q\subseteq (-1,1)^n$, and $\nabla \mathcal F(\m_*)=0$ for $\m_*\in Q$, it follows that 
+\[
+    \F(\m)-\F(\m_*)\geq \frac{c\|\m-\m_*\|_2^2}{2} \, .
+\]
+for all $\m\in Q$.
+\end{lemma}
+
+\begin{proof}
+
+% We recall the equivalence of \cite[Definition 12]{lu2018relatively} with the strict convexity condition
+% \[
+% c \Dm \preceq \nabla^2 \mathcal F(\m).
+% \] 
+Using \eqref{eq:alt-strongly-convex} and \eqref{eq:Bregman-bigger}, and observing that $\nabla \mathcal F(\m_*)=0$, we obtain
+\[
+    \frac{\mathcal F(\m)-\mathcal F(\m_*)}{\|\m-\m_*\|_2^2}
+    \geq
+    \frac{\mathcal F(\m)-\mathcal F(\m_*)}{2\cdot\Dh(\m,\m_*)}
+    \geq 
+    \frac{c}{2} \, .
+\]
+\end{proof}
+
+
+\begin{lemma}
+\label{lem:Boundary}
+Suppose $\F:Q_*\to \mathbb R$ is $c$-strongly convex in the convex set $Q_* :=B(\bm,\rho)\cap (-1,1)^n$.
+If $\bx_*\in \partial Q_*$, $x_{*,k} =+1$ (respectively, $x_{*,k}=-1$) and
+ $|x_j|<1$ for all $j\in[n]\setminus\{k\}$,
+then $\lim_{t\to 0+}\partial_{x_k}\F(\bx_*-t\bfe_k) = +\infty$
+(respectively $\lim_{t\to 0+}\partial_{x_k}\F(\bx_*+t\bfe_k) = -\infty$.)
+\end{lemma}
+%
+\begin{proof}
+Consider the case $x_k=+1$ (as the case $x_k=-1$ follows by symmetry.)
+Then there exists $t_0>0$ such that $\bx_*-t\bfe_k\in Q_*$ for all $t\in (0,t_0]$.
+ Let $\bx(s) := \bx_*-(t_0-s)\bfe_k$, $s\in [0,t_0)$.
+ Then 
+ %
+ \begin{align*}
+ \partial_{x_k}F(\bx(s))&= \partial_{x_k}F(\bx(0))+\int_0^s \partial_{x_k}^2F(\bx(u))\, \de u\\
+ & = \partial_{x_k}F(\bx(0))+\int_0^s \<\bfe_k,\nabla^2F(\bx(u))\bfe_k\>\, \de u\\
+ & \ge \partial_{x_k}F(\bx(0))+c\int_0^s (1-x_k(u)^2)^{-1}\, \de u\\
+ & \ge \partial_{x_k}F(\bx(0))+c \int_0^s (1-(1-t_0+u)^2)^{-1}\, \de u, .
+ \end{align*}
+ %
+ The last integral diverges as $s\uparrow t_0$, thus proving the claim.
+\end{proof}
+
+
+
+\begin{lemma}
+\label{lem:approx-stationary-pt-to-minimizer}
+Suppose $\F:Q\to \mathbb R$ is $c$-strongly convex for a convex set $Q\subseteq (-1,1)^n$. Moreover suppose that 
+\[
+    \|\nabla \mathcal F(\m)\|\leq c\sqrt{\eps n}
+\]
+for some $\m\in Q$ with 
+\[
+    B\left(\m,2\sqrt{\eps n}\right)\cap (-1,1)^n\subseteq Q \, .
+\]
+Then there exists a unique
+$\m_*\in B\left(\m,2\sqrt{\eps n}\right)\cap (-1,1)^n$ satisfying $\nabla \F(\m_*)=0$, which 
+is in fact a global minimizer of $\F$ on $Q$. Moreover
+\begin{equation}
+\label{eq:approx-stationary-approx-opt}
+    \F(\m)-\F(\m_*)\leq 2c \eps n \, .
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+Let $Q_\le :=\{\bx\in Q: \F(\bx)\le \F(\m) \}$. Then, for any $\bx\in Q_0$, we have
+%
+\begin{align*}
+0&\ge \F(\bx) -\F(\m)\\
+& \ge -c\sqrt{\eps n}\|\bx-\m\|_2+c  \Dh(\bx;\m)\\
+& \ge  -c\sqrt{\eps n}\|\bx-\m\|_2+\frac{c}{2}\|\bx-\m\|_2^2\, .
+\end{align*}
+%
+Hence $Q_\le \subseteq Q_* := B\left(\m,\sqrt{\eps n}\right)\cap (-1,1)^n$, $Q_*\subseteq Q$.
+By  continuity three cases are possible: $(i)$~The minimum of $\F$ is
+achieved in the interior of $Q_{\le}$; $(ii)$~The minimum is achieved along a sequence
+$(\bx_i)_{i\ge 0}$, $\|\bx_i\|_{\infty}\to 1$; $(iii)$ the minimum is achieved at $\m_*\neq \m$
+such that $\F(\m_*) = \F(\m)$. Case $(iii)$ cannot hold by strong convexity,
+and case $(ii)$ cannot hold by Lemma \ref{lem:Boundary}.
+
+Uniqueness of $\m_*$ follows by strong convexity, and 
+$\nabla \F(\m_*)=0$ by differentiability.
+Finally
+\[
+    \F(\m)-\F(\m_*)\leq \|\nabla \F(\m)\|\cdot \|\m-\m_*\|\leq 2c\eps n \, .
+    \qedhere
+\]
+\end{proof}
+
+
+
+\begin{lemma}
+
+Suppose $\F:Q\to \mathbb R$ is relatively $c$-strongly convex. Let $\m_*$ be a local minimum of $\F$ belonging to the interior of $Q$, and suppose that $B\left(\m_*,2\sqrt{\eps n}\right)\cap (-1,1)^n\subseteq Q$. Consider for $\by\in\mathbb R^n$ the function
+\[
+    \F_{\by}(\m)=\F(\m)-\langle\by,\m\rangle.
+\] 
+Then $\F_{\by}$ is relatively $c$-strongly convex on $Q$ for any $\by\in \mathbb R^n$. 
+If $\|\by\|\leq (c/2)\sqrt{\eps n}$, then $\F_{\by}$ has a unique stationary point and minimizer $\m_*(\by) \in Q$. Moreover if $\|\by\|,\|\hby\|\leq \frac{c\sqrt{\eps n}}{2}$ then
+\begin{equation}
+\label{eq:local-lip-minimizer}
+    \|\m_*(\by)-\m_*(\hby)\| \leq \frac{\|\by-\hby\|}{c}.
+\end{equation}
+\end{lemma}
+
+
+\begin{proof}
+
+
+The relative $c$-strong convexity of $\F_{\by}$ is clear as the Hessian of $\F_{\by}$ 
+does not depend on $\by$. For $\|\by\|\leq (c/2)\sqrt{\eps n}$, because
+\[
+    \|\nabla \F_{\by}(\m_*)\|= \|\by\| \le \frac{c\sqrt{\eps n}}{2} \quad\text{ and }\quad B\left(\m_*,\sqrt{\eps n}\right)\cap (-1,1)^n\subseteq Q \, ,
+\]
+Lemma~\ref{lem:approx-stationary-pt-to-minimizer} implies the existence of a unique minimizer
+\[
+    \m_*(\by)\in B\left(\m_*,\sqrt{\eps n}\right)\cap (-1,1)^n\subseteq Q \, .
+\]
+If $\|\hby\|\leq (c/2)\sqrt{\eps n}$ also holds, $\F_{\hby}$ is $c$-strongly convex on 
+\[
+    B\left(\m_*(\hby),\sqrt{\eps n}\right)\cap (-1,1)^n\subseteq B\left(\m_*,2\sqrt{\eps n}\right)\cap (-1,1)^n \subseteq Q.
+\]
+Moreover since $\|\by-\hby\|\leq c\sqrt{\eps n}$, we obtain
+\begin{align*}
+    \|\nabla \F_{\hby}(\m_*(\by))\| 
+    & = 
+    \|\by-\hby\|
+    = 
+    c\sqrt{\eps' n} \, ,
+\end{align*}
+for $\eps' = \frac{\|\by-\hby\|^2}{c^2 n}\leq \eps$. Therefore the conditions of Lemma~\ref{lem:approx-stationary-pt-to-minimizer} are satisfied with $(\F_{\hby},\m_*(\by),\eps')$ in place of $(\F,\m,\eps)$. Equation~\eqref{eq:local-lip-minimizer} now follows since 
+\[
+    \|\m_*(\by)-\m_*(\hby)\|\leq \sqrt{\eps' n} = \frac{\|\by-\hby\|}{c} \, .
+    \qedhere
+\]
+\end{proof}
+
+
+
+
+We now analyze the convergence of Algorithm~\ref{alg:NGD} from a good initialization.
+%
+\begin{lemma}
+\label{lem:NGD-convergence-general}
+Suppose $\F(\cdot)=\cuF_{\sTAP}(\,\cdot\,;\by,q_K(\beta,t))$ has a local minimum at $\m_*$ and 
+is relatively $c$-strongly-convex on $B(\m_*,\sqrt{\eps n})\cap (-1,1)^n$, and also $C$-relatively
+ smooth on $(-1,1)^n$. Suppose 
+\begin{align}
+\label{eq:NGD-Tech}
+    \hm^0\in B\left(\m_*,\sqrt{\eps n}\right)\cap (-1,1)^n
+\end{align}
+satisfies
+\begin{equation}
+\label{eq:good-init-NGD}
+\F(\hm^0)<\F(\m_*)+\frac{c\eps n}{8}.
+\end{equation}
+Then there exist constants $\eta_0,C'>0$ depending only on $(C,c,\eps)$ such that the following holds.
+ If Algorithm~\ref{alg:NGD} is initialized at $\hm^0$ with learning rate $\eta=1/L\in (0,\eta_0)$, 
+ then, for every $K\geq 1$ 
+\begin{align}
+\label{eq:NGD-good-value}
+    \F(\hm^K) 
+    & \leq 
+    \F(\m_*)+C'n\left(1+\frac{\|\atanh(\hm^0)\|_2}{\sqrt{n}}\right)(1-c\eta)^K,\\
+\label{eq:NGD-good-approx}
+    \|\hm^K-\m_*\|_2 
+    & \leq 
+    C'\sqrt{n}\left(1+\frac{\|\atanh(\hm^0)\|_2}{\sqrt{n}}\right)(1-c\eta)^{K/2}.
+\end{align}
+\end{lemma}
+
+
+
+\begin{proof}
+Recall Eq.~\eqref{eq:NGD}, which we copy here for the reader's convenience:
+\begin{equation}
+\label{eq:NGD-App}
+    \hm^{i+1}=\argmin_{\bx\in (-1,1)^n} \big\langle \nabla \F(\hm^i),\bx-\hm^{i} \big\rangle + L\cdot \Dh(\bx,\hm^{i}).
+\end{equation} 
+
+If $\eta_0\leq \frac{1}{2C}$ then \cite[Lemma 3.1]{lu2018relatively} applied to the linear
+ (hence convex) function $\langle \nabla\F(\hm^i),\,\cdot\,\rangle$ states that for all
+  $\m\in (-1,1)^n$,
+\begin{equation}
+\label{eq:3-point}
+    \langle \nabla\F(\hm^i),\hm^{i+1}\rangle + L\Dh(\hm^{i+1},\hm^i)+L\Dh(\m,\hm^{i+1})\leq \langle  \nabla \F(\hm^i),\m\rangle + L\Dh(\m,\hm^i).
+\end{equation}
+Moreover the global relative smoothness shown in \eqref{eq:global-smooth} implies that for $\m,\m'\in (-1,1)^n$,
+\begin{equation}
+\label{eq:global-smooth-bregman}
+\F(\m)\leq \F(\m')+\langle\nabla\F(\m'),\m-\m'\rangle+ C\cdot\Dh(\m,\m').
+\end{equation}
+%
+Combining  Eqs.~\eqref{eq:3-point} and \eqref{eq:global-smooth-bregman} yields
+\begin{equation}
+\begin{aligned}
+\label{eq:weird-ineq}
+\F(\hm^{i+1}) & \leq \F(\hm^i)+\langle \nabla \F(\hm^i),\hm^{i+1}-\hm^i\rangle + L\Dh(\hm^{i+1},\hm^i)\\
+&\leq \F(\hm^i)+\langle \nabla \F(\hm^i),\m-\hm^i\rangle + L\Dh(\m,\hm^i)-L\Dh(\m,\hm^{i+1}).
+\end{aligned}
+\end{equation}
+Setting $\m=\hm^i$, we find
+\[
+    \F(\hm^{i+1})\leq \F(\hm^i),\quad \forall ~i\in [K].
+\] 
+We next prove by induction that for each $i\geq 1$, 
+\begin{equation}
+\label{eq:continue-good-NGD}
+\F(\hm^i)<\F(\m_*)+\frac{c\eps n}{8},
+\quad\quad 
+\|\hm^i-\m_*\|<\sqrt{\eps n}.
+\end{equation}
+The base case $i=0$ holds by assumption. Suppose \eqref{eq:continue-good-NGD} holds for $i$. It follows that
+\[
+    \F(\hm^{i+1})\leq \F(\hm^i)\leq \F(\m_*)+\frac{c\eps n}{8}.
+\] 
+In fact, local $c$-strong convexity
+\[
+    \nabla^2 \F(\m) \succeq c\Dm \succeq c\bI_n,\quad \m\in B(\m_*,\sqrt{\eps n})\cap (-1,1)^n
+\]
+implies $\hm^i$ is even closer to $\m_*$ than required by \eqref{eq:continue-good-NGD}:
+\[
+    \|\hm^i - \m_*\|_2 \leq \sqrt{\frac{\F(\hm^i)-\F(\m_*)}{c}}\leq \frac{\sqrt{\eps n}}{2}.
+\]
+Next we bound the movement from a single NGD step. Comparing values of \eqref{eq:NGD-App} at $\hm^i$ and the minimizer $\hm^{i+1}$ implies
+\begin{equation}
+\label{eq:another-ineq}
+    \langle \nabla \F(\hm^i),\hm^{i+1}-\hm^i\rangle + L\Dh(\hm^{i+1},\hm^i)\leq 0.
+\end{equation}
+From definition of Bregman divergence and the fact that (on the high probability event 
+$\|\bA\|_{\text{op}}\le 3$) $\|\nabla\F+\nabla \bh\|_2\le C\sqrt{n}$ 
+ (thanks to the special form of $\F(\,\cdot\,)=\cuF_{\sTAP}(\,\cdot\,;\by,q_K(\beta,t))$,
+\begin{align*}
+    |\langle \nabla \F(\hm^i),\hm^{i+1}-\hm^i\rangle + \Dh(\hm^{i+1},\hm^i)| 
+    & = 
+    |\langle \nabla \F(\hm^i)+\nabla \bh(\hm^i),\hm^{i+1}-\hm^i\rangle - \bh(\hm^{i+1})+\bh(\hm^i)|\\
+    & \leq C_1 n\left(1+\frac{\|\hm^{i+1}-\hm^i\|}{\sqrt{n}}\right).  
+\end{align*}
+Moreover assuming $L>1$, \eqref{eq:Bregman-bigger} implies
+\[
+    (L-1) \Dh(\hm^{i+1},\hm^i)\geq \frac{L-1}{2} \|\hm^{i+1}-\hm^i\|^2.
+\]
+Substituting the previous two displays into \eqref{eq:another-ineq} yields
+\[
+    0\geq \frac{L-1}{2} \|\hm^{i+1}-\hm^i\|^2 - C_2\sqrt{n} \|\hm^{i+1}-\hm^i\|_2 - C_2n
+\]
+and so
+\[
+    \|\hm^{i+1}-\hm^i\|_2\leq \frac{C_3\sqrt{n}}{\sqrt{L-1}}.
+\]
+Taking $L$ large enough, it follows that 
+\[
+    \|\hm^{i+1}-\m_*\|\leq \|\hm^{i+1}-\hm^i\|_2 + \|\hm^{i}-\m_*\|_2\leq \sqrt{\eps n}.
+\]
+This completes the inductive proof of Eq.~\eqref{eq:continue-good-NGD}, which we now use to 
+analyze convergence of Algorithm~\ref{alg:NGD}. Indeed from the first part of \eqref{eq:continue-good-NGD}, the local relative strong convexity of $\F$ implies
+\[
+    \F(\hm^i)+\langle \nabla\F(\hm^i),\m_*-\hm^i\rangle\leq \F(\m_*)-c\Dh(\m_*,\hm^i),\quad\quad \forall~i\in [K].
+\]
+Setting $\m=\m_*$ in \eqref{eq:weird-ineq} and combining yields
+\[
+    \F(\hm^{i+1})\leq \F(\m_*)+(L-c)\Dh(\m_*,\hm^i)-L\Dh(\m_*,\hm^{i+1}).
+\]
+Multiplying by $\left(\frac{L}{L-c}\right)^{i+1}$ and summing over $i$ gives 
+\[
+    \sum_{i=0}^{K-1} \left(\frac{L}{L-c}\right)^{i+1}\F(\hm^{i+1})\leq \sum_{i=0}^{K-1} \left(\frac{L}{L-c}\right)^{i+1} \F(\m_*)+L\Dh(\m_*,\hm^0).
+\]
+Since the values $\F(\hm^i)$ are decreasing, we find
+\begin{align*}
+    \F(\hm^K) 
+    & \leq 
+    \F(\m_*)+L\left(\sum_{i=0}^{K-1}\left(\frac{L}{L-c}\right)^{i+1}\right)^{-1} \Dh(\m_*,\hm^0)\\
+    & \leq 
+    \F(\m_*)+L\left(1-c\eta\right)^{K} \Dh(\m_*,\hm^0).
+\end{align*}
+%
+Using Eq.~\eqref{eq:Bregman-bound} together with the last display
+proves Eq.~\eqref{eq:NGD-good-value}.
+
+ It was shown above by induction that $\hm^K$ is in a $c$-strongly convex neighborhood of $\m_*$. 
+ Using strong convexity in Euclidean norm yields
+\[
+    \|\hm^k-\m_*\|\leq \sqrt{\frac{\F(\hm^K)-\F(\m_*)}{c}}
+\]
+and so \eqref{eq:NGD-good-approx} follows as well. 
+\end{proof}
+
+
+
+\begin{lemma}
+Assume $\|\bA\|_{op}\leq 3$. For any $\m,\n\in (-1,1)^n$, and $\by,\hby\in\mathbb R^n$, and $q\in [0,1]:$
+\begin{equation}
+    \label{eq:grad-F-atanh}
+    \|\nabla \cuF_{\sTAP}(\m,\by,q)-\nabla \cuF_{\sTAP}(\n,\hby,q)\| 
+    \leq 
+    (4\beta^2+4)\|\atanh(\m)-\atanh(\n)\| + \|\by-\hby\|.
+    % \\
+    % \label{eq:F-atanh}
+    % \|\F_{\sTAP}(\m,\by;q)-\F_{\sTAP}(\n,\hby;q)\|
+    % &\leq \big((4\beta^2+4) n^{1/2} + \|\by\|\big)\|\atanh(\m)-\atanh(\n)\|+n^{1/2}\|\by-\hby\|.
+\end{equation}
+\end{lemma}
+
+% \mscomment{Second part doesn't seem to be used. Leaving for now just in case.}
+
+\begin{proof}
+The inequality~\eqref{eq:grad-F-atanh} follows with the smaller constant factor $\beta^2+3\beta+1\leq 4\beta^2+4$ using \eqref{eq:grad-F} and the fact that $\tanh(\cdot)$ is $1$-Lipschitz. 
+
+% To show \eqref{eq:F-atanh}, we observe that the function $f(x)=h(\tanh(x))$ is also $1$-Lipschitz. Indeed, $h'(t)=-\atanh(t)$ and so
+% \[
+%     f'(x)=-\atanh(\tanh(x))\cdot \tanh'(x) \in [-1,1].
+% \]
+% Using this observation to bound the entropy term difference in $\F_{\sTAP}$ gives
+% \begin{align*}
+%     \|\F_{\sTAP}(\m,\by;q)-\F_{\sTAP}(\n,\by;q)\|
+%     &\leq \frac{\beta}{2} \big|\langle \m,\bA\m\rangle - \langle \n,\bA\n\rangle\big| + \|\by\|\cdot \|\m-\n\| \\
+%     &\quad 
+%     +\|\atanh(\m)-\atanh(\n)\| +\frac{\beta^2}{2} \big|\langle \m,\m\rangle -\langle \n,\n\rangle\big|.
+% \end{align*}
+% For any $\bA$, we have
+% \begin{align*}
+%     \big|\langle \m,\bA\m\rangle - \langle \n,\bA\n\rangle\big| 
+%     & \leq \big|\langle \m,\bA\m\rangle - \langle \n,\bA\m\rangle\big| + \big|\langle \n,\bA\m\rangle - \langle \n,\bA\n\rangle\big| 
+%     \\
+%     & \leq 2n^{1/2}\|\bA\|_{op}\cdot \|\m-\n\|_2.
+% \end{align*}
+% Applying this estimate for the true choice of $\bA$ as well as for $\bA=\bI_n$, we obtain 
+% \begin{align*}
+%     \|\F_{\sTAP}(\m,\by;q)-\F_{\sTAP}(\n,\by;q)\|
+%     &\leq \big((\beta^2+3\beta+1) n^{1/2} + \|\by\|\big)\|\atanh(\m)-\atanh(\n)\|.
+% \end{align*}
+% Of course,
+% \[
+%     \|\F_{\sTAP}(\n,\by;q)-\F_{\sTAP}(\n,\hby;q)\|\leq n^{1/2}\|\by-\hby\|.
+% \]
+% Combining implies \eqref{eq:F-atanh}.
+\end{proof}
+
+
+% Finally we give a simple apriori estimate for $\|\by\|$.
+
+% \mscomment{This also seems not to be used. }
+
+% \begin{lemma}
+
+% For $(\bA,\by)\sim \mathbb P^{\rd}_t$, we have
+% \[
+%     \plim_{n\to\infty}\frac{\|\by\|}{\sqrt{n}}=\sqrt{t^2+t}.
+% \]
+
+% \end{lemma}
+
+
+% \begin{proof}
+
+% By contiguity, it suffices to show the result for the planted model. Taking $\by=t\m+\bW(t)$ as in \eqref{eq:sdey}, we write
+% \[
+%     \|\by\|_2^2 = \langle \by,\by\rangle = t^2n + 2t\langle \m,\bW(t)\rangle + \|\bW(t)\|^2_2.
+% \]
+% We have
+% \[
+%     \plim_{n\to\infty} \|\bW(t)\|^2_2 = t
+% \]
+% by the law of large numbers applied across the $n$ coordinates, while $\langle \m,\bW(t)\rangle$ has mean $0$ and variance $O(n)$, hence 
+% \[
+%     \plim_{n\to\infty} \frac{\langle \m,\bW(t)\rangle}{n}=0.
+% \]
+% Combining implies the result. 
+
+% \end{proof}
+
+
+
+
+\subsection{Proof of Lemma~\ref{lem:local-landscape}}
+\label{app:local-landscape}
+
+We split the proof into four parts.
+
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:local-landscape}, Part~\ref{it:landscape-basic}]
+Fix $c = (1/4)-(\beta/2)>0$.
+Lemma~\ref{lem:TAP-stationary} implies that for $K_{\sAMP}=K_{\sAMP}(\beta,\T,\eps)$ sufficiently 
+large, we have with probability $1-o_n(1)$ 
+\begin{align}
+    \|\nabla \cuF_{\sTAP}(\hm^{\sAMP};\by,q_*)\|\leq \frac{c\sqrt{\eps t n}}{4}\, ,
+    \label{eq:again-small-grad}\\
+    \hm^{\sAMP}:=\AMP(\bA,\by(t);K_{\sAMP}),\;\; q_*:=q_*(\beta,t)\, .\nonumber
+\end{align}
+%
+Therefore, if $\|\by(t)-\hby\|\leq (c\sqrt{\eps tn})/4$ then
+%
+\begin{align*}
+    \|\nabla \cuF_{\sTAP}(\hm^{\sAMP};\hby,q_*)\|\leq 
+    \|\nabla \cuF_{\sTAP}(\hm^{\sAMP};\by(t),q_*)\|+\|\by-\hby\|\leq \frac{c}{2}\sqrt{\eps t}\, 
+\end{align*}
+Moreover Lemma~\ref{lem:local-convex} implies that there exist $\eps_0$, $c>0$
+such that for all $\eps\in (0,\eps_0)$, 
+\[
+    \nabla^2 \cuF_{\sTAP}(\m;\hby,q_*)
+    =
+    \nabla^2 \cuF_{\sTAP}(\m;\by(t),q_*)
+    \succeq 
+    c\Dm,\quad\quad \forall~\m\in B\left(\hm^{\sAMP},\sqrt{\eps tn}\right)\cap (-1,1)^n.
+\]
+Using $\eps t/4$ in place of $\eps$ in Lemma~\ref{lem:approx-stationary-pt-to-minimizer}, 
+it follows that there exists a local minimum
+\[
+    \m_*(\bA,\hby;q_*)\in B\left(\hm^{\sAMP},\frac{\sqrt{\eps tn}}{2}\right)\cap (-1,1)^n
+\]
+of $\cuF_{\sTAP}(\,\cdot\, ,\hby;q_*)$ which is 
+also the unique stationary point in $B\left(\hm^{\sAMP},(1/2)\sqrt{\eps tn}\right)\cap (-1,1)^n$. 
+
+
+We next claim that, for any $K>K_{\sAMP}$, with probability $1-o_n(1)$, this local minimum 
+is also the unique stationary point in 
+$B\left(\AMP(\bA,\by(t);k),(1/2)\sqrt{\eps tn}\right)\cap (-1,1)^n$.
+Indeed for $K_{\sAMP}$ sufficiently large (writing for simplicity $\by=\by(t)$):
+\begin{align*}
+    \plim_{n\to\infty}\sup_{k_1,k_2\in [K_{\sAMP},K]} \|\AMP(\bA,\by;k_1)-\AMP(\bA,\by;k_2)\|^2 
+    &=
+    \sup_{k_1,k_2\in [\kalg,K]} \plim_{n\to\infty} \|\AMP_{\beta}(\bA,\by;k_1)-\AMP_{\beta}(\bA,\by;k_2)\|^2\\
+    & \leq n\cdot \sup_{k_1,k_2\geq K_{\sAMP}} |q_{k_1}(\beta,t) - q_{k_2}(\beta,t)|.
+\end{align*}
+From Eq.~\eqref{eq:uniform-gamma-limit}, by eventually increasing $K_{\sAMP}$, we have 
+\[
+    \sup_{k_1,k_2\geq K_{\sAMP}}|q_{k_1}(\beta,t) - q_{k_2}(\beta,t)|\leq \frac{\eps t}{16}.
+\]
+For such $K_{\sAMP}$, with probability $1-o_n(1)$, all $k\in [K_{\sAMP},K]$ satisfy
+\begin{align*}
+    \|\m_*(\bA,\by;q_{K_{\sAMP}}) - \AMP(\bA,\by;k)\|
+    & \leq 
+    \|\m_*(\bA,\by;q_{\sAMP}) - \AMP(\bA,\by;K_{\sAMP})\|
+    \\
+    &
+    \quad\quad
+    +
+    \|\AMP(\bA,\by;k) - \AMP(\bA,\by;K_{\sAMP})\|\\
+    & \leq
+    \frac{\sqrt {\eps t n}}{2}+\sqrt{\frac{\eps t n}{4}}\\
+    & \le \frac{3}{4}\sqrt{\eps t n}.
+\end{align*}
+Let 
+\[
+    S(k,\rho) : = B\left(\AMP_{\beta}(\bA,\by;k),\rho\right)\cap (-1,1)^n\, ,\;\;\;
+    \rho_{n,t}:=\sqrt{\eps nt}
+\]
+Recall that $\m_*(\bA,\by;q_*)$ is the unique stationary point of 
+$\cuF_{\sTAP}(\, \cdot\, ;\by,q_*)$  in  $S(K_{\sAMP},\rho_{n,t})$.
+By the above, it is also a stationary point in  $S(k,\rho_{n,t})$, for $k\in [K_{\sAMP},K]$.
+Repeating the same argument as before, there is only one stationary point inside 
+$S(k,\rho_{n,t})$, hence this must coincide with  $\m_*(\bA,\by;q_*)$.
+\end{proof}
+
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:local-landscape}, Part~\ref{it:landscape-stationary-point-good}]
+
+
+Because $K_{\sAMP}$ is large depending on $\delta_0$, Lemma~\ref{lem:TAP-stationary} implies that with 
+probability $1-o_n(1)$,
+\[
+    \|\nabla \cuF_{\sTAP}(\AMP(\bA,\by;K_{\sAMP}),\by;q_*)\|\leq \frac{c\delta_0\sqrt{ t n}}{4}.
+\]
+Using $\frac{\delta_0\sqrt{t}}{4} $ in place of $\eps$ in 
+Lemma~\ref{lem:approx-stationary-pt-to-minimizer}, it follows that the local minimizer
+$\m_*(\bA,\by;q_*)$
+of $\cuF_{\sTAP}(\,\cdot\,;\by,q_*)$ satisfies
+\[
+    \|\AMP(\bA,\by;K_{\sAMP})-\m_*(\bA,\by;q_*)\|\leq \frac{\delta_0\sqrt{tn}}{2}. 
+\]
+Since $K$ is sufficiently large depending on $\delta_0$, Lemma 
+implies that with probability $1-o_n(1)$,
+\[
+    \|\m(\bA,\by)-\AMP(\bA,\by;K_{\sAMP})\|\leq \frac{\delta_0\sqrt{tn}}{2}.
+\]
+Combining, we obtain that with probability $1-o_n(1)$,
+\begin{align*}
+    \|\m(\bA,\by)-\m_*(\bA,\by;q_*)\| 
+    & \leq \|\m(\bA,\by)-\AMP(\bA,\by;K_{\sAMP})\| + \|\AMP(\bA,\by;K_{\sAMP})-
+    \m_*(\bA,\by;q_*)\|
+    \\
+    &\leq \delta_0\sqrt{tn}.
+    \qedhere
+\end{align*}
+\end{proof}
+
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:local-landscape}, Part~\ref{it:landscape-lipschitz}]
+The result is immediate from \eqref{eq:local-lip-minimizer}.
+\end{proof}
+
+
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:local-landscape}, Part~\ref{it:landscape-NGD}]
+We apply Lemma~\ref{lem:NGD-convergence-general} with $\F(\,\cdot\,)=\cuF_{\sTAP}(\,\cdot\, ;\hby,q_*)$ 
+and $\m_*=\m_*(\bA,\hby;q_*))$ (with $q_* = q_*(\beta,t)$).
+We need to check that assumptions  \eqref{eq:NGD-Tech}, \eqref{eq:good-init-NGD} of
+Lemma~\ref{lem:NGD-convergence-general} hold for $\hm^0=\tanh(\bu^0)$ with $\bu^0$ satisfying 
+Eq.~\eqref{ass:landscape-NGD}. 
+
+To check assumption  \eqref{eq:NGD-Tech}, we take $K_{\sAMP}$ sufficiently large
+and $\delta_0$ sufficiently small, obtaining
+\begin{align*}
+    \|\hm^0-\m_*(\bA,\hby;q_*)\|
+    &\leq 
+    \|\hm^0-\AMP(\bA,\by;K_{\sAMP})\|
+    + \|\AMP(\bA,\by;K_{\sAMP}) -\m(\bA,\by) \|\\
+    &\quad\quad
+    + \|\m(\bA,\by) - \m_*(\bA,\by;q_*)\|
+    + \|\m_*(\bA,\by;q_*) - \m_*(\bA,\hby;q_*)\|\\
+    &\stackrel{(a)}{\leq} \frac{c\sqrt{\eps tn}}{96(\beta^2+1)} + \frac{1}{100}\sqrt{\eps tn} + 
+    \delta_0\sqrt{tn} + \frac{\|\by-\hby\|}{c}\\
+    &\leq
+    \frac{\sqrt{\eps tn}}{3}
+\end{align*}
+ where  inequality $(a)$ holds
+ with probability $1-o_n(1)$. In the last step we used $c\leq 1$.
+
+To check Eq.~\eqref{eq:good-init-NGD}, 
+we use \eqref{eq:grad-F-atanh} we find 
+that with probability $1-o_n(1)$,
+\begin{align*}
+    \|\nabla\cuF_{\sTAP}(\hm^0;\hby,q_*)\|
+    &\leq 
+    \|\nabla\cuF_{\sTAP}(\AMP(\bA,\by;K_{\sAMP});\by,q_*)\| + \|\by-\hby\|\\
+    &\quad\quad+(4\beta^2+4)\|\atanh(\hm^0)-\atanh(\AMP(\bA,\hby;K_{\sAMP}))\| \\
+    &\leq 
+    \|\nabla\cuF_{\sTAP}(\AMP(\bA,\by;K_{\sAMP});\by,q_*)\| 
+    + \frac{c\sqrt{\eps t n}}{24}
+    + \frac{c\sqrt{\eps t n}}{4}.
+\end{align*}
+Combining with Eq.~\eqref{eq:again-small-grad}, we find that with probability $1-o_n(1)$,
+\[
+     \|\nabla\cuF_{\sTAP}(\hm^0;\hby,q_*)\|\leq \frac{c\sqrt{\eps t n}}{6}.
+\]
+Finally, we apply 
+ Lemma~\ref{lem:approx-stationary-pt-to-minimizer} with $\frac{\eps t}{9}$ in place of
+ $\eps$, to get
+\[
+    \cuF_{\sTAP}(\hm^0;\hby,q_*)\leq \cuF_{\sTAP}(\m_*(\bA,\hby;q_*);\hby,q_*) + \frac{nc\eps t}{9}.
+\]
+
+
+Lemma~\ref{lem:NGD-convergence-general} now applies for $\eta_0$ sufficiently small. 
+Moreover, with probability $1-o_n(1)$ the initialization $\bx^0$ satisfies
+\begin{align*}
+    \|\atanh(\hm^0)\| 
+    &\leq  
+    \|\atanh(\hm^0)-\atanh(\AMP(\bA,\by;K_{\sAMP}))\|+\|\atanh(\AMP(\bA,\by;K_{\sAMP}))\|
+    \\
+    &\leq
+    \frac{c\sqrt{\eps tn}}{96(\beta^2+1)}+  \sqrt{3(\gamma_*(\beta,t)+t)}\sqrt{n}\\
+    &\leq
+    C(\beta,c,\T)\sqrt{tn}.
+\end{align*}
+Thus, \eqref{eq:NGD-good-approx} implies \eqref{eq:landscape-NGD-convergence} for a sufficiently 
+large number $K_{\sNGD}$ of natural gradient iterations.
+\end{proof}

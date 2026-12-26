@@ -1,0 +1,556 @@
+
+\section{Proof of auxiliary lemmas in Section~\ref{sec:proof-main-low-d}}
+
+\subsection{Proof of Lemma~\ref{lem:Jt}\protect\label{subsec:proof-lem-Jt}}
+
+We start with the following decomposition
+\begin{align*}
+ & \mathsf{Tr}\left(I-J_{t}(x_{t})\right)\overset{\text{(i)}}{=}\frac{1}{1-\overline{\alpha}_{t}}\Big(\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\Vert x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\Vert_{2}^{2}\mathrm{d}x_{0}-\big\Vert\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\big\Vert_{2}^{2}\Big)\\
+ & \quad\overset{\text{(ii)}}{=}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\Vert x_{0}(x_{t})-x_{0}\Vert_{2}^{2}\mathrm{d}x_{0}+2\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\omega^{\top}\big(x_{0}(x_{t})-x_{0}\big)\mathrm{d}x_{0}\\
+ & \quad\quad-\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\big\Vert\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{0}(x_{t})-x_{0}\big)\mathrm{d}x_{0}\big\Vert_{2}^{2}-2\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\omega^{\top}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{0}(x_{t})-x_{0}\big)\mathrm{d}x_{0}\\
+ & \quad\leq\underbrace{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\Vert x_{0}(x_{t})-x_{0}\Vert_{2}^{2}\mathrm{d}x_{0}}_{\eqqcolon\xi}+4\underbrace{\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\int p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big|\omega^{\top}\big(x_{0}(x_{t})-x_{0}\big)\big|\mathrm{d}x_{0}}_{\eqqcolon\zeta}.
+\end{align*}
+Here step (i) follows from the definition of $J_{t}(\cdot)$ in (\ref{eq:Jt-defn}),
+while step (ii) utilizes the decomposition (\ref{eq:xt-decom}). Then
+we bound $\xi$ and $\zeta$ respectively. 
+\begin{itemize}
+\item Regarding $\xi$, we have
+\begin{align*}
+\xi & \leq\sum_{i=1}^{N_{\varepsilon}}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\sup_{x_{0}\in\mathcal{B}_{i}}\Vert x_{0}(x_{t})-x_{0}\Vert_{2}^{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\\
+ & \overset{\text{(a)}}{\leq}\sum_{i=1}^{N_{\varepsilon}}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\big(\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}+2\varepsilon\big)^{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\\
+ & \leq2\underbrace{\sum_{i\in\mathcal{I}(x_{t};C_{1}\theta)}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)}_{\eqqcolon\xi_{1}}\\
+ & \qquad+2\underbrace{\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)}_{\eqqcolon\xi_{2}}+4\underbrace{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\varepsilon^{2}}_{\eqqcolon\xi_{3}},
+\end{align*}
+where the constant $C_{1}$ was specified in Lemma~\ref{lem:cond-low-dim}.
+Here step (a) follows from the fact that, for $x_{0}\in\mathcal{B}_{i}$,
+we have 
+\begin{equation}
+\Vert x_{0}(x_{t})-x_{0}\Vert_{2}\leq\Vert x_{0}(x_{t})-x_{i(x_{t})}^{\star}\Vert_{2}+\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}+\Vert x_{i}^{\star}-x_{0}\Vert_{2}\leq\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}+2\varepsilon;\label{eq:x0(xt)-x0}
+\end{equation}
+In view of the definition of $\mathcal{I}(x_{t};C_{1}\theta)$, we
+have
+\begin{align*}
+\xi_{1} & \leq C_{1}\theta k\log T\sum_{i\in\mathcal{I}(x_{t};C_{1}\theta)}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\leq C_{1}\theta k\log T.
+\end{align*}
+To bound $\xi_{2}$, we have
+\begin{align*}
+\xi_{2} & \overset{\text{(i)}}{\leq}\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\exp\left(-\frac{\overline{\alpha}_{t}}{16\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\right)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)\\
+ & \overset{\text{(ii)}}{\leq}\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\exp\left(-\frac{\overline{\alpha}_{t}}{32\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\right)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)\\
+ & \overset{\text{(iii)}}{\leq}\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\exp\left(-\frac{1}{32}C_{1}\theta k\log T\right)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)\leq\exp\left(-\frac{1}{32}C_{1}\theta k\log T\right).
+\end{align*}
+Here step (i) follows from Lemma~\ref{lem:cond-low-dim}, while step
+(ii) holds when $\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}$
+is large enough, which can be guaranteed by taking $C_{1}>0$ to be
+sufficiently large; step (iii) follows from the definition of $\mathcal{I}(x_{t};C_{1}\theta)$.
+In addition, $\xi_{3}\ll1$ as long as $\varepsilon$ is sufficiently
+small (see (\ref{eq:eps-condition}). Therefore we have
+\begin{equation}
+\xi\leq2\xi_{1}+2\xi_{2}+\xi_{3}\leq3C_{1}\theta k\log T\label{eq:xi-bound}
+\end{equation}
+provided that $C_{1}>0$ is sufficiently large.
+\item Regarding $\zeta$, we have
+\begin{align*}
+\zeta & \leq\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\sum_{i=1}^{N_{\varepsilon}}\sup_{x_{0}\in\mathcal{B}_{i}}\big|\omega^{\top}\big(x_{0}(x_{t})-x_{0}\big)\big|\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\\
+ & \overset{\text{(a)}}{\leq}\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\sum_{i=1}^{N_{\varepsilon}}\big(\big|\omega^{\top}\big(x_{i}^{\star}-x_{i(x_{t})}^{\star}\big)\big|+\varepsilon\Vert\omega\Vert_{2}\big)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\\
+ & \overset{\text{(b)}}{\leq}\underbrace{\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\sum_{i\in\mathcal{I}(x_{t};C_{1}\theta)}\sqrt{\theta k\log T}\Vert x_{i}^{\star}-x_{i(x_{t})}^{\star}\Vert_{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)}_{\eqqcolon\zeta_{1}}\\
+ & \qquad+\underbrace{\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\sqrt{\theta k\log T}\Vert x_{i}^{\star}-x_{i(x_{t})}^{\star}\Vert_{2}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)}_{\eqqcolon\zeta_{2}}+\underbrace{\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\varepsilon(2\sqrt{d}+\sqrt{\theta k\log T})}_{\eqqcolon\zeta_{3}}.
+\end{align*}
+Here step (a) uses Cauchy-Schwarz inequality, while step (b) follows
+from the definition of $\mathcal{G}$. By the definition of $\mathcal{I}(x_{t};C_{1}\theta)$,
+we have
+\[
+\zeta_{1}\leq\sum_{i\in\mathcal{I}(x_{t};C_{1}\theta)}\sqrt{C_{1}}\theta k\log T\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\leq\sqrt{C_{1}}\theta k\log T.
+\]
+To bound $\zeta_{2}$, we have
+\begin{align*}
+\zeta_{2} & \overset{\text{(i)}}{\leq}\sum_{i\notin\mathcal{I}(x_{t};C_{1}\theta)}\sqrt{\theta k\log T}\exp\left(-\frac{\overline{\alpha}_{t}}{32\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\right)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)\\
+ & \overset{\text{(ii)}}{\leq}\sqrt{\theta k\log T}\exp\left(-\frac{1}{32}C_{1}\theta k\log T\right)\overset{\text{(iii)}}{\leq}\exp\left(-\frac{1}{64}C_{1}\theta k\log T\right).
+\end{align*}
+Here step (i) holds when $\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}$
+is large enough, which can be guaranteed by taking $C_{1}>0$ to be
+sufficiently large; step (ii) follows from the definition of $\mathcal{I}(x_{t};C_{1}\theta)$;
+and step (iii) holds when $C_{1}$ is large enough. In addition, we
+have $\xi_{3}\ll1$ as long as $\varepsilon$ is sufficiently small
+(see (\ref{eq:eps-condition}). Hence we have
+\begin{equation}
+\zeta\leq2\sqrt{C_{1}}\theta k\log T\label{eq:zeta-bound}
+\end{equation}
+provided that $C_{1}>0$ is sufficiently large. 
+\end{itemize}
+Taking the bounds on $\xi$ and $\zeta$ collectively leads to 
+\[
+\mathsf{Tr}\left(I-J_{t}(x_{t})\right)\leq\xi+4\zeta\leq4C_{1}\theta k\log T
+\]
+provided that $C_{1}>0$ is large enough. In addition, since $I-J_{t}(x_{t})\succeq0$,
+we have
+\[
+\Vert I-J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}\leq\mathsf{Tr}\left(I-J_{t}(x_{t})\right)^{2},
+\]
+hence we have
+\[
+\Vert I-J_{t}(x_{t})\Vert\leq\Vert I-J_{t}(x_{t})\Vert_{\mathrm{F}}\leq\mathsf{Tr}\left(I-J_{t}(x_{t})\right)\leq C_{2}\theta k\log T
+\]
+provided that $C_{2}\geq4C_{1}$. This finishes the proof of the first
+relation (\ref{eq:I-Jt-bound-low-d}). 
+
+Finally, we invoke Lemma~\ref{lemma:jacob-sum-low-d} to obtain
+\begin{equation}
+\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\mathsf{Tr}\big(\mathbb{E}\big[\big(\Sigma_{\overline{\alpha}_{t}}(X_{t})\big)^{2}\big]\big)\leq C_{J}k\log T,\label{eq:proof-lemma-1-7-1}
+\end{equation}
+where the matrix function 
+\[
+\Sigma_{\overline{\alpha}_{t}}(x)=\mathsf{Cov}\big(Z\mymid\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}Z=x\big)=I_{d}-J_{t}(x).
+\]
+Here $Z\sim\mathcal{N}(0,I_{d})$ is independent of $X_{0}$. By noticing
+that
+\[
+\mathsf{Tr}\big(\mathbb{E}\big[\big(\Sigma_{\overline{\alpha}_{t}}(X_{t})\big)^{2}\big]\big)=\mathsf{Tr}\big(\mathbb{E}\big[\big(I_{d}-J_{t}(X_{t})\big)^{2}\big]\big)=\mathbb{E}\big[\Vert I-J_{t}(X_{t})\Vert_{\mathrm{F}}^{2}\big]=\int_{x_{t}}\Vert I-J_{t}(x_{t})\Vert_{\mathrm{F}}^{2}\,p_{X_{t}}(x_{t})\mathrm{d}x_{t},
+\]
+we finish the proof of the second relation (\ref{eq:Jt_sum-low-d}). 
+
+\subsection{Proof of Lemma~\ref{lemma:recursion-low-d}\protect\label{sec:proof-lemma-recursion-low-d}}
+
+The proof of Lemma~\ref{lemma:recursion-low-d} is similar to the
+proof of Lemma~\ref{lemma:recursion} in Appendix~\ref{sec:proof-lemma-recursion}.
+We will only highlight the differences due to the different update
+rule (\ref{eq:coef-design}). Equation (\ref{eq:proof-main-1}) should
+be changed to
+\begin{align}
+ & p_{X_{t-1}}(x_{t-1})-\Delta_{t-1}(x_{t-1})+\Delta_{t\to t-1}(x_{t-1})\label{eq:proof-main-1-low-d}\\
+ & \ge\int_{x_{t}\in\mathcal{E}_{t,1}}\mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t})\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})}{2\pi(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}.\nonumber 
+\end{align}
+Lemma~\ref{lemma:det} need to be changed to the following version.
+
+\begin{lemma}\label{lemma:det-low-d}For any $x_{t}\in\mathcal{E}_{t,1}$,
+we have 
+\begin{align}
+ & \mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t})\nonumber \\
+ & \qquad=\big(2\pi(\alpha_{t}-\overline{\alpha}_{t})\big)^{-d/2}\int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\qquad\cdot\exp\Big(\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\Big),\label{eq:lemma-det-1-low-d}
+\end{align}
+where $\xi_{t}(x_{t})\le0$ satisfies 
+\begin{equation}
+\int_{x_{t}\in\mathcal{E}_{t,1}}|\xi_{t}(x_{t})|p_{X_{t}}(x_{t})\mathrm{d}x_{t}\leq C_{3}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-4}\label{eq:lemma-det-2-low-d}
+\end{equation}
+for some universal constant $C_{5}>0$. \end{lemma}\begin{proof}See
+Appendix~\ref{subsec:proof-lemma-det-low-d}.\end{proof}
+
+Taking the decomposition (\ref{eq:lemma-det-1-low-d}) and (\ref{eq:proof-main-1-low-d})
+collectively, we have 
+\begin{align}
+ & p_{X_{t-1}}(x_{t-1})-\Delta_{t-1}(x_{t-1})+\Delta_{t\to t-1}(x_{t-1})+\delta_{t-1}(x_{t-1})\label{eq:proof-main-2-low-d}\\
+ & \quad\geq\int_{x_{0}}\int_{x_{t}}\exp\bigg(\bigg[\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg]\ind\left\{ x_{t}\in\mathcal{E}_{t,1}\right\} \bigg)p_{X_{0}}(x_{0})\nonumber \\
+ & \quad\quad\cdot\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})^{2}}{4\pi^{2}(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})^{3}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0},\nonumber 
+\end{align}
+where we define 
+\begin{align}
+\delta_{t-1}(x_{t-1}) & :=\int_{x_{0}}\int_{x_{t}\notin\mathcal{E}_{t,1}}p_{X_{0}}(x_{0})\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})^{2}}{4\pi^{2}(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})^{3}}\Big)^{d/2}\nonumber \\
+ & \qquad\qquad\cdot\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\exp\Big(-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0}.\label{eq:delta-defn-low-d}
+\end{align}
+Moreover, it is straightforward to check that 
+\begin{align}
+ & \int_{x_{0}}\int_{x_{t}}p_{X_{0}}(x_{0})\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})^{2}}{4\pi^{2}(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})^{3}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\nonumber \\
+ & \qquad\qquad\qquad\qquad\cdot\exp\Big(-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0}=p_{X_{t-1}}(x_{t-1}).\label{eq:proof-main-3-low-d}
+\end{align}
+Then we can continue the derivation in (\ref{eq:proof-main-2-low-d}):
+\begin{align*}
+ & p_{X_{t-1}}(x_{t-1})-\Delta_{t-1}(x_{t-1})+\Delta_{t\to t-1}(x_{t-1})+\delta_{t-1}(x_{t-1})\\
+ & \quad\overset{\text{(i)}}{\geq}\int_{x_{0}}\int_{x_{t}}\bigg(1+\bigg[\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg]\ind\left\{ x_{t}\in\mathcal{E}_{t,1}\right\} \bigg)p_{X_{0}}(x_{0})\\
+ & \quad\qquad\cdot\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})^{2}}{4\pi^{2}(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})^{3}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0}\\
+ & \quad\overset{\text{(ii)}}{=}p_{X_{t-1}}(x_{t-1})+\int_{x_{0}}\int_{x_{t}\in\mathcal{E}_{t,1}}\bigg[\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg]p_{X_{0}}(x_{0})\\
+ & \quad\qquad\cdot\Big(\frac{\alpha_{t}(1-\overline{\alpha}_{t})^{2}}{4\pi^{2}(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})^{3}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0}.
+\end{align*}
+By rearranging terms and integrate over the variable $x_{t-1}$, we
+arrive at 
+\begin{align}
+ & \int_{x_{t-1}}\Delta_{t-1}(x_{t-1})\mathrm{d}x_{t-1}\leq\int_{x_{t-1}}\big(\Delta_{t}(x_{t-1})+\delta_{t-1}(x_{t-1})\big)\mathrm{d}x_{t-1}\nonumber \\
+ & \qquad+\int_{x_{0}}\int_{x_{t}\in\mathcal{E}_{t,1}}\bigg(|\xi_{t}(x_{t})|+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)\Big)\bigg)p_{X_{0}}(x_{0})\nonumber \\
+ & \qquad\qquad\cdot\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}u_{t}\mathrm{d}x_{0},\label{eq:proof-main-5-low-d}
+\end{align}
+where we used (\ref{eq:proof-main-0.5}) and for any fixed $u_{t}$,
+the function 
+\[
+\left(2\pi\frac{(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}{(1-\overline{\alpha}_{t})\alpha_{t}}\right)^{-d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\big\|\sqrt{\alpha_{t}}x_{t-1}-u_{t}\big\|^{2}}{2(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}\Big)
+\]
+is a density function of $x_{t-1}$. To establish the desired result,
+we need the following two lemmas.
+
+\begin{lemma}\label{lemma:u-x-low-d} Suppose that $T\gg\theta k\log^{2}T$.
+For any $x_{t}\in\mathcal{E}_{t,1}$, we have 
+\[
+\int_{x_{0}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\leq20\det\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t}).
+\]
+\end{lemma}\begin{proof}See Appendix~\ref{sec:proof-lemma-u-x-low-d}.\end{proof}
+
+\begin{lemma}\label{lemma:delta-low-d} For the function $\delta_{t-1}(\cdot)$
+defined in (\ref{eq:delta-defn}), we have 
+\[
+\int_{x_{t-1}}\delta_{t-1}(x_{t-1})\mathrm{d}x_{t-1}\leq T^{-4}.
+\]
+\end{lemma}\begin{proof}The proof is the same as that of Lemma~\ref{lemma:delta},
+and is hence omitted.\end{proof}
+
+Equipped with Lemmas~\ref{lemma:u-x-low-d}~and~\ref{lemma:delta-low-d},
+we can continue the derivation in (\ref{eq:proof-main-5-low-d}) as
+follows: 
+\begin{align*}
+ & \int_{x_{t-1}}\Delta_{t-1}(x_{t-1})\mathrm{d}x_{t-1}\\
+ & \qquad\overset{\text{(a)}}{\leq}\int_{x_{t}}\Delta_{t}(x_{t})\mathrm{d}x_{t}+20\int_{x_{t}\in\mathcal{E}_{t,1}}\bigg(|\xi_{t}(x_{t})|+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)\Big)\bigg)\\
+ & \qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\cdot\det\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t})\mathrm{d}u_{t}+T^{-4}\\
+ & \qquad\overset{\text{(b)}}{=}\int_{x_{t}}\Delta_{t}(x_{t})\mathrm{d}x_{t}+T^{-4}+20\int_{x_{t}\in\mathcal{E}_{t,1}}\bigg(|\xi_{t}(x_{t})|+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)\Big)\bigg)p_{X_{t}}(x_{t})\mathrm{d}x_{t}\\
+ & \qquad\overset{\text{(c)}}{\leq}\int_{x_{t}}\Delta_{t}(x_{t})\mathrm{d}x_{t}+T^{-3}+C_{4}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(d\log T+\|J_{t}(x_{t})\|_{\mathsf{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t},
+\end{align*}
+which establishes the desired recursive relation. Here step (a) follows
+from Lemmas~\ref{lemma:u-x-low-d}~and~\ref{lemma:delta-low-d};
+step (b) follows from $u_{t}=x_{t}+(1-\alpha_{t})s_{t}^{\star}(x_{t})$,
+hence 
+\[
+\mathrm{d}u_{t}=\mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)\mathrm{d}x_{t};
+\]
+whereas step (c) uses (\ref{eq:lemma-det-2-low-d}) in Lemma~\ref{lemma:det-low-d},
+and holds provided that $C_{4}\gg C_{3}$ is sufficiently large. In
+addition, the relation $\int\Delta_{T}(x)\mathrm{d}x\leq T^{-4}$
+can be established in the same way as the proof of Lemma~\ref{lemma:recursion},
+and is hence omitted here.
+
+\subsection{Proof of Lemma~\ref{lemma:det-low-d}\protect\label{subsec:proof-lemma-det-low-d}}
+
+The proof is similar to that of Lemma~\ref{lemma:det}. Recall that
+$u_{t}=x_{t}+(1-\alpha_{t})s_{t}^{\star}(x_{t})$, we start with the
+following decomposition 
+\begin{align*}
+ & \frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}=\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\\
+ & \quad\qquad+\frac{(1-\alpha_{t})(1-\overline{\alpha}_{t})s_{t}^{\star}(x_{t})^{\top}(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})}{(\alpha_{t}-\overline{\alpha}_{t})^{2}}+\frac{(1-\alpha_{t})^{2}(1-\overline{\alpha}_{t})\|s_{t}^{\star}(x_{t})\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\\
+ & \quad=\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\mathrm{d}x_{0}\\
+ & \quad\qquad-\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\bigg\|\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\bigg\|_{2}^{2}+\zeta_{t}(x_{t},x_{0}),
+\end{align*}
+where we let
+\begin{align}
+\zeta_{t}(x_{t},x_{0}) & \coloneqq\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})\big(\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\mathrm{d}x_{0}\big)}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\label{eq:zeta-defn-low-d}\\
+ & \qquad+\frac{(1-\alpha_{t})\big[\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\big]^{\top}\sqrt{\overline{\alpha}_{t}}\big(x_{0}-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})x_{0}\mathrm{d}x_{0}\big)}{(\alpha_{t}-\overline{\alpha}_{t})^{2}}.\nonumber 
+\end{align}
+We can further derive 
+\begin{align}
+ & \frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\overset{\text{(i)}}{=}\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\mathsf{Tr}\left(I-J_{t}(x_{t})\right)+\zeta_{t}(x_{t},x_{0})\nonumber \\
+ & \qquad\overset{\text{(ii)}}{=}\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\mathsf{Tr}\left(I-J_{t}(x_{t})\right)+\zeta_{t}(x_{t},x_{0})+O\Big(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert\Big)\nonumber \\
+ & \qquad\overset{\text{(iii)}}{=}\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\log\det\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big)\nonumber \\
+ & \qquad\qquad+\zeta_{t}(x_{t},x_{0})+O\Big(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big).\label{eq:zeta-decom-low-d}
+\end{align}
+ Here step (i) follows from (\ref{eq:proof-lemma-1-3}) and (\ref{eq:proof-lemma-1-4});
+step (ii) holds since
+\begin{align*}
+\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}} & =\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\left(1+\frac{1-\alpha_{t}}{2(\alpha_{t}-\overline{\alpha}_{t})}\right),
+\end{align*}
+while step (iii) uses the fact that
+\begin{align*}
+\log\mathsf{det}\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big) & =\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\mathsf{Tr}\big(I-J_{t}(x_{t})\big)+O\bigg(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\bigg).
+\end{align*}
+Then we have
+\begin{align*}
+ & \int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}=\int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}-\zeta_{t}(x_{t},x_{0})\Big)\mathrm{d}x_{0}\\
+ & \qquad\cdot\exp\bigg(-\log\det\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big)+O\Big(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg).
+\end{align*}
+Recall the definition of $\xi_{t}(x_{t})$ in (\ref{eq:defn-xi})
+and (\ref{eq:proof-lemma-2-4}), which allows us to write
+\begin{align*}
+ & \int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}=\det\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big)^{-1}p_{X_{t}}(x_{t})\big(2\pi(1-\overline{\alpha}_{t})\big)^{d/2}\\
+ & \qquad\qquad\qquad\cdot\exp\bigg(-\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg).
+\end{align*}
+Using the fact that
+\begin{equation}
+\mathsf{det}\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big)=\Big(\frac{1-\overline{\alpha}_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{d}\mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big),\label{eq:det-relation}
+\end{equation}
+we arrive at
+\begin{align}
+ & \mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t})\nonumber \\
+ & \qquad=\big(2\pi(\alpha_{t}-\overline{\alpha}_{t})\big)^{-d/2}\int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\qquad\cdot\exp\Big(\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\Big),\label{eq:proof-det-1-low-d}
+\end{align}
+which gives the desired decomposition (\ref{eq:lemma-det-1-low-d}).
+
+In order to establish (\ref{eq:lemma-det-2-low-d}), we need the following
+lemma.
+
+\begin{lemma} \label{lemma:small-prob-low-d}Suppose that $\theta\gg C_{\mathsf{cover}}$
+and $T\gg c_{1}C_{1}\log T$. Then we have\begin{subequations}\label{eq:proof-lemma-2-6-low-d}
+\begin{align}
+\int_{x_{0}}\int_{x_{t}\notin\mathcal{E}_{t,1}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\mathrm{d}u_{t} & \leq T^{-4}\label{eq:proof-lemma-2-6A-low-d}
+\end{align}
+and 
+\begin{equation}
+\int_{x_{t}\in\mathcal{E}_{t,1}^{\mathrm{c}}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}\leq T^{-4}.\label{eq:proof-lemma-2-6B-low-d}
+\end{equation}
+\end{subequations}
+
+\end{lemma} \begin{proof}See Appendix~\ref{subsec:proof-lemma-small-prob-low-d}.\end{proof}
+
+Then we have 
+\begin{align*}
+1 & \overset{\text{(i)}}{\geq}\int_{x_{t}\in\mathcal{E}_{t,1}}\int_{x_{0}}\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}p_{X_{0}}(x_{0})\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\mathrm{d}u_{t}\\
+ & \overset{\text{(ii)}}{=}\big(\frac{1-\overline{\alpha}_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)^{d/2}\int_{x_{t}\in\mathcal{E}_{t,1}}\det\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)^{-1}p_{X_{t}}(x_{t})\\
+ & \qquad\qquad\qquad\qquad\qquad\qquad\cdot\exp\bigg(-\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg)\mathrm{d}u_{t}\\
+ & \overset{\text{(iii)}}{=}\big(\frac{1-\overline{\alpha}_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)^{d/2}\int_{x_{t}\in\mathcal{E}_{t,1}}p_{X_{t}}(x_{t})\exp\bigg(-\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg)\mathrm{d}x_{t}\\
+ & \overset{\text{(iv)}}{\geq}\int_{x_{t}\in\mathcal{E}_{t,1}}\bigg(1-\xi_{t}(x_{t})+O\Big(\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)\Big)\bigg)p_{X_{t}}(x_{t})\mathrm{d}x_{t}.
+\end{align*}
+Here step (i) follows from (\ref{eq:proof-lemma-2-6A-low-d}); step
+(ii) utilizes (\ref{eq:proof-det-1-low-d}); step (iii) holds since
+$u_{t}=x_{t}+(1-\alpha_{t})s_{t}^{\star}(x_{t})$, namely 
+\[
+\mathrm{d}u_{t}=\mathsf{det}\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)\mathrm{d}x_{t};
+\]
+while step (iv) follows from the facts that $1>\alpha_{t}$ and $e^{x}\geq1+x$
+for any $x\in\mathbb{R}$. Recall that $\xi_{t}(x_{t})\leq0$ for
+any $x_{t}\in\mathcal{E}_{t,1}$. By rearranging terms, we have
+\begin{align*}
+ & \int_{x_{t}\in\mathcal{E}_{t,1}}|\xi_{t}(x_{t})|p_{X_{t}}(x_{t})\mathrm{d}x_{t}\\
+ & \qquad\leq\int_{x_{t}\in\mathcal{E}_{t,1}^{\mathrm{c}}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}+C_{3}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}\\
+ & \qquad\leq C_{3}\Big(\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\Big)^{2}\int_{x_{t}\in\mathcal{E}_{t,1}}\big(\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert+\|I-J_{t}(x_{t})\|_{\mathrm{F}}^{2}\big)p_{X_{t}}(x_{t})\mathrm{d}x_{t}+T^{-4}
+\end{align*}
+for some universal constant $C_{3}>0$, where the last step follows
+from (\ref{eq:proof-lemma-2-6B-low-d}).
+
+\subsection{Proof of Lemma~\ref{lemma:u-x-low-d}\protect\label{sec:proof-lemma-u-x-low-d}}
+
+To begin with, we record the following two results from \cite{li2024adapting}.
+For any $x_{t}\in\mathcal{E}_{t,1}$, we have \begin{subequations}
+
+\begin{equation}
+\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})x_{0}\mathrm{d}x_{0}=\overline{x}_{0}+\delta\quad\text{where}\quad\overline{x}_{0}\in\bigcup_{i\in\mathcal{I}(x_{t};C_{1}\theta)}\mathcal{B}_{i}\label{eq:widehat-x0-decom}
+\end{equation}
+and 
+\begin{equation}
+\Vert\delta\Vert_{2}\leq\sqrt{\frac{1-\overline{\alpha}_{t}}{\overline{\alpha}_{t}}}\exp\left(-\frac{1}{32}C_{1}\theta k\log T\right).\label{eq:delta-bound}
+\end{equation}
+\end{subequations} In addition, for any $x,x'\in\mathcal{X}_{t}(x_{t})$,
+we have
+\begin{equation}
+\overline{\alpha}_{t}\Vert x-x'\Vert_{2}^{2}\leq9C_{1}\theta k\left(1-\overline{\alpha}_{t}\right)\log T\label{eq:Xt-dist}
+\end{equation}
+and 
+\begin{equation}
+\left|\omega^{\top}\left(x-x'\right)\right|\leq\sqrt{\theta k\log T}\Vert x-x'\Vert_{2}+\big(4\sqrt{d}+4\sqrt{\theta k\log T}\big)\varepsilon\label{eq:omega-inner}
+\end{equation}
+See \cite[Equations (A.4), (A.5) and (A.27)]{li2024adapting} for
+the proof.
+
+Recall the definition of $\zeta_{t}(x_{t},x_{0})$ in (\ref{eq:zeta-defn-low-d}),
+which can be written as
+\[
+\zeta_{t}(x_{t},x_{0})=\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\theta_{1}(x_{t},x_{0})+\frac{1-\alpha_{t}}{(\alpha_{t}-\overline{\alpha}_{t})^{2}}\theta_{2}(x_{t},x_{0}),
+\]
+where
+\begin{align*}
+\theta_{1}(x_{t},x_{0}) & =\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\mathrm{d}x_{0},\\
+\theta_{2}(x_{t},x_{0}) & =\sqrt{\overline{\alpha}_{t}}\big[\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\big]^{\top}\big(x_{0}-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})x_{0}\mathrm{d}x_{0}\big).
+\end{align*}
+For any $x_{t}\in\mathcal{E}_{t,1}$, recall the decomposition $x_{t}=\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{1-\overline{\alpha}_{t}}\omega$
+in (\ref{eq:xt-decom}), we have
+\begin{align*}
+\theta_{1}(x_{t},x_{0}) & =\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\\
+ & \qquad\qquad-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\mathrm{d}x_{0}\\
+ & =\overline{\alpha}_{t}\Big(\|x_{0}-x_{0}(x_{t})\|_{2}^{2}-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\|x_{0}-x_{0}(x_{t})\|_{2}^{2}\mathrm{d}x_{0}\Big)\\
+ & \qquad\qquad-2\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\Big[\omega^{\top}\big(x_{0}-x_{0}(x_{t})\big)-\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\omega^{\top}\big(x_{0}-x_{0}(x_{t})\big)\mathrm{d}x_{0}\Big].
+\end{align*}
+In view of (\ref{eq:omega-inner}), we have
+\[
+\big|\omega^{\top}\big(x_{0}-x_{0}(x_{t})\big)\big|\leq\sqrt{\theta k\log T}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}+4\varepsilon(\sqrt{d}+\sqrt{\theta k\log T}).
+\]
+We also learn from (\ref{eq:xi-bound}) and (\ref{eq:zeta-bound})
+in the proof of Lemma~\ref{lem:Jt} that
+\[
+\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}\int_{x_{0}}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\Vert x_{0}(x_{t})-x_{0}\Vert_{2}^{2}\mathrm{d}x_{0}\leq3C_{1}\theta k\log T
+\]
+and
+\[
+\sqrt{\frac{\overline{\alpha}_{t}}{1-\overline{\alpha}_{t}}}\int p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\big|\omega^{\top}\big(x_{0}(x_{t})-x_{0}\big)\big|\mathrm{d}x_{0}\leq2\sqrt{C_{1}}\theta k\log T.
+\]
+Taking the above bounds collectively yields 
+\begin{align*}
+-\theta_{1}(x_{t},x_{0}) & \leq7C_{1}(1-\overline{\alpha}_{t})\theta k\log T+2\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\sqrt{\theta k\log T}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}
+\end{align*}
+provided that $\varepsilon>0$ is sufficiently small (see (\ref{eq:eps-condition}))
+and $C_{1}>0$ is sufficiently large. Regarding $\theta_{2}(x_{t},x_{0})$,
+we first use the decomposition (\ref{eq:widehat-x0-decom}) to achieve
+\begin{align*}
+\theta_{2}(x_{t},x_{0}) & =\sqrt{\overline{\alpha}_{t}}\big(x_{t}-\sqrt{\overline{\alpha}_{t}}\overline{x}_{0}-\sqrt{\overline{\alpha}_{t}}\delta\big)^{\top}\big(x_{0}-\overline{x}_{0}-\delta\big)\\
+ & =\sqrt{\overline{\alpha}_{t}}\big(\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{1-\overline{\alpha}_{t}}\omega-\sqrt{\overline{\alpha}_{t}}\overline{x}_{0}-\sqrt{\overline{\alpha}_{t}}\delta\big)^{\top}\big(x_{0}-x_{0}(x_{t})+x_{0}(x_{t})-\overline{x}_{0}-\delta\big)\\
+ & =\overline{\alpha}_{t}\big(x_{0}(x_{t})-\overline{x}_{0}-\delta\big)^{\top}\big(x_{0}-x_{0}(x_{t})\big)+\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\omega^{\top}\big(x_{0}-\overline{x}_{0}-\delta\big)+\overline{\alpha}_{t}\Vert x_{0}(x_{t})-\overline{x}_{0}-\delta\Vert_{2}^{2}.
+\end{align*}
+Hence we have
+\begin{align*}
+-\theta_{2}(x_{t},x_{0}) & \overset{\text{(i)}}{\leq}\overline{\alpha}_{t}\Vert x_{0}(x_{t})-\overline{x}_{0}-\delta\Vert_{2}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}+\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\big(\big|\omega^{\top}\big(x_{0}-\overline{x}_{0}\big)\big|+\Vert\omega\Vert_{2}\Vert\delta\Vert_{2}\big)\\
+ & \overset{\text{(ii)}}{\leq}\overline{\alpha}_{t}(\Vert x_{0}(x_{t})-\overline{x}_{0}\Vert_{2}+\Vert\delta\Vert_{2})\Vert x_{0}-x_{0}(x_{t})\Vert_{2}\\
+ & \qquad+\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\big(\sqrt{\theta k\log T}(\Vert x_{0}-x_{0}(x_{t})\Vert_{2}+\Vert x_{0}(x_{t})-\overline{x}_{0}\Vert_{2})+\Vert\omega\Vert_{2}\Vert\delta\Vert_{2}\big)\\
+ & \overset{\text{(iii)}}{\leq}4\sqrt{C_{1}\overline{\alpha}_{t}\left(1-\overline{\alpha}_{t}\right)\theta k\log T}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}+4\sqrt{C_{1}}(1-\overline{\alpha}_{t})\theta k\log T.
+\end{align*}
+Here step (i) utilizes the Cauchy-Schwarz inequality; step (ii) follows
+from (\ref{eq:omega-inner}); step (iii) uses (\ref{eq:Xt-dist})
+and (\ref{eq:delta-bound}), and holds provided that $C_{1}>0$ is
+sufficiently large. Hence we have
+\begin{align}
+-\zeta_{t}(x_{t},x_{0}) & =-\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})}\theta_{1}(x_{t},x_{0})-\frac{1-\alpha_{t}}{(\alpha_{t}-\overline{\alpha}_{t})^{2}}\theta_{2}(x_{t},x_{0})\nonumber \\
+ & \overset{\text{(a)}}{\leq}\frac{2(1-\alpha_{t})}{(1-\overline{\alpha}_{t})^{2}}\big(8C_{1}(1-\overline{\alpha}_{t})\theta k\log T+5\sqrt{C_{1}\overline{\alpha}_{t}\left(1-\overline{\alpha}_{t}\right)\theta k\log T}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}\big)\nonumber \\
+ & \overset{\text{(a)}}{\leq}66C_{1}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\theta k\log T+\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})^{2}}\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}.\label{eq:zeta-bound-low-d-1}
+\end{align}
+provided that $C_{1}>0$ is sufficiently large. Here step (a) follows
+from consequences of Lemma~\ref{lemma:step-size}
+\begin{align*}
+\frac{(1-\alpha_{t})(1+\alpha_{t}-2\overline{\alpha}_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}(1-\overline{\alpha}_{t})} & =\frac{1-\alpha_{t}}{(1-\overline{\alpha}_{t})^{2}}\Big(1+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\Big(1+\frac{1-\alpha_{t}}{2(\alpha_{t}-\overline{\alpha}_{t})}\Big)\leq\frac{2(1-\alpha_{t})}{(1-\overline{\alpha}_{t})^{2}}
+\end{align*}
+and
+\[
+\frac{1-\alpha_{t}}{(\alpha_{t}-\overline{\alpha}_{t})^{2}}=\frac{1-\alpha_{t}}{(1-\overline{\alpha}_{t})^{2}}\Big(1+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\leq\frac{2(1-\alpha_{t})}{(1-\overline{\alpha}_{t})^{2}}
+\]
+as long as $T$ is sufficiently large. Finally, notice that
+\begin{align*}
+\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}-\Vert x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\Vert_{2}^{2} & =\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}-\Vert\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{1-\overline{\alpha}_{t}}\omega-\sqrt{\overline{\alpha}_{t}}x_{0}\Vert_{2}^{2}\\
+ & \leq-2\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})}\omega^{\top}(x_{0}(x_{t})-x_{0})\\
+ & \overset{\text{(i)}}{\leq}2\sqrt{\overline{\alpha}_{t}(1-\overline{\alpha}_{t})\theta k\log T}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}+1-\overline{\alpha}_{t}\\
+ & \overset{\text{(ii)}}{\leq}\frac{1}{2}\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}+3(1-\overline{\alpha}_{t})\theta k\log T
+\end{align*}
+where the last step follows from (\ref{eq:omega-inner}) and (\ref{eq:eps-condition}).
+By rearranging terms we have
+\begin{equation}
+\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\leq2\Vert x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\Vert_{2}^{2}+6(1-\overline{\alpha}_{t})\theta k\log T.\label{eq:zeta-bound-low-d-2}
+\end{equation}
+Taking (\ref{eq:zeta-bound-low-d-1}) and (\ref{eq:zeta-bound-low-d-2})
+collectively yields
+\begin{equation}
+-\zeta_{t}(x_{t},x_{0})\leq69C_{1}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\theta k\log T+\frac{1-\alpha_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\Vert_{2}^{2}\label{eq:zeta-bound-low-d}
+\end{equation}
+provided that $C_{2}\geq1$. Armed with this relation, we can follow
+the same analysis in the proof of Lemma~\ref{lemma:u-x} to establish
+the desired result under the condition $T\gg\theta k\log^{2}T$.
+
+\subsection{Proof of Lemma~\ref{lemma:small-prob-low-d} \protect\label{subsec:proof-lemma-small-prob-low-d}}
+
+\paragraph{Proof of \eqref{eq:proof-lemma-2-6B-low-d}.}
+
+We have
+\[
+\int_{x_{t}\in\mathcal{E}_{t,1}^{\mathrm{c}}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}=\mathbb{P}\left(X_{t}\notin\mathcal{E}_{t,1}\right)\leq\mathbb{P}\left(X_{0}\notin\cup_{i\in\mathcal{I}}\mathcal{B}_{i}\right)+\mathbb{P}\left(\overline{W}_{t}\notin\mathcal{G}\right),
+\]
+where we use the decomposition $X_{t}=\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}\overline{W}_{t}$
+for $\overline{W}_{t}\sim\mathcal{N}(0,I_{d})$. It is straightforward
+to check that
+\[
+\mathbb{P}\left(X_{0}\notin\cup_{i\in\mathcal{I}}\mathcal{B}_{i}\right)\leq N_{\varepsilon}\exp\left(-\theta k\log T\right)\leq\exp\left(C_{\mathsf{cover}}k\log T-\theta k\log T\right)\leq\frac{1}{2}\exp\left(-\frac{\theta}{4}k\log T\right)
+\]
+provided that $\theta\gg C_{\mathsf{cover}}$. In addition, since
+$\overline{W}_{t}\sim\mathcal{N}(0,I_{d})$, by the definition of
+$\mathcal{G}$ we know that 
+\begin{align*}
+\mathbb{P}\left(\overline{W}_{t}\notin\mathcal{G}\right) & \leq\mathbb{P}\left(\Vert\overline{W}_{t}\Vert_{2}>\sqrt{d}+\sqrt{C_{1}k\log T}\right)+\sum_{i=1}^{N_{\varepsilon}}\sum_{j=1}^{N_{\varepsilon}}\mathbb{P}\left(\vert(x_{i}^{\star}-x_{j}^{\star})^{\top}\overline{W}_{t}\vert>\sqrt{\theta k\log T}\Vert x_{i}^{\star}-x_{j}^{\star}\Vert_{2}\right)\\
+ & \overset{\text{(i)}}{\leq}\left(N_{\varepsilon}^{2}+1\right)\exp\left(-\frac{\theta}{2}k\log T\right)\leq\left(\exp\left(2C_{\mathsf{cover}}k\log T\right)+1\right)\exp\left(-\frac{\theta}{2}k\log T\right)\\
+ & \overset{\text{(ii)}}{\leq}\frac{1}{2}\exp\left(-\frac{\theta}{4}k\log T\right).
+\end{align*}
+Here step (i) follows from concentration bounds for Gaussian and chi-square
+variables (see Lemma~\ref{lemma:concentration}); while step (ii)
+holds as long as $C_{1}\gg C_{\mathsf{cover}}$. Taking the above
+bounds collectively yields
+\begin{equation}
+\int_{x_{t}\in\mathcal{E}_{t,1}^{\mathrm{c}}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}\leq\exp\left(-\frac{\theta}{4}k\log T\right)\leq T^{-4}\label{eq:pXt-outside-typical}
+\end{equation}
+when $\theta>0$ is sufficiently large.
+
+\paragraph{Proof of \eqref{eq:proof-lemma-2-6A-low-d}.}
+
+For any $j\geq1$, define
+\begin{align*}
+\mathcal{I}_{j} & \coloneqq\left\{ 1\leq i\leq N_{\varepsilon}:\mathbb{P}(X_{0}\in\mathcal{B}_{i})\geq\exp(-2^{j-1}\theta k\log T)\right\} ,\\
+\mathcal{G}_{j} & \coloneqq\big\{\omega\in\mathbb{R}^{d}:\Vert\omega\Vert_{2}\leq2\sqrt{d}+\sqrt{2^{j-1}\theta k\log T},\quad\text{and}\\
+ & \qquad\qquad\qquad\vert(x_{i}^{\star}-x_{j}^{\star})^{\top}\omega\vert\leq\sqrt{2^{j-1}\theta k\log T}\Vert x_{i}^{\star}-x_{j}^{\star}\Vert_{2}\quad\text{for all}\quad1\leq i,j\leq N_{\varepsilon}\big\},
+\end{align*}
+and let
+\[
+\mathcal{L}_{t,j}:=\big\{\sqrt{\overline{\alpha}_{t}}x_{0}+\sqrt{1-\overline{\alpha}_{t}}\omega:x_{0}\in\cup_{i\in\mathcal{I}_{j}}\mathcal{B}_{i},\omega\in\mathcal{G}_{j}\big\}.
+\]
+We know that $\mathcal{L}_{t,1}\subseteq\mathcal{L}_{t,2}\subseteq\cdots$
+and $\cup_{j=1}^{\infty}\mathcal{L}_{t,j}=\mathbb{R}^{d}$. Notice
+that $\mathcal{E}_{t,1}=\mathcal{L}_{t,1}$. By defining $\mathcal{E}_{t,j}=\mathcal{L}_{t,j+1}\setminus\mathcal{L}_{t,j}$
+for each $j\geq2$, we know that
+\[
+\bigcup_{j=1}^{\infty}\mathcal{E}_{t,j}=\mathbb{R}^{d}\qquad\text{where }\mathcal{E}_{t,1},\mathcal{E}_{t,2},\ldots\text{ are disjoint}.
+\]
+For any $x_{t}\in\mathcal{E}_{t,j}$, there exists an index $i(x_{t})\in\mathcal{I}_{j}$,
+two points $x_{0}(x_{t})\in\mathcal{B}_{i(x_{t})}$ and $\omega\in\mathcal{G}_{j}$
+such that $x_{t}=\sqrt{\overline{\alpha}_{t}}x_{0}(x_{t})+\sqrt{1-\overline{\alpha}_{t}}\omega$.
+We learn from (\ref{eq:zeta-bound-low-d-1}) that, 
+\begin{equation}
+-\zeta_{t}(x_{t},x_{0})\leq66C_{1}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}2^{j}\theta k\log T+\frac{1-\alpha_{t}}{(1-\overline{\alpha}_{t})^{2}}\overline{\alpha}_{t}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}.\label{eq:zeta-bound-j}
+\end{equation}
+This implies that for any $x_{t}\in\mathcal{E}_{t,j}$, we have
+\begin{align}
+ & -\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\label{eq:ut-decom-j}\\
+ & \quad\overset{\text{(i)}}{=}-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}-\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\mathsf{Tr}\left(I-J_{t}(x_{t})\right)-\zeta_{t}(x_{t},x_{0})+O\Big(\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\vert\mathsf{Tr}(I-J_{t}(x_{t}))\vert\Big).\nonumber \\
+ & \quad\overset{\text{(ii)}}{\leq}-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}-\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\mathsf{Tr}\left(I-J_{t}(x_{t})\right)+66C_{1}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}2^{j}\theta k\log T\nonumber \\
+ & \quad\overset{\text{(iii)}}{\leq}-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}-\log\det\Big(I+\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}(I-J_{t}(x_{t}))\Big)+530c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k\nonumber 
+\end{align}
+Here step (i) follows from (\ref{eq:zeta-decom-low-d}); step (ii)
+follows from (\ref{eq:zeta-bound-j}) and Lemma~\ref{lem:Jt}, and
+holds provided that $T$ is sufficiently large; step (iii) uses the
+relation $\log(1+x)\leq x$ for any $x\geq0$ and $I-J_{t}(x_{t})\succeq0$.
+Therefore for any $j\geq2$, we have
+\begin{align}
+I_{j} & \coloneqq\int_{x_{0}}\int_{x_{t}\in\mathcal{E}_{t,j}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\mathrm{d}u_{t}\nonumber \\
+ & \overset{\text{(a)}}{=}\int_{x_{0}}\int_{x_{t}\in\mathcal{E}_{t,j}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\det\Big(I-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}J_{t}(x_{t})\Big)\mathrm{d}x_{0}\mathrm{d}x_{t}\nonumber \\
+ & \overset{\text{(b)}}{\leq}\int_{x_{t}\in\mathcal{E}_{t,j}}\int_{x_{0}}p_{X_{0}}(x_{0})\big(2\pi(1-\overline{\alpha}_{t})\big)^{-d/2}\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\mathrm{d}x_{t}\nonumber \\
+ & \qquad\cdot\exp\bigg(530c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k\bigg).\label{eq:int-Ij-1}
+\end{align}
+Here step (a) follows from the relation $u_{t}=x_{t}+(1-\alpha_{t})s_{t}^{\star}(x_{t})$;
+step (b) utilizes (\ref{eq:ut-decom-j}) and (\ref{eq:det-relation}).
+Recall the defintion (\ref{eq:I-defn}) and let
+\[
+\mathcal{X}_{j}(x_{t})=\bigcup_{i\in\mathcal{I}(x_{t};C_{1}2^{j}\theta)}\mathcal{B}_{i}\qquad\text{and}\qquad\mathcal{Y}_{j}(x_{t})=\bigcup_{i\notin\mathcal{I}(x_{t};C_{1}2^{j}\theta)}\mathcal{B}_{i}.
+\]
+Then we have
+\begin{align}
+ & \int_{x_{0}\in\mathcal{X}_{j}(x_{t})}p_{X_{0}}(x_{0})\big(2\pi(1-\overline{\alpha}_{t})\big)^{-d/2}\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\overset{\text{(i)}}{=}p_{X_{t}}(x_{t})\int_{x_{0}\in\mathcal{X}_{j}(x_{t})}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\exp\Big(\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\overset{\text{(ii)}}{\leq}p_{X_{t}}(x_{t})\int_{x_{0}\in\mathcal{X}_{j}(x_{t})}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\exp\Big(4\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}C_{1}2^{j}\theta k\log T\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\overset{\text{(ii)}}{\leq}\exp\Big(32c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k\Big)p_{X_{t}}(x_{t}).\label{eq:int-Ij-2}
+\end{align}
+Here step (i) uses the following relation
+\begin{equation}
+p_{X_{t}}(x_{t})=\int_{x_{0}}p_{X_{0}}(x_{0})\big(2\pi(1-\overline{\alpha}_{t})\big)^{-d/2}\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}\Big)\mathrm{d}x_{0};\label{eq:p_Xt}
+\end{equation}
+step (ii) follows from a direct consequence of $x_{0}\in\mathcal{X}_{j}(x_{t})$
+and (\ref{eq:x0(xt)-x0}):
+\[
+\Vert x_{0}-x_{0}(x_{t})\Vert_{2}\leq\sqrt{\frac{1-\overline{\alpha}_{t}}{\overline{\alpha}_{t}}C_{1}2^{j}\theta k\log T}+2\varepsilon\leq2\sqrt{\frac{1-\overline{\alpha}_{t}}{\overline{\alpha}_{t}}C_{1}2^{j}\theta k\log T}.
+\]
+In addition, we also have
+\begin{align}
+ & \int_{x_{0}\in\mathcal{Y}_{j}(x_{t})}p_{X_{0}}(x_{0})\big(2\pi(1-\overline{\alpha}_{t})\big)^{-d/2}\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\overset{\text{(a)}}{=}p_{X_{t}}(x_{t})\int_{x_{0}\in\mathcal{Y}_{j}(x_{t})}p_{X_{0}|X_{t}}(x_{0}\mymid x_{t})\exp\Big(\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\nonumber \\
+ & \qquad\leq p_{X_{t}}(x_{t})\sum_{i\notin\mathcal{I}(x_{t};C_{1}2^{j}\theta)}\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\mymid X_{t}=x_{t}\right)\exp\Big(\sup_{x_{0}\in\mathcal{B}_{i}}\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\nonumber \\
+ & \qquad\overset{\text{(b)}}{\leq}p_{X_{t}}(x_{t})\sum_{i\notin\mathcal{I}(x_{t};C_{1}2^{j}\theta)}\exp\Big(-\frac{\overline{\alpha}_{t}}{32\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2}\Big)\mathbb{P}\left(X_{0}\in\mathcal{B}_{i}\right)\nonumber \\
+ & \qquad\overset{\text{(c)}}{\leq}\exp\Big(-\frac{1}{32}C_{1}2^{j}\theta k\log T\Big)p_{X_{t}}(x_{t}).\label{eq:int-Ij-3}
+\end{align}
+Here step (a) uses the (\ref{eq:p_Xt}); step (b) follows from Lemma~\ref{lem:cond-low-dim}
+and the following relation:
+\begin{align*}
+\sup_{x_{0}\in\mathcal{B}_{i}}\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2} & \overset{\text{(i)}}{\leq}\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}(\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}+2\varepsilon)^{2}\overset{\text{(ii)}}{\leq}\frac{\overline{\alpha}_{t}}{32\left(1-\overline{\alpha}_{t}\right)}\Vert x_{i(x_{t})}^{\star}-x_{i}^{\star}\Vert_{2}^{2},
+\end{align*}
+where step (i) uses the relation (\ref{eq:x0(xt)-x0}) and step (ii)
+follows from Lemma~\ref{lemma:step-size} and (\ref{eq:eps-condition}),
+and holds provided that $T$ is sufficiently large; step (c) follows
+from the definition of $\mathcal{I}(x_{t};C_{1}2^{j}\theta)$. Taking
+(\ref{eq:int-Ij-1}), (\ref{eq:int-Ij-2}) and (\ref{eq:int-Ij-3})
+collectively leads to 
+\begin{align*}
+I_{j} & =\exp\bigg(530c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k\bigg)\int_{x_{t}\in\mathcal{E}_{t,j}}\bigg(\int_{x_{0}\in\mathcal{X}_{j}(x_{t})}+\int_{x_{0}\in\mathcal{Y}_{j}(x_{t})}\bigg)p_{X_{0}}(x_{0})\big(2\pi(1-\overline{\alpha}_{t})\big)^{-d/2}\\
+ & \qquad\qquad\cdot\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{(1-\alpha_{t})\overline{\alpha}_{t}}{(1-\overline{\alpha}_{t})^{2}}\Vert x_{0}-x_{0}(x_{t})\Vert_{2}^{2}\Big)\mathrm{d}x_{0}\mathrm{d}x_{t}\\
+ & \leq\exp\Big(562c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k\Big)\int_{x_{t}\in\mathcal{E}_{t,j}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}\\
+ & \overset{\text{(a)}}{\leq}\exp\left(562c_{1}C_{1}\frac{\log^{2}T}{T}2^{j}\theta k-\frac{1}{4}2^{j-1}\theta k\log T\right)\overset{\text{(b)}}{\leq}\exp\left(-\frac{1}{8}2^{j-1}\theta k\log T\right).
+\end{align*}
+Here step (a) follows from the relation (\ref{eq:pXt-outside-typical})
+that we have already proved (by replacing $\theta$ with $2^{j-1}\theta$,
+since $\mathcal{E}_{t,j}\in\mathcal{L}_{t,j}^{\mathrm{c}}$); step
+(b) holds provided that $T\gg c_{1}C_{1}\log T$. Hence we have
+\begin{align*}
+ & \int_{x_{0}}\int_{x_{t}\notin\mathcal{E}_{t,1}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\mathrm{d}u_{t}\\
+ & \qquad\overset{\text{(i)}}{=}\sum_{j=2}^{\infty}\int_{x_{0}}\int_{x_{t}\in\mathcal{E}_{t,j}}p_{X_{0}}(x_{0})\Big(\frac{1-\overline{\alpha}_{t}}{2\pi(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)^{d/2}\exp\Big(-\frac{(1-\overline{\alpha}_{t})\|u_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(\alpha_{t}-\overline{\alpha}_{t})^{2}}\Big)\mathrm{d}x_{0}\mathrm{d}u_{t}\\
+ & \qquad=\sum_{j=2}^{\infty}I_{j}\leq\sum_{j=2}^{\infty}\exp\left(-\frac{1}{8}2^{j-1}\theta k\log T\right)\leq T^{-4}
+\end{align*}
+provided that $\theta>0$ is sufficiently large.

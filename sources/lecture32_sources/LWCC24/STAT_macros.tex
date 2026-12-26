@@ -1,0 +1,376 @@
+
+\newcommand{\MSE}{\ensuremath{\operatorname{MSE}}}
+\newcommand{\ltwo}[1]{\|#1\|_2}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\mjwcomment}[1]{{\bf{{\red{{MJW --- #1}}}}}}
+\newcommand{\yutingcomment}[1]{{\bf{{\red{{Yuting --- #1}}}}}}
+
+
+\newcommand{\Risk}{\mathsf{Risk}}
+\newcommand{\taustar}{{\tau^\star}}
+\newcommand{\taustart}{{\tau^\star_t}}
+\newcommand{\alphastar}{{\alpha^\star}}
+\newcommand{\alphastart}{{\alpha^\star_t}}
+\newcommand{\zetastar}{\zeta^\star}
+\newcommand{\nustar}{{\nu^\star}}
+\renewcommand{\b}{\sqrt{\delta}\nu}
+\newcommand{\bstar}{{\sqrt{\delta}\nu^\star}}
+\newcommand{\real}{\ensuremath{\mathbb{R}}}
+\newcommand{\betastar}{\ensuremath{\bm{\beta}^\star}}
+\newcommand{\thetastar}{\ensuremath{{\theta}^\star}}
+\newcommand{\xnew}{\bm{x}_{\text{new}}}
+\newcommand{\ynew}{y_{\text{new}}}
+
+\newcommand{\thetaint}{\widehat{\bs{\theta}}^{\mathsf{Int}}}
+\newcommand{\thetainti}{\widehat{\theta}^{\mathsf{Int}}_i}
+
+
+
+\newcommand{\inprod}[2]{\ensuremath{\langle #1 , \, #2 \rangle}}
+\newcommand{\NORMAL}{\mathcal{N}}
+\newcommand{\Ind}{\ensuremath{\textbf{I}}}
+\newcommand{\mySigma}{\bm{\Sigma}}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+
+\newcommand{\goto}{\rightarrow}
+\newcommand{\bs}{\boldsymbol}
+
+\newcommand{\numobs}{\ensuremath{n}}
+\newcommand{\usedim}{\ensuremath{d}}
+\newcommand{\kdim}{\ensuremath{k}}
+\newcommand{\plaincon}{\ensuremath{c}}
+\newcommand{\perturb}{\ensuremath{e}}
+\newcommand{\perthat}{\ensuremath{\widehat{\perturb}}}
+\newcommand{\thetahat}{\ensuremath{\widehat{\theta}}}
+\newcommand{\wbar}{\ensuremath{\widebar{w}}}
+\newcommand{\Sbar}{\ensuremath{S^c}}
+\newcommand{\mprob}{\ensuremath{\mathbb{P}}}
+\newcommand{\xstar}{\ensuremath{x^*}}
+\newcommand{\xhat}{\ensuremath{\widehat{x}}}
+\newcommand{\ehat}{\ensuremath{\widehat{e}}}
+\newcommand{\numproj}{\ensuremath{m}}
+\newcommand{\ConeSet}{\ensuremath{\mathcal{K}}}
+\newcommand{\Sketch}{\ensuremath{S}}
+\newcommand{\Width}{\ensuremath{\mathbb{W}}}
+\newcommand{\WidthRad}{\ensuremath{\mathbb{R}}}
+\newcommand{\Constraint}{\ensuremath{\mathcal{C}}}
+\newcommand{\Amat}{\ensuremath{A}} \newcommand{\yvec}{\ensuremath{y}}
+\newcommand{\xvec}{\ensuremath{x}}
+%\newcommand{\defn}{\ensuremath{: \, =}}
+\newcommand{\defn}{\coloneqq}
+\newcommand{\argmin}{\arg\!\min}
+\newcommand{\argmax}{\arg\!\max}
+
+\newcommand{\Sphere}[1]{\SPHERE{#1}}
+
+\newcommand{\Exs}{\ensuremath{\mathbb{E}}}
+
+\newcommand{\order}{\ensuremath{\mathcal{O}}}
+
+\newcommand{\xr}{\bm{X}_{\cdot 1}} % X[:, 2:p]
+\newcommand{\xir}{\bm{x}_{i \cdot 1}} % X[i, 2:p]
+\newcommand{\signal}{\bm{\beta}^\top\bm{\Sigma}\bm{\beta}}
+\newcommand{\coef}{\bm{\theta}^\star}
+\newcommand{\coefi}{\theta^\star_i}
+\newcommand{\noise}{\bm{\varepsilon}}
+\newcommand{\corx}{\bm{\delta}}
+%% MACROS for dimension, number of measurements, number of
+%% measurements etc.
+%\newcommand{\usedim}{\ensuremath{d}}
+%\newcommand{\numobs}{\ensuremath{n}}
+
+% number of projections
+%\newcommand{\numproj}{\ensuremath{m}}
+
+\newcommand{\sigmin}{\ensuremath{\sigma_{\mbox{\tiny{min}}}}}
+\newcommand{\sigmax}{\ensuremath{\sigma_{\mbox{\tiny{max}}}}}
+\newcommand{\sigminsq}{\ensuremath{\sigma^2_{\mbox{\tiny{min}}}}}
+\newcommand{\sigmaxsq}{\ensuremath{\sigma^2_{\mbox{\tiny{max}}}}}
+
+\newcommand{\Sset}{\ensuremath{S}}
+\newcommand{\sign}{\ensuremath{\mbox{sign}}}
+
+\newcommand{\ConvSet}{\ensuremath{\mathcal{C}}}
+
+\newcommand{\xbar}{\ensuremath{\bar{x}}}
+
+\newcommand{\clconv}{\ensuremath{\operatorname{clconv}}}
+%% Comment command
+\long\def\comment#1{}
+
+\newcommand{\CEXP}[1]{\ensuremath{e^{#1}}}
+
+\newcommand{\CovMat}{\ensuremath{\Sigma}}
+\newcommand{\CovMatSqrt}{\ensuremath{\sqrt{\Sigma}}}
+
+% Euclidean sphere
+\newcommand{\SPHERE}[1]{\ensuremath{\mathcal{S}^{#1-1}}}
+
+% Universal constants
+\newcommand{\UNICON}{\ensuremath{c}}
+\newcommand{\unicon}{\ensuremath{c}}
+
+% Hack notation for high prob. statements
+\newcommand{\HACKPROB}{\ensuremath{1 - \UNICON_1 \CEXP{- \UNICON_2
+      \numproj \delta^2}}}
+
+
+% FOR ISIT
+%\newcommand{\HACKPROOF}{\noindent \emph{Proof:}$\quad$}
+%\newcommand{\HACKENDPROOF}{\hfill \qed}
+
+
+% NEW MJW VERSION
+\newcommand{\matnorm}[3]{|\!|\!| #1 | \! | \!|_{{#2}, {#3}}}
+\newcommand{\matsnorm}[2]{|\!|\!| #1 | \! | \!|_{{#2}}}
+\newcommand{\vecnorm}[2]{\| #1\|_{#2}}
+
+\newcommand{\nucnorm}[1]{\ensuremath{\matsnorm{#1}{\tiny{\mbox{nuc}}}}}
+\newcommand{\fronorm}[1]{\ensuremath{\matsnorm{#1}{\tiny{\mbox{fro}}}}}
+\newcommand{\frobnorm}[1]{\ensuremath{\matsnorm{#1}{\tiny{\mbox{fro}}}}}
+\newcommand{\opnorm}[1]{\ensuremath{\matsnorm{#1}{\tiny{\mbox{op}}}}}
+
+
+% For journal version
+\newcommand{\HACKPROOF}{\begin{proof}}
+\newcommand{\HACKENDPROOF}{\end{proof}}
+
+\newcommand{\infset}{\ensuremath{\Amat \ConeSet \cap
+    \SPHERE{\numobs}}}
+
+\newcommand{\SUPERWIDTH}{\ensuremath{\Width(\Amat \ConeSet)}}
+\newcommand{\SUPERWIDTHSQ}{\ensuremath{\Width^2(\Amat \ConeSet)}}
+\newcommand{\SKETCHWIDTH}{\ensuremath{\Width_\Sketch(\Amat \ConeSet)}}
+\newcommand{\PLSKETCHWIDTH}{\ensuremath{\Width_\Sketch}}
+\newcommand{\SKETCHWIDTHSQ}{\ensuremath{\Width^2_\Sketch(\Amat
+    \ConeSet)}}
+
+\newcommand{\rank}{\operatorname{rank}}
+
+\newcommand{\EVENTA}{\ensuremath{\mathcal{E}}}
+\newcommand{\lammax}{\ensuremath{\lambda_{\mbox{\tiny{max}}}}}
+\newcommand{\lammaxsq}{\ensuremath{\lambda^2_{\mbox{\tiny{max}}}}}
+\newcommand{\lammin}{\ensuremath{\lambda_{\mbox{\tiny{min}}}}}
+\newcommand{\lamminsq}{\ensuremath{\lambda^2_{\mbox{\tiny{min}}}}}
+
+\newcommand{\zhat}{\ensuremath{\widehat{z}}}
+
+\newcommand{\Test}{\ensuremath{T}}
+\newcommand{\TestTil}{\ensuremath{\widetilde{T}}}
+
+% Need to use delta, so that we can use \varepsilon for Rademacher
+\newcommand{\MYEPS}{\ensuremath{\delta}}
+
+% Fixed but arbitrary vector (need to be consistent in notation)
+\newcommand{\fixvec}{\ensuremath{u}}
+
+\newcommand{\SHORTPROB}{\psi(\MYEPS)}
+\newcommand{\rade}[1]{\ensuremath{\varepsilon_{#1}}}
+\newcommand{\sketch}{\ensuremath{s}}
+\newcommand{\sketchprime}{\ensuremath{s'}}
+\newcommand{\SketchPrime}{\ensuremath{S'}}
+
+\newcommand{\SketchTil}{\ensuremath{\widetilde{\Sketch}}}
+\newcommand{\SketchHat}{\ensuremath{\widehat{\Sketch}}}
+
+\newcommand{\wtil}{\ensuremath{\widetilde{w}}}
+
+
+\newcommand{\zprime}{\ensuremath{z'}}
+
+\newcommand{\Bou}{\ensuremath{b}}
+
+
+\newcommand{\EllOneRad}{\ensuremath{R}}
+
+\newcommand{\ztil}{\ensuremath{\widetilde{z}}}
+
+\newcommand{\var}{\ensuremath{\operatorname{var}}}
+
+\newcommand{\ZINF}{\ensuremath{Z_1(\Amat \ConeSet)}}
+\newcommand{\ZSUP}{\ensuremath{Z_2(\Amat \ConeSet)}}
+\newcommand{\ZSUPSTAR}{\ZSUP}
+
+\newcommand{\MYLEMEPS}{\ensuremath{\MYEPS}}
+\newcommand{\YSET}{\ensuremath{\mathcal{Y}}}
+\newcommand{\VSET}{\ensuremath{\mathcal{V}}}
+
+\newcommand{\cov}{\boldsymbol{\Sigma}}
+
+\newcommand{\EMPNORM}[1]{\|#1\|_\numproj} \newcommand{\UNIDECOUPLE}{C}
+
+\newcommand{\Ball}{\ensuremath{\mathbb{B}}}
+
+\newcommand{\THMANNOY}{\ensuremath{T}}
+\newcommand{\Mtil}{\ensuremath{\tilde{M}}}
+
+\newcommand{\qprob}{\ensuremath{\mathbb{Q}}}
+\newcommand{\Event}{\ensuremath{\mathcal{E}}}
+\newcommand{\vol}{\ensuremath{\mbox{vol}}}
+\newcommand{\GOOD}{\ensuremath{\mathcal{G}_1}}
+\newcommand{\GOODTWO}{\ensuremath{\mathcal{G}_2}}
+
+
+\newcommand{\PIPERP}{\ensuremath{\Pi^\perp}}
+\newcommand{\HANA}{\ensuremath{\mathcal{Z}}}
+\newcommand{\WARDPROB}{\ensuremath{c_1 e^{-c_2 \frac{\numproj
+        \delta^2}{\log^4 (\numobs)}}}}
+
+\newcommand{\tracer}[2]{\ensuremath{\langle \!\langle {#1}, \; {#2}
+    \rangle \!\rangle}}
+
+ \newcommand{\rad}{\ensuremath{r}}
+\newcommand{\HACKFUN}{\ensuremath{F}}
+
+\newcommand{\Set}{\ensuremath{\mathbb{S}}}
+
+\newcommand{\SetC}{\ensuremath{\mathbb{C}}}
+
+
+\newcommand{\matdim}{\ensuremath{d}}
+
+
+\newcommand{\RMAX}{\ensuremath{M}}
+
+\newcommand{\dd}{\ensuremath{d}} \newcommand{\DD}{\ensuremath{D}}
+\newcommand{\PLGOOD}{\ensuremath{\mathcal{G}}}
+\newcommand{\ZTWO}{\ensuremath{Z_2}}
+\newcommand{\ZONE}{\ensuremath{Z_1}}
+\newcommand{\ZZERO}{\ensuremath{Z_0}}
+
+\newcommand{\HADPROB}{\ensuremath{\frac{1}{\numproj^c} + \UNICON_2
+    e^{-\UNICON_3 \min\{ \frac{\numproj \delta}{\RMAX \sqrt{\log
+          \numproj}}, \frac{\numproj \delta^2}{\log \numproj},
+      \frac{\numproj \delta^2}{\RMAX^2} \}}}}
+
+
+\newcommand{\PLGOODONE}{\ensuremath{\PLGOOD_1}}
+\newcommand{\PLGOODTWO}{\ensuremath{\PLGOOD_2}}
+
+\newcommand{\diag}{\ensuremath{\mbox{diag}}}
+
+\newcommand{\trunlev}{\ensuremath{\tau}}
+
+\newcommand{\MYRAD}{\ensuremath{\mathbb{R}}}
+
+\newcommand{\sketchtil}{\ensuremath{\widetilde{\sketch}}}
+
+\newcommand{\trace}{\ensuremath{\mbox{trace}}}
+
+\newcommand{\HACKKAP}{\ensuremath{\kappa}}
+
+\newcommand{\STRANGEPROB}{\ensuremath{1 - \frac{c_1}{(\numproj
+      \numobs)^2} - c_1 \exp \big(- c_2 \frac{\numproj
+      \delta^2}{\WidthRad^2(\Amat \ConeSet) + \log(\numproj \numobs)}
+    \big)}}
+
+
+\newcommand{\STRANGEPROBY}{\ensuremath{1 - \frac{c_1}{(\numproj
+      \numobs)^2} - c_1 \exp \big(- c_2 \frac{\numproj
+      \delta^2}{\WidthRad^2(\YSET) + \log(\numproj \numobs)}
+    \big)}}
+
+
+\newcommand{\Mset}{\ensuremath{\mathcal{M}}}
+\newcommand{\VSETPLUS}{\ensuremath{\VSET_+}}
+\newcommand{\VSETMINUS}{\ensuremath{\VSET_-}}
+
+
+\newcommand{\USET}{\ensuremath{\mathcal{U}}}
+\newcommand{\USETPLUS}{\ensuremath{\USET_+}}
+\newcommand{\USETMINUS}{\ensuremath{\USET_-}}
+
+
+% Wedge and vee min and max
+\newcommand{\wmin}{\ensuremath{\wedge}}
+\newcommand{\vmax}{\ensuremath{\vee}}
+
+
+\newcommand{\SetDiff}[1]{\ensuremath{\partial[#1]}}
+\newcommand{\SetDiffTwo}[1]{\ensuremath{\partial^2[#1]}}
+\newcommand{\SphereProj}[1]{\ensuremath{\Pi(#1)}}
+
+\newcommand{\conv}{\ensuremath{\operatorname{conv}}}
+
+\newcommand{\SYMMAT}[1]{\ensuremath{\mathcal{S}^{#1 \times #1}}}
+\newcommand{\radfloor}{\ensuremath{\lfloor \rad \rfloor}}
+
+\newcommand{\sigkminsq}{\ensuremath{\gamma^-_{\kdim}}}
+\newcommand{\siggroupminsq}{\ensuremath{\gamma^-_{\kdim, \GroupSet}}}
+\newcommand{\sigkmaxsq}{\ensuremath{\gamma^+_{\kdim}}}
+\newcommand{\sigrminsq}{\ensuremath{\gamma^-_{\rdim}}}
+\newcommand{\sigrmaxsq}{\ensuremath{\gamma^+_{\rdim}}}
+
+\newcommand{\bigN}{\ensuremath{N}}
+\newcommand{\Aop}{\ensuremath{\mathcal{A}}}
+\newcommand{\myvec}{\ensuremath{\operatorname{vec}}}
+\newcommand{\Xstar}{\ensuremath{X^*}}
+\newcommand{\Xhat}{\ensuremath{\widehat{X}}}
+
+\newcommand{\rdim}{\ensuremath{r}}
+
+\newcommand{\ommin}{\ensuremath{\omega_{\tiny{\operatorname{min}}}}}
+\newcommand{\ommax}{\ensuremath{\omega_{\tiny{\operatorname{max}}}}}
+\newcommand{\usedima}{\ensuremath{\usedim_1}}
+\newcommand{\usedimb}{\ensuremath{\usedim_2}}
+
+\newcommand{\ROSHACK}{\ensuremath{1-e^{-c_1 \frac{\numproj
+        \delta^2}{\log^4 \numobs}}}}
+
+\newcommand{\ROSHACKN}{\ensuremath{1-e^{-c_1 \frac{\numproj
+        \delta^2}{\log^4 \numobs}}}}
+
+\newcommand{\ROSHACKMAT}{\ensuremath{1-e^{-c_1 \frac{\numproj
+        \delta^2}{\log^4 (\usedima \, \usedimb)}}}}
+
+\newcommand{\widgraph}[2]{\includegraphics[keepaspectratio,width=#1]{#2}}
+
+\newcommand{\MYTEXTWIDTH}{.8\textwidth}
+\newcommand{\uvec}{\ensuremath{u}}
+
+\newcommand{\GroupSet}{\ensuremath{\mathcal{G}}}
+\newcommand{\group}{\ensuremath{g}}
+\newcommand{\gmax}{\ensuremath{M}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% WIDEBAR COMMAND
+\newlength{\widebarargwidth}
+\newlength{\widebarargheight}
+\newlength{\widebarargdepth}
+\DeclareRobustCommand{\widebar}[1]{%
+    \settowidth{\widebarargwidth}{\ensuremath{#1}}%
+    \settoheight{\widebarargheight}{\ensuremath{#1}}%
+    \settodepth{\widebarargdepth}{\ensuremath{#1}}%
+    \addtolength{\widebarargwidth}{-0.3\widebarargheight}%
+    \addtolength{\widebarargwidth}{-0.3\widebarargdepth}%
+    \makebox[0pt][l]{\hspace{0.3\widebarargheight}%
+    \hspace{0.3\widebarargdepth}%
+    \addtolength{\widebarargheight}{0.3ex}%
+    \rule[\widebarargheight]{0.95\widebarargwidth}{0.1ex}}%
+{#1}}
+
+
+
+
+%%% New version of \caption puts things in smaller type, single-spaced 
+%%% and indents them to set them off more from the text.
+\makeatletter
+\long\def\@makecaption#1#2{
+        \vskip 0.8ex
+        \setbox\@tempboxa\hbox{\small {\bf #1:} #2}
+        \parindent 1.5em  %% How can we use the global value of this???
+        \dimen0=\hsize
+        \advance\dimen0 by -3em
+        \ifdim \wd\@tempboxa >\dimen0
+                \hbox to \hsize{
+                        \parindent 0em
+                        \hfil 
+                        \parbox{\dimen0}{\def\baselinestretch{0.96}\small
+                                {\bf #1.} #2
+                                %%\unhbox\@tempboxa
+                                } 
+                        \hfil}
+        \else \hbox to \hsize{\hfil \box\@tempboxa \hfil}
+        \fi
+        }
+\makeatother

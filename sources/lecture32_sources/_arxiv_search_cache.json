@@ -1,0 +1,119 @@
+{
+  "AGBRV24": {
+    "result": [
+      "2310.03725v3",
+      "Stochastic interpolants with data-dependent couplings"
+    ]
+  },
+  "AGS08": {
+    "result": null
+  },
+  "And82": {
+    "result": null
+  },
+  "BGL14": {
+    "result": null
+  },
+  "BKRS15": {
+    "result": [
+      "2109.08883v1",
+      "Markov uniqueness and Fokker-Planck-Kolmogorov equations"
+    ]
+  },
+  "BLM13": {
+    "result": null
+  },
+  "CE22": {
+    "result": [
+      "2203.04163v2",
+      "Localization Schemes: A Framework for Proving Mixing Bounds for Markov Chains"
+    ]
+  },
+  "Csi75": {
+    "result": null
+  },
+  "Cut13": {
+    "result": [
+      "1306.0895v1",
+      "Sinkhorn Distances: Lightspeed Computation of Optimal Transportation Distances"
+    ]
+  },
+  "DKMD24": {
+    "result": null
+  },
+  "EAM22": {
+    "result": [
+      "2109.00709v2",
+      "An Information-Theoretic View of Stochastic Localization"
+    ]
+  },
+  "EAMS22": {
+    "result": [
+      "2203.05093v2",
+      "Sampling from the Sherrington-Kirkpatrick Gibbs measure via algorithmic stochastic localization"
+    ]
+  },
+  "Eld13": {
+    "result": [
+      "1203.0893v5",
+      "Thin shell implies spectral gap up to polylog via a stochastic localization scheme"
+    ]
+  },
+  "FL89": {
+    "result": null
+  },
+  "HP86": {
+    "result": [
+      "1411.7551v2",
+      "Continuous-time perpetuities and time reversal of diffusions"
+    ]
+  },
+  "Hyv05": {
+    "result": null
+  },
+  "KS91": {
+    "result": null
+  },
+  "Leo12": {
+    "result": [
+      "1101.3958v2",
+      "Girsanov theory under a finite entropy condition"
+    ]
+  },
+  "Leo12b": {
+    "result": null
+  },
+  "Oks03": {
+    "result": null
+  },
+  "PC19": {
+    "result": [
+      "1803.00567v4",
+      "Computational Optimal Transport"
+    ]
+  },
+  "Pid22": {
+    "result": [
+      "2206.01018v3",
+      "Score-Based Generative Models Detect Manifolds"
+    ]
+  },
+  "PW25": {
+    "result": null
+  },
+  "Rus95": {
+    "result": [
+      "2502.20264v2",
+      "UNVERIFIED: Exponential convergence of general iterative proportional fitting procedures"
+    ]
+  },
+  "Tsy09": {
+    "result": null
+  },
+  "WWY24": {
+    "result": [
+      "2402.07747v2",
+      "Optimal score estimation via empirical Bayes smoothing"
+    ]
+  }
+}

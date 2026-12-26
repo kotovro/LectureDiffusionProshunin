@@ -1,0 +1,52 @@
+\section{Other related works}
+\label{sec:related-works}
+
+
+\medskip
+
+\paragraph{Convergence theory for diffusion models.}
+Early theoretical efforts in understanding the convergence of score-based stochastic samplers suffered from being either not quantitative \citep{de2021diffusion,liu2022let,pidstrigach2022score}, or the curse of dimensionality (e.g., exponential dependencies in the convergence guarantees) \citep{block2020generative,de2022convergence}.
+The recent work \citet{lee2022convergence} provided the first polynomial convergence guarantee in the presence of $L_2$-accurate score estimates, for any smooth distribution satisfying the log-Sobelev inequality.
+%, effectively only allowing unimodal distributions though. 
+\citet{chen2022sampling,lee2023convergence,chen2022improved} subsequently lifted such a stringent data distribution assumption. 
+More concretely,  \citet{chen2022sampling} accommodated a broad family of data distributions under the premise that the score functions over the entire trajectory of the forward process are Lipschitz; \citet{lee2023convergence} only required certain smoothness assumptions but came with worse dependence on the problem parameters; and more recent results in \citet{chen2022improved} applied to literally any data distribution with bounded second-order moment. In addition, \citet{wibisono2022convergence} also established a convergence theory for score-based generative models, assuming that the error of the score estimator has a bounded moment generating function and that the data distribution satisfies the log-Sobelev inequality.
+Turning attention to samplers based on the probability flow ODE, \citet{chen2023restoration} derived the first non-asymptotic bounds for this type of samplers.  
+Improved convergence guarantees have recently been provided by a concurrent work \citet{chen2023probability}, with the assistance of additional corrector steps inerspersed in each iteration of the probability flow ODE. 
+It is worth noting that the corrector steps proposed therein are based on Langevin-type diffusion and inject additive noise, and hence the resulting sampling processes are not deterministic. 
+Additionally,  theoretical justifications for DDPM in the context of image in-painting have been developed by \citet{rout2023theoretical}.
+Moreover, convergence results based on the Wasserstein distance have recently  been derived as well (e.g., \citet{tang2023diffusion,benton2023error}), although these results typically exhibit exponential dependency on the Lipschitz constants of the score functions. 
+Theoretical guarantees have also recently been extended to accommodate other popular methods like consistency models \citep{song2023consistency,li2024towards} and diffusion guidance \citep{ho2022classifier,wu2024theoretical}. 
+
+
+%\cite{lee2023convergence}: worse dependence on the problem parameters; Lipschitz condition only on the data distribution 
+
+%\cite{chen2022improved}: $\delta$ perturbation $p_{\delta}$; TV bound has bad dependence of $T$; KL bound, to be checked
+
+%\yutingcomment{include a table}
+
+
+\paragraph{Score matching.} \citet{hyvarinen2005estimation} showed that the score function can be estimated via integration by parts, 
+a result that was further extended in \citet{hyvarinen2007some}. \citet{song2020sliced} proposed sliced score matching to tame the computational complexity in high dimension. The consistency of the score matching estimator was studied in \citet{hyvarinen2005estimation}, with asymptotic normality established in \citet{forbes2015linear}. Optimizing the score matching loss has been shown to be intimately connected to minimizing upper bounds on the Kullback-Leibler divergence \citep{song2021maximum} and Wasserstein distance \citep{kwon2022score} between the generated distribution and the target data distribution. Furthermore, the recent work \citet{koehler2022statistical} studied the statistical efficiency of score matching by connecting it with the isoperimetric properties of the target data distribution.
+ 
+
+
+
+%\cite{daras2023consistent,lou2023reflected}
+
+%\paragraph{Langevin dynamics}
+
+
+\paragraph{Other theory for diffusion models.} \citet{oko2023diffusion} studied the approximation and generalization capabilities of diffusion modeling for distribution estimation. 
+Assuming that the data are supported on a low-dimensional linear subspace, 
+ \citet{chen2023score} developed a sample complexity bound for diffusion models. Moreover, \citet{ghimire2023geometry} adopted a geometric perspective and showed that the forward and backward processes of diffusion models are essentially Wasserstein gradient flows operating in the space of probability measures.
+Recently, the idea of stochastic localization, which is closely related to diffusion models, is adopted to sample from posterior distributions \citep{montanari2023posterior,el2022sampling}, which has been implemented using the approximate message passing algorithm (\cite{donoho2009message,li2022non}). 
+
+
+
+
+
+
+
+
+
+ 

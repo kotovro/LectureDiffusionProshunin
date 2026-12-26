@@ -1,0 +1,109 @@
+We begin with some further details on notation and lemmas used throughout this work and provide proofs for the lemmas in Section \ref{sec:background}.
+
+\subsection{Random score matching algorithms}\label{app:random_sm}
+We begin with some additional details on how random score matching algorithms are defined in this work. Recalling the probability space \((\Omega, \mathcal{F}, \prob)\), we define the set of random score functions,
+\begin{equation*}
+    \mathcal{S} := \Big \{ s: \R^d \times [0, T] \times \Omega: s(\cdot, \cdot, \omega) \in L^0(\R^d \times [0, T]; \R^d) \Big \}.
+\end{equation*}
+For any random score matching algorithm \(A_\sm: (\cup_{N=1}^{\infty} (\R^d)^{\otimes N}) \times \Omega \to L^0(\R^d \times [0, T]; \R^d)\), we use \(A_\sm(S)\) as shorthand for the random score function \((\omega, x, t) \mapsto A_\sm(S, \omega)(x, t)\) belonging to \(\mathcal{S}\).
+
+Given two random score functions \(s, s'\), let \(\Gamma(s, s')\) denote the set of all couplings of these functions which we define as,
+\begin{equation*}
+    \Gamma(s, s') := \Big \{ (\tilde{s}, \tilde{s}') \in \mathcal{S} \times \mathcal{S}: \tilde{s} \simeq s, \tilde{s}' \simeq s' \Big \},
+\end{equation*}
+where \(\tilde{s} \simeq s\) denotes the fact that for any bounded measurable test function \(\phi: L^0(\R^d \times [0, T]; \R^d) \to \R\), it holds that,
+\begin{equation*}
+    \int \phi(s(\cdot, \cdot, \omega)) d \prob = \int \phi(\tilde{s}(\cdot, \cdot, \omega)) d \prob.
+\end{equation*}
+
+\subsection{Preliminary lemmas}\label{app:prelim_score}
+For the score matching loss bound, we begin with the fact that the score matching loss is equivalent to the denoising score matching loss up to an added constant \cite{Song2021-uf, Hyvarinen2005-zz}.
+
+\begin{lemma}\label{lem:score_fn_decomp}
+For any \(t > 0\), \(y \in \R^d\), we have
+\begin{equation}
+    \nabla \log p_t(y) = \frac{\mu_t \E[X_0|X_t=y] - y}{\sigma_t^2}, \qquad \nabla \log \hat{p}_t(y) = \frac{\mu_t \E[\hat{X}_0|\hat{X}_t=y, S] - y}{\sigma_t^2}.\label{eq:score_fn_decomp_2}
+\end{equation}
+\end{lemma}
+\begin{proof}
+ We begin by showing that the conditional score is an unbiased estimate of \(\nabla \log p_t\). For any \(x \in \R^d, t > 0\), we have
+\begin{align*}
+    \E[\nabla \log p_{t|0}(X_t|X_0) | X_t = x] &= \int \nabla_x \log p_{t|0}(x|y) \, p_{0|t}(y|x) dy\\
+    &= \int \nabla \log p_{t|0}(x|y) \, \frac{p_{t|0}(x|y) p_0(y)}{p_{t}(x)} dy\\
+    &= \int \nabla p_{t|0}(x|y) \, \frac{p_0(y)}{p_{t}(x)} dy.
+\end{align*}
+Therefore, using the exchangeability of gradients and integrals (note that \(p_{t|0}\) is \(C^\infty\)), we arrive at
+\begin{align}
+    \E[\nabla \log p_{t|0}(X_t|X_0) | X_t = x] &= \frac{\nabla p_t(x)}{p_{t}(x)}\\
+    &= \nabla \log p_t(x). \label{eq:dsm_decomposition_2}
+\end{align}
+Alternatively, using \eqref{eq:cond_score_form}, we obtain that the left-hand side takes the form,
+\begin{equation*}
+    \E[\nabla \log p_{t|0}(X_t|X_0) | X_t = x] = \frac{\mu_t \E[X_0|X_t = x] - x}{\sigma_t^2},
+\end{equation*}
+completing the proof of the first equality in \eqref{eq:score_fn_decomp_2}. For the second equality, concerning that empirical score function, the proof follows similarly once the empirical measure \(\frac{1}{N} \sum_{i=1}^N \delta_{x_i}\) is considered in place of \(\nud\).
+\end{proof}
+
+\begin{lemma}\label{lem:dsm_decomposition}
+For any integrable score function \(s\), it holds that
+\begin{equation*}
+    \ell_\dsm(s; \tau) = \ell_\sm(s; \tau) + C_\sm,
+\end{equation*}
+where, given \(s^\star(x, t) := \nabla \log p_t(x)\), we define
+\begin{equation}
+    C_\sm := \int \frac{\mu_t^2}{\sigma_t^4} \E[\tr \cov(X_0|X_t)] \tau(dt) = \ell_\dsm(s^\star; \tau).\label{eq:dsm_min}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(s\) be any score function. Using the equality in \eqref{eq:dsm_decomposition_2}, we obtain the following bias-variance decomposition of \(\ell_\dsm(s; \tau)\):
+\begin{align*}
+    \ell_\dsm(s; \tau) &= \int \E \Big [ \| s(X_t, t) - \nabla \log p_{t|0}(X_t|X_0) \|^2 \Big ] \tau(dt)\\
+    &= \int \E \Big [ \| s(X_t, t) - \nabla \log p_{t}(X_t) \|^2 \Big ] \tau(dt) + \int \E \Big [ \| \nabla \log p_{t|0}(X_t|X_0) - \nabla \log p_{t}(X_t) \|^2 \Big ] \tau(dt)\\
+    &= \ell_\sm(s; \tau) + \int \E \Big [ \tr \cov \Big ( \nabla \log p_{t|0}(X_t|X_0) \Big | X_t \Big ) \Big ] \tau(dt).
+\end{align*}
+Once we note that,
+\begin{align*}
+    \tr \cov \Big ( \nabla \log p_{t|0}(X_t|X_0) \Big | X_t \Big ) &= \tr \cov \bigg ( \frac{\mu_t X_0 - x}{\sigma_t^2} \bigg | X_t \bigg )\\
+    &=\frac{\mu_t^2}{\sigma_t^4} \tr \cov(X_0|X_t),
+\end{align*}
+we obtain the bound \(\ell_\dsm(s; \tau) = \ell_\sm(s; \tau) + C_\sm\) from the statement. To derive the equality \(C_\sm = \ell_\dsm(s^\star; \tau)\), we use that \(\ell_\sm(s^\star; \tau) = 0\) and so we obtain \(\ell_\dsm(s^\star; \tau) = 0 + C_\sm\).
+\end{proof}
+
+Similarly, there is an equivalence between the empirical forms of the denoising score matching loss and the score matching loss,
+\begin{equation}\label{eq:dsm_sm_emp_2}
+    \hat{\ell}_\dsm(s; S, \tau) = \hat{\ell}_\sm(s; S, \tau) + \hat{C}_\sm,
+\end{equation}
+where
+\begin{equation}
+    \hat{C}_\sm := \int \frac{\mu_t^2}{\sigma_t^4} \E[\tr \cov(\hat{X}_0|\hat{X}_t, S)|S] \tau(dt) = \hat{\ell}_\dsm(\hat{s}^\star; S, \tau),\label{eq:emp_dsm_min}
+\end{equation}
+and \(\hat{s}^\star(x, t) = \nabla \hat{p}_t(x)\). This follows immediately from the above proof once the empirical measure \(\frac{1}{N} \sum_{i=1}^N \delta_{x_i}\) is considered in place of \(\nud\). This effectively completes the proof of Lemma \ref{lem:dsm_sm_emp} in Section \ref{sec:prelim_overfitting}.
+
+\pasteenv{lemma}{lem:dsm_sm_emp}
+\begin{proof}
+The proof follows nearly immediately from \eqref{eq:dsm_sm_emp_2}. Since \(p_{t|0}\) is \(C^\infty\), \(\nabla \log p_{t|0}\) is measurable and thus its empirical average \(\nabla \log \hat{p}_t\) must be also. Therefore,  the score function \(s^\star(x, t) = \nabla \log \hat{p}_t(x)\) satisfies \(\hat{s}^\star \in L^0(\R^d \times [0, T]; \R^d)\) as well as,
+\begin{equation*}
+    \hat{\ell}_\sm(\hat{s}^\star; S, \tau) = 0.
+\end{equation*}
+Now let \(s \in L^0(\R^d \times [0, T]; \R^d)\) be any minimiser of \(\hat{\ell}_\dsm(\cdot; S, \tau)\). Through the equivalence of \(\hat{\ell}_\dsm\) and \(\hat{\ell}_\sm\) up to a constant, it follows that \(s\) must also be a minimiser of \(\hat{\ell}_\sm(\cdot; S, \tau)\) and, due to the existence of \(\hat{s}^\star\), must satisfy \(\hat{\ell}_\sm(s; S, \tau) = 0\) also. Letting \(t \in \supp(t)\), we note that since \(t > 0\), we must have that \(p_{t|0}\) has full support and thus, \(s(\cdot, t) = s^\star(\cdot, t)\) almost everywhere.
+\end{proof}
+
+\subsection{Manifolds}\label{sec:manifold}
+We also introduce some basic properties of smooth manifolds, primarily referencing \cite{Aamari2019-gk}. We define the manifold reach and include a known property of this quantity.
+
+\begin{definition}
+The reach of a set \(A \subset \R^d\), is defined by \(\tau_A = \inf_{p \in A} d(p, Med(A))\), where we define the set,
+\begin{equation*}
+    Med(A) = \Big \{z \in \R^d: \exists p, q \in A \text{ s.t. } p \neq q, \|p - z\| = \|q - z\| \Big \}.
+\end{equation*}
+\end{definition}
+
+\begin{lemma}\label{lem:manifold_ball_bound}
+Suppose that the measure \(\mu\) is supported on a manifold \(M\) with reach \(\tau_M > 0\) and dimension \(d^*\). Then, for any \(r \leq \tau_M\), we have
+\begin{equation*}
+    \mu(B_r(x)) \geq \Big | \inf_{B_r(x)} p_\mu \Big | \, r^{d^*},
+\end{equation*}
+where \(p_\mu\) denotes the density of \(\mu\) with respect to the volume measure on \(M\).
+\end{lemma}
+
+For the proof of this lemma, we refer to the proof of Proposition 4.3 in \cite{Aamari2019-gk} or Lemma III.23 in \cite{Aamari2017-he}.

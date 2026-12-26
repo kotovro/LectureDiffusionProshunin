@@ -1,0 +1,376 @@
+%\section{Analysis for the DDPM-type sampler (Theorems~\ref{thm:main-SDE})}
+%\label{sec:analysis-stochastic-samplers}
+
+
+
+%The proofs of Theorem~\ref{thm:main-SDE} and Theorem~\ref{thm:main-SDE-R} share the same structure, therefore in the following, we shall treat them simultaneously. We point out their differences as we move along. 
+
+
+
+
+
+%
+%\begin{align*}
+%\sup_{y:\|y\|_{2}\leq\sqrt{\overline{\alpha}_{T}}T^{c_{R}}}\bigg(\frac{\|x-y\|_{2}^{2}}{2(1-\overline{\alpha}_{T})}-\frac{\|x\|_{2}^{2}}{2}\bigg) & =\sup_{y:\|y\|_{2}\leq\sqrt{\overline{\alpha}_{T}}T^{c_{R}}}\frac{\big\|\sqrt{\overline{\alpha}_{T}}x-\frac{1}{\sqrt{\overline{\alpha}_{T}}}y\big\|_{2}^{2}-\frac{1-\overline{\alpha}_{T}}{\overline{\alpha}_{T}}\|y\|_{2}^{2}}{2(1-\overline{\alpha}_{T})}\\
+% & \geq\sup_{y:\|y\|_{2}\leq\sqrt{\overline{\alpha}_{T}}T^{c_{R}}}-\frac{\|y\|_{2}^{2}}{2\overline{\alpha}_{T}}.
+%\end{align*}
+%
+%$\overline{\alpha}_T \lesssim T^{-c_2}.$
+%It thus suffices for us to control $\mathsf{KL}(p_{X_{t-1}\mymid X_t} \parallel p_{Y_{t-1}\mymid Y_t})$ for each $t$. 
+
+
+
+\subsection{Analysis for the DDPM-type sampler (Theorem~\ref{thm:main-SDE})}
+
+Turning attention to the DDPM-type stochastic sampler \eqref{eqn:sde-sampling}, 
+we now present the main steps for the proof of Theorem~\ref{thm:main-SDE}. 
+
+
+\paragraph{Preparation.} Let us first introduce the following mapping
+%
+\begin{subequations}
+\begin{align}
+%
+	\mu_t^{\star}(x_t) &\defn \frac{1}{\sqrt{\alpha_t}} \Big( x_t + ( 1-\alpha_t ) s_t^{\star}(x_t) \Big) = \frac{1}{\sqrt{\alpha_t}} x_t - 
+	\frac{ 1-\alpha_t }{\sqrt{\alpha_t}(1-\overline{\alpha}_{t})} \int_{x_0}  p_{X_0\mymid X_{t}} (x_0\mymid x_t) \big( x_t - \sqrt{\overline{\alpha}_{t}} x_0 \big)\mathrm{d} x_0, \\
+	\mu_t(x_t) &\defn \frac{1}{\sqrt{\alpha_t}} \Big( x_t + ( 1-\alpha_t ) s_t(x_t) \Big),
+	\label{eqn:nu-t-2}
+%	
+\end{align}
+\end{subequations}
+%
+where the first line relies on the expression \eqref{eq:st-MMSE-expression}. 
+For any $t$, let us also introduce an auxiliary vector
+%
+\begin{equation}
+	Y_{t-1}^{\star} \coloneqq \frac{1}{\sqrt{\alpha_t}} \Big( Y_t + (1-\alpha_t)s_t^{\star}(Y_t)\Big) + \sigma_t Z_t,
+	\label{eqn:sde-sampling-auxiliary}
+\end{equation}
+%
+which applies the DDPM update rule from $Y_t$ using the true score function $s^{\star}_t$.  
+%and serve as a bridge between the distributions of $X_t$ and $Y_t$. 
+From the update rule \eqref{eqn:sde-sampling} and \eqref{eqn:sde-sampling-auxiliary}, we can write 
+%
+\begin{subequations}
+%
+\begin{align}
+	p_{Y_{t-1}\mymid Y_{t}}(x_{t-1}\mymid x_{t}) & =\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}}\exp\bigg(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}(x_t)\big\|_{2}^{2}\bigg)
+	\label{eq:dist-Yt-Yt-1} \\
+	p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t}) & =\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}}\exp\bigg(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\bigg)
+	\label{eq:dist-Ytstar}
+\end{align}
+%
+\end{subequations}
+%
+for any two points $x_t,x_{t-1}\in \mathbb{R}^d$. 
+% In addition, let us introduce a series of auxiliary random variables $Y_{t}^{\star}$ with $Y_T^{\star} = Y_T$ whose distribution satisfies 
+% %
+% which shall serve as a bridge between the distributions of $X_t$ and $Y_t$.
+For notational simplicity, we shall also use the following notation throughout: 
+%
+\begin{equation}
+	\widehat{x}_t \coloneqq \frac{1}{\sqrt{\alpha_t}} x_t. 
+	\label{eq:defn-xt-proof-thm3}
+\end{equation}
+%
+
+Armed with this set of notation, 
+we are ready to present the proof of Theorem~\ref{thm:main-SDE}, which consists of several steps below. 
+
+
+
+\paragraph{Step 1: decomposition of the KL divergence.}
+%
+The celebrated Pinsker inequality (see, e.g., \citet[Lemma~2.5]{tsybakov2009introduction}) tells us that
+%
+\begin{equation}
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\leq\sqrt{\frac{1}{2}\mathsf{KL}(p_{X_{1}}\parallel p_{Y_{1}})},\label{eq:Pinsker-thm3}
+\end{equation}
+%
+and hence it suffices to work with the KL divergence. 
+%
+Recall that $X_1\rightarrow \cdots \rightarrow X_T$ and $Y_T\rightarrow \cdots \rightarrow Y_1$ are both Markov chains (so are their reverse processes). 
+In order to compute the KL divergence between $p_{X_1}$ and $p_{Y_1}$, we make note of the following elementary relations:
+%
+\begin{align*}
+	\mathsf{KL}(p_{X_{1},\ldots,X_{T}}\parallel p_{Y_{1},\ldots,Y_{T}}) & =\mathsf{KL}(p_{X_{1}}\parallel p_{Y_{1}})+\sum_{t=2}^{T} \mathop{\mathbb{E}}_{x\sim q_{t-1}}\Big[\mathsf{KL}\Big(p_{X_{t}\mymid X_{t-1}}(\cdot\mid x)\,\big\|\,p_{Y_{t}\mymid Y_{t-1}}(\cdot\mid x)\Big)\Big]\\
+	& =\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})+\sum_{t=2}^{T} \mathop{\mathbb{E}}_{x\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mid x)\,\big\|\,p_{Y_{t-1}\mymid Y_{t}}(\cdot\mid x)\Big)\Big],
+\end{align*}
+%
+where we recall that $q_t$ (resp.~$p_t$) denotes the distribution of $X_t$ (resp.~$Y_t$). 
+This combined with the non-negativity of the KL divergence indicates that
+%
+\begin{align}
+%
+\mathsf{KL}(p_{X_{1}}\parallel p_{Y_{1}}) 
+	%& \le\mathsf{KL}(p_{X_{1},\ldots,X_{T}}\parallel p_{Y_{1},\ldots,Y_{T}})\notag\\
+ & \leq \mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})+
+	\sum_{t=2}^{T}\mathop{\mathbb{E}}_{x\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mid x) \,\big\|\, p_{Y_{t-1}\mymid Y_{t}}(\cdot\mid x)\Big)\Big]. 
+	\label{eqn:kl-decomp}
+\end{align} 
+%
+This allows us to focus attention on the transition probabilities at each time instance $t$. 
+%
+On the right-hand side of \eqref{eqn:kl-decomp}, the term that is the easiest to bound is $\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})$. It has been shown in Lemma~\ref{lem:KL-T} that 
+ %
+ \[
+	 \mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}}) \lesssim \frac{1}{T^{200}}. 
+\]
+ %
+Thus, it suffices to focus attention on bounding 
+$\mathsf{KL}\big(p_{X_{t-1}\mymid X_{t}}(\cdot\mid x) \parallel p_{Y_{t-1}\mymid Y_{t}}(\cdot\mid x)\big)$ for each $1<t\leq T$, 
+which forms the main content of the subsequent proof. 
+
+
+
+
+
+\paragraph{Step 2: controlling the conditional distributions $p_{X_{t-1}\mymid X_{t}}$ and $p_{Y^{\star}_{t-1}\mymid Y_{t}}$.}  
+%
+In order to compute the KL divergence of interest in \eqref{eqn:kl-decomp}, 
+one needs to calculate the two conditional distributions $p_{X_{t-1}\mymid X_{t}}$ and $p_{Y_{t-1}\mymid Y_{t}}$, 
+which we study in this step. 
+%
+To do so, we find it helpful to first introduce the following set 
+%
+\begin{align}
+\label{eqn:eset}
+	\mathcal{E} \defn \bigg\{(x_t, x_{t-1}) \mymid -\log p_{X_t}(x_t) \leq \frac{1}{2}c_6 d\log T, ~\|x_{t-1} - \widehat{x}_t\|_2 \leq c_3 \sqrt{d(1 - \alpha_t)\log T} \bigg\},
+\end{align}
+%
+where the two numerical constants $c_3,c_6>0$ are introduced in Lemma~\ref{lem:river}. 
+Informally, $\mathcal{E}$ encompasses a typical range of the values of $(X_t,X_{t-1})$, and 
+our analysis shall often proceed by studying the points in $\mathcal{E}$ and those outside $\mathcal{E}$ separately. 
+
+
+
+The first result below quantifies the conditional density $p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})$ for those points residing within $\mathcal{E}$, 
+which plays a central role in comparing $p_{X_{t-1}\mymid X_{t}}$ against $p_{Y_{t-1}\mymid Y_{t}}$ (see \eqref{eq:dist-Yt-Yt-1}). 
+The proof can be found in Appendix~\ref{sec:proof-lem:sde}.  
+%
+\begin{lems}
+\label{lem:sde}
+There exists some large enough numerical constant $c_{\zeta}>0$ such that: 
+for every $(x_t, x_{t-1}) \in \mathcal{E}$,  
+%
+	\begin{align}
+		p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})=
+		%f_{0}(x_{t})
+		\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}} \exp\bigg(-\frac{\alpha_{t}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}}{2(1-\alpha_{t})}+\zeta_{t}(x_{t-1},x_t)\bigg) 
+		\label{eq:cond-dist-crude}
+	\end{align}
+%
+holds for some residual term $\zeta_{t}(x_{t-1},x_t)$ obeying 
+%
+\begin{equation}
+	\big|\zeta_{t}(x_{t-1},x_t) \big|\leq c_{\zeta} d^{2}\bigg(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\bigg)\log^{2}T. 
+	\label{eq:eq:cond-dist-crude-xit}
+\end{equation}
+%
+Here, we recall the definition of $\mu_t^{\star}(x_t)$ in \eqref{eqn:nu-t-2}.
+%
+%where $c_{\xi}>0$ is some large enough numerical constant. 
+%and
+%
+%\begin{equation}
+%\max\Bigg\{\frac{f_{0}(x_{t})}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}},\frac{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}}{f_{0}(x_{t})}\Bigg\}=1+O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg).\label{eq:eq:cond-dist-crude-f0}
+%
+%\end{equation}
+%
+\end{lems}
+%
+\noindent 
+By comparing Lemma~\ref{lem:sde} with expression \eqref{eq:dist-Yt-Yt-1}, 
+we see that when restricted to the set $\mathcal{E}$, 
+the two conditional distributions $p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})$ and $p_{Y_{t-1}\mymid Y_{t}}(x_{t-1}\mymid x_{t})$ (i.e., informally, the time-reversed transition kernels) are fairly close to each other, 
+a crucial observation that suggests the validity of the diffusion generative model. 
+
+
+
+Furthermore, we are also in need of bounding the ratio of the two conditional distributions when going beyond the set $\mathcal{E}$. 
+As it turns out, it suffices to develop a crude bound on the logarithm of such ratios (which are used in defining the KL divergence), as stated in the following lemma. 
+%
+\begin{lems}
+\label{lem:sde-full}
+For all $(x_t, x_{t-1}) \in \real^d \times \real^d$, it holds that
+\begin{align}
+\log\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}\leq2T\left(\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right).
+	\label{eq:SDE-ratio-crude}
+\end{align}
+\end{lems}
+%
+\noindent 
+The proof of  Lemma~\ref{lem:sde-full} is provided in Appendix~\ref{sec:proof-lem:sde-full}.
+
+
+%In view of Lemma~\ref{lem:sde-full}, one observes that
+%
+
+
+
+
+%In view of relations~\eqref{eq:cond-dist-crude}, \eqref{eq:SDE-ratio-crude} and set~\eqref{eqn:eset}
+
+
+
+\paragraph{Step 3: bounding the KL divergence between $p_{X_{t-1}\mymid X_t}$ and $p_{Y^{\star}_{t-1}\mymid Y_t}$.}
+%
+Equipped with the above two lemmas, we are positioned to first control the KL divergence between $p_{X_{t-1}\mymid X_t}$ and $p_{Y^{\star}_{t-1}\mymid Y_t}$; 
+by doing so we are neglecting the impact of the score estimation error for the moment (see the definition \eqref{eqn:sde-sampling-auxiliary} of $Y^{\star}_{t-1}$). 
+It is first seen from Lemma~\ref{lem:sde} and \eqref{eq:dist-Yt-Yt-1} that: for any $(x_t,x_{t-1})\in \mathcal{E}$, 
+%
+\begin{align}
+	\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})} & =\exp\Big(O\Big(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\Big)\Big)=1+O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg) \notag\\
+ & =1+O\bigg(d^{2}\frac{\log^{3}T}{T}\bigg)\in\Big[\frac{1}{2},2\Big],
+	\label{eq:ratio-p-X-Y-range}
+\end{align}
+%
+where the last line results from \eqref{eqn:properties-alpha-proof-1} and the assumption that $T\geq c_{10} d^2 \log^3T$ for some large enough constant $c_{10}>0$.     
+We can then calculate 
+%
+\begin{align}
+ & \mathbb{E}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big]\notag\\
+ & =\Big(\int_{\mathcal{E}}+\int_{\mathcal{E}^{\mathrm{c}}}\Big)p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\log\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}\mathrm{d}x_{t-1}\mathrm{d}x_{t},\notag\\
+ & \stackrel{(\text{i})}{=}\int_{\mathcal{E}}p_{X_{t}}(x_{t})\Bigg\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})-p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\notag\\
+ & \qquad\qquad\qquad+p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\cdot O\Bigg(\bigg(\frac{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}-1\bigg)^{2}\Bigg)\Bigg\}\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+ & \qquad+\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\log\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\notag%
+\\
+%
+ & \stackrel{(\text{ii})}{=}\int_{\mathcal{E}}p_{X_{t}}(x_{t})\Bigg\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})-p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})+p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t}) O\bigg(d^{4}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{2}\log^{4}T\bigg)\Bigg\}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\notag\\
+ & \qquad+\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\Big\{2T\big(\|x_{t}\|_{2}^{2}+\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+T^{2c_{R}}\big)\Big\}\mathrm{d}x_{t-1}\mathrm{d}x_{t}.% 
+% 
+\label{eqn:serenade}
+\end{align}
+%
+Here,  $(\text{i})$ results from the elementary fact that: if $\big|\frac{p_Y(x)}{p_X(x)} - 1\big| < \frac{1}{2}$, then the Taylor expansion gives
+%
+\begin{align*}
+p_X(x)\log \frac{p_X(x)}{p_Y(x)} &= -p_X(x)\log \Big(1 + \frac{p_Y(x) - p_X(x)}{p_X(x)}\Big) \notag \\
+&= p_X(x) - p_Y(x) + p_X(x)O\bigg(\Big(\frac{p_Y(x)}{p_X(x)} - 1\Big)^2\bigg);
+\end{align*}
+%
+regarding (ii), we invoke \eqref{eq:ratio-p-X-Y-range} and Lemma~\ref{lem:sde-full}.  
+
+
+
+To continue, let us bound each term on the right-hand side of \eqref{eqn:serenade} separately.  
+From the definition of the set $\mathcal{E}$ (cf.~\eqref{eqn:eset}), direct calculations yield 
+%
+\begin{align}
+\mathbb{P}\big((X_{t},X_{t-1})\notin\mathcal{E}\big) & =\int_{(x_{t},x_{t-1})\notin\mathcal{E}}p_{X_{t-1}}(x_{t-1})p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+ & =\int_{(x_{t},x_{t-1})\notin\mathcal{E}}p_{X_{t-1}}(x_{t-1})\frac{1}{\big(2\pi(1-\alpha_{t})\big)^{d/2}}\exp\bigg(-\frac{\|x_{t}-\sqrt{\alpha_{t}}x_{t-1}\|_{2}^{2}}{2(1-\alpha_{t})}\bigg)\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+ & \le\exp\big(-c_3d\log T\big),
+	\label{eq:P-Xt-X-t-1-not-E}
+\end{align}
+%
+and similarly,
+%
+\begin{align}
+\int_{(x_{t-1},x_{t})\notin\mathcal{E}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\Big(2T\big(\|x_{t}\|_{2}^{2}+\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+T^{2c_{R}}\big)\Big)\mathrm{d}x_{t-1}\mathrm{d}x_{t} & \le\exp\big(-c_3d\log T\big).	
+\label{eq:P-Xt-X-t-1-not-E-246}
+\end{align}
+%
+In addition, for every $(x_t,x_{t-1})$ obeying $\|x_{t-1} - x_t/\sqrt{\alpha_t}\|_2 > c_3 \sqrt{d(1 - \alpha_t)\log T}$ and $-\log p_{X_t}(x_t) \leq \frac{1}{2}c_6 d\log T$, 
+one can use the definition \eqref{eqn:nu-t-2} of $\mu_t^{\star}(\cdot)$ to obtain
+%
+\begin{align}
+	\|x_{t-1}-\mu_{t}^{\star}(x_{t})\|_{2} & =\bigg\| x_{t-1}-\frac{1}{\sqrt{\alpha_{t}}}x_{t}-\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t})}\mathbb{E}\Big[x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x_{t}\Big]\bigg\|_{2} \label{eq:x-tminus1-mu-2norm}\\
+ & \geq\bigg\| x_{t-1}-\frac{1}{\sqrt{\alpha_{t}}}x_{t}\bigg\|_{2}-\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t})}\mathbb{E}\Big[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}\mid X_{t}=x_{t}\Big] \notag\\
+ & \geq c_{3}\sqrt{d(1-\alpha_{t})\log T}-6\overline{c}_{5}\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}(1-\overline{\alpha}_{t})}}\sqrt{d\log T} \notag\\
+ & =\Bigg(c_{3}-6\overline{c}_{5}\frac{\sqrt{1-\alpha_{t}}}{\sqrt{\alpha_{t}(1-\overline{\alpha}_{t})}}\Bigg)\sqrt{d(1-\alpha_{t})\log T}\geq\frac{c_{3}}{2}\sqrt{d(1-\alpha_{t})\log T},
+	\label{eq:x-tminus1-mu-2norm-479}
+\end{align}
+%
+where the third line results from \eqref{eq:E-xt-X0} in Lemma~\ref{lem:x0},
+and the last line applies \eqref{eqn:properties-alpha-proof}
+and holds true as long as $c_{3}$ is large enough. 
+In turn, this combined with \eqref{eq:dist-Yt-Yt-1} indicates that: for any $x_t$ obeying $-\log p_{X_t}(x_t) \leq \frac{1}{2}c_6 d\log T$, 
+%
+\begin{align}
+	\int_{x_{t-1}:\|x_{t-1} - x_t/\sqrt{\alpha_t}\|_2 > c_3 \sqrt{d(1 - \alpha_t)\log T}} 
+	p_{Y_{t-1}^{\star} \mymid Y_t}(x_{t-1}\mymid x_t)\mathrm{d}x_{t-1} &\le \exp\Big(- \frac{c_3}{2} d\log T \Big).
+	\label{eq:P-Yt-X-t-1-not-E}
+\end{align}
+%
+As a result, \eqref{eq:P-Xt-X-t-1-not-E} and \eqref{eq:P-Yt-X-t-1-not-E} taken collectively demonstrate that
+%
+\begin{align}
+ & \left|\int_{\mathcal{E}}p_{X_{t}}(x_{t})\Big\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})-p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\Big\}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\right| \notag\\
+ & \quad=\left|1-\mathbb{P}\big((X_{t},X_{t-1})\notin\mathcal{E}\big)-\int_{(x_{t},x_{t-1})\notin\mathcal{E}}p_{X_{t}}(x_{t})\Big\{1-p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\Big\}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\right| \notag\\
+ & \quad\leq2\exp\Big(- \frac{c_3}{2} d\log T \Big).
+	\label{eq:X-Y-leak}
+\end{align}
+
+
+
+
+Substituting \eqref{eq:P-Xt-X-t-1-not-E-246} and \eqref{eq:X-Y-leak} into \eqref{eqn:serenade} yields: for each $t\geq 2$,  
+%
+\begin{align}
+\label{eqn:each-kl}
+	\mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big] 
+	 \lesssim
+	 	d^4\Big(\frac{1-\alpha_t}{\alpha_t-\overline{\alpha}_{t}}\Big)^{2}\log^4 T  + 3\exp\Big(- \frac{c_3}{2} d\log T \Big)
+		\lesssim \frac{d^{4}\log^{6}T}{T^{2}},
+		%d^6\Big(\frac{1-\alpha_t}{\alpha_t-\overline{\alpha}_{t}}\Big)^{3}\log^6 T
+\end{align}
+%
+where the last inequality utilizes the properties \eqref{eqn:properties-alpha-proof} of the learning rates. 
+
+
+
+
+
+\paragraph{Step 4: quantifying the effect of score estimation errors.}
+%
+Thus far, we have quantified the KL divergence between $p_{X_{t-1}\mymid X_{t}}$ and $p_{Y_{t-1}^{\star}\mymid Y_{t}}$. 
+Given that $Y_{t-1}^{\star}$ is obtained from $Y_t$ using the true score function, 
+we still need to control the effect of the score estimation error, 
+which is accomplished by means of the following lemma. The proof of this lemma can be found in Appendix~\ref{sec:proof-lem:influence-error-KL}. 
+%
+\begin{lems}
+	\label{lem:influence-error-KL}
+	For any $1<t\leq T$, one has
+	%
+\begin{align}
+	&\mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big] - 
+	\mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big] \notag\\
+	&\qquad \lesssim \exp\big(- c_{20} d\log T \big) + \frac{d\log^3 T}{T} \mathop{\mathbb{E}}_{X_t\sim q_t}\big[\varepsilon_{\score, t}(X_t)^2\big] 
+	\label{eq:H-upper-bound-DDPM-lem}
+\end{align}
+%
+for some universal constant $c_{20}>0$. 
+\end{lems}
+%
+
+
+
+
+
+%Now recalling relations~\eqref{eq:ratio-p-X-Y-range} and \eqref{eq:P-Xt-X-t-1-not-E}, the right-hand side of the above identity can be further bounded as
+
+
+\paragraph{Step 5: putting all this together.} 
+%
+To finish up, substitute \eqref{eqn:each-kl}, \eqref{eq:H-upper-bound-DDPM} and \eqref{eq:H-upper-bound-DDPM} into the decomposition~\eqref{eqn:kl-decomp} to obtain 
+%
+\begin{align*}
+\mathsf{KL}(p_{X_{1}}\parallel p_{Y_{1}}) & \lesssim\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})+\sum_{t=1}^{T-1}\mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big]\\
+ & +\sum_{t=1}^{T-1}\left\{ \mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big]-\mathop{\mathbb{E}}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big]\right\} \\
+	& \lesssim\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})+\sum_{2\leq t\leq T}\frac{d^{4}\log^{6}T}{T^{2}}+\left(d\log^{3}T\right)\sum_{t=2}^{T}\mathop{\mathbb{E}}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right]\\
+ & \asymp\frac{d^{4}\log^{6}T}{T}+d\varepsilon_{\score}^{2}\log^{3}T,
+\end{align*}
+%
+where the last relation applies the bound on $\mathsf{KL}(p_{X_T} \parallel p_{Y_T})$ as in \eqref{eqn:KL-T-123}. 
+This establishes Theorem~\ref{thm:main-SDE}. 
+
+%We remind the readers that the original DDPM (i.e.~Theorem~\ref{thm:main-SDE}) approximates the conditional distribution of $X_{t-1} \mid X_{t}$ via the form~\eqref{eq:cond-dist-crude} while the accelerated DDPM (i.e.~Theorem~\ref{thm:main-SDE-R}) approximates using the form as in \eqref{eq:cond-dist}. 
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,168 @@
+\section{Results for Langevin dynamics with estimated score}
+\label{s:lmc}
+
+
+
+Let $p(x)\propto e^{-V(x)}$ be a probability density on $\R^d$ such that $V$ is $C^1$. 
+Langevin diffusion with stationary distribution $p$ is the stochastic process defined by the SDE
+\[
+dx_t = -\nb V(x_t) \,dt + \sqrt 2 \,dw_t,
+\]
+where $w_t$ is a standard Brownian Motion in $\R^d$. The rate of convergence to $p$ in $\chi^2$ and KL divergences are given by the Poincar\'e and log-Sobolev constants of $p$, respectively; see Section~\ref{s:facts}. 
+To obtain the Langevin Monte Carlo (LMC) algorithm, we take the Euler-Murayama discretization of the SDE. We define LMC with score estimate $s(x)\approx -\nb V(x)$ and step size $h$ by
+\begin{align}
+\label{e:lmc-se}
+    x_{(k+1)h} &= x_{kh} + h\cdot s(x_{kh}) + \sqrt{2h} \cdot \xi_{kh}, \text{ where }\xi_{kh}\sim N(0,I_d).
+    \tag{LMC-SE}
+\end{align}
+We make the following assumptions on the density $p$ and the score estimate $s$, which we will  use throughout this paper. 
+
+\begin{asm}\label{a:p}
+$p$ is a probability density on $\R^d$ such that the following hold. 
+%\hlnote{Assuming $\ge1$ makes bounds simpler.}
+\begin{enumerate}
+    \item $\ln p$ is $C^1$ and $L$-smooth, that is, $\nb \ln p$ is $L$-Lipschitz. We assume $L\ge 1$.
+    %$-LI\preceq \nb^2 \ln p\preceq LI$.
+    \label{a:p-smooth}
+    \item $p$ satisfies a log-Sobolev inequality with constant $\CLS$. We assume $\CLS\ge 1$.
+    \label{a:p-lsi}
+    \item 
+    %(Distance of mean to origin)
+    \fixme{(Moments)
+    \label{a:p-mean}
+   $\ve{\E_{p} x}\le M_1$ and $\E_{p} \ve{x}^2\le M_2$.}
+\end{enumerate}
+\end{asm}
+We note that the uniform Lipschitzness assumption (1) helps ensure a unique strong solution to the Langevin diffusion, as in~\cite{block2020generative}. One special case where one can prove Lipschitzness for all $t$ is when $p_0$ is strongly log-concave~\cite[Lemma 28]{lee2021universal}. 
+Although satisfying a log-Sobolev inequality (3) is a significant assumption, it is standard for analysis of Langevin Monte Carlo~\cite{vempala2019rapid}. It is much weaker than assumptions in previous works~\cite{block2020generative}, including log-concave distributions and distributions satisfying strong dissipativity, and is stable under bounded perturbations. See Section~\ref{s:facts} for background on functional inequalities.
+
+\begin{asm}\label{a:score}
+Let $p$ be a given probability density on $\R^d$ such that $\ln p$ is $C^1$. The score estimate $s:\R^d\to \R^d$ satisfies the following.
+\begin{enumerate}
+    \item $s$ is a $C^1$ function that is $\sms$-Lipschitz. We assume $\sms\ge 1$.
+    \label{a:score-smooth}
+    %\hlnote{This doesn't seem necessary!}
+    \item The error in the score estimate is bounded in $L^2$:
+    \[
+    \ve{\nb \ln p-s}_{L^2(p)}^2=
+    \E_{p}[\ve{\nb \ln p(x) - s(x)}^2]\le \ep^2.
+    \]
+    \label{a:score-error}
+\end{enumerate}
+\end{asm}
+\subsection{Langevin with $L^2$-accurate score estimate}
+
+Our first main result gives an error bound between the sampled distribution and $p$, assuming $L^2$-accurate score function estimate. 
+
+
+%TODO: change to q_T for consistency
+\begin{restatable}[LMC with $L^2$-accurate score estimate]{thm}{correctorthm}\label{t:corrector-tv-chi2}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p}(\ref{a:p-smooth}, \ref{a:p-lsi}) with $\smf \ge 1$ and $s:\R^d\to \R^d$ be a score estimate  satisfying Assumption~\ref{a:score}(\ref{a:score-error}). %\fixme{some latex typo here}
+Consider the accuracy requirement in $\TV$ and $\chi^2$:
+$0<\ep_{\textup{TV}}<1$,
+$0<\ep_{\chi}<1$, 
+% $\smf,\sms\ge 1$, $\CLS\ge 1$. 
+and suppose furthermore the starting distribution satisfies $\chi^2(p_0||p)\le K_\chi^2$. 
+Then if
+\begin{align}
+\label{e:lmc-ep}
+\ep &= 
+    O\pf{\ep_{\TV}\ep_\chi^3}{d\smf^2\CLS^{5/2} (\ln (2K_\chi/\ep_\chi^2)\vee K_\chi)},
+\end{align}
+then running %LMC 
+\eqref{e:lmc-se}
+with score estimate $s$, step size 
+$
+h=\Theta\Bigl(\fc{\ep_\chi^2}{d\smf^2 \CLS}\Bigr),
+$
+and time $T=\Te\Bigl(\CLS \ln\bigl(\frac{2K_\chi}{\ep_\chi^2}\bigr)\Bigr)$ 
+%for any time $T\in [T_{\min},C_TT_{\min}]$,
+%where $T_{\min}= \Theta\Bigl(\CLS \ln\bigl(\frac{2K_\chi}{\ep_\chi^2}\bigr)\Bigr)$, 
+results in a distribution $p_T$ such that 
+$p_T$ is $\ep_{\TV}$-far in TV distance from a distribution $\ol p_T$, 
+where $\ol p_T$ satisfies
+    $
+        \chi^2(\ol p_T || p) \le \ep_\chi^2.
+    $
+% \begin{itemize}
+%     \item $p_T$ is $\ep_{\TV}$-far in TV distance from a distribution $\ol p_T$,
+%     \item where $\ol p_T$ satisfies
+%     $
+%         \chi^2(\ol p_T || p) \le \ep_\chi^2.
+%     $
+% \end{itemize}
+In particular, taking $\ep_\chi=\ep_{\TV}$, we have the error guarantee that $\TV(p_T,p)\le 2\ep_{\TV}$.
+\end{restatable}
+Note that the error bound is only achieved when running LMC for a moderate time; this is consistent with the fact that the stationary distribution of LMC with a $L^2$-score estimate can be arbitrarily far from $p$. Note also that we need a warm start in $\chi^2$-divergence: to obtain fixed errors $\etv,\echi$, the required accuracy for the score estimate is inversely proportional to $K_\chi$.
+Intuitively, we must suffer from such a dependence because if the starting distribution is very far away, then there is no guarantee that $\|\fixme{\nb}\ln p(x_t) - s(x_t)\|^2$ is small on average during the sampling algorithm. Finally, although we can state a result purely in terms of TV distance, we need this more precise formulation to prove a result for annealed Langevin dynamics.
+
+\subsection{Annealed Langevin dynamics with estimated score}\label{sec:annealed}
+
+
+
+In light of the warm start requirement in Theorem~\ref{t:corrector-tv-chi2}, we typically cannot directly sample from $p_{\textup{data}}$ or its approximation. Hence, \cite{song2019generative} proposed using annealed Langevin dynamics: consider a sequence of noise levels $\si_N>\cdots >\si_1\approx 0$ giving rise to a sequence of distributions $p_{\si_N^2},\ldots, p_{\si_1^2}\approx p_{\textup{data}}$, where $p_{\si^2} = p * \ph_{\si^2}$, $\ph_{\si^2}$ being the density of $N(0,\si^2I_d)$. For large enough $\si_N$, $\ph_{\si_N^2}\approx p_{\si_N^2}$ provides a warm start to $p_{\si_N^2}$. We then successively run LMC using score estimates for $p_{\si_k^2}$, with the approximate sample for $p_{\si_k^2}$ giving a warm start for $p_{\si_{k-1}^2}$. We obtain the following algorithm and error estimate.
+
+\begin{algorithm}[h!]
+\begin{algorithmic}
+\State INPUT: Noise levels $0\le \si_1<\ldots< \si_M$; score function estimates $s(\cdot, \si_m)$ (estimates of $\nb\ln (p*\ph_{\si_m^2})$), step sizes $h_m$, and number of steps $N_m$ for $1\le m\le M$.
+%\State OUTPUT: Approximate sample from $p*\ph_{\si_1^2}$.
+\State Draw $x^{(M+1)}\sim N(0,\si_M^2I_d)$. %\jl{changed the superscript index here a bit to make them consistent}
+\For{$m$ from $M$ to 1}
+	\State Starting from $x^{(m)}_0=x^{(m+1)}$, run~\eqref{e:lmc-se} with $s(x,\si_m)$ and step size $h_m$ for $N_m$ steps, and let the final sample be $x^{(m)}$.
+\EndFor
+\State OUTPUT: Return $x^{(1)}$, approximate sample from $p*\ph_{\si_1^2}$.
+\end{algorithmic}
+ \caption{Annealed Langevin dynamics with estimated score~\cite{song2019generative}}
+ \label{a:ald}
+\end{algorithm}
+
+\begin{restatable}[Annealed LMC with $L^2$-accurate score estimate]{thm}{aldtheorem}
+\label{t:ald}
+%\hlnote{TODO: prove this.}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} for $M_1=O(d)$, 
+and let $p_{\si^2}:=p*\ph_{\si^2}$.
+Suppose furthermore that $\nb\ln p_{\si^2}$ is $L$-Lipschitz for every $\si\ge 0$. 
+Given $\si_{\min}>0$, there exists a sequence $\si_{\min}=\si_1<\cdots < \si_M$ with $M=O\pa{\sqrt d\log \pf{d\CLS}{\si_{\min}^2}}$ such that for each $m$, if
+\begin{gather}
+\nonumber
+    \ve{\nb \ln (p_{\si_m^2})-s(\cdot,\si_m^2)}_{L^2(p_{\si_m^2})}^2=
+    \E_{p_{\si_m^2}}[\ve{\nb \ln p_{\si_m^2}(x) - s(x, \si_m^2)}^2]\le \ep^2.\\
+    \text{with }
+    \ep:=
+    %\wt O\pf{\etv^{4.5}}{d^{1.25}L^2\CLS^{2.5}},
+    \fixme{
+    \wt O\pf{\etv^{4.5}}{d^{3.25}L^2\CLS^{2.5}}
+    } 
+\label{e:ep-almc}
+\end{gather}
+then $x^{(1)}$ is a sample from a distribution $q$ 
+such that $\TV(q,p_{\si_1^2})\le \etv$. 
+%that is $\ep_{\TV}$ in TV distance from $p_{\si_1^2}$.
+%\fixme{FIGURE THIS OUT, + why is this worse than PC? Using $\sqrt d$ levels incurs warm-start error? Using $d$ levels we still have to run the chain at each temperature for $\Om(d)$ steps, takes total time $d^2$ compared to PC $O(d)$?}
+\end{restatable}
+%\hlnote{Some justification for score estimate error of $\ep$ at ALL levels. Typically trained using a sum objective, not a max objective.} 
+Note that we assume a score estimate with error $\ep$ at all noise scales; this corresponds to using an objective function that is a maximum of the score-matching objective over all noise levels, rather than an average over all noise levels as more commonly used in practice. However, these two losses are at most a factor of $M$ apart.
+%Although the loss function for score matching is often an average over the noise levels, this can be enforced 
+
+The proof shows that the noise levels $\si_k$ can be chosen as a geometric sequence, which matches the choice used in practice~\cite{song2020improved}.
+The additional dependence on $d$ and $\ep_{\TV}$ in Theorem~\ref{t:ald} compared to Theorem~\ref{t:corrector-tv-chi2}
+comes from requiring a sequence of $\wt O(\sqrt d)$ noise levels and an additional factor in $\chi^2$-divergence we suffer at the beginning of each level $m$. In the next section, we will find that using a reverse SDE to evolve the samples between the noise levels---called a \fixme{\emph{predictor}} step---will improve the rate and time complexity.
+%complexity.
+
+% \begin{asm*}
+% \begin{enumerate}
+%     %\item $\Tilde{p}_0$ is a $C^2$ density, nonzero on $\R^d$.
+%     \item $\Tilde{p}$ is a density on $\R^d$ such that $\ln \Tilde{p}_0$ is $C^2$ and $L$-smooth, that is, $\nb^2 \Tilde{p}_0\preceq LI$.
+%     \label{a:p-smooth}
+%     \item $\Tilde{p}_0 = p_{\textup{data}}$ satisfies a log-Sobolev inequality with constant $\CLS$.
+%     \label{a:p-lsi}
+%     \item For each $t\in \{t_1,\ldots, t_\ell\}$, $s(\cdot, t)$ is $\sms$-Lipschitz.
+%     \label{a:score-smooth}
+%     \item (Score estimate)
+%     $s: \R^d\times [0,\iy)\to \R^d$ is a function such that for each $t\in \{t_1,\ldots, t_\ell\}$, 
+%     \[
+%     \E_{\Tilde P_t}[\ve{\nb \ln \Tilde p_t(x) - s(x,t)}^2]\le \ep^2.
+%     \]
+%     \label{a:score-est}
+% \end{enumerate}
+% \end{asm*}

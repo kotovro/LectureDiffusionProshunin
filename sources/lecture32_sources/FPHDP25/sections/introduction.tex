@@ -1,0 +1,168 @@
+\section{Introduction: Diffusion, manifolds and generalisation}\label{sec:intro}
+
+Diffusion models \citep{pmlr-v37-sohl-dickstein15, Song19_estimating_grads, Ho202_DDPM, song2021scorebased} have emerged as a powerful generative framework, achieving state-of-the-art performance across diverse domains, including images \citep{dhariwal2021diffusion, karras22_edm, rombach2022_latentdm}, audio \citep{kong2021diffwave, liu2023_audio_ldm}, and video \citep{ho2022imagenvideo, Blattmann_2023_CVPR}. Beyond their ability to generate high-quality outputs, they are also capable of producing novel samples not present in the training data, indicating a surprising capacity for generalisation.
+
+The goal of diffusion models is to produce samples from a target distribution \(\mu_\text{data}\) on \(\R^d\), given only a finite number of samples. They do this by learning to \emph{reverse} a noising process, \(X_t\), which begins with a random sample of the data distribution \(X_0 \sim \mud\) and gradually transforms it into noise. This process is defined by the stochastic differential equation (SDE),
+\begin{equation} \label{eqn:forward_sde}
+  \mathd X_t = - \alpha X_t \mathd t + \sqrt{2} \mathd B_t, \quad X_0 \sim
+  \mu_{\tmop{data}},
+\end{equation}
+for some $\alpha \ge 0$, where \(B_t\) denotes the \(d\)-dimensional Brownian motion.
+
+It is well known \citep{haussmann1986time} that the time reversal $Y_{t} := X_{T-t}$ of \eqref{eqn:forward_sde} satisfies
+\begin{equation}
+        \label{eqn:reverse_sde}
+        \mathd Y_t = \alpha Y_t 
+        + 2 {\nabla \log p_{T-t}(Y_t)} \mathd t
+        + \sqrt{2} \mathd B_t,
+\end{equation}
+where \(p_t\) denotes the density of the $X_t$.
+Therefore, the task of generating samples from $\mu_\text{data}$ can be solved by simulating paths of \eqref{eqn:reverse_sde}. To that end, the unknown \emph{score function}, $\nabla \log p_t$ in \eqref{eqn:reverse_sde}, is approximated by minimizing the \textit{(population) score matching loss} (see \citet{hyvarinen05_score_matching}):
+\begin{equation}\label{eqn:SM}
+    \ell_\sm(s) = \int_0^T \mathbb{E} \left[\| s (t, X_t) - \nabla \log p_t(X_t) \|^2\right] \mathrm{d} t.
+\end{equation}
+
+\begin{figure}[ht]
+    \centering    \includegraphics[width=0.65\linewidth]{images/lima_bean.png}
+    \caption{\textbf{Isotropic smoothing of the score function \emph{identifies manifold structure}.} The figure shows training data ($\textcolor{red}{\blacktriangle}$) against generated samples ($\textcolor{MidnightBlue}{\bullet}$) from a diffusion model that is run with the smoothed score $\nabla \log \hat{p}_t \ast \mathcal{N}_{\sigma}$, where the width of the Gaussian smoothing kernel increases from $\sigma = 0.02$ to $\sigma = 0.12$. Notice that for low amounts of smoothing, generated samples are concentrated close to training data and as $\sigma$ increases, generated samples begin to fill out more of the manifold \emph{without} having seen training samples in those regions.}\label{fig:lima_bean}
+\end{figure}
+
+
+
+In \eqref{eqn:SM}, the expectation is taken over samples from $X_t$ (see \eqref{eqn:forward_sde}), when started from the true data distribution $X_0 \sim \mu_\text{data}$.
+In practice, one has access only to a finite dataset of samples $\{x_i\}_{i=1}^N$ from \(\mud\) and so \(\ell_\sm\) must be approximated empirically. Therefore, during training, the noising process is \emph{not} started from the target distribution $\mu_\text{data}$, but is instead initialized from the \emph{empirical measure}, $\hat{\mu}_\text{data} = \frac{1}{N} \sum_i \delta_{x_i}$.
+This gives rise to the \emph{empirical score matching loss},
+\begin{equation}
+    \hat{\ell}_\sm(s) := \int_0^T \mathbb{E} \left[\| s (t, \hat{X}_t) - \nabla \log \hat{p}_t(\hat{X}_t) \|^2\right] \mathrm{d} t,
+    \label{eq:SM_emp}
+\end{equation}
+where $\hat{p}_t$ is the density of forward process, $\hat{X}_t$, which is initialised from the empirical measure $\hat{\mu}_\text{data}$.
+
+One quirk of this objective is that it possesses a unique minimiser\footnote{Here we mean in the \(L^2\) sense: any minimiser of \(\hat{\ell}_\sm\) is identical to \(\nabla \log \hat{p}_t\) almost everywhere.} identical to the \emph{empirical score function}, $\nabla \log \hat{p}_t(x)$. As a result, if one were to reverse the noising process with this minimiser, one would arrive close to the empirical measure $\hat{\mu}_{\text{data}}$, reproducing the training data instead of generating novel samples from the target distribution. In fact, it has been shown that any approximation sufficiently close to \(\nabla \log \hat{p}_t\) will produce samples belonging to the training dataset \citep{pidstrigach2022scorebased}. However, in practice, diffusion models trained with this objective perform well and avoid memorisation, suggesting that regularisation is key to their generalisation capabilities.
+
+
+
+The study of generalisation in diffusion models can be divided into three parts:
+\begin{enumerate}
+    \item The formulation of the learning problem via score-matching and its empirical approximation.
+    \item The inductive bias of the training procedure and model architecture employed.
+    \item The effect of replacing the minimiser of \eqref{eq:SM_emp} by a regularized version of the minimiser on the reverse SDE and the samples generated.
+\end{enumerate}
+The second part has been widely investigated in the machine learning and statistics literature, where neural architectures, regularisation and optimisation schemes have been analysed extensively through the lens of generalisation. While the effects of these techniques are far from completely understood---especially in the context of generative modelling---there are numerous studies into how neural network training promotes bias towards smooth functions that interpolate the data \citep{rahaman_spectral_bias, mulayoff2021implicit, ma2021linear, vardi2023implicit}. In contrast, the first and third parts are specific to diffusion models and have received less attention. Therefore, our work focuses on these under-explored parts.
+
+To account for the inductive bias during score matching, we propose a simple model built upon smooth approximations to the minimiser of \(\hat{\ell}_\sm\). In particular, we consider the score function \(s^k\), which smooths the empirical score function $\nabla \log \hat{p}_t$, with a generic probability kernel \(k\):
+\begin{equation}
+    s^k(t, x) = \int \nabla \log \hat{p}_t(y) \, k_x(\mathd y).
+    \label{eq:kernel_smoothed_score}
+\end{equation}
+While this significantly simplifies the possible inductive bias employed during training, it succeeds in capturing a defining property of diffusion models: as a result of the approach of score-matching, any smoothing resulting from inductive bias occurs at the level of the score function—in the \emph{log-domain}.
+
+Beyond these considerations, understanding the generalisation of diffusion models also requires an analysis of the data distributions they successfully model. There is growing support for the theory that diffusion models are particularly successful at modelling distributions adhering to the \emph{manifold hypothesis}, wherein high-dimensional data concentrates on a lower-dimensional manifold \citep{Tenenbaum_manifold_2000, Bengio2012RepresentationLA, Goodfellow16_DL}. A standing conjecture is that generative models, including diffusion models and flow-based approaches, owe their success partly to their capacity to uncover these hidden structures \citep{pidstrigach2022scorebased, de_bortoli2022convergence, loaiza-ganem2024deep,Farghly2025-fn}. This raises a critical question: what mechanism allows diffusion models to so effectively identify and leverage this underlying manifold structure? In this work, we argue that the practice of smoothing in the \emph{logarithmic domain} plays a key role.
+
+\section{Log-domain smoothing retains geometric structure}\label{sec:intuition}
+
+This work contributes to a small but growing literature on the effect of score-smoothing in diffusion models \citep{scarvelis2023closedformdiffusionmodels, chen2025interpolationeffectscoresmoothing, gabriel2025kernelsmoothedscoresdenoisingdiffusion}.
+In this section, we provide intuition for how diffusion models inherently perform smoothing in the log-density domain via their score-matching objective. We then show that log-domain smoothing is crucial for preserving the underlying manifold structure of the data. Finally, we revisit the manifold hypothesis and explore how specific characteristics of the smoothing kernel can guide the model to generalise along different geometries interpolating the data.
+
+\begin{figure}[t]
+    \centering
+    \begin{tabular}[t]{c c}
+        \begin{tabular}{m{0.085\linewidth} c}
+            \footnotesize{Density smoothing} & \adjustbox{valign=m}{\includegraphics[width=0.38\linewidth]{images/kde_part1.png}} \\
+            \footnotesize{Score smoothing} & \adjustbox{valign=m}{\includegraphics[width=0.38\linewidth]{images/kde_part2.png}}
+        \end{tabular} &
+        \adjustbox{valign=m}{\includegraphics[width=0.42\linewidth]{images/1d_smoothing.png}}
+    \end{tabular}
+    \caption{\textbf{Density smoothing generates samples off-manifold, whereas score smoothing generates samples that retain manifold structure.} Left: The plots compare samples ($\textcolor{blue}{\bullet}$) drawn from a KDE (top) versus from a diffusion model with the smoothed score (bottom) from Figure~\ref{fig:lima_bean} (training data is $\textcolor{red}{\bullet}$). The scale of the smoothing kernel increases from left to right. Right: 1D intuition for data-domain versus log-domain smoothing. The left sub-figure shows the Gaussian ($\textcolor{blue}{-}$) smoothed in data-domain ($\textcolor{orange}{-}$), and the right sub-figure shows the Gaussian smoothed in log-domain ($\textcolor{darkgreen}{-}$) with the same kernel.}
+    \label{fig:two_images}
+\end{figure}
+
+\subsection{Diffusion models smooth in the log-domain}
+As outlined in the introduction, we model the inductive bias of neural network training by a smoothing kernel \(k\) (see \eqref{eq:kernel_smoothed_score}). Assuming that the nature of the inductive bias does not vary too rapidly over the spatial parameter, we can treat the kernel as locally constant. In this case, the convolution will commute with the gradient operation, and we obtain the following simple but consequential equation:
+\begin{equation}\label{eq:gradexch}
+    s^k(t, x) = k * \nabla \log \hat{p}_t(x) = \nabla \left(
+    k * \log \hat{p}_t(x)
+    \right).
+\end{equation}
+Therefore, smoothing the score function corresponds to smoothing the empirical density $\hat{p}_t$ in the \emph{log-domain}, as opposed to smoothing at the density-level directly. Consequently, when a trained diffusion model generates samples by following the reverse SDE in  \eqref{eqn:reverse_sde}, it effectively utilises scores derived from this log-smoothed version of the empirical density:
+\begin{equation}
+\label{eq:log_smoothed_density}
+    \hat{p}_t^k(\mathd x) \propto \exp \bigg ( \int \log \hat{p}_t(y) k_x(\mathd y) \bigg ) \mathd x,
+\end{equation}
+where we use \(k_x\) to denote the distribution of the smoothing kernel centred at \(x\).
+
+Sampling from a diffusion model involves discretising the backwards process in \eqref{eqn:reverse_sde} using the learned score function approximation. To correct for discretisation and approximation error, so-called \emph{corrector-steps} are interspersed between iterations \citep{song2021scorebased, karras22_edm}. This involves running Langevin Monte Carlo to correct the distribution of the diffusion model, maintaining correspondence between the diffusion model samples and the distribution associated with the score function. Furthermore, to account for instability near convergence, the technique of \emph{early stopping} is often used, where the reverse process is terminated an amount of time \(\epsilon > 0\) before convergence \citep{song2021scorebased}. With this, we arrive at our approximation of the diffusion model output as the log-domain smoothed empirical measure, \(\hat{p}_\epsilon^k\). Indeed, this is the density recovered by the diffusion model with score function \(s^k\) with sufficient correction steps and sufficiently fine discretisation.
+
+This characterisation of diffusion model output through smoothing in the log-domain identifies a distinction between diffusion models and classical density-level estimators. For example, the classical method of kernel density estimation (KDE) \citep{tsybakov2009nonparametric} approximates the underlying data distribution by smoothing the empirical measure \(\hmud\) with respect to a smoothing kernel \(k\), providing an estimator of the form,
+\begin{equation*}
+    \hat{q}^k_{\text{KDE}}(dx) = \int k_x(y) \hmud(dy) dx.
+\end{equation*}
+In words, the KDE also approximates the data distribution by smoothing the empirical data distribution, but it performs its smoothing in the \emph{data-domain} as opposed to the log-domain.
+
+\subsection{Smoothing in log-domain preserves manifold structure }\label{sec:preserves}
+Effective capture of the geometry underlying the data distribution is a critical aspect of effective generative modelling. We briefly provide some intuition for why log-domain smoothing plays a vital role here. Consider a data distribution that is concentrated on a manifold within the larger data space. The density of this distribution would be positive on this manifold and zero (or practically negligible) elsewhere. Data-domain smoothing techniques, such as the KDE, yield a positive probability density wherever the smoothing kernel overlaps with the manifold, leading to a \textit{smearing} of the density away from the manifold.
+In contrast, smoothing in the log-domain offers a distinct advantage—when we transition to the log-domain, locations where the original density is zero are mapped to $-\infty$. Consequently, if a smoothing kernel extends into regions off-manifold, the resulting smoothed log-density in those regions will also equal $-\infty$. While the empirical density  $\hat{p}_t$ is technically positive everywhere, it will have exceedingly small values in regions distant from the data manifold, and so the intuition carries over.
+
+In Section \ref{sec:geometry-adaptivity-of-log-domain-smoothing}, we make this intuition more concrete, theoretically showing that smoothing the empirical density in the log-domain approximates smoothing along the data manifold. We start by analysing the case in which the data is supported on a linear manifold (see Section \ref{sec:warmup}), where we obtain a perfect correspondence between smoothing the empirical density in the log-domain and smoothing along the (linear) data manifold. Then, in Section \ref{sec:main_result}, we state our main theoretical result that generalises this to the curved manifold setting—showing that smoothing in the log-domain approximates a geometry-adapted smoothing, which generates samples close to the underlying manifold.
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.2\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tyler1.png}
+    \end{subfigure}%
+    \hspace{0.3em}%
+    \begin{subfigure}[b]{0.2\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tyler2.png}
+    \end{subfigure}
+    \hspace{2em}
+    \begin{subfigure}[b]{0.2\linewidth} %
+        \centering
+        \includegraphics[width=\linewidth]{images/jakiw.png}
+    \end{subfigure}
+    \hspace{0.3em}%
+    \begin{subfigure}[b]{0.2\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/jakiw2.png}
+    \end{subfigure}
+    \caption{\textbf{The choice of smoothing kernel influences the manifold on which generated samples lie.} The empirical score function corresponding to the training data ($\textcolor{red}{\blacktriangle}$) is smoothed with different (data-dependent) kernels. To visualize the smoothing kernels, we generate samples ($\textcolor{LimeGreen}{\bullet}$) from $k_x$. We use the smoothed score functions to generate samples ($\textcolor{MidnightBlue}{\bullet}$) from the resulting diffusion models. Notice that despite using the same training data, different smoothing kernels generate samples that lie on different manifolds.}
+    \label{fig:toy_different_smoothing}
+\end{figure}
+
+
+\subsection{Choosing an interpolating manifold via geometric bias}\label{sec:intro_geom_bias}
+The manifold hypothesis traditionally assumes that data lies on a low-dimensional \emph{true} submanifold that must be identified by your learning algorithm. However, in many real-world scenarios, this assumption is too rigid: rather than adhering to a single well-defined manifold, data likely exhibits geometric structure that different interpolating manifolds can approximate. This is especially true when the size of the dataset is small relative to the dimension and curvature of the space. In such settings, the focus is no longer on recovering a \emph{true} manifold, but on choosing a \emph{plausible} interpolating manifold. With this, we arrive at our next question of interest: how does the algorithm \emph{choose} the interpolating manifold?
+
+Returning to score smoothing, this reframes our central question to one of understanding how smoothing induces biases in the geometric structure of generated samples. As Figure~\ref{fig:toy_different_smoothing} illustrates, the geometry of the output distribution depends entirely on the directions of smoothing. By choosing a kernel that aligns with certain geometric structures (e.g., tangent to a circle), the diffusion model is biased to interpolate along the corresponding manifold. We term this relationship between sample geometry and the smoothing kernel---or more broadly, the inductive bias of the score matching algorithm---as the \emph{geometric bias} of the diffusion model. In Section \ref{sec:geometric_bias}, we develop theory and experiments that identify key structural properties of the smoothing kernel that dictate this bias.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

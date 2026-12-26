@@ -1,0 +1,261 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Preliminaries} 
+\label{sec:preliminaries}
+
+
+
+
+In this section, we introduce the basics of diffusion generative models. 
+The ultimate goal of a generative model can be concisely stated: 
+given  data samples drawn from an unknown distribution of interest $\Pdata$ in $\real^d$, 
+we wish to generate new samples whose distributions closely resemble $\Pdata$. 
+  
+
+%(i) a forward process that progressively injects noise into the data samples,  
+%and (ii) a reverse process that reverts the forward process, transforming noise into new samples with matching distribution as the original data. 
+
+
+
+%A denoising diffusion probabilistic model (DDPM) is concerned with two Markov processes: a forward process that gradually adds noise to the data and finally transforms the data into pure noise, and a reverse process that converts noise back to samples matching the data. 
+
+
+\subsection{Diffusion generative models}
+
+Towards achieving the above goal, 
+a diffusion generative model typically encompasses two Markov processes: a forward process and a reverse process, as described below.
+
+
+
+\paragraph{The forward process.}
+%
+In the forward chain, one progressively injects noise into the data samples to diffuse and obscure the data. 
+The distributions of the injected noise are often hand-picked, 
+with the standard Gaussian distribution receiving widespread adoption. 
+More specifically, the forward Markov process produces a sequence of $d$-dimensional random vectors $X_1\rightarrow X_2\rightarrow \cdots\rightarrow X_T $ as follows:   
+%
+\begin{subequations}
+\label{eq:forward-process}
+\begin{align}
+	X_0 &\sim \Pdata,\\
+	X_t &= \sqrt{1-\beta_t}X_{t-1} + \sqrt{\beta_t}\,W_{t}, \qquad 1\leq t\leq T,
+\end{align}
+\end{subequations}
+%
+where $\{W_t\}_{1\leq t\leq T}$ 
+indicates a sequence of independent noise vectors drawn from $W_{t} \overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$. 
+The hyper-parameters $\{\beta_t \in (0,1)\}$ represent prescribed learning rate schedules 
+that control the variance of the noise injected in each step. 
+If we define 
+%
+\begin{align}
+	\alpha_t\coloneqq 1 - \beta_t, 
+	\qquad \overline{\alpha}_t \coloneqq \prod_{k = 1}^t \alpha_k ,\qquad 1\leq t\leq T,
+\end{align}
+%
+then it can be straightforwardly verified that for every $1\leq t\leq T$, 
+%
+\begin{align}
+\label{eqn:Xt-X0}
+	X_t = \sqrt{\overalpha_t} X_{0} + \sqrt{1-\overalpha_t} \,\overline{W}_{t}
+	\qquad \text{for some } \overline{W}_{t}\sim \mathcal{N}(0,I_d) .
+\end{align}
+%
+% with the vector $\overW_{t}$ obeying $\overW_{t}\sim \mathcal{N}(0,I_d)$. 
+Clearly, if the covariance of $X_0$ is also equal to $I_d$, then the covariance of $X_t$ is preserved throughout the forward process; 
+for this reason, this forward process \eqref{eq:forward-process} is sometimes referred to as {\em variance-preserving} \citep{song2020score}. 
+Throughout this paper, we employ the notation
+%
+\begin{equation}
+	q_t \coloneqq \mathsf{law}\big( X_t \big)
+	\label{eq:defn-qt}
+\end{equation}
+%
+to denote the distribution of $X_t$. 
+As long as  $\overalpha_{T}$ is vanishingly small, 
+one has the following property for a general family of data distributions: 
+%
+\begin{equation}
+	q_T \approx \mathcal{N}(0,I_d). 
+\end{equation}
+%
+
+
+%once $\overalpha_{T}$ becomes vanishingly small, $X_T$ becomes exceedingly close in distribution to a standard Gaussian vector.  
+
+
+
+
+% for each $1 \leq t \leq T$, with prescribed variance schedule $0 < \alpha_t < 1$ and independent Gaussian vectors $W_{t} \sim \mathcal{N}(0, I_d)$. 
+
+
+
+%For each $1\leq t\leq T$, let us denote
+%\begin{align}
+%	\overline{\alpha}_t := \prod_{k = 1}^t \alpha_k 
+%	~\text{ and }~ \overline{W}_t := \frac{1}{\sqrt{1-\overline{\alpha}_t}}\sum_{k = 1}^t \prod_{i = k+1}^{t}\sqrt{\alpha_i}\sqrt{1-\alpha_k}W_k.
+%\end{align}
+%with the convention that $\prod_{i = t+1}^{t}\sqrt{\alpha_i} = 1$. 
+%Therefore, $X_{t}$ can be alternatively written as 
+
+
+% where $\overline{W}_t$ follows $\mathcal{N}(0,I_d)$. 
+
+
+%Eventually, as $\overalpha_{T}$ becomes vanishingly small, $X_{T}$ admits an approximate standard Gaussian distribution. 
+
+
+\paragraph{The reverse process.} 
+%
+The reverse chain $Y_T\rightarrow Y_{T-1}\rightarrow \ldots\rightarrow Y_1 $ is designed to (approximately) revert the forward process, 
+allowing one to transform pure noise into new samples with matching distributions as the original data. 
+To be more precise, by initializing it as
+%
+\begin{subequations}
+	\label{eq:goal-reverse-process}
+\begin{equation}
+	Y_T \sim \mathcal{N}(0,I_d), 
+\end{equation}
+%
+we seek to design a reverse-time Markov process with nearly identical marginals as the forward process,  namely, 
+%
+\begin{equation}
+	(\text{goal})\qquad\qquad
+	Y_t \,\overset{\mathrm{d}}{\approx}\, X_t, \qquad t = T, T-1,\cdots, 1.  
+\end{equation}
+%
+\end{subequations}
+%
+Throughout the paper, we shall often employ the following notation to indicate the distribution of $Y_t$: 
+%
+\begin{equation}
+	p_t \coloneqq \mathsf{law}\big( Y_t \big) .
+	\label{eq:defn-pt}
+\end{equation}
+%
+
+
+
+
+\subsection{Deterministic vs.~stochastic samplers: a continuous-time interpretation}
+\label{sec:det-stochastic-samplers}
+
+Evidently, the most crucial step of the diffusion model lies in effective design of the reverse process. 
+Two mainstream approaches stand out: 
+%
+\begin{itemize}
+
+	\item {\em Deterministic samplers.} Starting from $Y_T \sim \mathcal{N}(0,I_d)$, this approach selects a set of functions $\{\Phi_t(\cdot)\}_{1\leq t\leq T}$ and computes:
+	%	
+	\begin{equation}
+		Y_{t-1}=\Phi_{t}\big(Y_{t}\big),\qquad t= T,\cdots,1.\label{eq:deterministic-sampler}
+	\end{equation}
+	%
+	Clearly, the sampling process is fully deterministic except for the initialization $Y_T$.  
+
+	\item {\em Stochastic samplers.} 
+		Initialized again at $Y_T \sim \mathcal{N}(0,I_d)$, this approach computes another collection of functions $\{\Psi_t(\cdot,\cdot)\}_{1\leq t\leq T}$ and performs the updates:
+	%	
+	\begin{equation}
+		Y_{t-1}=\Psi_{t}\big(Y_{t},Z_{t}\big),\qquad t= T,\cdots,1,\label{eq:stochastic-sampler}
+	\end{equation}
+	%
+	where the $Z_t$'s are independent noise vectors obeying $Z_t \overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,I_d)$. 
+	
+\end{itemize}
+%
+
+
+
+In order to elucidate the feasibility of the above two approaches, 
+we find it helpful to look at the continuum limit through the lens of SDEs and ODEs. It is worth emphasizing, however, that the development of our main theory does {\em not} rely on any knowledge of SDEs and ODEs.   
+%
+\begin{itemize}
+	\item {\em The forward process.} 
+		%
+		A continuous-time analog of the forward diffusion process can be modeled as 
+		%
+		\begin{equation}
+			\mathrm{d}X_{t}=f(X_{t},t)\mathrm{d}t+g(t)\mathrm{d}W_{t} \quad (0\leq t\leq T),
+			\qquad X_{0}\sim\Pdata
+			\label{eq:forward-SDE-general}
+		\end{equation}	
+		%
+		for some functions $f(\cdot,\cdot)$ and $g(\cdot)$ (denoting respectively the drift and diffusion coefficient), 
+		where $W_t$ denotes a $d$-dimensional standard Brownian motion. 
+		As a special example, the continuum limit of \eqref{eq:forward-process} takes the following form\footnote{To see its connection with \eqref{eq:forward-process}, it suffices to derive from \eqref{eq:forward-process} that 
+$X_{t}-X_{t-\mathrm{d}t}=\sqrt{1-\beta_{t}}X_{t-\mathrm{d}t}-X_{t-\mathrm{d}t}+\sqrt{\beta_{t}}W_{t}\approx-\frac{1}{2}\beta_{t}X_{t-\mathrm{d}t}+\sqrt{\beta_{t}}W_{t}$.} \citep{song2020score}
+		%
+		\begin{equation}
+			\mathrm{d}X_{t}= - \frac{1}{2} \beta(t) X_t \mathrm{d}t+ \sqrt{\beta(t)}\,\mathrm{d}W_{t} \quad (0\leq t\leq T),
+			\qquad X_{0}\sim\Pdata
+			\label{eq:forward-SDE}
+		\end{equation}	
+		%
+		for some function $\beta(t)$.  
+		As before, we denote by $q_t$ the distribution of $X_t$ in \eqref{eq:forward-SDE-general}. 
+		
+
+	\item {\em The reverse process.} 
+		%
+		As it turns out, the following two reverse processes are both capable of reconstructing the distribution of the forward process, 		
+		motivating the design of two distinctive samplers. 
+		Here and throughout, we use $\nabla \log q_{t}(X)$ to abbreviate $\nabla_X \log q_{t}(X)$ for notational simplicity. 
+		%
+		\begin{itemize}
+
+			\item One feasible approach is to resort to the so-called {\em probability flow ODE} \citep{song2020score}
+				%
+				\begin{align}
+					\mathrm{d}Y_{t}^{\mathsf{ode}} 
+					& =\Big(-f\big(Y_{t}^{\mathsf{ode}},T-t\big)+\frac{1}{2}g(T-t)^{2}\nabla\log q_{T-t}\big(Y_{t}^{\mathsf{ode}}\big)\Big)
+					\mathrm{d}t\quad(0\leq t\leq T),\qquad Y_{0}^{\mathsf{ode}}\sim q_{T},
+					\label{eq:prob-flow-ODE}
+				\end{align}
+				%
+				which exhibits matching distributions as follows: 
+				%
+				\begin{align*}
+					Y_{T-t}^{\mathsf{ode}}  \, \overset{\mathrm{d}}{=} \, X_t, \qquad 0\leq t\leq T. 
+				\end{align*}
+				%
+				The deterministic nature of this approach often enables faster sampling. 
+				It has been shown that this family of deterministic samplers is closely related to the DDIM sampler \citep{karraselucidating,song2020score}. 
+
+
+
+			\item In view of the classical results \citet{anderson1982reverse,haussmann1986time}, 
+			      one can also construct a ``reverse-time'' SDE 
+				%
+				\begin{align}
+					\mathrm{d}Y_{t}^{\mathsf{sde}} 
+					& =\Big(-f\big(Y_{t}^{\mathsf{sde}},T-t\big)+g(T-t)^{2}\nabla\log q_{T-t}\big(Y_{t}^{\mathsf{sde}}\big)\Big)\mathrm{d}t
+					+g(T-t)\mathrm{d}Z_{t}^{\mathsf{sde}}\quad(0\leq t\leq T) 	
+				\label{eq:reverse-SDE}
+				\end{align}
+				%
+				with $Y_{0}^{\mathsf{sde}}\sim q_{T}$ and $Z_t^{\mathsf{sde}}$ being a standard Brownian motion. 
+			 	Strikingly, this process also satisfies
+				%
+				\begin{align*}
+					Y_{T-t}^{\mathsf{sde}}  \, \overset{\mathrm{d}}{=} \, X_t, \qquad 0\leq t\leq T. 
+				\end{align*}
+				%
+				The popular DDPM sampler \citep{ho2020denoising,nichol2021improved} falls under this category.
+
+		\end{itemize}
+		%
+
+\end{itemize}
+
+\noindent 
+Interestingly, in addition to the functions $f$ and $g$ that define the forward process, construction of both \eqref{eq:prob-flow-ODE} and \eqref{eq:reverse-SDE} relies only upon the knowledge of the gradient of the log density $\nabla\log q_{t}(\cdot)$ of the intermediate steps of the forward diffusion process --- often referred to as the (Stein) score function.  
+Consequently, a key enabler of the above paradigms lies in reliable learning of the score function, 
+and hence the name {\em score-based generative modeling}. 
+
+
+
+
+
+
+

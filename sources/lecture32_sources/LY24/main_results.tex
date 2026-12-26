@@ -1,0 +1,266 @@
+
+\section{Problem set-up}
+
+In this section, we provide an overview of the diffusion model and
+the DDPM sampler.
+
+\paragraph{Forward process.}
+
+We consider a Markov process in $\mathbb{R}^{d}$ starting from $X_{0}\sim p_{\mathsf{data}}$,
+evolving according to the recursion: 
+\begin{equation}
+X_{t}=\sqrt{1-\beta_{t}}X_{t-1}+\sqrt{\beta_{t}}W_{t}\quad(t=1,\ldots,T),\label{eq:forward-update}
+\end{equation}
+where $W_{1},\ldots,W_{T}$ are independent draws from $\mathcal{N}(0,I_{d})$,
+and $\beta_{1},\ldots,\beta_{t}\in(0,1)$ are the learning rates.
+For each $1\leq t\leq T$, define $\alpha_{t}\coloneqq1-\beta_{t}$
+and $\overline{\alpha}_{t}\coloneqq\prod_{i=1}^{t}\alpha_{i}$. This
+allows us to express $X_{t}$ in closed form as: 
+\begin{equation}
+X_{t}=\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}\,\overline{W}_{t}\quad\text{where}\quad\overline{W}_{t}\sim\mathcal{N}(0,I_{d}).\label{eq:forward-formula}
+\end{equation}
+We select the learning rates such that (i) $\beta_{t}$ is small for
+every $1\leq t\leq T$; and (ii) $\overline{\alpha}_{T}$ is vanishingly
+small, ensuring that the distribution of $X_{T}$ is exceedingly close
+to $\mathcal{N}(0,I_{d}$). In this paper, we adopt the following
+learning rate schedule 
+\begin{equation}
+\beta_{1}=\frac{1}{T^{c_{0}}},\qquad\beta_{t+1}=\frac{c_{1}\log T}{T}\min\left\{ \beta_{1}\Big(1+\frac{c_{1}\log T}{T}\Big)^{t},1\right\} \quad(t=1,\ldots,T-1),\label{eq:learning-rate}
+\end{equation}
+for sufficiently large constants $c_{0},c_{1}>0$. This schedule is
+commonly used in the diffusion model literature (see, e.g., \citet{li2023towards,li2024sharp}),
+although the results in this paper hold for any learning rate schedule
+satisfying the conditions in Lemma~\ref{lemma:step-size}.
+
+\paragraph{Reverse process.}
+
+The crucial elements in constructing the reverse process are the score
+functions associated with the marginal distributions of the forward
+diffusion process (\ref{eq:forward-update}). For each $t=1,\ldots,T$,
+we define the score function as: 
+\[
+s_{t}^{\star}(x)\coloneqq\nabla\log p_{X_{t}}(x)\quad(t=1,\ldots,T),
+\]
+where $p_{X_{t}}(\cdot)$ represents the smooth probability density
+of $X_{t}$. Since the true score functions are typically unknown,
+we assume access to estimates $s_{t}(\cdot)$ for each $s_{t}^{\star}(\cdot)$.
+To quantify the error in these estimates, we define the averaged $\ell_{2}$
+score estimation error as: 
+\[
+\varepsilon_{\mathsf{score}}^{2}\coloneqq\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}\big[\Vert s_{t}(X_{t})-s_{t}^{\star}(X_{t})\Vert_{2}^{2}\big].
+\]
+This error term quantifies the effect of imperfect score approximation
+in our theoretical analysis. Using these score estimates, we can construct
+the reverse process, which starts from $Y_{T}\sim\mathcal{N}(0,I_{d})$
+and proceeds as 
+\begin{equation}
+Y_{t-1}=\frac{1}{\sqrt{\alpha_{t}}}\big(Y_{t}+\eta_{t}s_{t}(Y_{t})+\sigma_{t}Z_{t}\big)\quad(t=T,\ldots,1),\label{eq:DDPM}
+\end{equation}
+where $Z_{1},\ldots,Z_{T}$ are independent draws from $\mathcal{N}(0,I_{d})$.
+This is the popular DDPM sampler \citep{ho2020denoising}. 
+
+\paragraph*{Notation.}
+
+The total variation (TV) distance between two probability measures
+$P$ and $Q$ on a probability space $(\Omega,\mathcal{F})$ is define
+as 
+\[
+\mathsf{TV}(P,Q)\coloneqq\sup_{A\in\mathcal{F}}\vert P(A)-Q(A)\vert=\frac{1}{2}\int_{\Omega}\vert p(x)-q(x)\vert\mathrm{d}x,
+\]
+where the last relation holds if $P$ and $Q$ have probability density
+functions $p(x)$ and $q(x)$. Let $\mathsf{KL}(P\,\Vert\,Q)$ denote
+the Kullback-Leibler (KL) divergence of $P$ from $Q$, then Pinsker's
+inequality states that 
+\[
+\mathsf{TV}(P,Q)\leq\sqrt{\frac{1}{2}\mathsf{KL}(P\,\Vert\,Q)}.
+\]
+For any matrix $A$, we use $\Vert A\Vert$ and $\Vert A\Vert_{\mathrm{F}}$
+to denote its spectral norm and Frobenius norm. Let $\mathcal{X}\subseteq\mathbb{R}^{d}$
+be the support set of $p_{\mathsf{data}}$, i.e., the smallest closed
+set $C\subseteq\mathbb{R}^{d}$ such that $p_{\mathsf{data}}(C)=1$. 
+
+\section{Main results}
+
+\subsection{General theory: an $O(d/T)$ convergence bound}
+
+In this section, we will establish a fast convergence theory for the
+DDPM sampler under minimal assumptions. Before proceeding, we introduce
+the only data assumption that our theory requires.
+
+\begin{assumption}\label{assumption:moment}The target distribution
+$p_{\mathsf{data}}$ has finite first-order moment. Furthermore, we
+assume that there exists some constant $c_{M}>0$ such that 
+\[
+M_{1}\coloneqq\mathbb{E}[\Vert X_{0}\Vert_{2}]\leq T^{c_{M}}.
+\]
+\end{assumption}
+
+Here we require the first-order moment $M_{1}$ to be at most polynomially
+large in $T$, which allows cleaner and more concise result that avoids
+unnecessary technical complicacy. Since $c_{M}>0$ can be arbitrarily
+large, we allow the target data distribution to have exceedingly large
+first-order moment, which is a mild assumption. In comparison, Assumption~\ref{assumption:moment}
+is weaker than the finite second-order moment condition in e.g., \citet{chen2022sampling,chen2022improved,benton2023linear}
+and bounded support condition in e.g., \citet{li2023towards,li2024sharp}.
+
+Now we are positioned to present our convergence theory for the DDPM
+sampler.
+
+\begin{theorem}\label{thm:main} Suppose that Assumption~\ref{assumption:moment}
+holds, and take the coefficients of the DDPM sampler (\ref{eq:DDPM})
+to be $\eta_{t}=\sigma_{t}^{2}=1-\alpha_{t}$. Then there exists some
+universal constant $c>0$ such that 
+\begin{equation}
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\leq c\frac{d\log^{3}T}{T}+c\varepsilon_{\mathsf{score}}\sqrt{\log T}.\label{eq:error-bound}
+\end{equation}
+\end{theorem}
+
+The two terms in the error bound (\ref{eq:error-bound}) correspond
+to discretization error and score matching error, respectively. A
+few remarks are in order. 
+\begin{itemize}
+\item \textit{Sharp convergence guarantees.} Consider the setting with perfect
+score estimation (i.e., $\varepsilon_{\mathsf{score}}=0$) and ignore
+any log factor. Theorem~\ref{thm:main} reveals that the DDPM
+sampler converges at the order of $O(d/T)$ in total variation distance.
+This significantly improves the state-of-the-art convergence rate
+$O(\sqrt{d/T})$ for the DDPM sampler \citep{benton2023linear}.
+Turning to the DDIM sampler 
+\begin{equation}
+Y_{t-1}=\frac{1}{\sqrt{\alpha_{t}}}\big(Y_{t}+\frac{1-\alpha_{t}}{2}s_{t}(Y_{t})\big)\quad(t=T,\ldots,1),\qquad Y_{T}\sim\mathcal{N}(0,I_{d}),\label{eq:DDIM}
+\end{equation}
+\citet{li2024sharp} achieved the same convergence rate $O(d/T)$
+in the regime $T\gg d^{2}$. Our result holds for general $T$ and
+$d$, including the regime $T\asymp d$, hence is more general. 
+\item \textit{Stability vis-à-vis imperfect score estimation.} The score
+estimation error in (\ref{eq:error-bound}) is linear in $\varepsilon_{\mathsf{score}}$,
+which suggests that the performance of the DDPM sampler degrades
+gracefully when the score estimates become less accurate. In other
+words, our theory holds with $\ell_{2}$-accurate score estimates,
+which aligns with recent line of work on the DDPM sampler \citep{chen2022sampling,chen2022improved,benton2023linear}.
+In comparison, the convergence bound in \citet{li2024sharp} for the
+DDIM sampler reads 
+\[
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\lesssim\frac{d}{T}+\sqrt{d}\varepsilon_{\mathsf{score}}+d\varepsilon_{\mathsf{Jacobi}}\quad\text{where}\quad\varepsilon_{\mathsf{Jacobi}}\coloneqq\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}\Big[\Big\Vert\frac{\partial s_{t}^{\star}}{\partial x}(X_{t})-\frac{\partial s_{t}}{\partial x}(X_{t})\Big\Vert\Big],
+\]
+which exhibits worse stability against imperfect score estimation.
+First, the dependency of their bound on $\varepsilon_{\mathsf{score}}$
+is $\sqrt{d}$ times worse than ours. Second, their error bound involves
+an additional term that is proportional to $\varepsilon_{\mathsf{Jacobi}}$,
+which means that their theory requires the Jacobian of $s_{t}$ need
+to be accurate in estimating the Jacobian of $s_{t}^{\star}$, which
+is a stringent requirement. 
+\item \textit{Minimal data assumption}. The only assumption required in
+Theorem~\ref{thm:main} is that $M_{1}$ is at most polynomially
+large in $T$. In fact, by slightly modifying the proof, we can further
+relax Assumption~\ref{assumption:moment} to accommodate target data
+distributions with polynomially large $\delta$-th order moment 
+\[
+M_{\delta}\coloneqq\big(\mathbb{E}[\Vert X_{0}\Vert_{2}^{\delta}]\big)^{1/\delta}\leq T^{c_{M}},
+\]
+for any constant $\delta>0$. The same error bound (\ref{eq:error-bound})
+holds, provided that $T\gg\max\{1,\delta^{-1}\}d\log^{2}T$. 
+\item \textit{Error metric.} Theorem~\ref{thm:main} provides convergence
+guarantees to $p_{X_{1}}$ instead of the target data distribution
+(i.e., the distribution of $X_{0}$), which is similar to the results
+in e.g., \citet{chen2022improved,benton2023linear,li2023towards,li2024sharp}.
+On one hand, since $X_{1}=\sqrt{1-\beta_{1}}X_{0}+\sqrt{\beta_{1}}$
+and $\beta_{1}=T^{-c_{0}}$ is vanishingly small, the distributions
+of $X_{1}$ and $X_{0}$ are exceedingly close. Hence $\mathsf{TV}(p_{X_{1}},p_{Y_{1}})$
+is a valid error metric. On the other hand, the smoothness of $p_{X_{1}}$
+allows us to circumvent imposing any Lipschitz assumption on the score
+functions, which provides technical benefit for the analysis. 
+\end{itemize}
+It is worth noting that most previous studies on the convergence of
+the DDPM sampler (e.g., \citet{chen2022sampling,chen2022improved,benton2023linear,li2023towards})
+typically begin by upper bounding the squared TV error using the KL
+divergence of the forward process from the reverse process. This is
+done through the following argument: 
+\begin{align}
+\mathsf{TV}^{2}(p_{X_{1}},p_{Y_{1}}) & \leq\frac{1}{2}\mathsf{KL}\left(p_{X_{1}}\Vert p_{Y_{1}}\right)\leq\frac{1}{2}\mathsf{KL}\left(p_{X_{1},\ldots,X_{T}}\Vert p_{Y_{1},\ldots,Y_{T}}\right),\label{eq:error-decomposition}
+\end{align}
+where the first inequality follows from Pinsker's inequality and the
+second from the data-processing inequality. The KL divergence on the
+right-hand side of this bound is more tractable and can be further
+bounded, for example, using Girsanov's theorem. In fact, \cite[Theorem 7]{chen2022sampling}
+provides theoretical evidence that the KL divergence between the forward
+and reverse processes is lower bound by $\Omega(d/T)$, even when
+the target distribution is as simple as a standard Gaussian and perfect
+score estimates are available. This suggests that such an approach
+cannot yield error bounds better than $O(\sqrt{d/T})$ in general.
+
+To achieve a sharper convergence rate, we take a different approach
+by directly analyzing the total variation error without resorting
+to intermediate KL divergence bounds. Specifically, we establish a
+fine-grained recursive relation that tracks how the error $\mathsf{TV}(p_{X_{t}},p_{Y_{t}})$
+propagates through the reverse process as $t$ decreases from $T$
+to $1$. See Section~\ref{sec:proof-main} for more details.
+
+\subsection{Adapting to unknown low-dimensional structure}
+
+In this section, we will provide convergence guarantees for the DDPM
+sampler when the target data distribution $p_{\mathsf{data}}$ exhibits
+low-dimensional structures. This scenario is particularly important, as natural image data are often concentrated on or near low-dimensional manifolds  \citep{pope2021intrinsic,simoncelli2001natural}. To formalize this, we define the intrinsic dimension of $\mathcal{X}=\mathsf{supp}(p_{\mathsf{data}})$ as follows.
+
+\begin{definition}[Intrinsic dimension] \label{defn:intrinsic}Fix
+$\varepsilon=T^{-c_{\varepsilon}}$, where $c_{\varepsilon}>0$ is
+some sufficiently large constant. We define the intrinsic dimension
+of $\mathcal{X}$ to be some quantity $k>0$ such that 
+\[
+\log N_{\varepsilon}(\mathcal{X})\leq C_{\mathsf{cover}}k\log T
+\]
+for some universal constant $C_{\mathsf{cover}}>0$. \end{definition}
+
+This definition relates the intrinsic dimension $k$ to the metric entropy of  $\mathcal{X}$ (see e.g., \citet{wainwright2019high})
+and is standard in existing literature (e.g., \citet{li2024adapting,huang2024denoising}).
+Importantly, it accommodates approximate low-dimensional structures by requiring only that $\mathcal{X}$ is concentrated near low-dimensional manifolds, which is more general than assuming exact low-dimensionality.
+
+Recent work by \citet{li2024adapting} demonstrated that the following coefficient design is essential for achieving nearly dimension-free convergence bounds for the DDPM sampler:
+\begin{equation}
+\eta_{t}^{\star}=1-\alpha_{t}\qquad\text{and}\qquad\sigma_{t}^{\star2}=\frac{(1-\alpha_{t})(\alpha_{t}-\overline{\alpha}_{t})}{1-\overline{\alpha}_{t}}.\label{eq:coef-design}
+\end{equation}
+Specifically, Theorem 1 in \citet{li2024adapting} established that under this coefficient design, the DDPM sampler converges at a rate of $O(k^{2}/\sqrt{T})$ in TV distance. Furthermore, Theorem 2 provided evidence that \eqref{eq:coef-design} is the unique coefficient design enabling nearly (ambient) dimension-free convergence. 
+
+Building on the techniques developed in the proof of Theorem~\ref{thm:main}, we strengthen this result by proving a faster $O(k/T)$ convergence bound under the same coefficient design.
+
+\begin{theorem}\label{thm:main-low-d} Suppose that Assumption~\ref{assumption:moment}
+holds. Take the coefficients of the DDPM sampler (\ref{eq:DDPM}) to be $\eta_{t}=\eta_{t}^{\star}$ and $\sigma_{t}^{2}=\sigma_{t}^{\star2}$
+(cf.~(\ref{eq:coef-design})). Then there exists some universal constant
+$c>0$ such that 
+\begin{equation}
+\mathsf{TV}(p_{X_{1}},p_{Y_{1}})\leq c\frac{k\log^{3}T}{T}+c\varepsilon_{\mathsf{score}}\sqrt{\log T},\label{eq:error-bound-low-d}
+\end{equation}
+where $k$ is the intrinsic dimension of $\mathcal{X}$ (see Definition~\ref{defn:intrinsic}).
+\end{theorem}
+
+Consider the setup with perfect score estimation (i.e., $\varepsilon_{\mathsf{score}}=0$)
+and disregard log factors. Theorem~\ref{thm:main-low-d} demonstrates that, under the coefficient design in (\ref{eq:coef-design}), the convergence rate of the DDPM sampler is $O(k/T)$, extending Theorem~\ref{thm:main} to target data distributions with low-dimensional structure. While the importance of this coefficient design for achieving ambient dimension-free convergence is not new (see \citet{li2024adapting}), our result significantly improves upon prior rates, which are of order $O(\sqrt{\mathsf{poly}(k)/T})$ \citep{li2024adapting,azangulov2024convergence,huang2024denoising,potaptchik2024linear}. For a detailed comparison, refer to Table~\ref{table:comparison-low-d}.
+
+\begin{table}
+\centering\label{table:comparison-low-d}%
+
+\begin{tabular}{|c|c|c|c|}
+	\hline 
+	\multirow{2}{*}{Sampler} & Convergence rate & Data assumption & Intrinsic dimension $k$ \tabularnewline
+	& (in TV distance) & ($X_{0}\sim p_{\mathsf{data}}$) & of $\mathcal{X}=\mathsf{supp}(p_\mathsf{data})$ \tabularnewline
+	\hline 
+	DDPM & \multirow{2}{*}{$\sqrt{k^{4}/T}$} & \multirow{2}{*}{bounded support} & metric entropy \tabularnewline
+	\citep{li2024adapting} &  &  & (Definition~\ref{defn:intrinsic}) \tabularnewline
+	\hline 
+	DDPM & \multirow{2}{*}{$\sqrt{k^{3}/T}$} & bounded support; & \multirow{2}{*}{manifold dimension}\tabularnewline
+	\citep{azangulov2024convergence} & & smooth density $p_{\mathsf{data}} \asymp 1$ & \tabularnewline
+	\hline 
+	DDPM & \multirow{2}{*}{$\sqrt{k/T}$} & bounded support; & \multirow{2}{*}{manifold dimension}\tabularnewline
+	\citep{potaptchik2024linear} &  & smooth density $p_{\mathsf{data}} \asymp 1$ & \tabularnewline
+	\hline 
+	DDPM & \multirow{2}{*}{$\sqrt{k/T}$} & \multirow{2}{*}{bounded support} & metric entropy \tabularnewline
+	\citep{huang2024denoising} &  & & (Definition~\ref{defn:intrinsic})\tabularnewline
+	\hline 
+	{\cellcolor{Gray}DDPM} & {\cellcolor{Gray}} & {\cellcolor{Gray}}  & {\cellcolor{Gray} metric entropy}\tabularnewline
+	{\cellcolor{Gray}\textbf{(this paper)}} & {\cellcolor{Gray}\multirow{-2}{*}{$k/T$}} & {\cellcolor{Gray}\multirow{-2}{*}{$\mathbb{E}[\Vert X_{0}\Vert_{2}]<\infty$}} & {\cellcolor{Gray} (Definition~\ref{defn:intrinsic})} \tabularnewline
+	\hline 
+\end{tabular}
+
+\caption{Comparison with prior convergence rates (ignoring log factors) for the DDPM sampler that adapts to intrinsic low-dimensional structures. Convergence rates in KL divergence are transferred to TV distance using Pinsker's inequality.}
+\end{table}
+

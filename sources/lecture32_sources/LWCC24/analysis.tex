@@ -1,0 +1,248 @@
+\section{Analysis}
+\label{sec:analysis} 
+
+
+
+
+
+In this section, we describe our non-asymptotic proof strategies for two simpler samplers (i.e., \eqref{eqn:ode-sampling} and \eqref{eqn:sde-sampling}). 
+The analyses for the two accelerated variants follow similar arguments as their non-accelerated counterparts, and are hence postponed to the appendices. 
+
+
+
+
+\subsection{Preliminary facts}
+\label{sec:preliminary-facts}
+
+
+Before proceeding, 
+we gather a couple of facts that will be useful for  the proof, with most proofs postponed to Appendix~\ref{sec:proof-preliminary}. 
+
+
+
+\paragraph{Properties related to the score function.}
+%
+First of all, in view of the alternative expression \eqref{eqn:training-score-equiv} for the score function and the property of the minimum mean square error (MMSE) estimator (e.g., \citet[Section~3.3.1]{hajek2015random}), we know that the true score function $s_t^{\star}$ is given by the conditional expectation
+%
+\begin{align}
+s_{t}^{\star}(x) & =\mathbb{E}\left[-\frac{1}{\sqrt{1-\overline{\alpha_{t}}}}W\,\bigg|\,\sqrt{\overline{\alpha_{t}}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W=x\right]=\frac{1}{1-\overline{\alpha}_{t}}\mathbb{E}\left[\sqrt{\overline{\alpha_{t}}}X_{0}-x\,\big|\,\sqrt{\overline{\alpha_{t}}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W=x\right] \notag\\
+	& = - \frac{1}{1-\overline{\alpha}_{t}} \underset{\eqqcolon \, g_t(x) }{\underbrace{ {\displaystyle \int}_{x_{0}}\big(x-\sqrt{\overline{\alpha_{t}}}x_{0}\big)p_{X_{0}\mid X_{t}}(x_{0}\,|\, x)\mathrm{d}x_{0} }}.
+	%= - \frac{1}{1-\overline{\alpha}_{t}} g_t(x),
+	\label{eq:st-MMSE-expression}
+\end{align}
+%
+%where we define 
+%
+%\begin{equation}
+%	g_t(x) \coloneqq {\displaystyle \int}_{x_{0}}\big(x-\sqrt{\overline{\alpha_{t}}}x_{0}\big)p_{X_{0}\mid X_{t}}(x_{0}\,|\, x)\mathrm{d}x_{0}. 
+%\end{equation}
+%
+Let us also introduce the Jacobian matrix associated with $g_t(\cdot)$ as follows:
+%
+\begin{equation}
+J_{t}(x) \coloneqq 
+	\frac{\partial g_t(x)}{\partial x}, \label{eq:Jacobian-Thm4}
+\end{equation}
+%
+which can be equivalently rewritten as
+%
+%\begin{subequations}
+\begin{align}
+J_{t}(x) & =I_{d}+\frac{1}{1-\overline{\alpha}_{t}}\bigg\{\mathbb{E}\big[X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x\big]\Big(\mathbb{E}\big[X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x\big]\Big)^{\top}\notag\\
+ & \qquad\qquad\qquad-\mathbb{E}\Big[\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)^{\top}\mid X_{t}=x\Big]\bigg\}.
+	\label{eq:Jt-x-expression-ij-23}
+\end{align}
+%\end{subequations}
+%
+
+
+
+
+
+\paragraph{Properties about the learning rates.}
+%
+Next, we isolate a few useful properties about the learning rates as specified by $\{\alpha_t\}$ in \eqref{eqn:alpha-t}:  
+%
+\begin{subequations}
+\label{eqn:properties-alpha-proof}
+\begin{align}
+	\alpha_t &\geq1-\frac{c_{1}\log T}{T}  \ge \frac{1}{2},\qquad\qquad\quad~~ 1\leq t\leq T \label{eqn:properties-alpha-proof-00}\\
+	\frac{1}{2}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}} \leq \frac{1}{2}\frac{1-\alpha_{t}}{\alpha_t-\overline{\alpha}_{t}}
+	&\leq \frac{1-\alpha_{t}}{1-\overline{\alpha}_{t-1}}  \le \frac{4c_1\log T}{T},\qquad\quad~~ 2\leq t\leq T  \label{eqn:properties-alpha-proof-1}\\
+	1&\leq\frac{1-\overline{\alpha}_{t}}{1-\overline{\alpha}_{t-1}} \leq1+\frac{4c_{1}\log T}{T} ,\qquad2\leq t\leq T  \label{eqn:properties-alpha-proof-3} \\
+	\overline{\alpha}_{T} & \le \frac{1}{T^{c_2}}, \label{eqn:properties-alpha-proof-alphaT} 
+\end{align}
+%
+provided that $T$ is large enough. 
+Here, $c_1$ is defined in \eqref{eqn:alpha-t}, and $c_2\geq 1000$ is some large numerical constant. 
+In addition, if $\frac{d(1-\alpha_{t})}{\alpha_{t}-\overline{\alpha}_{t}}\lesssim 1$, then one has
+%
+\begin{align}
+\Big(\frac{1-\overline{\alpha}_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{d/2} 
+	& =1+\frac{d(1-\alpha_{t})}{2(\alpha_{t}-\overline{\alpha}_{t})}+\frac{d(d-2)(1-\alpha_{t})^{2}}{8(\alpha_{t}-\overline{\alpha}_{t})^{2}}+O\bigg(d^{3}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{3}\bigg).
+	\label{eq:expansion-ratio-1-alpha}	
+\end{align}
+\end{subequations}
+%
+The proof of these properties is postponed to Appendix~\ref{sec:proof-properties-alpha}. 
+
+
+
+\paragraph{Properties of the forward process.}
+%
+Additionally,  recall that the forward process satisfies $X_t \overset{\mathrm{d}}{=} \sqrt{\overline{\alpha}_t} X_0 + \sqrt{1-\overline{\alpha}_t} W$ with $W\sim \mathcal{N}(0,I_d)$.  
+We have the following tail bound concerning the random vector $X_0$ conditional on $X_t$, 
+whose proof can be found in Appendix~\ref{sec:proof-lem:x0}.
+%
+\begin{lems} \label{lem:x0}
+%
+Suppose that there exists some numerical constant $c_R>0$ obeying 
+%
+\begin{equation}
+	\mathbb{P}\big( \|X_0 \|_2 \leq R\big) = 1
+	\qquad \text{and} \qquad 
+	R = T^{c_R}.  
+	\label{eq:cR-defn-lem}
+\end{equation}
+%
+Consider any $y \in \real$, and let
+%
+\begin{align}
+\label{eqn:choice-y-prelim}
+	\theta(y) \coloneqq \max\bigg\{ \frac{-\log {p_{X_t}(y)}}{d\log T} , c_6 \bigg\}
+\end{align}
+%
+for some large enough constant $c_6\geq 2c_R+c_0$. Then for any quantity $c_5 \ge 2$, 
+conditioned on $X_t=y$ one has
+%
+\begin{align}
+	\big\|\sqrt{\overline{\alpha}_{t}}X_0 - y \big\|_2 \leq 5c_5\sqrt{\theta(y) d(1-\overline{\alpha}_{t})\log T} 
+	\label{eq:P-xt-X0-124}
+\end{align} 
+%
+with probability at least $1 - \exp\big(-c_5^2\theta(y) d\log T \big)$.
+In addition, it holds that
+%
+\begin{subequations}
+\begin{align}
+	\mathbb{E}\left[\big\| \sqrt{\overline{\alpha}_{t}}X_{0} - y \big\|_{2}\,\big|\,X_{t}=y\right] &\leq 12\sqrt{\theta(y) d(1-\overline{\alpha}_{t})\log T},\label{eq:E-xt-X0} \\
+	\mathbb{E}\left[\big\| \sqrt{\overline{\alpha}_{t}}X_{0} - y \big\|^2_{2}\,\big|\,X_{t}=y\right] &\leq 120\theta(y) d(1-\overline{\alpha}_{t})\log T,\label{eq:E2-xt-X0} \\
+	\mathbb{E}\left[\big\| \sqrt{\overline{\alpha}_{t}}X_{0} - y \big\|^3_{2}\,\big|\,X_{t}=y\right] &\leq 1040\big(\theta(y) d(1-\overline{\alpha}_{t})\log T\big)^{3/2},\label{eq:E3-xt-X0}\\
+	\mathbb{E}\left[\big\| \sqrt{\overline{\alpha}_{t}}X_{0} - y \big\|^4_{2}\,\big|\,X_{t}=y\right] &\leq 10080\big(\theta(y) d(1-\overline{\alpha}_{t})\log T\big)^{2}.\label{eq:E4-xt-X0}
+\end{align}
+\end{subequations}
+%
+\end{lems}
+%
+\noindent
+In order to interpret Lemma~\ref{lem:x0}, let us look at the case with $\theta(y)=c_6$, 
+corresponding to the scenario where $p_{X_t}(y)\geq \exp(-c_6d\log T)$ (so that $p_{X_t}(y)$ is not exceedingly small). 
+In this case, Lemma~\ref{lem:x0} implies that conditional on $X_t=y$ taking on a ``typical'' value,  
+the vector $\sqrt{\overline{\alpha}_{t}}X_{0} - X_t  = \sqrt{1-\overline{\alpha}_t} \,\overline{W}_t$ (see \eqref{eqn:Xt-X0}) might still follow a sub-Gaussian tail, 
+whose expected norm remains on the same order of that of an unconditional Gaussian vector $\mathcal{N}(0, (1-\overline{\alpha}_t)I_d)$. 
+
+
+
+
+
+
+
+
+The next lemma singles out another useful fact that controls the tail of $p_{X_t}$ of the forward process; the proof is postponed to Appendix~\ref{sec:proof-lem:river}. 
+%
+\begin{lems}
+	\label{lem:river}
+	Consider any two points $x_t, x_{t-1}\in \mathbb{R}^d$ obeying
+%
+\begin{align}
+	-\log p_{X_t}(x_t) \leq \frac{1}{2} c_6 d\log T, 
+	\quad\text{and}\quad \bigg\|x_{t-1} -   \frac{x_t}{ \sqrt{\alpha_t}} \bigg\|_2 \leq c_3 \sqrt{d(1 - \alpha_t)\log T}
+	\label{eq:assumption-lem:river}
+\end{align}
+%
+for some large constants $c_6, c_3>0$. 
+If we define $x_t(\gamma) \coloneqq \gamma x_{t-1} + (1-\gamma) x_t / \sqrt{\alpha_t}$ for any $\gamma \in [0,1]$, then
+%
+\begin{align}
+\label{eqn:river}
+	-\log p_{X_{t-1}}\big(x_{t}(\gamma)\big) & \leq  c_6 d\log T, \qquad \forall \gamma \in [0,1].
+\end{align}
+%
+\end{lems}
+%
+In other words, if $x_t$ falls within a typical range of $X_t$ and if the point $x_{t-1}$ is not too far away from $x_t/\sqrt{\alpha_t}$, 
+then $x_{t-1}$ is also a typical value of the previous point $X_{t-1}$. 
+%
+As an immediate consequence, 
+combining Lemma~\ref{lem:river} with Lemma~\ref{lem:x0} reveals that: 
+if the assumption \eqref{eq:assumption-lem:river} holds, then conditional on $X_{t-1} = x_t(\gamma)$ for any $\gamma \in [0,1]$, one has
+%
+\begin{subequations}
+\label{eqn:condi-g}
+\begin{align}
+%X = X_0 \mymid X_{t-1} = x_t(\gamma),
+%\qquad
+	\big\| \sqrt{\overline{\alpha}_{t-1}}X_0 - x_t(\gamma) \big\|_2 &\leq 5c_5 \sqrt{c_6d(1-\overline{\alpha}_{t-1})\log T} \\
+	%\qquad \text{and}\qquad
+	\bigg\| \sqrt{\overline{\alpha}_{t-1}}X_0 - \frac{x_t}{ \sqrt{\alpha_t}} \bigg\|_2 
+	&\leq \big\| \sqrt{\overline{\alpha}_{t-1}}X_0 - x_t(\gamma) \big\|_2 + \bigg\| x_t(\gamma) - \frac{x_t}{ \sqrt{\alpha_t}} \bigg\|_2 
+	\leq (5c_5 + c_3) \sqrt{c_6d(1-\overline{\alpha}_{t-1})\log T}
+\end{align}
+\end{subequations}
+% 
+with probability exceeding $1 - \exp\big(-c_5^2c_6 d\log T \big)$, 
+where the last inequality invokes the property \eqref{eqn:properties-alpha-proof-1}. 
+
+
+
+
+\paragraph{Distance between $p_T$ and $q_T$.} 
+%
+We now record a simple result that demonstrates the proximity between $p_T$ and $q_T$, whose proof is provided in Appendix~\ref{sec:proof-lem-KL-T}. 
+%
+\begin{lems}
+	\label{lem:KL-T}
+	For any large enough $T$, it holds that
+	%
+	\begin{align}
+		\big( \mathsf{TV}(p_{X_{T}}\parallel p_{Y_{T}}) \big)^2 \leq \frac{1}{2}\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}}) \lesssim \frac{1}{T^{200}}. 
+	\end{align}
+	%
+\end{lems}
+
+
+
+
+
+\paragraph{Additional notation about score errors.}  
+%
+For any vector $x\in \mathbb{R}^d$ and any $1 < t\leq T$, let us define
+%$\varepsilon_{\score, t}(x)$ and $\varepsilon_{\Jacobi, t}(x)$ denote the errors in the $t$-th step at $x$, respectively, where
+%
+\begin{align}
+	\varepsilon_{\score, t}(x) \coloneqq \big\|s_t(x) - s_t^{\star}(x) \big\|_2
+\qquad\text{and}\qquad
+	\varepsilon_{\Jacobi, t}(x) \coloneqq \big\| J_{s_t}(x)  -  J_{s_t^{\star}} (x) \big\|,
+	\label{eq:pointwise-epsilon-score-J}
+\end{align} 
+%
+with $J_{s_t}$ and $J_{s_t^{\star}}$ the Jacobian matrices of $s_t(\cdot)$ and $s_t^{\star}(\cdot)$, respectively.  
+Under Assumption~\ref{assumption:score-estimate}, 
+we have
+%
+\begin{subequations}
+	\label{eq:score-assumptions-equiv}
+\begin{align}
+\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}_{X\sim q_{t}}\big[\varepsilon_{\score,t}(X)\big] & \leq\bigg(\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}_{X\sim q_{t}}\left[\varepsilon_{\score,t}(X)^{2}\right]\bigg)^{1/2}\leq\varepsilon_{\score}.
+\end{align}
+%
+Also, Assumption~\ref{assumption:score-estimate-Jacobi} says that
+%
+\begin{align}
+	\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}_{X\sim q_{t}}\big[\varepsilon_{\Jacobi,t}(X)\big] & \leq\varepsilon_{\Jacobi}.
+\end{align}
+%
+\end{subequations}
+
+
+

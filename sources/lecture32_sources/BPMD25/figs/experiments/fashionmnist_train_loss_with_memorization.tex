@@ -1,0 +1,130 @@
+\begin{tikzpicture}
+
+    \definecolor{darkgray176}{RGB}{176,176,176}
+    \definecolor{goldenrod}{RGB}{218,165,32}
+    \definecolor{gray}{RGB}{128,128,128}
+    \definecolor{green}{RGB}{0,128,0}
+    
+    \begin{axis}[
+        width=5cm,
+        height=3cm,
+        scale only axis,
+    legend cell align={left},
+    legend style={
+      fill opacity=0.8,
+      draw opacity=1,
+      text opacity=1,
+      at={(0.03,0.03)},
+      anchor=south west,
+      draw=none,
+      scale=0.75,
+      font=\footnotesize
+    },
+    tick pos=both,
+    title={Training Loss, \(\displaystyle \snr=6.704\)},
+    x grid style={darkgray176},
+    xlabel={\(\displaystyle M/N\)},
+    xmin=-0.029, xmax=1.049,
+    xtick style={color=black},
+    xtick={-0.2,0,0.2,0.4,0.6,0.8,1,1.2},
+    xticklabels={
+      \(\displaystyle {\ensuremath{-}0.2}\),
+      \(\displaystyle {0.0}\),
+      \(\displaystyle {0.2}\),
+      \(\displaystyle {0.4}\),
+      \(\displaystyle {0.6}\),
+      \(\displaystyle {0.8}\),
+      \(\displaystyle {1.0}\),
+      \(\displaystyle {1.2}\)
+    },
+    y grid style={darkgray176},
+    ylabel={\(\displaystyle \mathcal{L}_{N, t}\)},
+    ymin=0, ymax=10,
+    ytick style={color=black},
+    ]
+    \addplot [thick, red]
+    table {%
+    0.02 289.244140625
+    0.04 199.549499511719
+    0.06 96.8224029541016
+    0.08 90.3000030517578
+    0.1 76.6411361694336
+    0.12 75.2649536132812
+    0.14 66.6453475952148
+    0.16 61.5230751037598
+    0.18 69.0685195922852
+    0.2 60.5547637939453
+    0.22 51.6056442260742
+    0.24 44.5550842285156
+    0.26 48.357666015625
+    0.28 42.9808502197266
+    0.3 50.6403694152832
+    0.32 47.947883605957
+    0.34 41.1473999023438
+    0.36 40.076229095459
+    0.38 34.8987731933594
+    0.4 30.8178768157959
+    0.42 27.6831111907959
+    0.44 29.5842247009277
+    0.46 28.517068862915
+    0.48 26.8566017150879
+    0.5 23.3164958953857
+    0.52 21.9266872406006
+    0.54 25.1359081268311
+    0.56 26.2124614715576
+    0.58 17.0111713409424
+    0.6 21.1423454284668
+    0.62 15.2161741256714
+    0.64 13.6478681564331
+    0.66 17.7582530975342
+    0.68 11.9048089981079
+    0.7 14.3488616943359
+    0.72 8.72116756439209
+    0.74 15.0086107254028
+    0.76 9.73533058166504
+    0.78 10.1327590942383
+    0.8 7.72761201858521
+    0.82 9.97124481201172
+    0.84 9.70571422576904
+    0.86 5.07817649841309
+    0.88 3.68169522285461
+    0.9 5.04862117767334
+    0.92 1.86594557762146
+    0.94 2.00706005096436
+    0.96 2.41379547119141
+    0.98 1.06889677047729
+    1 0.00210812175646424
+    };
+    \addlegendentry{$\sL_{N, t}(\denoiserpmem)$}
+    \addplot [thick, goldenrod, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    -0.029 0.00381505605764687
+    1.049 0.00381505605764687
+    };
+    \addlegendentry{$\sL_{N, t}(\denoisermem)$}
+    \addplot [thick, green, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    -0.029 0.44788333773613
+    1.049 0.44788333773613
+    };
+    \addlegendentry{$\sL_{N, t}(\denoisergen)$}
+    \addplot [thick, blue, mark=*, mark size=1, mark options={solid}]
+    table {%
+    0.1 5.00232744216919
+    0.2 0.447927176952362
+    0.3 0.444556027650833
+    0.4 0.44161194562912
+    0.5 0.438873946666718
+    0.6 0.427575618028641
+    0.7 0.404855787754059
+    0.8 0.386125713586807
+    0.9 0.325212121009827
+    1 0.00261645810678601
+    };
+    \addlegendentry{$\sL_{N, t}(\denoiser_{\theta})$}
+    \fill [gray!50!white, opacity=0.3] (axis cs:0.5,0.00116688282153916) rectangle (axis cs:1,522.556210894483);
+    \end{axis}
+    
+    \end{tikzpicture}
+    
+    

@@ -1,0 +1,809 @@
+\section{Proofs of auxiliary lemmas for the DDPM-type sampler} 
+\label{sec:proof-lemmas-sde-sdeR}
+
+\subsection{Proof of Lemma~\ref{lem:sde}}
+\label{sec:proof-lem:sde}
+
+For notational simplicity, we find it helpful to define, for any constant $\gamma \in [0,1]$, 
+%
+\begin{align}
+	x_{t}(\gamma) \coloneqq \gamma x_{t-1} + (1-\gamma) \widehat{x}_t
+	\qquad
+	\text{and}\qquad \widehat{x}_t \coloneqq \frac{1}{\sqrt{\alpha_t}} x_t.
+\end{align}
+%
+
+
+\paragraph{Step 1: decomposing the target distribution $p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})$.}
+%
+With this piece of notation in mind, we can recall the forward process~\eqref{eq:forward-process} and calculate: 
+for any $x_{t-1},x_t\in \mathbb{R}^d$,  
+%
+\begin{align}
+\notag & p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\\
+\notag & =\frac{1}{p_{X_{t}}(x_{t})}p_{X_{t-1},X_{t}}(x_{t-1},x_{t})=\frac{1}{p_{X_{t}}(x_{t})}\exp\Big(\log p_{X_{t-1}}(x_{t-1})+\log p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})\Big)\notag\\
+ & =\frac{1}{p_{X_{t}}(x_{t})}\exp\bigg(\log p_{X_{t-1}}(\widehat{x}_{t})+\int_{0}^{1}\Big[\nabla\log p_{X_{t-1}}\big(x_{t}(\gamma)\big)\Big]^{\top}(x_{t-1}-\widehat{x}_{t})\mathrm{d}\gamma+\log p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})\bigg)\notag\\
+ & =\frac{p_{X_{t-1}}(\widehat{x}_{t})}{p_{X_{t}}(x_{t})}\exp\bigg((x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{\nabla p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)p_{X_{0}}(x_{0})}{p_{X_{t-1}}\big(x_{t}(\gamma)\big)}\mathrm{d}x_{0}+\log p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})\bigg),\label{eqn:sde-cond}
+%
+\end{align}
+%
+where the penultimate line comes from the fundamental theorem of calculus. 
+In particular, the exponent in \eqref{eqn:sde-cond} consists of a term that satisfies
+%
+\begin{align}
+\notag & (x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{\nabla p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)p_{X_{0}}(x_{0})}{p_{X_{t-1}}\big(x_{t}(\gamma)\big)}\mathrm{d}x_{0}\\
+%
+\notag & =(x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{\nabla p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)}{p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)}p_{X_{0}\mymid X_{t-1}}\big(x_{0}\mymid x_{t}(\gamma)\big)\mathrm{d}x_{0}\\
+%
+ & =-(x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{x_{t}(\gamma)-\sqrt{\overline{\alpha}_{t-1}}x_{0}}{1-\overline{\alpha}_{t-1}}p_{X_{0}\mymid X_{t-1}}\big(x_{0}\mymid x_{t}(\gamma)\big)\mathrm{d}x_{0} \notag\\
+	& \eqqcolon -\frac{1}{1-\overline{\alpha}_{t-1}}(x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}g_{t-1}\big(x_{t}(\gamma)\big)\mathrm{d}\gamma, \label{eqn:schubert-12}
+\end{align}
+%
+where the second line holds since 
+$p_{X_{0}\mymid X_{t-1}}\big(x_{0}\mymid x_{t}(\gamma)\big)p_{X_{t-1}}\big(x_{t}(\gamma)\big)=p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)p_{X_{0}}\big(x_{0}\big)$, 
+and we remind the reader of the definition of $g_t(\cdot)$ in \eqref{eq:st-MMSE-expression}. 
+
+
+%have defined the following mapping
+%
+%\begin{align}
+%	g_{t-1}(x) & \coloneqq\int_{x_{0}}\big(x-\sqrt{\overline{\alpha}_{t-1}}x_{0}\big)p_{X_{0}|X_{t-1}}(x_{0}\mymid x)\mathrm{d}x_0 \,\, \in\mathbb{R}^{d}.
+%	\label{eq:defn-gx-temp}
+%\end{align}
+%
+
+
+
+
+To continue, it is then seen from the fundamental
+theorem of calculus that
+%
+\begin{align*}
+g_{t-1}\big(x_{t}(\gamma)\big) & =g_{t-1}\big(\widehat{x}_{t}\big)+\int_{0}^{1}J_{t-1}\Big((1-\tau)\widehat{x}_{t}+\tau x_{t}(\gamma)\Big)\big(x_{t}(\gamma)-\widehat{x}_{t}\big)\mathrm{d}\tau, 
+\end{align*}
+%
+where $J_{t-1}(x)\coloneqq\frac{\partial g_{t-1}(x)}{\partial x}\in\mathbb{R}^{d\times d}$
+is the associated Jacobian matrix. 
+ As a consequence, we can show that
+%
+\begin{align}
+\notag & (x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{\nabla p_{X_{t-1}\mymid X_{0}}\big(x_{t}(\gamma)\mymid x_{0}\big)p_{X_{0}}(x_{0})}{p_{X_{t-1}}\big(x_{t}(\gamma)\big)}\mathrm{d}x_{0}\\
+%
+	\notag & =-\frac{1}{1-\overline{\alpha}_{t-1}}\left\{ (x_{t-1}-\widehat{x}_{t})^{\top}g_{t-1}\big(\widehat{x}_{t}\big)+(x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\int_{0}^{1}J_{t-1}\Big((1-\tau)\widehat{x}_{t}+\tau x_{t}(\gamma)\Big)\big(x_{t}(\gamma)-\widehat{x}_{t}\big)\mathrm{d}\tau\mathrm{d}\gamma\right\} \\
+%
+	& =-\frac{1}{1-\overline{\alpha}_{t-1}}\left\{ (x_{t-1}-\widehat{x}_{t})^{\top}g_{t-1}\big(\widehat{x}_{t}\big)+(x_{t-1}-\widehat{x}_{t})^{\top}\left[\int_{0}^{1}\int_{0}^{1}\gamma J_{t-1}\Big((1-\tau)\widehat{x}_{t}+\tau x_{t}(\gamma)\Big)\mathrm{d}\tau\mathrm{d}\gamma\right]\big(x_{t-1}-\widehat{x}_{t}\big)\right\}  .
+\label{eqn:schubert}
+%
+\end{align}
+%
+Combining \eqref{eqn:sde-cond} and \eqref{eqn:schubert} allows us to rewrite the target quantity $p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})$ as: 
+%
+\begin{align}
+ & p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\notag\\
+ & =\frac{p_{X_{t-1}}(\widehat{x}_{t})}{p_{X_{t}}(x_{t})}\exp\Bigg((x_{t-1}-\widehat{x}_{t})^{\top}\int_{0}^{1}\mathrm{d}\gamma\int_{x_{0}}\frac{\nabla p_{X_{t-1}\mymid X_{0}}(\widetilde{x}_{t}\mymid x_{0})p_{X_{0}}(x_{0})}{p_{X_{t-1}}(\widetilde{x}_{t})}\diff x_{0}+\log p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})\Bigg)\notag\\
+	& =\frac{p_{X_{t-1}}(\widehat{x}_{t})}{p_{X_{t}}(x_{t})}\exp\Bigg(-\frac{(x_{t-1}-\widehat{x}_{t})^{\top}g_{t-1}\big(\widehat{x}_{t}\big)+(x_{t-1}-\widehat{x}_{t})^{\top}\left[\int_{0}^{1}\int_{0}^{1}\gamma J_{t-1}\Big((1-\tau)\widehat{x}_{t}+\tau x_{t}(\gamma)\Big)\mathrm{d}\tau\mathrm{d}\gamma\right]\big(x_{t-1}-\widehat{x}_{t}\big)}{1-\overline{\alpha}_{t-1}}\notag\\
+	& \qquad\qquad-\frac{\alpha_t\|x_{t-1} - \widehat{x}_{t}\|_{2}^{2}}{2(1-\alpha_{t})} -\frac{d}{2}\log\big(2\pi(1-\alpha)\big) \Bigg),\label{eqn:allegro-here}
+\end{align}
+%
+where we have also used the fact that conditional on  $X_{t}\mymid X_{t-1}=x_{t-1} \sim \mathcal{N}\big(\sqrt{\overline{\alpha}_{t}}x_{t-1},(1-\overline{\alpha}_{t})I_{d}\big).$ 
+Note that the pre-factor $\frac{p_{X_{t-1}}(\widehat{x}_{t})}{p_{X_{t}}(x_{t})}$ in the above display is independent from the specific value of $x_{t-1}$. 
+
+
+
+
+\paragraph{Step 2: controlling the exponent in \eqref{eqn:allegro-here}.}  
+%
+Consider now any $(x_t, x_{t-1})\in \mathcal{E}$ (cf.~\eqref{eqn:eset}). 
+In order to further simplify the exponent in the display \eqref{eqn:allegro-here}, 
+we make the following claims: 
+%
+\begin{itemize}
+	\item[(a)] for any $x$ that can be written as $x=w x_{t-1} + (1-w) x_t / \sqrt{\alpha_t}$ for some $w\in[0,1]$, 
+		the Jacobian matrix $J_{t-1}(x)=\frac{\partial g_{t-1}(x)}{\partial x}$ obeys
+%
+\begin{subequations}
+	\label{eq:two-claims-Jacobi-approx}
+\begin{align}
+\label{eq:Jacobi-a}
+	\big\| J_{t-1}(x) - I \big\| \lesssim d\log T ;
+\end{align}
+%
+	\item[(b)] in addition, one has
+%
+\begin{align}
+	\frac{1}{1-\overline{\alpha}_{t}}\Big\|\big(x_{t-1}-\widehat{x}_{t}\big)g_{t}(x_{t})-\sqrt{\alpha_{t}}\big(x_{t-1}-\widehat{x}_{t}\big)g_{t}(x_{t})\Big\|_{2} & \lesssim\frac{d\log^{2}T}{T^{3/2}}.
+\label{eq:approx-t-bbb}
+\\
+\bigg\|\frac{g_{t-1}(\widehat{x}_{t})}{1-\overline{\alpha}_{t-1}}-\frac{g_{t}(x_{t})}{1-\overline{\alpha}_{t}}\bigg\|_{2} & \lesssim(1-\alpha_{t})\Big(\frac{d\log T}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^{3/2}, 
+	\label{eq:approx-t-a}  
+%
+\end{align}
+\end{subequations}
+%
+
+	 
+
+\end{itemize}
+%
+Assuming the validity of these claims (which will be established in Appendix~\ref{sec:proof-claims-Jacobi-approx}) and recalling the definition of $\mu_t(\cdot)$ in \eqref{eqn:nu-t-2}, we can use \eqref{eqn:allegro-here} together with a little algebra to obtain
+%
+\begin{align}
+	p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t}) & =f_{0}(x_{t})\exp\bigg(-\frac{\alpha_{t}\|x_{t-1}-\mu_{t}^{\star}(x_t)\|_{2}^{2}}{2(1-\alpha_{t})}+\zeta_{t}(x_{t-1},x_t)\bigg)
+	\label{eq:density-approx-condition-X-f0}
+\end{align}
+%
+for some function $f_{0}(\cdot)$ and some residual term $\zeta_{t}(x_{t-1},x_t)$ obeying
+%
+\begin{align*}
+|\zeta_{t}(x_{t-1},x_t)| & \lesssim\big\| x_{t-1}-\widehat{x}_{t}\big\|_{2}^{2}\sup_{x:\,\exists w\in[0,1]\text{ s.t. }x=(1-w)\widehat{x}_{t}+wx_{t-1}}\big\| J_{t-1}(x)\big\|\\
+ & \quad+\big\| x_{t-1}-\widehat{x}_{t}\big\|_{2}\Bigg\|\frac{\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})(\widehat{x}_{t}-\sqrt{\overline{\alpha}_{t-1}}x_{0})\mathrm{d}x_{0}}{1-\overline{\alpha}_{t-1}}-\frac{\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}}{1-\overline{\alpha}_{t}}\Bigg\|_{2}\\
+ & \lesssim\frac{\big(d(1-\alpha_{t})\log T\big)d\log T}{1-\overline{\alpha}_{t-1}}+\sqrt{d(1-\alpha_{t})\log T}\,(1-\alpha_{t})\bigg(\frac{d\log T}{\alpha_{t}-\overline{\alpha}_{t}}\bigg)^{3/2}\\
+ & \lesssim\frac{(1-\alpha_{t})d^{2}\log^{2}T}{1-\overline{\alpha}_{t-1}}+d^{2}\bigg(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\bigg)^{3/2}\log^{2}T\asymp\frac{(1-\alpha_{t})d^{2}\log^{2}T}{\alpha_{t}-\overline{\alpha}_{t}},
+\end{align*}
+%
+where the penultimate line makes use of the assumption $(x_t,x_{t-1})\in \mathcal{E}$ (cf.~\eqref{eqn:eset}), 
+and the last inequality holds since $\alpha_t\geq 1/2$ (cf.~\eqref{eqn:alpha-t}). 
+
+
+
+\paragraph{Step 3: approximating the function $f_0(x_t)$.} 
+%
+To finish up, it remains to quantify the function $f_0(\cdot)$ in \eqref{eq:density-approx-condition-X-f0}. 
+Note that for any $x_{t}$ obeying $p_{X_{t}}(x_{t})\geq\exp\big(-\frac{1}{2}c_6d\log T\big)$,
+it is easily seen that
+%
+\begin{align*}
+	&\int_{x_{t-1}:(x_{t},x_{t-1})\notin\mathcal{E}}p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\mathrm{d}x_{t-1}  
+	=\frac{\int_{x_{t-1}:(x_{t},x_{t-1})\notin\mathcal{E}}p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})p_{X_{t-1}}(x_{t-1})\mathrm{d}x_{t-1}}{p_{X_{t}}(x_{t})}\\
+	& \qquad \leq\frac{\frac{1}{(2\pi(1-\alpha_{t}))^{d/2}}\int_{x_{t-1}:(x_{t},x_{t-1})\notin\mathcal{E}}\exp\big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{t-1}\|_{2}^{2}}{2(1-\alpha_{t})}\big)\mathrm{d}x_{t-1}}{\exp\big(-\frac{1}{2}c_6d\log T\big)}\\
+ & \qquad \leq \frac{\exp\big(-c_{3}d\log T\big)}{\exp\big(-\frac{1}{2}c_{6}d\log T\big)}\leq\exp\Big(-\frac{1}{4}c_{6}d\log T\Big), 
+\end{align*}
+%
+provided that $c_3\geq 3c_6/4$. 
+This means that
+%
+\begin{equation}
+	1\geq \int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\mathrm{d}x_{t-1}\geq1-\exp\left(-\frac{1}{4}c_6d\log T\right).
+	\label{eq:sanwidch-bound-135}
+\end{equation}
+%
+Moreover, for any $(x_{t},x_{t-1})\in\mathcal{E}$, one has
+%
+\begin{align*}
+\sqrt{\alpha_{t}}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2} & =\sqrt{\alpha_{t}}\bigg\| x_{t-1}-\widehat{x}_{t}-\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t})}\mathbb{E}\Big[x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x_{t}\Big]\bigg\|_{2}\\
+ & \geq\sqrt{\alpha_{t}}\big\| x_{t-1}-\widehat{x}_{t}\big\|_{2}-\frac{1-\alpha_{t}}{(1-\overline{\alpha}_{t})}\mathbb{E}\Big[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}\mid X_{t}=x_{t}\Big]\\
+ & \geq c_{3}\sqrt{\alpha_{t}}\cdot\sqrt{d(1-\alpha_{t})\log T}-\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}6\overline{c}_{5}\sqrt{d(1-\overline{\alpha}_{t})\log T}\\
+ & \geq\frac{1}{2}c_{3}\sqrt{d(1-\alpha_{t})\log T},
+\end{align*}
+%
+where the first identity comes from the definition \eqref{eqn:nu-t-2}
+of $\mu_{t}^{\star}(x_t)$, the penultimate line makes use of the result
+\eqref{eq:E-xt-X0} in Lemma~\ref{lem:x0}, and the last inequality
+is valid as long as $c_{3}$ is sufficiently large. 
+This in turn allows one to derive
+%
+\begin{align}
+\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}}\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\bigg(-\frac{\alpha_{t}\|x_{t-1}-\mu_{t}^{\star}(x_t)\|_{2}^{2}}{2(1-\alpha_{t})}\bigg)\mathrm{d}x_{t-1}\geq1-\exp\big(-c_{3}d\log T\big).
+\label{eq:sanwidch-bound-1357}
+\end{align}
+
+
+
+
+In addition, by virtue of \eqref{eq:density-approx-condition-X-f0}, the integral in \eqref{eq:sanwidch-bound-135} can be respectively bounded from above and from below as follows:
+%
+\begin{align*}
+	& \int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\mathrm{d}x_{t-1} \\
+	& \qquad =\frac{f_{0}(x_{t})\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}+\zeta_{t}(x_{t-1},x_{t})\Big)\mathrm{d}x_{t-1}}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}\int_{x_{t-1}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\Big)\mathrm{d}x_{t-1}}\\
+ & \qquad \leq\frac{f_{0}(x_{t})\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}+\zeta_{t}(x_{t-1},x_{t})\Big)\mathrm{d}x_{t-1}}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\Big)\mathrm{d}x_{t-1}}\\
+ & \qquad \lesssim\frac{f_{0}(x_{t})}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}}\exp\Bigg\{ O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg)\Bigg\}
+\end{align*}
+%
+and 
+%
+\begin{align*}
+ & \int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\mathrm{d}x_{t-1}\\
+ & \quad\geq\big(1-\exp\left(-c_3d\log T\right)\big)\frac{f_{0}(x_{t})\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}+\zeta_{t}(x_{t-1},x_{t})\Big)\mathrm{d}x_{t-1}}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}\int_{x_{t-1}:(x_{t},x_{t-1})\in\mathcal{E}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\Big)\mathrm{d}x_{t-1}}\\
+ & \quad\geq\big(1-\exp\left(-c_3d\log T\right)\big)\frac{f_{0}(x_{t})}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}}\exp\Bigg\{-O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg)\Bigg\}.
+\end{align*}
+%
+These taken collectively with \eqref{eq:sanwidch-bound-135} allow one to demonstrate that
+%
+\[
+\max\Bigg\{\frac{f_{0}(x_{t})}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}},\frac{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{-d/2}}{f_{0}(x_{t})}\Bigg\}
+= \exp\Bigg\{ O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg)\Bigg\}=1+O\bigg(d^{2}\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log^{2}T\bigg),
+\]
+%
+with the proviso that $d^{2}\big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)\log^{2}T\lesssim 1$. 
+
+
+Combining this with \eqref{eq:density-approx-condition-X-f0} concludes the proof of Lemma~\ref{lem:sde}, as long as the two claims in \eqref{eq:two-claims-Jacobi-approx} are valid (to be justified in Appendix~\ref{sec:proof-claims-Jacobi-approx}). 
+
+
+
+
+\subsubsection{Proof of auxiliary claims \eqref{eq:two-claims-Jacobi-approx} in Lemma~\ref{lem:sde}}
+\label{sec:proof-claims-Jacobi-approx}
+
+
+
+
+
+
+
+\paragraph{Proof of relation~\eqref{eq:Jacobi-a}.} 
+%
+%Let us look at the Jacobian matrix $J_{t-1}(x)=\frac{\partial g_{t-1}(x)}{\partial x}$ (see \eqref{eq:defn-gx-temp}), 
+%whose $(i,j)$-th entry satisfies 
+%%
+%\begin{align}
+% & \big[J_{t-1}(x)\big]_{i,j}=\frac{\partial\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid x)\big(x_{i}-\sqrt{\overline{\alpha}_{t-1}}x_{0,i}\big)\mathrm{d}x_{0}}{\partial x_{j}}\notag\\
+% & =\ind(i=j)+\frac{1}{1-\overline{\alpha}_{t-1}}\bigg\{\Big(\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid x)\big(x_{i}-\sqrt{\overline{\alpha}_{t-1}}x_{0,i}\big)\mathrm{d}x_{0}\Big)\Big(\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid x)\big(x_{j}-\sqrt{\overline{\alpha}_{t-1}}x_{0,j}\big)\mathrm{d}x_{0}\Big)\notag\\
+% & \qquad\qquad-\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid x)\big(x_{i}-\sqrt{\overline{\alpha}_{t-1}}x_{0,i}\big)\big(x_{j}-\sqrt{\overline{\alpha}_{t-1}}x_{0,j}\big)\mathrm{d}x_{0}\bigg\}.
+%% 	
+%\end{align}
+%
+Recall from \eqref{eq:Jt-x-expression-ij-23} that
+%
+\begin{align*}
+J_{t-1}(x)-I & =\frac{1}{1-\overline{\alpha}_{t-1}}\mathbb{E}\left[x-\sqrt{\overline{\alpha}_{t-1}}X_{0}\mid X_{t-1}=x\right]\Big(\mathbb{E}\left[x-\sqrt{\overline{\alpha}_{t-1}}X_{0}\mid X_{t-1}=x\right]\Big)^{\top}\\
+ & \qquad-\frac{1}{1-\overline{\alpha}_{t-1}}\mathbb{E}\left[\big(x-\sqrt{\overline{\alpha}_{t-1}}X_{0}\big)\big(x-\sqrt{\overline{\alpha}_{t-1}}X_{0}\big)^{\top}\mid X_{t-1}=x\right].
+% 
+\end{align*}
+%
+Recognizing that 
+%
+\begin{align*}
+\left\Vert \mathbb{E}\big[ZZ^{\top}\big]-\mathbb{E}[Z]\mathbb{E}[Z]^{\top}\right\Vert  & =\left\Vert \mathbb{E}\Big[\big(Z-\mathbb{E}[Z]\big)\big(Z-\mathbb{E}[Z]\big)^{\top}\Big]\right\Vert \leq\left\Vert \mathbb{E}\big[ZZ^{\top}\big]\right\Vert 
+  \leq\mathbb{E}\big[\left\Vert ZZ^{\top}\right\Vert \big]=\mathbb{E}\big[\|Z\|_{2}^{2}\big]
+\end{align*}
+%
+for any random vector $Z$, we can readily obtain
+%
+\begin{align}
+\big\| J_{t-1}(x)-I\big\| & \leq\frac{1}{1-\overline{\alpha}_{t-1}}\mathbb{E}\left[\big\| x-\sqrt{\overline{\alpha}_{t-1}}X_{0}\big\|_{2}^{2}\mid X_{t-1}=x\right].
+	\label{eq:Jg-x-bound-temp}
+\end{align}
+%
+
+
+
+When $(x_{t},x_{t-1})\in \mathcal{E}$, 
+it follows from Lemma~\ref{lem:river} that 
+%
+\begin{equation}
+	-\log p_{X_{t-1}}(x) \leq c_6 d \log T
+\end{equation}
+%
+for any $x$ lying in the line segment connecting $x_{t-1}$ and $\widehat{x}_t$. 
+With this result in place, 
+taking \eqref{eq:Jg-x-bound-temp} together with the bound \eqref{eq:E2-xt-X0} in Lemma~\ref{lem:x0} immediately leads to
+%
+\begin{align*}
+\big\| J_{t-1}(x)-I\big\| & \lesssim\frac{1}{1-\overline{\alpha}_{t-1}}\cdot\left\{ d\big(1-\overline{\alpha}_{t-1}\big)\log T\right\} \asymp d\log T
+\end{align*}
+%
+for any $x$ lying within the line segment between $x_{t-1}$ and
+$x_{t}/\sqrt{\alpha_{t}}$, as claimed. 
+
+
+
+
+\paragraph{Proof of relation~\eqref{eq:approx-t-bbb}.} 
+ %
+To prove this result, we observe that
+%
+\begin{align*}
+	& \left|\left(1-\sqrt{\alpha_{t}}\right)\frac{(x_{t-1}-\widehat{x}_{t})^{\top}g_t(x_t)}{1-\overline{\alpha}_{t}}\right|\leq\frac{1-\alpha_{t}}{1+\sqrt{\alpha_{t}}}\frac{\|x_{t-1}-\widehat{x}_{t}\|_{2}\mathbb{E}\big[\|x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\|_{2}\mid X_{t}=x_{t}\big]}{1-\overline{\alpha}_{t}}\\
+ & \qquad\lesssim\frac{\log T}{T}\cdot\sqrt{d(1-\alpha_{t})\log T}\cdot\sqrt{d(1-\overline{\alpha}_{t})\log T}\lesssim\frac{d\log^{2}T}{T^{3/2}}, 
+\end{align*}
+%
+where the last line comes from Lemma~\ref{lem:x0} as well as the basic property \eqref{eqn:properties-alpha-proof-00} about the learning rates. 
+
+
+
+
+\paragraph{Proof of relation~\eqref{eq:approx-t-a}.} 
+ %
+ To begin with, the triangle inequality together with the fact $\overline{\alpha}_t=\prod_{k=1}^t \alpha_k$ gives
+ %
+\begin{align}
+%
+\notag & \bigg\|\frac{\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})(\widehat{x}_{t}-\sqrt{\overline{\alpha}_{t-1}}x_{0})\mathrm{d}x_{0}}{1-\overline{\alpha}_{t-1}}-\frac{\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}}{1-\overline{\alpha}_{t}}\bigg\|_{2}\\
+%
+\notag & \le\bigg\|\frac{\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}-\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}\bigg\|_{2}\\
+%
+ & \qquad+\bigg\|\Big(\frac{1}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}-\frac{1}{1-\overline{\alpha}_{t}}\Big)\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}\bigg\|_{2}.\label{eqn:adagio}
+%
+\end{align}
+%
+
+
+Let us first consider the last term in \eqref{eqn:adagio}. 
+According to Lemma~\ref{lem:x0}, given that $-\log p_{X_t}(x_t) \leq  \frac{1}{2}c_6 d\log T$ for some constant $c_6>0$,  one has 
+%
+\begin{align}
+%
+\int_{x_0}  p_{X_0\mymid X_{t}}(x_0\mymid x_t) \big\|x_t - \sqrt{\overline{\alpha}_{t}} x_0 \big\|_2\mathrm{d} x_0 
+	%=&
+%\notag \int_{\|x_t - \sqrt{\overline{\alpha}_t}x_0\|_2\leq \sqrt{d(1 - \overline{\alpha}_t)\log T}} p_{X_0\mymid X_{t}}(x_0\mymid x_t)\|x_t - \sqrt{\overline{\alpha}_{t}} x_0\|_2\mathrm{d} x_0\\
+%
+%\notag &+
+%	\int_{\|x_t - \sqrt{\overline{\alpha}_t}x_0\|_2> \sqrt{d(1 - \overline{\alpha}_t)\log T}} p_{X_0\mymid X_{t}}(x_0\mymid x_t)\|x_t - \sqrt{\overline{\alpha}_{t}} x_0\|_2\mathrm{d} x_0\\
+	%
+	\lesssim & \sqrt{d(1 - \overline{\alpha}_t)\log T}. 
+	\label{eqn:rondo}
+\end{align}
+%
+This in turn reveals that
+%
+\begin{align}
+ & \bigg\|\bigg(\frac{1}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}-\frac{1}{1-\overline{\alpha}_{t}}\bigg)\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}\bigg\|_{2}\nonumber\\
+ & \qquad\lesssim\bigg|\frac{1}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}-\frac{1}{1-\overline{\alpha}_{t}}\bigg|\cdot\sqrt{d(1-\overline{\alpha}_{t})\log T}\nonumber\\
+ & \qquad\asymp\frac{(1-\sqrt{\alpha_{t}})(1+\overline{\alpha}_{t-1}\sqrt{\alpha_{t}})}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})(1-\overline{\alpha}_{t})}\sqrt{d(1-\overline{\alpha}_{t})\log T} \notag\\
+ & \qquad\asymp\frac{1-\alpha_{t}}{(\alpha_{t}-\overline{\alpha}_{t})^{3/2}}\sqrt{d\log T},\label{eq:bound-last-term-135}
+%
+\end{align}
+%
+where the last inequality makes use of the properties \eqref{eqn:properties-alpha-proof}. 
+
+
+
+Next, we turn attention to the first term in \eqref{eqn:adagio}, which relies on the following claim. 
+%
+\begin{claim}
+\label{lem:claim-pXt-1-pXt-middle}
+%
+Consider any point $x_t$ obeying $-\log p_{X_t}(x_t) \leq c_6 d\log T$ for some large constant $c_6>0$. 
+One has
+%
+\begin{subequations}
+\label{eq:claim-pXt-1-pXt-middle}
+%
+\begin{align}
+	p_{X_{t-1}}(\widehat{x}_t) 
+	&= \bigg(1 + O\Big(\frac{d(1-\alpha_t)\log T}{1-\overline{\alpha}_{t-1}}\Big)\bigg)p_{X_{t}}(x_t),
+\end{align}
+%
+In addition, by defining the following set 
+%
+$$ \mathcal{E}_1 \coloneqq \big\{ x: \|x_t - \sqrt{\overline{\alpha}_{t}}x\|_2 \leq c_4 \sqrt{d(1-\overline{\alpha}_t)\log T} \big\}$$ 
+%
+for some large enough constant $c_4>0$, we have
+%
+\begin{align}
+\frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})} & =1+O\bigg(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg),\qquad
+	&&\text{if }x_{0}\in\mathcal{E}_{1},\\
+	\frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})} & \leq\exp\Bigg(\frac{16c_{1}\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t})T}\Bigg),\qquad&&\text{if }x_{0}\notin\mathcal{E}_{1}.
+\end{align}
+%
+\end{subequations}
+%
+\end{claim}
+%
+As an immediate consequence of this claim, one has
+%
+\begin{align}
+\frac{p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})}{p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})} & =\frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})}\cdot\frac{p_{X_{t}}(x_{t})}{p_{X_{t-1}}(\widehat{x}_{t})}=\left(1+O\bigg(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg)\right)\frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})} \notag\\
+ & \begin{cases}
+=1+O\Big(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\Big), & \text{if }x_{0}\in\mathcal{E}_{1},\\
+\leq \exp\Big(\frac{16c_{1} \| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t})T}\Big),\quad & \text{if }x_{0}\notin\mathcal{E}_{1}.
+\end{cases}
+\label{eq:ratio-12345}
+\end{align}
+%
+In turn, this allows one to deduce that
+%
+\begin{align*}
+\notag & \bigg\|\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}-\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}\bigg\|_{2}\\
+%
+\notag & \quad\le\int_{x_{0}\in\mathcal{E}_{1}}\big|p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})-p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\big|\cdot\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}\mathrm{d}x_{0}\\
+ & \qquad\qquad+\int_{x_{0}\notin\mathcal{E}_{1}}\big|p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})-p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\big|\cdot\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}\mathrm{d}x_{0}\\
+ & \quad\le\int_{x_{0}}O\bigg(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg)p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}\mathrm{d}x_{0}\\
+ & \qquad\qquad+\int_{x_{0}\notin\mathcal{E}_{1}}\exp\Bigg(\frac{16c_{1}\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t})T}\Bigg)p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}\mathrm{d}x_{0}\\
+ & \quad\le O\bigg(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg)\mathbb{E}\left[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}\mid X_{t}=x_{0}\right]\\
+ & \qquad\qquad+\int_{x_{0}\notin\mathcal{E}_{1}}\exp\Bigg(\frac{20c_{1}\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t})T}\Bigg)p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\mathrm{d}x_{0}.
+\end{align*}
+%
+Invoking \eqref{eq:E-xt-X0} in Lemma~\ref{lem:x0} as well as
+similar arugments for \eqref{eqn:rachmaninoff-2} (assuming that $c_{4}$
+is sufficiently large), we arrive at
+%
+\begin{align}
+\notag & \frac{1}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}\bigg\|\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}-\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0})\mathrm{d}x_{0}\bigg\|_{2}\\
+ & \quad\quad\lesssim\frac{d^{3/2}(1-\alpha_{t})\sqrt{1-\overline{\alpha}_{t}}\log^{3/2}T}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})^{2}}+\frac{1}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t-1})}\cdot\frac{1}{T^{c_{0}}} \notag\\
+ & \quad\quad\asymp\frac{d^{3/2}(1-\alpha_{t})\log^{3/2}T}{(1-\overline{\alpha}_{t-1})^{3/2}},
+	\label{eq:case2-1359}
+\end{align}
+%
+where $c_0$ is some large enough constant, and we have also made use of the properties in \eqref{eqn:properties-alpha-proof}. 
+
+
+Substituting \eqref{eq:bound-last-term-135} and \eqref{eq:case2-1359} into \eqref{eqn:adagio} readily concludes the proof. 
+
+
+%Plugging expressions~\eqref{eqn:schertzo} and \eqref{eqn:rondo} into \eqref{eqn:adagio} gives 
+%\begin{align*}
+%&\Big\|\frac{\int_{x_0} p_{X_0\mymid X_{t-1}}(x_0\mymid \widehat{x}_t)(\widehat{x}_t - \sqrt{\overline{\alpha}_{t-1}} x_0)\mathrm{d} x_0}{1-\overline{\alpha}_{t-1}}
+%- \frac{\int_{x_0}  p_{X_0\mymid X_{t}}(x_0\mymid x_t)(x_t - \sqrt{\overline{\alpha}_{t}} x_0)\mathrm{d} x_0 }{1-\overline{\alpha}_{t}}\Big\|_2
+%\lesssim (1-\alpha_t)\Big(\frac{d\log T}{\alpha_t-\overline{\alpha}_{t}}\Big)^{3/2}.
+%\end{align*}
+
+
+
+
+
+
+
+\begin{proof}[Proof of Claim~\ref{lem:claim-pXt-1-pXt-middle}]
+%
+%Towards this, let us first decompose 
+%%
+%\begin{equation}
+%	\int_{x_{0}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t}) \big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0} \big)\mathrm{d}x_{0} = \mathcal{I}_1+\mathcal{I}_2,
+%\end{equation}
+%
+%where 
+%%
+%\begin{align*}
+%\mathcal{I}_{1} & \coloneqq\int_{x_{0}:\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}\leq\sqrt{d(1-\overline{\alpha}_{t})\log T}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0},\\
+%\mathcal{I}_{2} & \coloneqq\int_{x_{0}:\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}>\sqrt{d(1-\overline{\alpha}_{t})\log T}}p_{X_{0}\mymid X_{t-1}}(x_{0}\mymid\widehat{x}_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}.
+%\end{align*}
+%
+Let us make the following observations: for any $x_0\in \mathcal{E}_1$, one has
+%
+\begin{align}
+\label{eqn:lotus}
+\notag \frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})} & =\bigg(\frac{1-\overline{\alpha}_{t}}{1-\overline{\alpha}_{t-1}}\bigg)^{d/2}\exp\bigg(\frac{\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}-\frac{\big\|\widehat{x}_{t}-\sqrt{\overline{\alpha}_{t-1}}x_{0}\big\|_{2}^{2}}{2(1-\overline{\alpha}_{t-1})}\bigg)\\
+%
+\notag & =\exp\Bigg\{\big(1+o(1)\big)\frac{\overline{\alpha}_{t-1}(1-\alpha_{t})}{1-\overline{\alpha}_{t-1}}\cdot\frac{d}{2}\Bigg\}\exp\bigg(-\frac{(1-\alpha_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{2(1-\overline{\alpha}_{t})(\alpha_{t}-\overline{\alpha}_{t})}\bigg)\\
+\notag & =\exp\Bigg\{ O\bigg(\frac{d(1-\alpha_{t})}{1-\overline{\alpha}_{t-1}}+\frac{(1-\alpha_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{(1-\overline{\alpha}_{t-1})(1-\overline{\alpha}_{t})}\bigg)\Bigg\}\\
+\notag & =\exp\Bigg\{ O\bigg(\frac{d(1-\alpha_{t})}{1-\overline{\alpha}_{t-1}}+\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg)\Bigg\}\\
+ & =1+O\bigg(\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}\bigg), 
+\end{align}
+%
+where the second line holds since 
+%
+\[
+\log\frac{1-\overline{\alpha}_{t}}{1-\overline{\alpha}_{t-1}}=\log\bigg(1+\frac{\overline{\alpha}_{t-1}(1-\alpha_{t})}{1-\overline{\alpha}_{t-1}}\bigg)=\big(1+o(1)\big)\frac{\overline{\alpha}_{t-1}(1-\alpha_{t})}{1-\overline{\alpha}_{t-1}}, 
+\]
+%
+and we have also made use of \eqref{eqn:properties-alpha-proof} (so that $\frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t-1}}=o(1)$ under our assumption on $T$). 
+Additionally, for any $x_0 \notin \mathcal{E}_1$, it follows from the argument for \eqref{eq:density-ratio-eqn-river} that
+%
+\begin{align*}
+\frac{p_{X_{t-1}\mymid X_{0}}(\widehat{x}_{t}\mymid x_{0})}{p_{X_{t}\mymid X_{0}}(x_{t}\mymid x_{0})} & \leq\exp\Bigg(\frac{d(1-\alpha_{t})}{2(1-\overline{\alpha}_{t-1})}+\frac{(1-\alpha_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{(1-\overline{\alpha}_{t-1})^{2}}\Bigg)\\
+ & \leq\exp\Bigg(\frac{(1-\alpha_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{2c_{4}^{2}(1-\overline{\alpha}_{t-1})^{2}\log T}+\frac{(1-\alpha_{t})\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}}{(1-\overline{\alpha}_{t-1})^{2}}\Bigg)\\
+ & \leq\exp\Bigg(\frac{8c_{1}\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t-1})T}\Bigg)
+	\leq\exp\Bigg(\frac{16c_{1}\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big\|_{2}^{2}\log T}{(1-\overline{\alpha}_{t})T}\Bigg), 
+\end{align*}
+%
+where the last line comes from \eqref{eqn:properties-alpha-proof-1} and \eqref{eqn:properties-alpha-proof-3}.  
+Taking the above bounds together and invoking the same calculation as in \eqref{eqn:rachmaninoff}, \eqref{eqn:rachmaninoff-2} and \eqref{eqn:prokofiev-2}, we reach
+%
+\begin{align*}
+	p_{X_{t-1}}(\widehat{x}_t) 
+%&= \Big(1 + O\Big(\frac{d(1-\alpha_t)\log T}{1-\overline{\alpha}_{t-1}}\Big)\Big)\big(1 + \exp(-\Omega(d\log T))\big)p_{X_{t}}(x_t) + \exp(-\Omega(d\log T))p_{X_{t}}(x_t) \\
+&= \bigg(1 + O\Big(\frac{d(1-\alpha_t)\log T}{1-\overline{\alpha}_{t-1}}\Big)\bigg)p_{X_{t}}(x_t), 
+\end{align*}
+%
+thus concluding the proof of  Claim~\ref{lem:claim-pXt-1-pXt-middle}. 
+\end{proof}
+
+
+
+
+
+
+%If we can show that for every 
+
+
+
+%the relation~\eqref{eq:cond-dist-crude} shall follow immediately by recognizing that $\ltwo{x_{t-1} - \widehat{x}_t} \lesssim \sqrt{d(1 - \alpha_t)\log T}.$
+
+
+
+
+
+
+%\subsection{Proofs of Lemmas~\ref{lem:sde-full} and~\ref{lem:sde-R-full}} 
+%\label{sec:proof-lemmas-sde-sdeR-full}
+
+\subsection{Proof of Lemma~\ref{lem:sde-full}}
+\label{sec:proof-lem:sde-full}
+
+%\subsubsection{Proof of relations~\eqref{eq:SDE-ratio-crude} and~\eqref{eq:SDE-ratio-crude-2}}
+
+First, recognizing that $X_t$ follows a Gaussian distribution when conditioned on $X_{t-1}=x_{t-1}$, we can derive
+%
+\begin{align*}
+\log p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t}) & =\log\frac{p_{X_{t}\mymid X_{t-1}}(x_{t}\mymid x_{t-1})p_{X_{t-1}}(x_{t-1})}{p_{X_{t}}(x_{t})}\notag\\
+%
+ & =\log\frac{p_{X_{t-1}}(x_{t-1})}{p_{X_{t}}(x_{t})}+\frac{\|x_{t}-\sqrt{{\alpha_{t}}}x_{t-1}\|_{2}^{2}}{2(1-\alpha_{t})}-\frac{d}{2}\log\big(2\pi(1-\alpha_{t})\big)\\
+%
+ & \leq\log\frac{p_{X_{t-1}}(x_{t-1})}{p_{X_{t}}(x_{t})}+T\big(\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+1\big),
+\end{align*}
+%
+where the last inequality makes use of the properties \eqref{eqn:properties-alpha-proof} about $\alpha_t$ 
+(recall that $\widehat{x}_{t}$ has been defined in \eqref{eq:defn-xt-proof-thm3}). 
+%
+Some direct calculations then yield 
+%
+\begin{align*}
+\log\frac{p_{X_{t-1}}(x_{t-1})}{p_{X_{t}}(x_{t})} & =\log\frac{\int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{\|x_{t-1}-\sqrt{\overline{\alpha}_{t-1}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t-1})}\Big)\mathrm{d}x_{0}}{\int_{x_{0}}p_{X_{0}}(x_{0})\exp\Big(-\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}\Big)\mathrm{d}x_{0}}-\frac{d}{2}\log\Big(\frac{1-\overline{\alpha}_{t-1}}{1-\overline{\alpha}_{t}}\Big)\\
+%
+ & \leq\sup_{x_{0}:\|x_{0}\|_{2}\leq T^{c_{R}}}\Bigg\{\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}-\frac{\|x_{t-1}-\sqrt{\overline{\alpha}_{t-1}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t-1})}\Bigg\}+\frac{d}{2}\log2\\
+%
+ & \leq\sup_{x_{0}:\|x_{0}\|_{2}\leq T^{c_{R}}}\frac{\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}}{2(1-\overline{\alpha}_{t})}+\frac{d}{2}\log2\\
+ & \leq\sup_{x_{0}:\|x_{0}\|_{2}\leq T^{c_{R}}}\frac{\|x_{t}\|_{2}^{2}+\|x_{0}\|_{2}^{2}}{1-\overline{\alpha}_{t}}+\frac{d}{2}\log2\\
+ & \leq2T\left(\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right),
+\end{align*}
+%
+where the second line makes use of the properties in \eqref{eqn:properties-alpha-proof}. 
+%
+Combining the above two relations, we arrive at 
+%
+\begin{align}
+\label{eqn:x-condi}
+\log p_{X_{t-1} \mymid X_t}(x_{t-1}\mymid x_t) 
+&\leq 2T \big( \| x_t\|_2^2 + \|x_{t-1} - \widehat{x}_t\|_2^2 + T^{2c_{R}} \big) .
+\end{align}
+%
+
+
+We then turn attention to the conditional distribution $p_{Y^{\star}_{t-1} \mymid Y_t}$. 
+First, it follows from \eqref{eq:dist-Ytstar} that
+%
+%\begin{align}
+%	p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})
+%	=\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}}\exp\Big(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\Big)
+%\end{align}
+%
+%with $\mu_t(x_t)$ defined in \eqref{eqn:nu-t-2}, we can deduce that
+%
+\begin{align}
+\label{eqn:y-condi}
+\log\frac{1}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})} & =\frac{\alpha_{t}\|x_{t-1}-\mu_{t}^{\star}(x_t)\|_{2}^{2}}{2(1-\alpha_{t})}+\frac{d}{2}\log\bigg(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\bigg)\\
+ & \leq T\left(\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right)+d\log T,  
+\end{align}
+%
+with $\mu_t(x_t)$ defined in \eqref{eqn:nu-t-2}. 
+To see why the last inequality follows, we recall from \eqref{eqn:nu-t-2} that
+%
+\begin{align}
+\|x_{t-1}-\mu_{t}^{\star}(x_t)\|_{2}^{2} & \leq2\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+2\|\widehat{x}_{t}-\mu_{t}^{\star}(x_t)\|_{2}^{2} \notag\\
+ & =2\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+2\bigg(\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t})}\bigg)^{2}\Big\|\int_{x_{0}}p_{X_{0}\mymid X_{t}}(x_{0}\mymid x_{t})\big(x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}\Big\|_{2}^{2}\notag\\
+%
+ & \leq2\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\frac{2(1-\alpha_{t})^{2}}{\alpha_{t}(1-\overline{\alpha}_{t-1})^{2}}\sup_{x_{0}:\|x_{0}\|_{2}\leq T^{c_{R}}}\|x_{t}-\sqrt{\overline{\alpha}_{t}}x_{0}\|_{2}^{2}\notag\\
+ & \leq2\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\frac{64c_{1}^{2}\log^{2}T}{T^{2}}\bigg(2\|x_{t}\|_{2}^{2}+2\overline{\alpha}_{t}T^{2c_{R}}\bigg)\notag\\
+%
+ & \leq2\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\|x_{t}\|_{2}^{2}+T^{2c_{R}},
+	\label{eq:dist-xt-mu-xt-UB-crude}
+\end{align}
+%
+where we have invoked the properties \eqref{eqn:properties-alpha-proof}. 
+
+
+
+Putting everything together, we arrive at the advertised crude bound: 
+%
+\[
+\log\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y^{\star}_{t-1}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}\leq2T\left(\|x_{t-1}-\widehat{x}_{t}\|_{2}^{2}+\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right).
+\]
+
+
+
+
+
+\subsection{Proof of Lemma~\ref{lem:influence-error-KL}} 
+\label{sec:proof-lem:influence-error-KL}
+
+
+
+To begin with, we make the observation that
+%
+\begin{align}
+ & \mathbb{E}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big] - \mathbb{E}_{x_{t}\sim q_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}^{\star}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big] \notag\\
+ & = \int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\log\frac{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+ & = \int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\frac{\alpha_{t}}{2(1-\alpha_{t})}\Big(\big\| x_{t-1}-\mu_{t}(x_t)\big\|_{2}^{2} - \big\| x_{t-1}-\mu_{t}^{\star}(x_t)\big\|_{2}^{2}\Big)\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+	& = \underset{\eqqcolon\, \mathcal{H}_t}{\underbrace{ \int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\bigg(\frac{1-\alpha_t}{2}\varepsilon_{\score, t}(x_t)^2 - \sqrt{\alpha_t}\big(x_{t-1} - \mu_{t}^{\star}(x_t)\big)^{\top}\big(s_t(x) - s_t^{\star}(x_t)\big)\bigg)\mathrm{d}x_{t-1}\mathrm{d}x_{t} }} , \label{eqn:tmp-sde-brahms} 
+ % \notag\\
+% & \lesssim \mathbb{E}\big[\|X_{t-1} - \mu_{t}^{\star}(X_t)\|_2^2\ind(\|X_{t-1} - \mu_{t}^{\star}(X_t)\|_2^2 \gtrsim d(1-\alpha_t)\log T)\big] + d(1-\alpha_t)\log T\mathbb{E}\big[\varepsilon_{\score, t}(X_t)^2\big] \notag\\
+ % & \lesssim \exp\Big(- \frac{c_3}{4} d\log T \Big) + \frac{d\log^4 T}{T}\mathbb{E}\big[\varepsilon_{\score, t}(X_t)^2\big].
+\end{align}
+%
+where we have used \eqref{eq:dist-Yt-Yt-1} and \eqref{eq:dist-Ytstar} as well as the definition \eqref{eq:pointwise-epsilon-score-J} of $\varepsilon_{\score, t}(x)$. 
+%%
+%\begin{align}
+%	\varepsilon_{\score, t}(x) \coloneqq \big\|s_t(x) - s_t^{\star}(x) \big\|_2.
+%	\label{eq:pointwise-epsilon-score}
+%\end{align}
+%%
+%
+Everything comes down to proving that
+%
+\begin{align}
+	\mathcal{H}_t
+	\lesssim \exp\Big(- \frac{\min\{c_{3},c_{6}\}}{8} d\log T \Big) + \frac{d\log^3 T}{T}\mathbb{E}_{X_t\sim q_t}\big[\varepsilon_{\score, t}(X_t)^2\big]. 
+	\label{eq:H-upper-bound-DDPM}
+\end{align}
+%
+
+
+
+Towards this end, one first notes that the first component of $\mathcal{H}_t$ obeys 
+%
+\begin{align}
+	\int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\frac{1-\alpha_{t}}{2}\varepsilon_{\score,t}(x_{t})^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t} & =\frac{1-\alpha_{t}}{2}\mathbb{E}_{X_{t}\sim q_{t}}\big[\varepsilon_{\score,t}(X_{t})^{2}\big] \notag\\
+ & \lesssim\frac{\log T}{T}\mathbb{E}_{X_{t}\sim q_{t}}\big[\varepsilon_{\score,t}(X_{t})^{2}\big],
+	\label{eq:Ht-first-component-bound}
+\end{align}
+%
+where the last inequality comes from \eqref{eqn:properties-alpha-proof}. 
+We then switch attention to the second component of $\mathcal{H}_t$. 
+In view of the distribution of $Y_{t-1}^{\star}\mymid Y_{t}$ in \eqref{eq:dist-Ytstar}, we obtain 
+%
+\begin{align}
+ & \int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\big(x_{t-1}-\mu_{t}^{\star}(x_{t})\big)^{\top}\big(s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big)\mathrm{d}x_{t-1}\mathrm{d}x_{t}\notag\\
+ & =\int p_{X_{t}}(x_{t})\big(p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})-p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\big)\big(x_{t-1}-\mu_{t}^{\star}(x_{t})\big)^{\top}\big(s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big)\mathrm{d}x_{t-1}\mathrm{d}x_{t}\notag\\
+ & \quad+\int_{x_{t}}p_{X_{t}}(x_{t})\left\{ \int_{x_{t-1}}p_{Y_{t-1}^{\star}\mymid Y_{t}}\big(x_{t-1}\mymid x_{t}\big)\big(x_{t-1}-\mu_{t}^{\star}(x_{t})\big)^{\top}\mathrm{d}x_{t-1}\right\} \big(s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big)\mathrm{d}x_{t}\notag\\
+%
+ & \stackrel{(\text{i})}{=} \int p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\bigg(1-\frac{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}\bigg)\big(x_{t-1}-\mu_{t}^{\star}(x_{t})\big)^{\top}\big(s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big)\mathrm{d}x_{t-1}\mathrm{d}x_{t}\notag\\
+ & \leq\underset{\eqqcolon\,\mathcal{K}_{1}}{\underbrace{\int_{\mathcal{E}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\bigg(1-\frac{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}\bigg)\big(x_{t-1}-\mu_{t}^{\star}(x_{t})\big)^{\top}\big(s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big)\mathrm{d}x_{t-1}\mathrm{d}x_{t}}}\notag\\
+ & \quad+\underset{\eqqcolon\,\mathcal{K}_{2}}{\underbrace{\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})\left\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})+p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\right\} \big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}\big\| s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big\|_{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}}}, 
+	\label{eq:int-Xt-Xt-1-792}
+\end{align}
+%
+where $(\text{i})$ holds since $\mathbb{E}\big[Y_{t-1}^{\star}-\mu_{t}^{\star}(Y_t)\mid Y_t\big]=0$. 
+This leaves us with two terms to cope with. 
+%
+\begin{itemize}
+	\item
+Regarding the term $\mathcal{K}_1$, we can bound
+%
+\begin{align}
+	%\eqref{eq:int-Xt-Xt-1-792} 
+	\mathcal{K}_1
+	&\overset{\mathrm{(i)}}{\lesssim} \frac{d^2\log^3 T}{T}\int_{\mathcal{E}} p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t}) \big\|x_{t-1} - \mu_{t}^{\star}(x_t)\big\|_2\varepsilon_{\score, t}(x_t)\mathrm{d}x_{t-1}\mathrm{d}x_{t} 
+	%+ \exp\Big(- \frac{c_3}{4} d\log T \Big) 
+	\notag\\
+%
+&\overset{\mathrm{(ii)}}{\lesssim} \frac{d^3\log^3 T}{T}\int_{\mathcal{E}} p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})
+\big\|x_{t-1} - \mu_{t}^{\star}(x_t)\big\|_2^2\mathrm{d}x_{t-1}\mathrm{d}x_{t} 
+	%\notag\\
+	%&\qquad\qquad 
+	+ \frac{d\log^3 T}{T}
+\mathbb{E}_{X_t\sim q_t} \big[\varepsilon^2_{\score, t}(X_t)\big] 
+	%+ \exp\Big(- \frac{c_3}{4} d\log T \Big) 
+	\notag\\
+%
+&= \frac{d^3\log^3 T}{T}\int_{\mathcal{E}} p_{X_{t}}(x_{t})\frac{p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})}{p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})}p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})
+\big\|x_{t-1} - \mu_{t}^{\star}(x_t)\big\|_2^2\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+&\qquad\qquad + 
+ \frac{d\log^3 T}{T}
+\mathbb{E}_{X_t\sim q_t}\big[\varepsilon^2_{\score, t}(X_t)\big] 
+	%+ \exp\Big(- \frac{c_3}{4} d\log T \Big)
+	\notag\\
+%
+	&\overset{\mathrm{(iii)}}{\lesssim} \frac{d^3\log^3 T}{T}\bigg(1+O\Big(\frac{d^2\log^3 T}{T}\Big)\bigg)\frac{d(1 - \alpha_t)}{\alpha_t} + 
+	\frac{d\log^3 T}{T} \mathbb{E}_{X_t\sim q_t}\big[\varepsilon^2_{\score, t}(X_t)\big] + \exp\Big(- \frac{c_3}{4} d\log T \Big) \notag\\
+%
+	&\overset{\mathrm{(iv)}}{\lesssim} \frac{d^{4}\log^{4}T}{T^{2}} + \frac{d\log^3 T}{T}\mathbb{E}_{X_t\sim q_t}\big[\varepsilon_{\score, t}(X_t)^2\big]. 
+	\label{eq:final-bound-K1}
+\end{align}
+%
+Here, (i) comes from \eqref{eq:ratio-p-X-Y-range}, 
+(ii) is due to the elementary inequality $2ab\leq a^2+b^2$, 
+(iii) invokes the relation~\eqref{eq:ratio-p-X-Y-range} as well as the Gaussian distribution of $Y_{t-1}^{\star}\mid Y_t$ in \eqref{eq:dist-Ytstar}, 
+whereas (iv) applies \eqref{eqn:properties-alpha-proof}. 
+
+	\item With regards to the term $\mathcal{K}_2$, 
+	it follows from the Cauchy-Schwarz inequality that
+\[
+\mathcal{K}_{2}\lesssim\sqrt{\mathcal{K}_{3}\mathcal{K}_{4}},
+\]
+%
+where
+%
+\begin{subequations}
+\label{eq:defn-J3-J4-DDPM}
+\begin{align}
+\mathcal{K}_{3} & \coloneqq\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})\left\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})+p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\right\} \big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t};
+	\label{eq:defn-J3-J4-DDPM-K3}\\
+\mathcal{K}_{4} & \coloneqq\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})\left\{ p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})+p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\right\} \big\| s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t} \notag\\
+ & \leq2\int p_{X_{t}}(x_{t})\big\| s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t}=2\mathbb{E}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right].
+\end{align}
+%
+\end{subequations}
+%
+Consequently, it suffices to look at the term $\mathcal{K}_3$. 
+According to \eqref{eq:x-tminus1-mu-2norm}, we have 
+%
+\begin{align*}
+\big\|x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2} & \lesssim\bigg\| x_{t-1}-\frac{1}{\sqrt{\alpha_{t}}}x_{t}\bigg\|_{2}^{2}+\left(\frac{1-\alpha_{t}}{\sqrt{\alpha_{t}}(1-\overline{\alpha}_{t})}\right)^{2}\left(\mathbb{E}\Big[\big\| x_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big\|_{2}\mid X_{t}=x_{t}\Big]\right)^{2}\\
+ & \lesssim\bigg\| x_{t-1}-\frac{1}{\sqrt{\alpha_{t}}}x_{t}\bigg\|_{2}^{2}+\frac{\log^{2}T}{T^{2}}\left(\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right),
+\end{align*}
+%
+where the last inequality makes use of \eqref{eqn:properties-alpha-proof}
+and the assumption~\eqref{eq:assumption-data-bounded}. 
+Combining this with \eqref{eq:P-Xt-X-t-1-not-E-246} gives
+%
+\begin{align*}
+ & \int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\\
+ & \quad\lesssim\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\bigg\| x_{t-1}-\frac{1}{\sqrt{\alpha_{t}}}x_{t}\bigg\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\\
+ & \qquad\qquad+\frac{\log^{2}T}{T^{2}}\int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})\left(\|x_{t}\|_{2}^{2}+T^{2c_{R}}\right)\mathrm{d}x_{t-1}\mathrm{d}x_{t}\\
+ & \quad\lesssim\exp\left(-c_{3}d\log T\right).
+\end{align*}
+%
+Additionally, let us decompose
+%
+\begin{align*}
+ & \int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\\
+ & \leq\underset{\eqqcolon\,\mathcal{K}_{5}}{\underbrace{\int_{(x_{t},x_{t-1}):p_{X_{t}}(x_{t})<e^{-0.5c_{6}d\log T}}p_{X_{t}}(x_{t})p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}}}\\
+ & \quad+\underset{\eqqcolon\,\mathcal{K}_{6}}{\underbrace{\int_{(x_{t},x_{t-1}):p_{X_{t}}(x_{t})\geq e^{-0.5c_{6}d\log T},\|x_{t}-\widehat{x}_{t}\|_{2}>c_{3}\sqrt{d(1-\alpha_{t})\log T}}p_{X_{t}}(x_{t})p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\big\| x_{t-1}-\mu_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}}}.
+\end{align*}
+%
+Substitution into \eqref{eq:defn-J3-J4-DDPM-K3} yields
+%
+\begin{align}
+	\mathcal{K}_{2} & \lesssim\sqrt{\mathcal{K}_{3}\mathcal{K}_{4}}\lesssim
+	\sqrt{\big\{\exp\left(-c_{3}d\log T\right)+\mathcal{K}_{5}+\mathcal{K}_{6}\big\}\mathbb{E}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right]} ,
+	\label{eq:K2-UB-K3K4K5K6}
+\end{align}
+%
+thus motivating us to bound $\mathcal{K}_5$ and $\mathcal{K}_6$ separately. 
+
+\begin{itemize}
+	\item
+Regarding $\mathcal{K}_6$, we can use \eqref{eq:x-tminus1-mu-2norm-479} to demonstrate that
+%
+\begin{align*}
+	\mathcal{K}_{6} & \leq\int p_{X_{t}}(x_{t})\mathbb{E}\left[\big\| Y_{t-1}^{\star}-\mu_{t}^{\star}(Y_{t})\big\|_{2}^{2}\mathds{1}\Big\{\big\| Y_{t-1}^{\star}-\mu_{t}^{\star}(Y_{t})\big\|_{2}\geq\frac{c_{3}}{2}\sqrt{d(1-\alpha_{t})\log T}\Big\}\mid Y_{t}=x_{t}\right]\mathrm{d}x_{t}\\
+ & \lesssim\exp\left(-\frac{c_{3}}{4}d\log T\right).
+\end{align*}
+%
+
+\item
+Turning to $\mathcal{K}_5$, one can invoke \eqref{eq:Xt-2range-ODE} to derive
+%
+\begin{align*}
+\mathcal{K}_{5} & \leq\int_{x_{t}:p_{X_{t}}(x_{t})<e^{-0.5c_{6}d\log T}}p_{X_{t}}(x_{t})\mathbb{E}\left[\big\| Y_{t-1}^{\star}-\mu_{t}^{\star}(Y_{t})\big\|_{2}^{2}\mid Y_{t}=x_{t}\right]\mathrm{d}x_{t}\\
+ & \leq d\int_{x_{t}:p_{X_{t}}(x_{t})<e^{-0.5c_{6}d\log T}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}\\
+ & \leq d\int_{x_{t}:p_{X_{t}}(x_{t})<e^{-0.5c_{6}d\log T},\|x_{t}\|_{2}\leq T^{c_{R}+2}}p_{X_{t}}(x_{t})\mathrm{d}x_{t}+\mathbb{P}\left\{ \|X_{t}\|_{2}\geq T^{c_{R}+2}\right\} \\
+ & \leq d\exp\Big(-\frac{1}{2}c_{6}d\log T\Big)\cdot(2T^{c_{R}+2})^{d}+\exp(-c_{6}d\log T)\\
+ & \lesssim\exp\Big(-\frac{1}{4}c_{6}d\log T\Big),
+\end{align*}
+%
+provided that $c_{6}>0$ is large enough. 
+%
+\end{itemize}
+%
+Combining the above results with \eqref{eq:K2-UB-K3K4K5K6}, we arrive at
+%
+\begin{align}
+\mathcal{K}_{2} & \lesssim\sqrt{\Big\{\exp\left(-\frac{c_{3}}{4}d\log T\right)+\exp\left(-\frac{c_{6}}{4}d\log T\right)\Big\}\mathbb{E}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right]} \notag\\
+	& \lesssim\exp\Big(-\frac{\min\{c_{3},c_{6}\}}{4}d\log T\Big)+\exp\Big(-\frac{\min\{c_{3},c_{6}\}}{4}d\log T\Big)\mathbb{E}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right]. \label{eq:final-bound-K2}
+\end{align}
+%
+
+
+
+
+%	\item When it comes to the term $\mathcal{J}_3$, 	
+%	      we can use \eqref{eq:P-Yt-X-t-1-not-E} to show that
+%	%
+%	\begin{align*}
+% & \int_{\mathcal{E}^{\mathrm{c}}}p_{X_{t}}(x_{t})p_{Y_{t-1}^{\star}\mymid Y_{t}}(x_{t-1}\mymid x_{t})\big\| s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t-1}\mathrm{d}x_{t}\\
+% & \qquad \leq\exp\left(-\frac{c_{3}}{2}d\log T\right)\int p_{X_{t}}(x_{t})\big\| s_{t}(x_{t})-s_{t}^{\star}(x_{t})\big\|_{2}^{2}\mathrm{d}x_{t}\\
+% & \qquad =\exp\left(-\frac{c_{3}}{2}d\log T\right)\mathbb{E}_{X_{t}\sim q_{t}}\left[\varepsilon_{\score,t}(X_{t})^{2}\right].
+%\end{align*}
+%	%
+%	In addition,  
+%
+
+\end{itemize}
+
+
+Taking the above bounds \eqref{eq:Ht-first-component-bound}, \eqref{eq:final-bound-K1} and \eqref{eq:final-bound-K2} together with \eqref{eqn:tmp-sde-brahms} immediately finishes the proof.
+%, provided that $c_6\geq c_3$. 
+

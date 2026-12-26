@@ -1,0 +1,146 @@
+\usepackage{autonum}
+\usepackage{bbm}
+
+\newcommand{\ConstExpClipA}{C_1}
+\newcommand{\ConstExpClipB}{C_2}
+% \newcommand{\ConstExpClipC}{C_3}
+% \newcommand{\ConstExpClipC}{C_{\mathrm{clip},1}}
+\newcommand{\ConstExpClipC}{C_{\mathrm{f},2}}
+
+\newcommand{\ConstDensityBoundA}{C_f}
+\newcommand{\ConstDensityBoundB}{C_f}
+\newcommand{\ConstDensityBoundC}{C_f}
+\newcommand{\ConstDensityBoundD}{C_f}
+\newcommand{\ConstDensityBoundE}{C_f}
+
+% \newcommand{\ConstDifBoundA}{C_5}
+\newcommand{\ConstDifBoundA}{C_1}
+% \newcommand{\ConstDifBoundB}{C_7}]
+\newcommand{\ConstDifBoundB}{C}
+% \newcommand{\ConstDifBoundC}{C_6}
+\newcommand{\ConstDifBoundC}{C_{\mathrm{a}, 3}}
+\newcommand{\ConstDifBoundI}{C_{\mathrm{b}, 6}}
+\newcommand{\ConstDifBoundJ}{C_{\mathrm{b}, 7}}
+\newcommand{\ConstDifBoundL}{C_{\mathrm{b}, 9}}
+\newcommand{\ConstDifBoundD}{C_8}
+% \newcommand{\ConstDifBoundE}{C_{\mathrm{clip},1}}%{C_1}
+\newcommand{\ConstDifBoundE}{C_{\mathrm{f},1}}
+\newcommand{\ConstDifBoundF}{C_1}
+\newcommand{\ConstDifBoundG}{C_{\mathrm{a}, 5}} %{C_{\mathrm{clip},2}}
+% \newcommand{\ConstDifBoundH}{C_{\mathrm{clip},3}}
+\newcommand{\ConstDifBoundK}{C_{\mathrm{a},2}}
+\newcommand{\ConstDifBoundM}{C_{\mathrm{b},8}}
+\newcommand{\ConstDifBoundO}{C_{\mathrm{b}, 1}}
+\newcommand{\ConstDifBoundP}{C_{\mathrm{f}}}
+
+
+\newcommand{\ConstErrBoundA}{C_{\rm s}}
+
+\newcommand{\ConstScoreBoundA}{C}
+
+\newcommand{\ConstMultA}{C}
+
+\renewcommand{\d}{\mathrm{d}}
+\newcommand{\dx}{\mathrm{d}x}
+\newcommand{\dy}{\mathrm{d}y}
+\newcommand{\ds}{\mathrm{d}s}
+\newcommand{\dt}{\mathrm{d}t}
+\newcommand{\eps}{\varepsilon}
+% \newcommand{\epsA}{\varepsilon_1}
+\newcommand{\epsA}{\varepsilon}
+% \newcommand{\epsB}{\varepsilon_2}
+\newcommand{\epsB}{\varepsilon}
+% \newcommand{\epsC}{\varepsilon_3}
+\newcommand{\epsC}{\varepsilon}
+% \newcommand{\epsD}{\varepsilon_4}
+\newcommand{\epsD}{\varepsilon}
+\newcommand{\epsE}{\varepsilon_5}
+\newcommand{\epsF}{\varepsilon}
+\newcommand{\epsG}{\varepsilon}
+\newcommand{\epsH}{\varepsilon_6}
+\newcommand{\epsI}{\varepsilon_1}
+% \newcommand{\epsJ}{\varepsilon_8}
+\newcommand{\epsJ}{\varepsilon}
+% \newcommand{\epsK}{\varepsilon_9}
+\newcommand{\epsK}{\varepsilon} %_{\rm b}}
+% \newcommand{\epsL}{\varepsilon_{10}}
+ \newcommand{\epsL}{\varepsilon_{1}}
+% \newcommand{\epsM}{\varepsilon_{11}}
+\newcommand{\epsM}{\varepsilon}
+% \newcommand{\epsN}{\varepsilon_{12}}
+\newcommand{\epsN}{\varepsilon_{\rm a}}
+\newcommand{\epsO}{\varepsilon_{\rm a}}
+\newcommand{\epsP}{\varepsilon_{\rm b}}
+\newcommand{\epsSensitivity}{\varepsilon_{\rm error}}
+\newcommand{\epsSensitivityA}{\varepsilon_{{\rm error}, 1}}
+\newcommand{\epsSensitivityB}{\varepsilon_{{\rm error}, 2}}
+\newcommand{\epsSensitivityC}{\varepsilon_{\rm error}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\pd}{\partial}
+
+\newcommand{\NetworkSplineA}{\phi_{{\rm dif}, 1}}
+\newcommand{\NetworkSplineB}{\phi_{{\rm dif}, 2}}
+\newcommand{\NetworkSplineC}{\phi_{{\rm dif}, 3}}
+\newcommand{\NetworkSplineD}{\phi_{{\rm dif}, 4}}
+\newcommand{\NetworkBesovA}{\phi_{{\rm dif}, 5}}
+\newcommand{\NetworkBesovB}{\phi_{{\rm dif}, 6}}
+\newcommand{\NetworkBesovC}{\phi_{{\rm dif}, 7}}
+\newcommand{\NetworkBesovD}{\phi_{{\rm dif}, 8}}
+\newcommand{\NetworkBesovE}{\phi_{{\rm dif}, 9}}
+\newcommand{\NetworkBesovF}{\phi_{{\rm dif}, 10}}
+\newcommand{\NetworkScoreA}{\phi_{{\rm score}, 1}}
+\newcommand{\NetworkScoreB}{\phi_{{\rm score}, 2}}
+\newcommand{\NetworkScoreC}{\phi_{{\rm score}}}
+\newcommand{\NetworkMultiA}{\bar{\phi}_{\rm mult}}
+\newcommand{\NetworkMultiB}{\phi_{\rm mult}}
+\newcommand{\NetworkIdentityA}{\phi_{\rm Id}}
+\newcommand{\NetworkClipA}{\phi_{\rm clip}}
+\newcommand{\NetworkSwitchA}{\phi_{\rm swit}^1}
+\newcommand{\NetworkSwitchB}{\phi_{\rm swit}^2}
+\newcommand{\NetworkSwitchC}{\phi_{\rm swit}^3}
+\newcommand{\NetworkSwitchD}{\phi_{\rm swit}^4}
+\newcommand{\NetworkInvA}{\phi_{\rm rec}}
+\newcommand{\NetworkRootA}{\phi_{\rm root}}
+\newcommand{\NetworkSigmaA}{\phi_{\sigma}}
+\newcommand{\NetworkMA}{\phi_{m}}
+\newcommand{\NetworkMB}{\phi_{m}}
+\newcommand{\NetworkExpA}{\phi_{\rm exp}}
+
+\newcommand{\NetworkScoreP}{\phi_{{\rm score,1}}^{d'}}
+\newcommand{\NetworkScoreQ}{\phi_{{\rm score,2}}^{d'}}
+
+\newcommand{\ScoreBoundEstim}{C_{\rm score}}
+
+\newcommand{\Ord}{\mathcal{O}}
+
+\newcommand{\ReLU}{\mathrm{ReLU}}
+\newcommand{\sign}{\mathrm{sign}}
+
+
+\newcommand{\betalow}{\underline{\beta}}
+\newcommand{\betahigh}{\overline{\beta}}
+
+\newcommand{\sigmalow}{\underline{\sigma}}
+\newcommand{\mlow}{\underline{m}}
+\newcommand{\kmax}{\bar{k}}
+
+\newcommand{\tA}{\underline{T}}
+\newcommand{\tB}{\overline{T}}
+\newcommand{\tStartA}{T_1}  %{t_{\rm thres}^{1}}
+\newcommand{\tSmooth}{T_2}   %{t_{\rm thres}^{2}}
+\newcommand{\tEnd}{T_3}    %{t_{\rm thres}^{3}}
+\newcommand{\tEndB}{T_4}   %{t_{\rm thres}^{4}}
+
+
+\newcommand{\jlow}{\underline{j}}
+\newcommand{\jhigh}{\overline{j}}
+
+\newcommand{\tmax}{t_{\max}}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\crefname{equation}{eq.}{eqs.}                
+\Crefname{equation}{Eq.}{Eqs.}
+
+

@@ -1,0 +1,83 @@
+\documentclass[10pt]{article}
+
+\input{macros}
+\input{_macros}
+\addbibresource{ref.bib}
+
+\usepackage{ragged2e}
+
+\usepackage{custom}
+\usepackage[normalem]{ulem}
+\usepackage[top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\makeatletter
+\renewcommand{\paragraph}{%
+  \@startsection{paragraph}{4}%
+  {\z@}{1.25ex \@plus 1ex \@minus .2ex}{-1em}%
+  {\normalfont\normalsize\bfseries}%
+}
+\makeatother
+
+\mathtoolsset{showonlyrefs}
+
+\declaretheorem[name=Corollary]{cor}
+\declaretheorem[name=Definition, style=definition]{defn}
+\declaretheorem[name=Example, style=definition]{ex}
+\declaretheorem[name=Exercise, style=definition]{exe}
+\declaretheorem[name=Lemma]{lem}
+\declaretheorem[name=Proposition]{prop}
+\declaretheorem[name=Remark, style=remark]{rmk}
+\declaretheorem[name=Theorem]{thm}
+\declaretheorem[name=Assumption]{asm}
+
+\begin{document}
+
+\title{The probability flow ODE is provably fast}
+
+
+ \author{\!\!\!\!\!
+  Sitan Chen\thanks{
+  Department of EECS at University of California, Berkeley, \texttt{sitan@seas.harvard.edu}.
+ }
+  \ \ \
+ Sinho Chewi\thanks{
+  Department of Mathematics at
+  Massachusetts Institute of Technology, \texttt{schewi@mit.edu}.
+ }
+  \ \ \
+ Holden Lee\thanks{Department of Applied Mathematics and Statistics at Johns Hopkins University, \texttt{hlee283@jhu.edu}.}
+ \ \ \
+ Yuanzhi Li\thanks{Microsoft Research and Department of Machine Learning at Carnegie Mellon University, \texttt{yuanzhil@andrew.cmu.edu}.
+ }
+  \ \ \
+ Jianfeng Lu\thanks{Department of Mathematics at Duke University, \texttt{jianfeng@math.duke.edu}.
+ }
+  \ \ \
+ Adil Salim\thanks{Microsoft Research, \texttt{adilsalim@microsoft.com}.
+ }
+}
+
+\maketitle
+
+\begin{abstract}
+We provide the first polynomial-time convergence guarantees for the probability flow ODE implementation (together with a corrector step) of score-based generative modeling.
+Our analysis is carried out in the wake of recent results obtaining such guarantees for the SDE-based implementation (\emph{i.e.}, denoising diffusion probabilistic modeling or DDPM), but requires the development of novel techniques for studying deterministic dynamics without contractivity.
+Through the use of a specially chosen corrector step based on the underdamped Langevin diffusion, we obtain better dimension dependence than prior works on DDPM ($O(\sqrt{d})$ vs.\ $O(d)$, assuming smoothness of the data distribution)\@, highlighting potential advantages of the ODE framework.
+\end{abstract}
+
+\input{intro}
+\input{prelim}
+\input{results}
+\input{sketch}
+\input{conclusion}
+\appendix
+\newpage
+\input{overview}
+\input{score_perturbation}
+\input{predictor}
+\input{corrector}
+\input{end-to-end}
+\input{experiments}
+
+\printbibliography
+
+\end{document}

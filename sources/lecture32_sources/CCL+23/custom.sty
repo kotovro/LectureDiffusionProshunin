@@ -1,0 +1,278 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{custom}
+ 
+% \RequirePackage{amsmath}
+% \RequirePackage{amssymb}
+% \RequirePackage{amsthm}
+\RequirePackage{mathtools}
+\RequirePackage{thmtools}
+
+% fix the bug in aliasctr.sty
+\makeatletter
+\patchcmd{\@counteralias}
+ {\@ifdefinable{c@#1}}
+ {\expandafter\@ifdefinable\csname c@#1\endcsname}
+ {}{}
+\makeatother
+
+\makeatletter
+\newcommand{\opnorm}{\@ifstar\@opnorms\@opnorm}
+\newcommand{\@opnorms}[1]{%
+  \left|\mkern-1.5mu\left|\mkern-1.5mu\left|
+   #1
+  \right|\mkern-1.5mu\right|\mkern-1.5mu\right|
+}
+\newcommand{\@opnorm}[2][]{%
+  \mathopen{#1|\mkern-1.5mu#1|\mkern-1.5mu#1|}
+  #2
+  \mathclose{#1|\mkern-1.5mu#1|\mkern-1.5mu#1|}
+}
+\makeatother
+
+% Common Sets
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\N}{\mathbb{N}}
+%\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+%\newcommand{\Z}{\mathbb{Z}}
+
+% Fonts
+
+\newcommand\bs[1]{\boldsymbol{#1}}
+\newcommand\eu[1]{\EuScript{#1}}
+\newcommand\mb[1]{\mathbf{#1}}
+\newcommand\mbb[1]{\mathbb{#1}}
+\newcommand\mc[1]{\mathcal{#1}}
+\newcommand\mf[1]{\mathfrak{#1}}
+\newcommand\ms[1]{\mathscr{#1}}
+\newcommand\mss[1]{\mathsf{#1}}
+\newcommand\msf[1]{\mathsf{#1}}
+\newcommand\on[1]{\operatorname{#1}}
+
+% Colors
+
+\newenvironment{redtext}{\color{red}}{\ignorespacesafterend}
+\newcommand\torange[1]{\textcolor{orange}{#1}}
+
+% Functions
+
+\DeclareMathOperator\Arg{Arg}
+\DeclareMathOperator\Aut{Aut}
+\DeclareMathOperator\Ber{\msf{Bernoulli}}
+\DeclareMathOperator\Beta{Beta}
+\DeclareMathOperator\Bin{Binomial}
+\DeclareMathOperator\BV{BV}
+\DeclareMathOperator\Cauchy{Cauchy}
+\DeclareMathOperator\Char{char}
+\DeclareMathOperator\DF{DF}
+\DeclareMathOperator\Dir{Dirichlet}
+\DeclareMathOperator\E{\mathbb{E}}
+\DeclareMathOperator\cE{\mathcal{E}}
+\DeclareMathOperator\Ent{Ent}
+\DeclareMathOperator\EPE{EPE}
+\DeclareMathOperator\Exp{Exponential}
+\DeclareMathOperator\FI{\msf{FI}}
+\DeclareMathOperator\Gam{Gamma}
+\DeclareMathOperator\Geom{Geometric}
+\DeclareMathOperator\GF{GF}
+\DeclareMathOperator\GL{GL}
+\DeclareMathOperator\GOE{\mathsf{GOE}}
+\DeclareMathOperator\Hess{Hess}
+\DeclareMathOperator\Hom{hom}
+\DeclareMathOperator\HypGeom{Hypergeometric}
+\DeclareMathOperator\Jac{Jac}
+\DeclareMathOperator\KL{\msf{KL}}
+\DeclareMathOperator\Lip{Lip}
+\DeclareMathOperator\LSI{LSI}
+\DeclareMathOperator\MAP{MAP}
+\DeclareMathOperator\MLE{MLE}
+\DeclareMathOperator\MSE{MSE}
+\DeclareMathOperator\Mult{Multinomial}
+\DeclareMathOperator\Normal{Normal}
+\DeclareMathOperator\Ob{Ob}
+\DeclareMathOperator\PD{PD}
+\DeclareMathOperator\PSL{PSL}
+\DeclareMathOperator\Pois{Poisson}
+\DeclareMathOperator\PowerSet{\msf{PowerSet}}
+\DeclareMathOperator\RIP{RIP}
+\DeclareMathOperator\Ric{Ric}
+\DeclareMathOperator\RSS{RSS}
+\DeclareMathOperator\Rad{\msf{Rademacher}}
+\DeclareMathOperator\SL{SL}
+\DeclareMathOperator\TSS{TSS}
+\DeclareMathOperator\TV{\msf{TV}}
+\DeclareMathOperator\Unif{Uniform}
+\DeclareMathOperator\VC{VC}
+\DeclareMathOperator\adj{adj}
+\DeclareMathOperator\aff{aff}
+\DeclareMathOperator\arccosh{arccosh}
+\DeclareMathOperator\arccot{arccot}
+\DeclareMathOperator\arctanh{arctanh}
+\DeclareMathOperator\area{area}
+\DeclareMathOperator\bd{bd}
+\DeclareMathOperator\bias{bias}
+\DeclareMathOperator\card{card}
+\DeclareMathOperator\cl{cl}
+\DeclareMathOperator\codim{codim}
+\DeclareMathOperator\conv{conv}
+\DeclareMathOperator\core{core}
+\DeclareMathOperator\corr{corr}
+\DeclareMathOperator\cov{cov}
+\DeclareMathOperator\curl{curl}
+\DeclareMathOperator\diag{diag}
+\DeclareMathOperator\diam{diam}
+\DeclareMathOperator\dil{dil}
+\DeclareMathOperator\dis{dis}
+\DeclareMathOperator\dist{dist}
+\DeclareMathOperator\divergence{div}
+\DeclareMathOperator\dom{dom}
+\DeclareMathOperator\en{end}
+\DeclareMathOperator\ent{ent}
+\DeclareMathOperator\erf{erf}
+\DeclareMathOperator\epi{epi}
+\DeclareMathOperator\essinf{ess\,inf}
+\DeclareMathOperator\esssup{ess\,sup}
+\DeclareMathOperator\ev{ev}
+\DeclareMathOperator\even{even}
+\DeclareMathOperator\expo{exponential}
+\DeclareMathOperator\ext{ext}
+\DeclareMathOperator\fat{fat}
+\DeclareMathOperator\grad{grad}
+\DeclareMathOperator\graph{graph}
+\DeclareMathOperator\hard{hard}
+\DeclareMathOperator\id{id}
+\DeclareMathOperator\image{image}
+\DeclareMathOperator\interior{int}
+\DeclareMathOperator\law{law}
+\DeclareMathOperator\lcm{lcm}
+\DeclareMathOperator\len{len}
+\DeclareMathOperator\length{length}
+\DeclareMathOperator\lin{lin}
+\DeclareMathOperator\med{med}
+\DeclareMathOperator\median{median}
+\DeclareMathOperator\mesh{mesh}
+\DeclareMathOperator\normal{\msf{normal}}
+\DeclareMathOperator\nullity{nullity}
+\DeclareMathOperator\nullspace{nullspace}
+\DeclareMathOperator\odd{odd}
+\DeclareMathOperator\one{\mathbbm{1}}
+\DeclareMathOperator\osc{osc}
+\DeclareMathOperator\per{per}
+\DeclareMathOperator\poly{poly}
+\DeclareMathOperator\polylog{polylog}
+\DeclareMathOperator\proj{proj}
+\DeclareMathOperator\prox{prox}
+\DeclareMathOperator\range{range}
+\DeclareMathOperator\rank{rank}
+\DeclareMathOperator\relint{relint}
+\DeclareMathOperator\ri{ri}
+\DeclareMathOperator\sech{sech}
+\DeclareMathOperator\sg{sg}
+\DeclareMathOperator\sgn{sgn}
+\DeclareMathOperator\sinc{sinc}
+\DeclareMathOperator\soft{soft}
+\DeclareMathOperator\spn{span}
+\DeclareMathOperator\supp{supp}
+\DeclareMathOperator\tr{tr}
+\DeclareMathOperator\unif{\msf{uniform}}
+\DeclareMathOperator\var{var}
+\DeclareMathOperator\vol{vol}
+\DeclareMathOperator\volume{volume}
+\DeclareMathOperator\width{width}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator*\minimize{minimize}
+\newcommand{\AbGrp}{\mb{AbelianGroup}}
+\newcommand{\CRing}{\mb{CRing}}
+\newcommand{\Grp}{\mb{Group}}
+\newcommand{\Ring}{\mb{Ring}}
+\newcommand{\Set}{\mb{Set}}
+\newcommand{\leg}[2]{\pmb{\Big(} \frac{#1}{#2} \pmb{\Big)} \Big.}
+\renewcommand{\Im}{\operatorname{\mathsf{im}}}
+\renewcommand{\Pr}{\mathbb{P}}
+\renewcommand{\Re}{\operatorname{\mathsf{re}}}
+
+% Calculus
+
+\newcommand{\D}{\mathrm{d}}
+
+% LaTeX
+
+\DeclarePairedDelimiter\abs{\lvert}{\rvert}
+\DeclarePairedDelimiter\jordanp{\rbrack}{\lbrack}
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}
+
+% Symbols
+
+\newcommand\acts{\circlearrowright}
+\newcommand\bun[2]{e_{#1} \otimes{} e_{#2}}
+\newcommand\closeopen[1]{\lbrack#1 \rparen}
+\newcommand\comp{\mss{c}}
+\newcommand\deq{\coloneqq}
+\newcommand\e{\mathrm{e}}
+\newcommand\eqas{\overset{\text{a.s.}}{=}}
+\newcommand\eqdef{\mathrel{\overset{\makebox[0pt]{\mbox{\normalfont\tiny def.}}}{=}}}
+\newcommand\eqdist{\overset{\msf{d}}{=}}
+\newcommand\gcoeff{\genfrac{\lbrack}{\rbrack}{0pt}{}}
+\newcommand\im{\msf{i}}
+\newcommand\indep{\mathrel{\text{\scalebox{1.07}{$\perp\mkern-10mu\perp$}}}}
+\newcommand\lr{\leftrightarrow}
+\newcommand\lrarrow{\leftrightarrow}
+\newcommand\mmid{\mathbin{\|}}
+\newcommand\openclose[1]{\lparen#1 \rbrack}
+\newcommand\relmid{\mathrel{}\middle|\mathrel{}}
+\newcommand\rest{\upharpoonright}
+\newcommand\simiid{\overset{\text{i.i.d.}}{\sim}}
+\newcommand\toae[1]{\xrightarrow[#1]{\text{a.e.}}}
+\newcommand\toas[1]{\xrightarrow[#1]{\text{a.s.}}}
+\newcommand\todist[1]{\xrightarrow[#1]{\mathsf{d}}}
+\newcommand\toprob[1]{\xrightarrow[#1]{\mathbb{P}}}
+\newcommand\wmaj{\mathbin{\prec_{\msf w}}}
+\newcommand\T{\mathsf{T}}
+
+\newcommand{\sinho}[1]{\textcolor{orange}{[Sinho] #1}}
+\newcommand{\sitan}[1]{\textcolor{blue}{[Sitan: #1]}}
+\newcommand{\adil}[1]{\textcolor{green}{[Adil: #1]}}
+\mathtoolsset{showonlyrefs}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=2pt,scale=0.7] (char) {#1};}}
+\newcommand{\bgam}{\bs\gamma^{2d}}
+\newcommand{\bone}{\mathds{1}}
+\newcommand{\bp}{\bs p}
+\newcommand{\bPinf}{\bs P^{\infty,\bs q_T}}
+\newcommand{\bQ}{\bs Q^\leftarrow}
+\newcommand{\bsinf}{\bs s^\infty}
+\newcommand{\bss}{\bs s}
+\newcommand{\btheta}{\bar{\bs \theta}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\epsinf}{\varepsilon_{\rm score,\infty}}
+\newcommand{\epssc}{\varepsilon_{\rm score}}
+\newcommand{\gamd}{\gamma^d}
+\newcommand{\pinf}{p^\infty}
+\newcommand{\pinfqT}{p^{\infty,q_T}}
+\newcommand{\ql}{q^\leftarrow}
+\newcommand{\sinf}{s^\infty}
+\newcommand{\x}{X}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\CLS}{C_{\mathsf{LS}}}
+\newcommand{\Pinf}{P^{\infty,q_T}}
+\newcommand{\Q}{Q^\leftarrow}
+\newcommand{\X}{X^\leftarrow}
+\newcommand{\Xinf}{X^{\leftarrow,\infty}}
+\newcommand{\XinfqT}{X^{\leftarrow,\infty,q_T}}
+\newcommand{\V}{\bar V}
+\newcommand{\Va}{V^\leftarrow}
+\newcommand{\Vinf}{V^{\leftarrow,\infty}}
+\newcommand{\Vl}{\bar V^\leftarrow}
+\newcommand{\Y}{\bar Y}
+\newcommand{\Z}{\bar X}
+\newcommand{\Zl}{\bar X^\leftarrow}
+\renewcommand{\triangleq}{\deq}
+
+\newcommand{\edit}[1]{\textcolor{blue}{#1}}

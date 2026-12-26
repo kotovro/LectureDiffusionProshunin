@@ -1,0 +1,196 @@
+\section{Introduction}
+
+
+
+Diffusion models have emerged as a cornerstone in contemporary generative modeling, a task that learns to generate new data instances (e.g., images, text, audio) that look similar in distribution to the training data \citep{ho2020denoising,sohl2015deep,song2019generative,dhariwal2021diffusion,jolicoeur2021adversarial,chen2021wavegrad,kong2021diffwave,austin2021structured}.  
+Originally proposed by \citet{sohl2015deep} and later popularized by \citet{song2019generative,ho2020denoising}, 
+the mainstream diffusion generative models --- e.g., denoising diffusion probabilistic models (DDPMs) \citep{ho2020denoising} and  
+denoising diffusion implicit models (DDIMs) \citep{song2020denoising} --- have underpinned major successes in content generators like DALL$\cdot$E 2 \citep{ramesh2022hierarchical}, Stable Diffusion \citep{rombach2022high} 
+and Imagen \citep{saharia2022photorealistic}, 
+claiming state-of-the-art performance in the now broad field of generative artificial intelligence (AI). 
+See  \citet{yang2022diffusion,croitoru2023diffusion} for overviews of recent development. 
+
+
+In a nutshell, a diffusion generative model is based upon two stochastic processes in $\real^d$: 
+%
+\begin{itemize}
+	\item[1)] a forward process 
+		%
+		\begin{equation}
+			X_0 \rightarrow X_1 \rightarrow \cdots \rightarrow X_T
+			\label{eq:forward-process-informal}
+		\end{equation}
+		%
+		that starts from a sample drawn from the target data distribution (e.g., of natural images) 
+		and gradually diffuses it into a noise-like distribution (e.g., standard Gaussians); 
+		%
+	\item[2)] a reverse process 
+		%
+		\begin{equation}
+			Y_T \rightarrow Y_{T-1} \rightarrow \cdots \rightarrow Y_0
+			\label{eq:reverse-process-informal}
+		\end{equation}
+		%
+		that starts from pure noise (e.g., standard Gaussians) and successively converts it into new samples sharing similar distributions as the target data distribution. 
+\end{itemize}
+%
+\noindent 
+Transforming data into noise in the forward process is straightforward, often hand-crafted by increasingly injecting more noise into the data at hand.   
+What is challenging is the construction of the reverse process: 
+how to generate the desired information out of pure noise? 
+To do so, a diffusion model learns to build a reverse process \eqref{eq:reverse-process-informal}
+ that imitates the dynamics of the forward process \eqref{eq:forward-process-informal} in a time-reverse fashion; 
+ more precisely, the design goal is to ascertain  distributional proximity\footnote{Two random vectors $X$ and $Y$ are said to obey $X \overset{\mathrm{d}}{=} Y$ (resp.~$X \overset{\mathrm{d}}{\approx} Y$) if they are equivalent (resp.~close) in distribution.} 
+ %
+\begin{equation}
+	Y_t \,\overset{\mathrm{d}}{\approx}\, X_t, \qquad t = T,\cdots,1	
+\end{equation}
+%
+through proper learning based on how the training data propagate in the forward process. 
+Encouragingly, there often exist feasible strategies to achieve this goal  
+as long as faithful estimates about the (Stein) score functions --- the gradients of the log marginal density of the forward process --- are available, 
+an intriguing fact that can be illuminated by the existence and construction of reverse-time stochastic differential equations (SDEs) \citep{anderson1982reverse,haussmann1986time} (see Section~\ref{sec:det-stochastic-samplers} for more precise discussions). 
+Viewed in this light, a diverse array of diffusion models are frequently referred to as {\em score-based generative modeling (SGM)}. 
+The popularity of SGM was initially motivated by, and has since further inspired,  numerous recent studies on the problem of learning score functions, 
+a subroutine that also goes by the name of score matching (e.g., \citet{hyvarinen2005estimation,hyvarinen2007some,vincent2011connection,song2020sliced,koehler2022statistical}). 
+
+
+
+Nonetheless, despite the mind-blowing empirical advances, a mathematical theory for diffusion generative models is still in its infancy. 
+Given the complexity of developing a full-fledged end-to-end theory, a divide-and-conquer approach has been advertised, 
+decoupling the score learning phase (i.e., how to estimate score functions reliably from training data) 
+and the generative sampling phase (i.e., how to generate new data instances given the score estimates). 
+In particular, 
+the past two years have witnessed growing interest and remarkable progress from the theoretical community
+towards understanding the generative sampling phase 
+\citep{block2020generative,de2021diffusion,liu2022let,de2022convergence,lee2023convergence,pidstrigach2022score,chen2022sampling,chen2022improved,chen2023restoration,tang2023diffusion,tang2024score,li2024accelerating}. 
+For instance, 
+polynomial-time convergence guarantees have been established for stochastic samplers (e.g., \citet{chen2022sampling,chen2022improved,benton2023linear,tang2023diffusion}) and deterministic samplers (e.g., \citet{chen2023restoration,benton2023error}),  both of which accommodated a fairly general family of data distributions. 
+
+
+
+
+%which also inspire our theoretical pursuit in the current work. 
+ 
+
+ 
+
+ 
+
+\paragraph{This paper.} 
+%
+The present paper contributes to this growing list of theoretical endeavors by 
+developing a new suite of non-asymptotic theory for several score-based generative modeling algorithms.  
+We concentrate on two types of samplers \citep{song2020score} in discrete time:   
+(i) a deterministic sampler based on a sort of ordinary differential equations (ODEs) called probability flow ODEs (which is closely related to the DDIM sampler);  
+and (ii) a DDPM-type stochastic sampler motivated by reverse-time SDEs. 
+We impose only minimal assumptions on the target data distribution (e.g., no smoothness condition is needed), 
+and would like to quantify the impact of $\ell_2$ score estimation errors.   
+In comparisons to past works, our main contributions are three-fold. 
+
+
+
+
+\begin{itemize}
+	\item {\em Non-asymptotic convergence guarantees.} 
+		For a popular deterministic sampler, we demonstrate that the number of steps needed to yield $\varepsilon$-accuracy 
+		--- meaning that the total variation (TV) distance between the distribution of $X_1$ and that of $Y_1$ is no larger than $\varepsilon$ --- is proportional to $1/\varepsilon$ (in addition to other polynomial dimension dependency). This improves upon prior convergence guarantees considerably \citep{chen2023restoration} 
+		and does not exhibit exponential dependency on the smoothness or regularity conditions as in \citet{chen2023restoration,benton2023error} (e.g., the regularity parameter used in \citet{benton2023error} might even scale with the dimension $d$). 
+		For another DDPM-type stochastic sampler, 
+		we establish an iteration complexity proportional to $1/\varepsilon^2$ via a new non-asymptotic analysis framework, matching existing theory \citet{chen2022sampling,chen2022improved,benton2023linear} 
+		in terms of the $\varepsilon$-dependency. 
+		%In comparison, prior works \citet{chen2023restoration,chen2022sampling,chen2022improved} were only able to establish a scaling of $O(1/\varepsilon^2)$ w.r.t.~the target accuracy level $\varepsilon$.  
+
+
+	\item {\em $\ell_2$ score estimation errors for the determinstic sampler.} 
+		%
+		Our theory for the deterministic sampler reveals that the TV distance between $X_1$ and $Y_1$ are shown to be proportional to the $\ell_2$ score estimation error as well as the associated mean Jacobian errors. 
+		As far as we know, this is the first result for this deterministic sampler that accounts for score estimation errors in discrete time. 
+		In comparison, existing theoretical results that accommodate score errors for the probability flow ODE approach 
+		either study stochastic variations of this deterministic sampler \citep{chen2023probability} (so that the samplers are no longer the original deterministic sampler) or fall short of accommodating discretization errors \citep{benton2023error}.  
+
+
+
+
+	\item {\em An elementary non-asymptotic analysis framework.}  
+		From the technical point of view, the analysis framework laid out in this paper is fully non-asymptotic in nature. 
+		In contrast to prior theoretical analyses that take a detour to study the continuum limits and then control the discretization error, 
+		our approach tackles the discrete-time processes directly using elementary analysis strategies.  
+		No knowledge of SDEs or ODEs is required for establishing our theory, 
+		thereby resulting in a more versatile framework and sometimes lowering the technical barrier towards understanding diffusion models. 
+		
+	\item {\em Accelerating data generation processes.} 
+		In order to further speed up the sampling processes, 
+		we develop an accelerated variant for each of the above two samplers, taking advantage of estimates of a small number of additional quantities. 
+		As it turns out, these variants achieve more rapid convergence, 
+		with the deterministic (resp.~stochastic) variant exhibiting a $1/\sqrt{\varepsilon}$ (resp.~$1/\varepsilon$) scaling in the accuracy level $\varepsilon$ (again measured in terms of the TV distance). 
+
+\end{itemize}
+
+ 
+
+
+
+
+
+%\newcommand{\topsepremove}{\aboverulesep = 0mm \belowrulesep = 0mm} \topsepremove
+% 
+%\begin{table}[!t]
+%
+%
+%\begin{center}
+%
+%\begin{tabular}{c|c|c|c|c}
+%%\hline 
+%\toprule
+%Reference & Error guarantee &  Iteration complexity & Score estimates & Data assumptions \tabularnewline
+%%\hline \hline
+%\toprule
+% DDPM & \multirow{2}{*}{ } & \multirow{2}{*}{ \vphantom{$\frac{1^{7^{7}}}{1^{7^{7^{7^{7}}}}}$}\hspace{-0.4em}} & \multirow{2}{*}{$L_2$ } &  \tabularnewline
+%\cite{lee2023convergence} &  &  &  & \tabularnewline
+%%\hline 
+%% Empirical QVI & \multirow{2}{*}{$\big[\frac{|\mathcal{S}||\mathcal{A}|}{(1-\gamma)^{5}},\infty)$} & \multirow{2}{*}{$\frac{|\mathcal{S}||\mathcal{A}|}{(1-\gamma)^{5}\varepsilon^{2}}$
+%% \vphantom{$\frac{1^{7^{7}}}{1^{7^{7^{7^{7}}}}}$}\hspace{-0.4em}} & \multirow{2}{*}{$(0,1]$}\tabularnewline
+%% \cite{azar2013minimax} &  &  & \tabularnewline
+%\hline 
+% DDPM & \multirow{2}{*}{ } & \multirow{2}{*}{ $O(1/\varepsilon^2)$ \vphantom{$\frac{1^{7^{7}}}{1^{7^{7^{7^{7}}}}}$}\hspace{-0.4em}} & \multirow{2}{*}{$L_2$ } &  \tabularnewline
+%\cite{chen2022improved} &  &  &  & \tabularnewline
+%%\hline 
+%\toprule
+%\end{tabular}
+%\end{center}
+%	\caption{Comparisons with prior results (up to log factors) regarding finding an $\varepsilon$-optimal policy with a generative model.  
+%	\label{tab:prior-work}}  
+%\end{table}
+%
+
+
+\paragraph{Notation.}
+%
+Before proceeding, we introduce a couple of notation to be used throughout. 
+For any two functions $f(d,T)$ and $g(d,T)$, 
+we adopt the notation $f(d,T)\lesssim g(d,T)$ or $f(d,T)=O( g(d,T) )$ (resp.~$f(d,T)\gtrsim g(d,T)$)
+to mean that there exists some universal constant $C_1>0$ such that $f(d,T)\leq C_1 g(d,T)$ (resp.~$f(d,T)\geq C_1 g(d,T)$) for all $d$ and $T$; moreover, the notation  $f(d,T)\asymp g(d,T)$ indicates that $f(d,T)\lesssim g(d,T)$ and $f(d,T)\gtrsim g(d,T)$ hold at once. 
+The notation $\widetilde{O}(\cdot)$ is defined similar to $O(\cdot)$ except that it hides the logarithmic dependency. 
+Additionally, the notation  $f(d,T)=o\big( g(d,T) \big)$ means that $f(d,T)/g(d,T) \rightarrow 0$ as $d,T$ tend to infinity. 
+%
+We shall often use capital letters to denote random variables/vectors/processes, and lowercase letters for deterministic variables. 
+For any two probability measures $P$ and $Q$, the total variation (TV) distance between them is defined to be $\mathsf{TV}(P,Q)\coloneqq \frac{1}{2}\int |\mathrm{d}P - \mathrm{d}Q|$. 
+Throughout the paper, $p_X(\cdot)$ (resp.~$p_{X\mymid Y}(\cdot \mymid \cdot)$) denotes the probability density function of $X$ (resp.~$X$ given $Y$). 
+For any matrix $A$, we denote by $\|A\|$ (resp.~$\|A\|_{\mathrm{F}}$) the spectral norm (resp.~Frobenius norm) of $A$. 
+Also, for any vector-valued function $f$, we let $J_f$ or $\frac{\partial f}{\partial x}$ represent the Jacobian matrix of $f$. 
+
+
+% In addition, $P(\cdot)$ and $P(\cdot \mymid \cdot)$ are used for the general probability measure, and $p(\cdot)$ and $p(\cdot \mymid \cdot)$ denote the probability distribution function.
+
+
+
+% For example, the diffusion process is denoted by $\{X_t = x_t\}_{0\le t \le T}$, and the estimated reverse process will be denoted by $\{Y_t = y_t\}_{0\le t \le T}$.
+
+%For example, $p_{X_t}(\cdot) = P(X_t = \cdot)$ denotes the probability distribution function of $X_t$, and $p_{X_s \mymid X_t}(\cdot \mymid \cdot) = P(X_s = \cdot \mymid X_t = \cdot)$ denotes the probability distribution function of $X_s$ conditioned on $X_t$. 
+%which may be abbreviated as $p_{s}(\cdot \mymid \cdot)$ if $t = 0$ or $p(\cdot \mymid \cdot)$.
+% Let $\overline{\alpha}_t := \prod_{k = 1}^t \alpha_k$, and $\overline{W}_t := \frac{1}{\sqrt{1-\overline{\alpha}_t}}\sum_{k = 1}^t \prod_{i = k+1}^{t}\sqrt{\alpha_i}\sqrt{1-\alpha_k}W_k$.
+% Here, we denote $\prod_{i = t+1}^{t}\sqrt{\alpha_i} = 1$.
+% So that $\overline{W}_t \sim \mathcal{N}(0,I).$ 
+
+

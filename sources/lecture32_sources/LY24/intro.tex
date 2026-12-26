@@ -1,0 +1,188 @@
+
+\section{Introduction}
+
+Score-based generative models (SGMs) have emerged as a powerful class
+of generative frameworks, capable of learning and sampling from complex
+data distributions \citep{sohl2015deep,ho2020denoising,song2020score,song2019generative,dhariwal2021diffusion}.
+These models, including Denoising Diffusion Probabilistic Models (DDPM)
+\citep{ho2020denoising} and Denoising Diffusion Implicit Models (DDIM)
+\citep{song2020denoising}, operate by gradually transforming a simple
+noise-like distribution (e.g., standard Gaussian) into a target data
+distribution through a series of diffusion steps. This transformation
+is achieved by learning a sequence of denoising processes governed
+by score functions, which estimate the gradient of the log-density
+of the data at each step. SGMs have demonstrated remarkable success
+in various generative tasks, including image generation \citep{rombach2022high,ramesh2022hierarchical,saharia2022photorealistic},
+audio generation \citep{kong2021diffwave}, video generation \citep{villegas2022phenaki},
+and molecular design \citep{hoogeboom2022equivariant}. See e.g., \citet{yang2022diffusion,croitoru2023diffusion} for overviews of recent
+development.
+
+At the core of SGMs are two stochastic processes: a forward process,
+which progressively adds noise to the data, 
+\[
+X_{0}\rightarrow X_{1}\rightarrow\cdots\rightarrow X_{T},
+\]
+where $X_{0}$ is drawn from the target data distribution $p_{\mathsf{data}}$
+and is gradually transformed into $X_{T}$ that resembles standard
+Gaussian noise; and a reverse process, 
+\[
+Y_{T}\rightarrow Y_{T-1}\rightarrow\cdots\rightarrow Y_{0},
+\]
+which starts from pure Gaussian noise $Y_{T}$ and sequentially converts
+it into $Y_{0}$ that closely mimics the target data distribution
+$p_{\mathsf{data}}$. At each step, the distributions of $Y_{t}$
+and $X_{t}$ are kept close. The key challenge lies in constructing
+this reverse process effectively to ensure accurate sampling from
+the target distribution.
+
+
+Motivated by classical results on the time-reversal of stochastic
+differential equations (SDEs) \citep{anderson1982reverse,haussmann1986time},
+SGMs construct the reverse process using the gradients of the log
+marginal density of the forward process, known as score functions.
+At each step, $Y_{t-1}$ is generated from $Y_{t}$ with the help
+of the score function $\nabla \log p_{X_{t}}(\cdot)$, where $p_{X_{t}}$
+denotes the density of $X_{t}$. Both the DDPM sampler \citep{ho2020denoising} and the DDIM sampler \citep{song2020denoising}
+follow this denoising framework, with the key distinction being whether
+additional random noise is injected when generating each $Y_{t-1}$.
+Although the score functions are not known explicitly, they are pre-trained
+using large neural networks through score-matching techniques \citep{hyvarinen2005estimation,hyvarinen2007some,vincent2011connection,song2019generative}.
+
+Despite their impressive empirical success, the theoretical foundations of diffusion models remain relatively underdeveloped. Early studies on the convergence of SGMs \citep{de2021diffusion,de2022convergence,liu2022let,pidstrigach2022score,block2020generative} did not provide polynomial convergence guarantees. In recent years, a line of works have explored the convergence of the generated
+distribution to the target distribution, treating the score-matching step as a black box and focusing on the effects of the number of steps
+$T$ and the score estimation error on the convergence of the sampling
+phase \citep{chen2022sampling,chen2022improved,chen2023probability,benton2023linear,lee2022convergence,lee2023convergence,li2023towards,li2024sharp,li2024adapting,gao2024convergence,huang2024convergence,tang2024score,liang2024non,chen2023restoration}. Recent studies have investigated the performance guarantees of SGMs in the presence of low-dimensional structures (e.g., \citet{li2024adapting,azangulov2024convergence,huang2024denoising,potaptchik2024linear,wang2024diffusion,chen2023score,tang2024adaptivity,tang2024conditional,chen2024exploring}) and the acceleration of SGMs (e.g., \citet{li2024accelerating,liang2024non,gupta2024faster,li2024provable,li2024improved}).
+Following this general avenue, the goal of this paper is to establish
+a sharp convergence theory for diffusion models with minimal assumptions.
+
+\paragraph*{Prior convergence guarantees.}
+
+In recent years, a flurry of work has emerged on the convergence guarantees
+for the DDPM and DDIM type samplers. However, these prior studies
+fall short of providing a fully satisfactory convergence theory due
+to at least one of the following three obstacles:
+\begin{itemize}
+\item \textit{Stringent data assumptions.} Earlier works, such as \citet{lee2022convergence},
+required the target data distribution to satisfy the log-Sobolev inequality.
+Similarly, \citet{chen2022sampling,lee2023convergence,chen2023probability,chen2023restoration}
+assumed that the score functions along the forward process must satisfy
+a Lipschitz smoothness condition. More recent work \citet{gao2024convergence}
+relied on the strong log-concavity assumption of the target distribution
+to establish convergence guarantees in Wasserstein distance. These
+assumptions are often impractical to verify and may not hold for complex
+distributions commonly seen in image data. Some newer studies on the DDPM
+sampler (e.g., \citet{chen2022improved,benton2023linear}) and the DDIM
+sampler (e.g., \citet{li2024sharp}) have relaxed these stringent
+assumptions, and their results applied to more general target distributions
+with bounded second-order moments or sufficiently large support.
+\item \textit{Slow convergence rate.} We follow most existing works and
+focus on the total variation (TV) distance between the target and
+the generated distributions.\footnote{Convergence rates in Kullback-Leibler (KL) divergence in \citet{chen2022improved,benton2023linear} are transferred to TV distance using Pinsker's inequality, because the KL divergence is not a distance.}
+Let $T$ be the number of steps and $d$ be the dimensionality of the
+data. For the DDPM sampler, \citet{chen2022sampling} established
+a convergence rate of $O(L\sqrt{(d+M_{2})/T})$, where $L$ is the
+Lipschitz constant of the score functions along the forward process,
+and $M_{2}$ is the second-order moment of the target distribution.
+Later, \citet{chen2022improved} lifted the Lipschitz condition, but
+this came at the cost of a rate $O(d/\sqrt{T})$ with worse dimension
+dependence. The state-of-the-art result for the DDPM samplers is
+due to \citet{benton2023linear}, achieving a convergence rate of $O\sqrt{d/T})$.
+However, this is still slower than the convergence rate for the DDIM
+sampler, achieved in \citet{li2024sharp}, which attains $O(d/T)$
+in the regime $T\gg d^{2}$.
+\item \textit{Additional score estimation requirements.} Convergence theory
+for diffusion models must also account for the impact of imperfect
+score estimation on performance. While recent results for the DDPM
+sampler \citep{chen2022sampling,chen2022improved,benton2023linear}
+require only $\ell_{2}$-accurate score function estimates, another
+line of work on the DDIM sampler \citep{li2023towards,li2024sharp,huang2024convergence}
+achieves faster convergence rates, albeit under stricter requirements
+for score estimates. Specifically, \citet{li2023towards,li2024sharp}
+require not only that the score estimates be close to the true score
+functions, but also that the Jacobian of the score estimates be close
+to the Jacobian of the true score functions, which is a significantly
+stronger condition. Additionally, \citet{huang2024convergence} assumes
+higher-order smoothness in the score estimates.
+\end{itemize}
+From this discussion, it is evident that while the state-of-the-art
+convergence rates for the DDIM sampler surpass those for the DDPM
+sampler, they also rely on more restrictive assumptions. This motivates
+us to think whether it is possible to achieve the best of both worlds,
+namely, {
+\setlist{rightmargin=\leftmargin}
+\begin{itemize}
+	\item[]	{\em Can we establish a convergence theory for diffusion models that achieves a fast convergence rate under minimal data and score estimation assumptions? }
+\end{itemize}
+}As noted in \citet{li2024sharp}, a counterexample demonstrates that
+$\ell_{2}$-accurate score estimation alone is insufficient for convergence
+of the DDIM sampler under TV distance. The current paper answers
+this question affirmatively by focusing on the DDPM sampler.
+
+\begin{table}
+	\centering\label{table:comparison}%
+	\begin{tabular}{|c|c|c|c|}
+		\hline 
+		\multirow{2}{*}{Sampler} & Convergence rate & Data assumption & Requirements on score\tabularnewline
+		& (in TV distance) & {\scriptsize ($X_{0}\sim p_{\mathsf{data}}$, $s_{t}^{\star}=\nabla \log p_{X_{t}}$)} & estimates $s_{t}$ \tabularnewline
+		\hline 
+		DDPM & \multirow{2}{*}{$L\sqrt{d/T}$} & $L$-Lipschitz $s_{t}^{\star}$; & \multirow{2}{*}{$s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$}\tabularnewline
+		\citep{chen2022sampling} &  & $\mathbb{E}[\Vert X_{0}\Vert_{2}^{2}]<\infty$ & \tabularnewline
+		\hline 
+		DDPM & \multirow{2}{*}{$\sqrt{d^{2}/T}$} & \multirow{2}{*}{$\mathbb{E}[\Vert X_{0}\Vert_{2}^{2}]<\infty$} & \multirow{2}{*}{$s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$}\tabularnewline
+		\citep{chen2022improved} &  &  & \tabularnewline
+		\hline 
+		DDPM & \multirow{2}{*}{$\sqrt{d/T}$} & \multirow{2}{*}{$\mathbb{E}[\Vert X_{0}\Vert_{2}^{2}]<\infty$} & \multirow{2}{*}{$s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$}\tabularnewline
+		\citep{benton2023linear} &  &  & \tabularnewline
+		\hline 
+		DDIM & \multirow{2}{*}{$L^{2}\sqrt{d}/T$} & $L$-Lipschitz $s_{t}^{\star}$; & $L$-Lipschitz $s_{t}$;\tabularnewline
+		\citep{chen2023probability} &  & \multirow{1}{*}{$\mathbb{E}[\Vert X_{0}\Vert_{2}^{2}]<\infty$} & $s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$\tabularnewline
+		\hline 
+		DDIM & \multirow{2}{*}{$d^{2}/T+d^{6}/T^{2}$} & \multirow{2}{*}{bounded support} & $s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$;\tabularnewline
+		\citep{li2023towards} &  &  & $J_{s_{t}}\approx J_{s_{t}^{\star}}$ in $L^{2}(p_{X_{t}})$\tabularnewline
+		\hline 
+%		ODE-based & \multirow{2}{*}{$d^{2}/T$} & \multirow{2}{*}{bounded support} & $C^2$-smooth $s_t$;\tabularnewline
+%		\citep{huang2024convergence} &  &  & $s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$ \tabularnewline
+%		\hline 
+		\multirow{1}{*}{DDIM} & \multirow{2}{*}{$d/T$ when $T\gtrsim d^2$} & \multirow{2}{*}{bounded support} & $s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$;\tabularnewline
+		\citep{li2024sharp} &  &  & $J_{s_{t}}\approx J_{s_{t}^{\star}}$ in $L^{2}(p_{X_{t}})$\tabularnewline
+		\hline 
+		{\cellcolor{Gray}DDPM} & {\cellcolor{Gray}} & {\cellcolor{Gray}}  & {\cellcolor{Gray}}\tabularnewline
+		{\cellcolor{Gray}\textbf{(this paper)}} & {\cellcolor{Gray}\multirow{-2}{*}{$d/T$}} & {\cellcolor{Gray}\multirow{-2}{*}{$\mathbb{E}[\Vert X_{0}\Vert_{2}]<\infty$}} & {\cellcolor{Gray}\multirow{-2}{*}{$s_{t}\approx s_{t}^{\star}$ in $L^{2}(p_{X_{t}})$}} \tabularnewline
+		\hline 
+	\end{tabular}\caption{Comparison with prior convergence guarantees for diffusion
+		models (ignoring log factors). Convergence rates in KL divergence are transferred to TV distance using Pinsker's inequality. Here $J_{f}: \mathbb{R}^d \to \mathbb{R}^{d\times d}$ denotes the Jacobian matrix of a function $f:\mathbb{R}^d\to\mathbb{R}^d$.}
+\end{table}
+
+\paragraph*{Our contributions.}
+
+This paper develops a fast convergence theory for the DDPM sampler
+under minimal assumptions. We show that the TV distance between the
+generated and target distributions is bounded by:
+\[
+\frac{d}{T}+\sqrt{\frac{1}{T}\sum_{t=1}^{T}\mathbb{E}\big[\big\Vert s_{t}(X_{t})-s_{t}^{\star}(X_{t})\big\Vert_{2}^{2}\big]},
+\]
+up to logarithmic factors. The first term reflects the discretization
+error, while the second term accounts for score estimation error.
+Compared to the two most relevant works \citep{benton2023linear,li2024sharp}
+, which provide state-of-the-art results for the DDPM and DDIM samplers,
+our main contributions are as follows:
+\begin{itemize}
+\item \textit{$O(d/T)$ convergence rate.} Under perfect score function
+estimation, we establish an $O(d/T)$ convergence rate for the DDPM
+sampler in TV distance, improving on the previous best rate of $O(\sqrt{d/T})$
+from \citet{benton2023linear}. Our result also matches the convergence
+rate of the DDIM sampler achieved in \citet{li2024sharp}, but is
+more general, as their result only holds when $T\gg d^{2}$, while
+ours applies for arbitrary $T$ and $d$.
+\item \textit{Minimal assumptions.} Our theory requires only that the target
+distribution has finite first-order moment, which, to the best of
+our knowledge, is the weakest data assumption in the current literature. Additionally, we require only $\ell_{2}$-accurate score
+estimates, which is a significantly weaker condition than the Jacobian
+accuracy required by \citet{li2023towards,li2024sharp}.
+\item \textit{Adaptivity to unknown low-dimensional structures.}  Extending our theory, we demonstrate that with carefully designed coefficients \citep{li2024adapting}, the DDPM sampler achieves a convergence rate of $O(k/T)$ in TV distance, where $k$ is the intrinsic dimension of the target data distribution. This improves upon the previous best bound of $O(\sqrt{k/T})$ established in \citet{potaptchik2024linear,huang2024denoising}.
+\end{itemize}
+In summary, our results achieve the fastest convergence rate in the
+literature for both DDPM and DDIM samplers while requiring minimal
+assumptions. A comparative summary with prior work is presented in
+Table~\ref{table:comparison}.
+

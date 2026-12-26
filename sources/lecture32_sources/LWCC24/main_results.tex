@@ -1,0 +1,641 @@
+\section{Algorithms and main results}
+\label{sec:main-results}
+
+
+In this section, we analyze a couple of diffusion generative models, including both deterministic and stochastic samplers.  
+While the proofs for our main theory are all postponed to the appendix, 
+it is worth emphasizing upfront that our analysis framework directly tackles the discrete-time processes without resorting to any toolbox of SDEs and ODEs 
+tailored to the continuous-time limits. 
+This elementary approach might potentially be versatile for analyzing a broad class of variations of these samplers. 
+For instance, prior ODE-based theory (e.g., \citet{chen2023probability,chen2023restoration}) encountered certain technical challenges when analyzing the deterministic sampler directly,  and our elementary approach is able to shed new light on the convergence of this important sampler. 
+
+
+
+\subsection{Assumptions and learning rates}
+
+Before proceeding, we impose some assumptions on the score estimates and the target data distributions, and specify the hypter-parameters $\{\alpha_t\}$
+ that shall be adopted throughout all cases. 
+
+
+
+\paragraph{Score estimates.}
+%
+Given that the score functions are an essential component in score-based generative modeling, 
+we assume access to faithful estimates of the score functions $\nabla \log q_t(\cdot)$ across all intermediate steps $t$, 
+thus disentangling the score learning phase and the data generation phase. 
+Towards this end, let us first formally introduce the true score function as follows. 
+%
+\begin{definition}[Score function]
+\label{defition:score}
+The score function, denoted by $s_t^{\star}: \real^d\rightarrow \real^d$ ($1\leq t\leq T$), is defined as 
+%
+\begin{align}
+\label{eqn:training-score}
+	s_{t}^{\star}(X) \coloneqq 
+	\nabla \log q_{t}(X) , 
+	%\arg\min_{s:\real^{d}\rightarrow\real^{d}}\mathop{\mathbb{E}}_{X\sim q_{t}}\Big[\big\| s(X)-\nabla \log q_{t}(X)\big\|_{2}^{2}\Big],
+	\qquad 1\leq t\leq T. 
+\end{align}
+%
+\end{definition}
+%
+As has been pointed out by previous works concerning score matching (e.g., \citet{hyvarinen2005estimation,vincent2011connection,chen2022sampling}), 
+the score function $s_{t}^{\star}$ admits an alternative form as follows (owing to properties of Gaussian distributions): 
+%
+\begin{equation}
+s_{t}^{\star}\coloneqq\arg\min_{s:\real^{d}\rightarrow\real^{d}}\mathop{\mathbb{E}}_{W\sim\mathcal{N}(0,I_{d}),X_{0}\sim\Pdata}\Bigg[\bigg\| s\big(\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W\big)+\frac{1}{\sqrt{1-\overline{\alpha}_{t}}}W\bigg\|_{2}^{2}\Bigg],
+	\label{eqn:training-score-equiv}
+\end{equation}
+%
+which takes the form of the minimum mean square error estimator for $-\frac{1}{\sqrt{1-\overline{\alpha}_{t}}}W$ 
+given $\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W$
+and is often more amenable to training. 
+
+
+With Definition~\ref{defition:score} in place, 
+we can readily introduce the following assumptions that capture the quality of the score estimate $\{s_t\}_{1\leq t\leq T}$ we have available. 
+%
+\begin{assumption}
+\label{assumption:score-estimate}
+Suppose that the score function estimate $\{s_t\}_{1\leq t\leq T}$ obeys
+%
+\begin{align}
+\label{eqn:score-estimate}
+	\frac{1}{T}\sum_{t = 1}^T \mathop{\mathbb{E}}_{X\sim q_t}\Big[ \big\| s_t(X) - s_t^{\star}(X) \big\|_2^2\Big] \le \varepsilon_{\mathsf{score}}^2.
+\end{align}
+%
+\end{assumption}
+%
+\begin{assumption}
+\label{assumption:score-estimate-Jacobi}
+%
+	For each $1\leq t\leq T$, assume that $s_t(\cdot)$ is continuously differentiable, and 
+	denote by $J_{s_t^{\star}} = \frac{\partial s_t^{\star}}{\partial x}$ and $J_{s_t} = \frac{\partial s_t}{\partial x}$ 
+	the Jacobian matrices of $s_t^{\star}(\cdot)$ and $s_t(\cdot)$, respectively. 
+	Assume that the score function estimate $\{s_t\}_{1\leq t\leq T}$ obeys
+%
+\begin{align}
+\label{eqn:score-estimate-Jacobi}
+	%\frac{1}{T}\sum_{t = 1}^T \mathop{\mathbb{E}}_{X\sim q_t}\Big[ \big\| s_t(X) - s_t^{\star}(X) \big\|_2\Big] \le \varepsilon_{\mathsf{score}},
+\qquad\qquad
+	\frac{1}{T}\sum_{t = 1}^T \mathop{\mathbb{E}}_{X\sim q_t}\Big[\big\| J_{s_t}(X) - J_{s_t^{\star}} (X)  \big\|\Big] \le \varepsilon_{\mathsf{Jacobi}}.
+\end{align}
+%
+\end{assumption}
+%
+In a nutshell, 
+Assumption~\ref{assumption:score-estimate} reflects the $\ell_2$ score estimation error, 
+whereas Assumption~\ref{assumption:score-estimate-Jacobi} is concerned with the estimation error in terms of the corresponding Jacobian matrix (so as to ensure certain continuity of the score estimator).  
+Both assumptions consider the {\em average} estimation errors over all $T$ steps. 
+As we shall see momentarily, our theory for the deterministic sampler relies on both Assumptions~\ref{assumption:score-estimate} and \ref{assumption:score-estimate-Jacobi}, 
+while the theory for the stochastic sampler requires only Assumption~\ref{assumption:score-estimate}. 
+We shall discuss in Section~\ref{sec:ODE-basic} the insufficiency of Assumption~\ref{assumption:score-estimate} alone for the deterministic sampler.  
+
+
+
+
+\paragraph{Target data distributions.}  
+%
+Our goal is to uncover the effectiveness of diffusion models in generating a broad family of data distributions. 
+% 
+Throughout this paper, the only assumptions we need to impose on the target data distribution $\Pdata$ are the following: 
+%
+\begin{itemize}
+	\item $X_0$ is an absolutely continuous random vector,
+		%\footnote{Note that our analysis is in fact applicable to a much broader class of distributions that also accommodate discrete random vectors. We omit such a generalization here to streamline presentation of the proof.} 
+		and
+%
+\begin{equation}
+	\mathbb{P}\big(\|X_0\|_2 \leq R = T^{c_R} \mid X_0\sim \Pdata \big)=1
+	\label{eq:assumption-data-bounded}
+\end{equation}
+%
+for some arbitrarily large constant $c_R>0$. 
+%
+\end{itemize}
+%
+This assumption allows the radius of the support of $\Pdata$ to be exceedingly large (given that the exponent $c_R$ can be arbitrarily large).
+
+
+
+%This alternative form also uncovers that learning the score function is equivalent  to estimating the noise component using 
+
+
+
+
+\paragraph{Learning rate schedule. }
+%
+Let us also take a moment to specify the learning rates to be used for our theory and analyses. 
+For some large enough numerical constants $c_0,c_1 > 0$, we set
+%
+\begin{subequations}
+\label{eqn:alpha-t}
+\begin{align}
+	\beta_{1} & =1-\alpha_{1} = \frac{1}{T^{c_0}};\\
+\beta_{t} & =1-\alpha_{t} = \frac{c_{1}\log T}{T}\min\bigg\{\beta_{1}\Big(1+\frac{c_{1}\log T}{T}\Big)^{t},\,1\bigg\}.
+\end{align}
+\end{subequations}
+%
+\begin{remark}
+	As will be seen in the analysis, 
+	in general the discretization error depends crucially on the quantity $\frac{1-\alpha_t}{1-\overline{\alpha}_t}$, 
+	whereas the initialization error relies on $\overline{\alpha}_1$ and $\overline{\alpha}_T$. 
+	Our learning rates \eqref{eqn:alpha-t} are designed to make $\frac{1-\alpha_t}{1-\overline{\alpha}_t}$ as small as possible, while guaranteeing $\overline{\alpha}_1$ (resp.~$\overline{\alpha}_T$) is close to $1$ (resp.~$0$); 
+	see the properties in \eqref{eqn:properties-alpha-proof}. 
+	In addition, note that our theoretical framework can readily accommodate much broader choices of learning rates, 
+	although the resultant convergence rates might vary. 
+
+\end{remark}
+
+
+
+
+%\yxc{not needed at this point?} 
+%We immediately single out several properties about the choice \eqref{eqn:alpha-t} that prove useful throughout: 
+% %
+%\begin{subequations}
+%\label{eqn:properties-alpha}
+%\begin{align}
+%\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t-1}} & \le \frac{4c_1\log T}{T},\qquad1\leq t\leq T\\
+%	\overline{\alpha}_{T} & \le \frac{1}{T^{c_2}}
+%\end{align}
+%\end{subequations}
+%%
+%for some large enough numerical constant $c_2>0$. 
+%The proof of these properties can be found in Appendix~\ref{sec:proof-properties-alpha}. 
+
+
+
+%With these properties in mind, we are ready to sate our main results. 
+
+
+
+
+%\yxc{check later}
+%
+%\begin{align}
+%\label{eqn:training-score-equiv-old}
+%s_{t}\coloneqq\arg\min_{s:\real^{d}\rightarrow\real^{d}}\mathop{\mathbb{E}}_{W\sim\mathcal{N}(0,I_{d}),X_{0}\sim\Pdata}\bigg[\Big\| W-s\big(\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W\big)\Big\|_{2}^{2}\bigg].
+%\end{align}
+%%
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Deterministic samplers} 
+
+We begin by analyzing a deterministic sampler: a discrete-time version of the probability flow ODE. 
+
+\subsubsection{An ODE-based deterministic sampler} 
+\label{sec:ODE-basic}
+%
+Armed with the score estimates $\{s_t\}_{1\leq t\leq T}$, 
+a discrete-time version of the probability flow ODE approach (cf.~\eqref{eq:prob-flow-ODE}) adopts the following update rule: 
+%
+\begin{subequations}
+\label{eqn:ode-sampling}
+\begin{align}
+\label{eqn:ode-sampling-Y}
+	Y_T\sim \mathcal{N}(0,I_d),\qquad
+	Y_{t-1} = \Phi_t\big(Y_{t}\big)
+	\quad~ \text{for } t = T,\cdots, 1, 
+\end{align}
+%
+where $\Phi_t(\cdot)$ is taken to be
+%
+\begin{align}
+\label{eqn:phi-func}
+	\Phi_t(x) \coloneqq 
+	\frac{1}{\sqrt{\alpha_t}} \bigg( x + \frac{1-\alpha_{t}}{2}s_{t}(x) \bigg). 
+%	\notag\\
+%	&= x - \frac{1-\alpha_{t}}{2(\alpha_t-\overline{\alpha}_{t})}\int_{x_0}   p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big) \mathrm{d} x_0. 
+\end{align}
+%
+\end{subequations}
+%
+This approach, based on the probability flow ODE \eqref{eq:prob-flow-ODE}, often achieves faster sampling compared to the stochastic counterpart \citep{song2020score}.  
+Despite the empirical advances, however, 
+the theoretical understanding of this type of deterministic samplers remained far from mature. 
+
+
+
+%\yxc{check} advantages: DDPM requires a large number of function evaluations;
+
+
+
+We first derive non-asymptotic convergence guarantees --- measured by the total variation distance between the forward and the reverse processes --- for the above deterministic sampler \eqref{eqn:ode-sampling}. 
+The proof of this result is postponed to Section~\ref{sec:pf-theorem-ode}.
+
+
+
+%\begin{theos} 
+%\label{thm:main-ODE}
+%% 
+%Suppose that \eqref{eq:assumption-data-bounded} holds true. 
+%Equipped with the score estimates in Assumption~\ref{assumption:score-estimate} and the learning rate schedule \eqref{eqn:alpha-t}, 
+%the sampling process \eqref{eqn:ode-sampling} satisfies
+%%
+%\begin{align} \label{eq:ratio-ODE}
+%\mathsf{TV}\big(q_1, p_1\big) \leq C_1 \frac{d^2\log^4 T}{T} + C_1\frac{d^{6}\log^{6} T}{T^2}
+%\end{align}
+%%
+%for some universal constants $C_1>0$, where we recall that $p_1$ (resp.~$q_1$) represents the distribution of $Y_1$ (resp.~$X_1$).  
+%%
+%\end{theos}
+
+\begin{theos}
+\label{thm:main-ODE}
+%
+Suppose that \eqref{eq:assumption-data-bounded} holds true. 
+Assume that the score estimates $s_t(\cdot)$ $(1 \le t \le T)$ satisfy Assumptions~\ref{assumption:score-estimate} and \ref{assumption:score-estimate-Jacobi}.
+%
+Then the sampling process \eqref{eqn:ode-sampling} with the learning rate schedule \eqref{eqn:alpha-t} satisfies
+%
+\begin{align}
+\mathsf{TV}\big(q_1, p_1\big) \leq C_1 \frac{d^2\log^4 T}{T} + C_1\frac{d^{6}\log^{6} T}{T^2} 
+	+C_1\sqrt{d\log^{3}T}\varepsilon_{\score}+ C_1d(\log T)\varepsilon_{\Jacobi}
+	%C_1\log^2 T\big(\sqrt{d}\varepsilon_{\mathsf{score}} + d\varepsilon_{\mathsf{Jacobi}}\big)
+\label{eq:ratio-ODE}
+\end{align}
+for some universal constants $C_1>0$, where we recall that $p_1$ (resp.~$q_1$) represents the distribution of $Y_1$ (resp.~$X_1$). 
+ %
+\end{theos}
+%
+\begin{remark}
+Note that our theory is concerned with convergence to $q_1$ (the first step of the forward process). 
+Given that $X_1 \sim q_1$ and $X_0 \sim q_0$ are exceedingly close due to the choice of $\alpha_1$, 
+focusing on the convergence w.r.t.~$q_1$ instead of $q_0$ remains practically relevant.
+\end{remark}
+Let us remark on the main implications of Theorem~\ref{thm:main-ODE}, as well as several points worth discussing. 
+Before proceeding, we shall note that our theory is concerned with convergence to $q_1$. 
+Given that $X_1 \sim q_1$ and $X_0 \sim q_0$ are very close due to the choice of $\alpha_1$, 
+focusing on the convergence w.r.t.~$q_1$ instead of $q_0$ remains practically relevant.
+
+%
+
+\paragraph{Iteration complexity.} Consider first the scenario that has access to perfect score estimates (i.e., $\varepsilon_{\score}=0$). 
+		In order to achieve $\varepsilon$-accuracy (in the sense that $\mathsf{TV}(q_1, p_1)\leq \varepsilon$), 
+the number of steps $T$ only needs to exceed\footnote{ 
+%\red{
+As a technical note, the suboptimal $d$-dependency in our theory for the deterministic sampler comes mainly from Lemma~\ref{lem:main-ODE}; 
+the main difficulty to improve Lemma~\ref{lem:main-ODE} lies in obtaining tighter control of some quantities regarding the conditional distribution of $x_0$ given $x_t$ (e.g., the Jacobian matrix of $s_t$). 
+}
+%
+\begin{equation}
+	\widetilde{O}\bigg( \frac{d^2}{\varepsilon} + \frac{d^3}{\sqrt{\varepsilon}}\bigg). 
+	\label{eq:iteration-complexity-ODE}
+\end{equation}
+% 
+
+
+\paragraph{Stability.} Turning to the more general case with imperfect score estimates (i.e., $\varepsilon_{\score}>0$), 
+		the deterministic sampler \eqref{eqn:ode-sampling} yields a distribution 
+		whose distance to the target distribution (measured again by the TV distance) scales proportionally with $\varepsilon_{\score}$ and $\varepsilon_{\Jacobi}$. 
+		It is noteworthy that in addition to the $\ell_2$ score estimation errors, 
+		we are in need of an assumption on the stability of the associated Jacobian matrices, 
+		which plays a pivotal in ensuring that the reverse-time deterministic process does not deviate considerably from the desired process. 
+		
+\paragraph{Insufficiency of the score estimation error assumption alone.}
+%
+The careful reader might wonder why we are in need of additional assumptions beyond the $\ell_2$ score error stated in 
+Assumption~\ref{assumption:score-estimate}. 
+To answer this question, we find it helpful to look at a simple example below. 
+%
+\begin{itemize}
+	\item {\bf Example.}   
+		Consider the case where $X_{0}\sim\mathcal{N}(0,1)$, and hence $X_{1}\sim\mathcal{N}(0,1)$. Suppose that the reverse process for time $t=2$ can lead to the desired distribution if exact score function is employed, namely, 
+%
+\[
+Y_{1}^{\star}\coloneqq\frac{1}{\sqrt{\alpha_{2}}}\left(Y_{2}-\frac{1-\alpha_{2}}{2}s_{2}^{\star}(Y_{2})\right)\sim\mathcal{N}(0,1). 
+\]
+%
+Now, suppose that the score estimate $s_{2}(\cdot)$ we have available obeys
+%
+\[
+	s_{2}(y_{2})=s_{2}^{\star}(y_{2})+\frac{2\sqrt{\alpha_{2}}}{1-\alpha_{2}}\left\{ y_{1}^{\star}-L\left\lfloor \frac{y_{1}^{\star}}{L}\right\rfloor \right\} 
+		\qquad \text{with } y_{1}^{\star}\coloneqq\frac{1}{\sqrt{\alpha_{2}}}\left(y_{2}-\frac{1-\alpha_{2}}{2}s_{2}^{\star}(y_{2})\right)
+\]
+%
+for some $L>0$, where $\lfloor z \rfloor$ is the greatest  integer not exceeding $z$. It follows that
+%
+\[
+	Y_{1}=Y_{1}^{\star}+\frac{1-\alpha_{2}}{2\sqrt{\alpha_{2}}}\big[ s_{2}^{\star}(Y_{2})-s_{2}(Y_{2})\big]  =L\left\lfloor \frac{Y_{1}^{\star}}{L}\right\rfloor .
+\]
+%
+Clearly, the score estimation error $\mathbb{E}_{X_2\sim \mathcal{N}(0,1)}\big[|s_{2}(X_{2})-s_{2}^{\star}(X_{2})|^2\big]$
+can be made arbitrarily small by taking $L$ to be sufficiently small. 
+However, the discrete nature of $Y_{1}$ forces the TV distance to be
+%
+\[
+	\mathsf{TV}(Y_{1},X_{1}) = 1. 
+\]
+%
+% which does not improve as the score error $\varepsilon_{\score}$ decreases. 
+\end{itemize}
+%
+The above example demonstrates that, for the deterministic sampler, the TV distance between $Y_1$ and $X_1$ might not improve as the score error decreases. 
+As we shall see in Section~\ref{sec:DDPM-theory}, this is in stark contrast to the stochastic sampler. 
+If we wish to eliminate the need of imposing Assumption~\ref{assumption:score-estimate-Jacobi}, 
+one potential way is to resort to other metrics (e.g., the Wasserstein distance) instead of the TV distance between $Y_1$ and $X_1$.  
+
+
+
+\paragraph{Relaxing the boundedness assumption on $X_0$.}
+As it turns out, the assumption~\eqref{eq:assumption-data-bounded} can also be relaxed. 
+Supposing that $\mathbb{P}\big(\|X_0\|_2 \leq  B \mid X_0\sim \Pdata \big)=1$ for some quantity $B>0$ (which is allowed to grow faster than a polynomial in $T$), we can readily extend our analysis to obtain
+%
+{\small
+\begin{align*}
+\mathsf{TV}\big(q_1, p_1\big) \leq C_1 \frac{d^2\log^4 T\log^2 B}{T} + C_1\frac{d^{6}\log^{6} T\log^3 B}{T^2} 
+	+C_1\sqrt{d\log^{3}T\log B}\varepsilon_{\score}+ C_1d(\log T)\varepsilon_{\Jacobi}.
+%\label{eq:ratio-ODE-X0}
+\end{align*}
+}
+%
+Importantly, the convergence rate depends only logarithmically in $B$. 
+
+
+
+% We want to remind that it is difficult to bound the KL divergence (as well as the total variation distance) without bounded Jacobian matrix errors, even by assuming uniformly bounded score errors. Let us consider the situation where $X_0 \sim \mathcal{N}(0, 1)$ and $Y_T \sim \mathcal{N}(0, 1)$. Then we have $X_1 \sim \mathcal{N}(0, 1)$, and let $Y_1 = L\big\lfloor\frac{Z_1}{L}\big\rfloor$ for $L$ large enough where $Z_1 = \frac{1}{\sqrt{\alpha_t}}(Y_2 - \frac{1-\alpha_2}{2}s_2(Y_2))$ with perfect score estimation. %In this example, the equivalent $L_{\infty}$-error for $s_2$ is $\frac{2L\sqrt{\alpha_t}}{1-\alpha_2}$, which can be arbitrarily small. However, the KL divergence between $X_1$ and $Y_1$ is infinity and the total variation is $1$, given that $Y_1$ is a discrete variable.
+
+
+
+\paragraph{Comparisons to previous works.}
+%
+Next, let us compare our results with past works. 
+To the best of our knowledge, the only non-asymptotic analysis for the discretized probability flow ODE approach in
+prior literature was derived by a very recent work \citet{chen2023restoration}, which established the first non-asymptotic convergence guarantees that exhibit polynomial dependency in both $d$ and $1/\varepsilon$ (see, e.g.,  \citet[Theorem~4.1]{chen2023restoration}). However, it fell short of providing concrete polynomial dependency in $d$ and $1/\varepsilon$,  suffered from exponential dependency in the Lipschitz constant of the score function, and relied on exact score estimates.  
+In contrast, our result in Theorem~\ref{thm:main-ODE} uncovers a concrete $d^2/\varepsilon$ scaling (ignoring lower-order and logarithmic terms) without imposing any smoothness assumption on the target data distribution, 
+and makes explicit the effect of $\ell_2$ score estimation errors, both of which were previously unavailable for such discrete-time deterministic samplers. 
+Another recent work \citet{benton2023error} studied the convergence of the probability flow ODE approach  
+without accounting for the discretization error; the result therein also exhibited exponential dependency on a certain Lipschitz constant w.r.t.~the forward flow and a regularity parameter (denoted by $\lambda$ therein, which might scale with the dimension $d$).  
+Finally, while we were wrapping up the current paper, we became aware of the independent work \citet{chen2023probability} establishing improved polynomial dependency for two variants of the probability flow ODE.  By inserting an additional stochastic corrector step --- based on overdamped (resp.~underdamped) Langevin diffusion --- in each iteration of the probability flow ODE (so strictly speaking, these variations are no longer deterministic samplers), 
+\citet{chen2023probability} showed that $\widetilde{O}(L^3d/\varepsilon^2)$ (resp.~$\widetilde{O}(L^2\sqrt{d}/\varepsilon)$) steps are sufficient, where $L$ denotes the Lipschitz constant of the score function. 
+In comparison, our result demonstrates for the first time that the plain probability flow ODE already achieves the $1/\varepsilon$ scaling without requiring either a corrector step;  one limitation of our result, however, is the sub-optimal $d$-dependency compared to the variants studied in \citet{chen2023probability}. 
+
+%\yxc{add: \citet{benton2023error}: no discretization error, exponential dependency on Lip conditions.}
+
+
+
+\subsubsection{An accelerated deterministic sampler}
+
+Thus far, we have demonstrated that
+the iteration complexity of the deterministic sampler \eqref{eqn:ode-sampling} 
+is proportional to $1/\varepsilon$ (for small enough $\varepsilon$). 
+A natural question is whether this convergence rate can be further improved. 
+
+
+
+As it turns out, if we have access to perfect estimates of two additional quantities in addition to exact score estimates, 
+then a modified version of the sampler \eqref{eqn:ode-sampling} is able to achieve much improved convergence guarantees.  
+These estimates are made precise in the following assumption. 
+%
+\begin{assumption}
+\label{assumption:ODE-estimate}
+Suppose that we have access to the estimates $w_{t} : \real^d \rightarrow \real^d$ ($1\leq t\leq T$) defined as follows: 
+%
+\begin{align}\label{eqn:training-ODE}
+w_{t} &\coloneqq \arg\min_{w:\real^d\rightarrow\real^{d}}\mathop{\mathbb{E}}\Big[\Big\| \|W\|_{2}^{2}\Big(\frac{1}{\sqrt{1-\overline{\alpha}_{t}}}W + s_t^{\star}\big(X_t\big)\Big) + WW^{\top}s_t^{\star}\big(X_t\big) - w\big(X_t\big) \Big\|_{2}^{2}\Big],
+\end{align}
+%
+	where  $X_t= \sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}W$.
+%
+Here, the expectation is with respect to $W \sim \mathcal{N}(0, I_d)$ and $X_0 \sim \Pdata$.
+%
+\end{assumption}
+
+
+
+Armed with the score estimate in Assumption~\ref{assumption:score-estimate} and the additional estimates in Assumption~\ref{assumption:ODE-estimate}, 
+we are ready to introduce an accelerated variant of \eqref{eqn:ode-sampling} as follows:
+%
+\begin{subequations}
+\label{eqn:ode-sampling-R}
+\begin{align}
+\label{eqn:ode-sampling-R-Y}
+	Y_T\sim \mathcal{N}(0,I_d),\qquad
+	Y_{t-1} = \Phi_t\big(Y_{t}\big)
+	\quad \text{for } t = T,\cdots, 1, 
+\end{align}
+%
+where the mapping $\Phi_t(\cdot)$ is chosen to be
+%
+\begin{align}
+\Phi_{t}(x)=\frac{1}{\sqrt{\alpha_{t}}}\bigg(x+\Big(\frac{1-\alpha_{t}}{2} + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})} - \frac{(1-\alpha_{t})^2}{8}\big\|s_{t}^{\star}(x)\big\|_2^2\Big)s_{t}^{\star}(x) + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})}w_{t}(x)\bigg).
+\label{eqn:ode-sampling-R-Phi}
+\end{align}
+%
+\end{subequations}
+Notably, this new variant \eqref{eqn:ode-sampling-R} 
+is closely related to the original sampler \eqref{eqn:ode-sampling}; 
+in fact, they both move along the direction specified by the score estimate $s_t$, 
+except that the accelerated variant includes a proper correction term chosen based on higher-order expansion. 
+ 
+
+
+
+Encouragingly, our non-asymptotic analysis framework can be extended to derive enhanced convergence guarantees for the sampler \eqref{eqn:ode-sampling-R}, 
+assuming access to exact score functions.  
+The proof of our convergence result below is postponed to Section~\ref{sec:pf-theorem-ode-fast}.
+%
+\begin{theos}
+\label{thm:main-ODE-fast}
+	Suppose that \eqref{eq:assumption-data-bounded} holds true and that the score estimates are perfect (i.e., $s_t=s^{\star}_t$).  
+Equipped with the estimates in Assumptions~\ref{assumption:ODE-estimate} and the learning rate schedule \eqref{eqn:alpha-t}, 
+the sampling process \eqref{eqn:ode-sampling-R} obeys
+%
+\begin{align} \label{eq:ratio-ODE-R}
+\mathsf{TV}\big(q_1, p_1\big) \le C_1\frac{d^{6}\log^{6} T}{T^2}
+\end{align}
+%
+for some universal constants $C_1>0$, where  $p_1$ (resp.~$q_1$) is the distribution of $Y_1$ (resp.~$X_1$).
+\end{theos}
+%
+Theorem~\ref{thm:main-ODE-fast} reveals that: in order to achieve $\mathsf{TV}(q_1, p_1)\leq \varepsilon$, 
+the accelerated deterministic sampler \eqref{eqn:ode-sampling-R} only requires the number of steps $T$ to be on the order of
+%
+\begin{equation}
+	\widetilde{O}\bigg( \frac{d^3}{\sqrt{\varepsilon}}\bigg),  
+	\label{eq:iteration-complexity-ODE-fast}
+\end{equation}
+%
+thus improving the dependency on $\varepsilon$ from $\widetilde{O}(1/\varepsilon)$ (cf.~\eqref{eq:iteration-complexity-ODE}) to $\widetilde{O}(1/\sqrt{\varepsilon})$ 
+for small enough $\varepsilon$. 
+Consequently, the improved convergence result underscores the crucial role of bias correction when selecting the search direction. 
+
+%stepsize selection even when the search direction has been determined. 
+
+
+
+
+
+
+\subsection{Stochastic samplers}
+
+
+\subsubsection{A DDPM-type stochastic sampler} 
+\label{sec:DDPM-theory}
+ 
+Armed with the score estimates $\{s_t\}$, 
+we can readily introduce the following stochastic sampler that operates in discrete time, motivated by the reverse-time SDE \eqref{eq:reverse-SDE}:
+%
+\begin{subequations}
+\label{eqn:sde-sampling}
+\begin{align} 
+	Y_T \sim \mathcal{N}(0, I_d),
+	\qquad Y_{t-1} &= \Psi_t(Y_t,Z_t) \quad~ \text{for } t= T,\cdots,1
+\end{align}
+%
+where $Z_t \overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,I_d)$, and
+%
+\begin{align}
+	\Psi_t(y,z) = \frac{1}{\sqrt{\alpha_t}}\Big(y + (1-\alpha_t)s_{t}(y)\Big) + \sigma_t z
+	\qquad 
+	\text{with }\sigma_t^{2} = \frac{1}{\alpha_t} - 1.
+\end{align} 
+%
+\end{subequations}
+%
+The key difference between this sampler and the deterministic sampler \eqref{eqn:ode-sampling} is that: (i) there exists an additional pre-factor of $1/2$ on $s_t$ in the deterministic sampler; and (ii) the stochastic sampler injects additional noise $Z_t$ in each step. 
+ 
+
+In contrast to deterministic samplers, 
+the stochastic samplers have received more theoretical attention, 
+with the state-of-the-art results established by \citet{chen2022sampling,chen2022improved} as well as a very recent paper \citet{benton2023linear}. 
+The elementary approach developed in the current paper is also applicable towards understanding this type of samplers, 
+leading to the following non-asymptotic theory. 
+
+
+% \begin{theos}
+% \label{thm:main-SDE-noiseless}
+% Suppose that \eqref{eq:assumption-data-bounded} holds true. 
+% Equipped with the estimates in Assumption~\ref{assumption:score-estimate} and the learning rate schedule \eqref{eqn:alpha-t}, 
+% the stochastic sampler \eqref{eqn:sde-sampling} achieves
+% %
+% \begin{align} \label{eq:ratio-SDE}
+% \mathsf{TV}\big(q_1, p_1\big) \le \sqrt{\frac{1}{2}\mathsf{KL}\big(q_1 \parallel p_1)} \le C_1\frac{d^2\log^3 T}{\sqrt{T}}
+% \end{align}
+% %
+% for some universal constants $C_1>0$, provided that $T\geq C_2 d^4 \log^6 T$ for some large enough constant $C_2>0$.
+% 	%where $p_1$ (resp.~$q_1$) is the distribution of $Y_1$ (resp.~$X_1$).
+% \end{theos}
+%
+\begin{theos}
+\label{thm:main-SDE}
+%
+Suppose that \eqref{eq:assumption-data-bounded} holds true. 
+Equipped with the estimates in Assumption~\ref{assumption:score-estimate} and the learning rate schedule \eqref{eqn:alpha-t}, 
+the stochastic sampler \eqref{eqn:sde-sampling} achieves
+%
+\begin{align} \label{eq:ratio-SDE}
+\mathsf{TV}\big(q_1, p_1\big) \le \sqrt{\frac{1}{2}\mathsf{KL}\big(q_1 \parallel p_1)} \le C_1\frac{d^2\log^3 T}{\sqrt{T}} + C_1\sqrt{d}\varepsilon_{\score}\log^2 T
+\end{align}
+%
+for some universal constants $C_1>0$, provided that $T\geq C_2 d^4 \log^6 T$ for some large enough constant $C_2>0$.
+\end{theos}
+%
+Theorem~\ref{thm:main-SDE} establishes non-asymptotic convergence guarantees for the stochastic sampler \eqref{eqn:sde-sampling}. 
+As asserted by the theorem, 
+if we have access to perfect score estimates, 
+then the number of steps needed to attain $\varepsilon$-accuracy (measured by the TV distance between $p_1$ and $q_1$) 
+is proportional to $1/\varepsilon^2$, matching the state-of-the-art $\varepsilon$-dependency derived in \citet{chen2022improved}, albeit exhibiting a worse dimensional dependency.  
+In addition, in the presence of score estimation error, 
+the sampler achieves a TV distance proportional to $\varepsilon_{\score}$, again consistent with prior results.  
+Our analysis follows a completely different path compared with the SDE-based approach in \citet{chen2022improved}, 
+thus offering complementary interpretations for this important sampler. 
+In order to further illustrate the versatility of our analysis approach, 
+we shall demonstrate how it can be applied to study an accelerated version in the next subsection. 
+ 
+
+
+
+
+\subsubsection{An accelerated stochastic sampler}
+
+
+In this subsection, we come up with a potential strategy to speed up the stochastic sampler \eqref{eqn:sde-sampling}, 
+assuming access to reliable estimates of additional objects as described below. 
+%
+\begin{assumption}
+\label{assumption:variance-estimate}
+Suppose that we have access to the estimates $v_t: \real^d\times \real^d \rightarrow \real^d$ ($1\leq t\leq T$) as follows: 
+%
+\begin{align}
+\label{eqn:training-variance}
+	v_{t}\coloneqq
+	\arg\min_{v:\real^d\times \real^d\rightarrow\real^{d}}\mathop{\mathbb{E}}\Big[\Big\| WW^{\top}Z - v\big(\sqrt{\overline{\alpha}_t} X + \sqrt{1-\overline{\alpha}_t}W, Z\big) \Big\|_{2}^{2}\Big],
+	\qquad 1\leq t\leq T,
+\end{align}
+%
+where $X,W,Z$ are independently generated obeying $X \sim \Pdata$, $W \sim \mathcal{N}(0, I_d)$, and $Z \sim \mathcal{N}(0, I_d)$. 
+\end{assumption}
+
+
+
+
+With perfect score estimates as well as the additional estimates in Assumption~\ref{assumption:score-estimate} and Assumption~\ref{assumption:variance-estimate} in place,  
+we are positioned to introduce the proposed accelerated sampler as follows: 
+%
+\begin{subequations}
+\label{eqn:sde-sampling-R}
+ %
+\begin{align} \label{eqn:sde-sampling-R-Y}
+	Y_T \sim \mathcal{N}(0, I_d), \qquad Y_{t-1} &= \Psi_t(Y_t,Z_t)\quad~ \text{for }t = T,\cdots, 1,
+\end{align}
+%
+where we choose the mapping $\Psi_t(\cdot,\cdot)$ as follows
+%
+\begin{align}
+\Psi_{t}(y,z) 
+%& = \mu_t(y) + \sigma_t \Big(I - \frac{1-\alpha_t}{2(1-\overline{\alpha}_{t})}J_{t}(y/\sqrt{\alpha_t})\Big) z \\
+&=\frac{1}{\sqrt{\alpha_{t}}}\Big(y + (1-\alpha_t)s_{t}(y)\Big) 
++ \sigma_{t}\left\{ z-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}\left[z+(1-\overline{\alpha}_{t})s_{t}(y)s_{t}(y)^{\top}z-v_{t}(y, z)\right]\right\} 
+	\label{eqn:sde-sampling-R-Psi}
+\end{align}
+%
+with 
+%
+\begin{align}
+\sigma_t^{2} = \frac{1}{\alpha_t} - 1.
+\end{align} 
+%
+\end{subequations}
+%
+Clearly, the modified update mapping \eqref{eqn:sde-sampling-R-Psi} 
+is still mainly a linear combination of the score estimate $s_{t-1}$ and the additive noise $Z_t$, 
+except that a correction term $v_t$ (learned by solving \eqref{eqn:training-variance}) needs to be included for acceleration purposes. 
+
+
+
+We now apply our analysis strategy to establish performance guarantees for the above stochastic sampler. 
+%
+\begin{theos}
+\label{thm:main-SDE-R}
+	Suppose that \eqref{eq:assumption-data-bounded} holds true and that the score estimates are exact (i.e., $s_t=s^{\star}_t$).  
+Equipped with the estimates in Assumption~\ref{assumption:score-estimate},~\ref{assumption:variance-estimate} and the learning rate schedule \eqref{eqn:alpha-t}, 
+the sampling process \eqref{eqn:sde-sampling-R} satisfies
+%
+\begin{align} \label{eq:ratio-SDE-R}
+	\mathsf{TV}\big(q_1, p_1\big) \le \sqrt{\frac{1}{2}\mathsf{KL}\big(q_1 \parallel p_1)} \leq C_1\frac{d^3\log^{4.5} T}{T}
+\end{align}
+%
+	for some universal constants $C_1>0$, provided that $T\geq C_2 d^3 \log^{4.5} T$ for some large enough constant $C_2>0$.
+\end{theos}
+%
+\noindent The proof of this result is provided in Section~\ref{sec:pf-thm-sde-r}.
+%
+In comparison to the stochastic sampler \eqref{eqn:sde-sampling}, Theorem~\ref{thm:main-SDE-R} asserts that the iteration complexity of the sampler \eqref{eqn:sde-sampling-R} is at most
+%
+%
+\begin{equation}
+	\widetilde{O}\bigg( \frac{d^3}{\varepsilon}\bigg),  
+	\label{eq:iteration-complexity-SDE-fast}
+\end{equation}
+%
+thus significantly reducing the scaling $\widetilde{O}(1/\varepsilon^2)$ for the original sampler \eqref{eqn:sde-sampling} to $\widetilde{O}(1/\varepsilon)$ regarding the $\varepsilon$-dependency.  All in all, our theory reveals that having information about a small number of additional objects might substantially speed up the data generation process. 
+
+
+
+

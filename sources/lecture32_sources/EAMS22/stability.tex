@@ -1,0 +1,445 @@
+%
+In this section we
+prove Theorem \ref{thm:stable} establishing that our sampling algorithm,
+Algorithm \ref{alg:Sampling} is stable. Next, we prove that the Sherrington-Kirkpatrick 
+measure $\mu_{\bA,\beta}$ exhibits $W_2$-disorder chaos for $\beta>1$, proving Theorem
+\ref{thm:disorder_chaos_sk} and deduce that no stable algorithm 
+can sample in normalized $W_2$ distance for $\beta>1$, see Theorem \ref{thm:disorder-stable-LB}.
+
+
+\subsection{Algorithmic stability: Proof of Theorem \ref{thm:stable}}
+\label{sec:algo_stable}
+%
+Recall Definition \ref{def:Stable}, defining  sampling algorithms
+as measurable functions $\ALG_n:(\bA,\beta,\omega)\mapsto \ALG_n(\bA,\beta,\omega)\in [-1,1]^n$ 
+where $\beta\geq 0$ and $\omega$ is an independent random variable taking values in some probability 
+space. 
+
+\begin{remark}
+In light of Lemma~\ref{lem:rounding-safe}, we can always turn a stable sampling algorithm 
+$\ALG$ with codomain $[-1,1]^n$ into a stable sampling algorithm with binary output:
+\[
+    \widetilde{\ALG}_n(\bA,\beta,\widetilde\omega) \in \{-1,+1\}^n\, .
+\]  
+Indeed this is achieved by standard randomized rounding, i.e., drawing a
+(conditionally independent)  random binary value with mean 
+$\big(\widetilde{\ALG}(\bA,\beta,\widetilde\omega)\big)_i$ for each 
+coordinate $1 \le i \le n$.
+\end{remark}    
+
+
+
+
+Recall the definition of the interpolating family $(\bA_s)_{s\in [0,1]}$ whereby 
+ $\bA_{0},\bA_{1} \sim \GOE(n)$ i.i.d.\ and 
+\begin{equation}
+\label{eq:interpolation-path}
+    \bA_{s} = \sqrt{1-s^2}\bA_{0} + s \bA_{1} \, ,\quad s\in [0,1] \, ,
+\end{equation}
+We take $\mu_{\bA_s,\beta}(\bx)\propto \exp \big\{  (\beta/2) \langle  \bx , \bA_s \,\bx \rangle  \big\}$
+to be the corresponding Gibbs measure.  
+%
+
+We start with the following simple estimate.
+%
+\begin{lemma}
+\label{lem:grad-stable}
+There exists an absolute constant $C >0$ such that
+\begin{equation}
+\label{eq:standard-alg-stable}
+    \inf_{s\in (0,1)}
+    \mathbb P\Big(
+    \big\| \bA_{0}\bu- \bA_{s}\bv \big\| \leq C(\|\bu-\bv\|+s\sqrt{n}) \, ,~~\forall~\bu,\bv\in [-1,1]^n \Big)=1-o_n(1) \, .
+\end{equation}
+\end{lemma}
+%
+\begin{proof}
+We write 
+\begin{align*} 
+\big\| \bA_{0}\bu- \bA_{s}\bv \big\|  &\le \big\| \bA_{0}\bu- \bA_{0}\bv \big\|  + \big\| \bA_{0}\bv- \bA_{s}\bv \big\| \\
+&\le \|\bA_0\|_{\text{op}} \, \big\|\bu - \bv\big\| + \big\| (1-\sqrt{1-s^2})\bA_0 - s \bA_1\big\|_{\text{op}} \, \|\bv\| \, .
+\end{align*}
+We note that $(1-\sqrt{1-s^2})\bA_0 - s \bA_1 \stackrel{\rmd}{=} \sqrt{2(1-\sqrt{1-s^2})} \bA_0$ and $\sqrt{2(1-\sqrt{1-s^2})} \sim s$ for small $s$ and this quantity is bounded above by a constant for any $s \in [0,1]$.
+The result follows since $\|\bA_0\|_{\text{op}} \le 2.1$ with probability $1- o_n(1)$.
+\end{proof}
+
+%
+%\begin{lemma}
+%\label{lem:grad-stable}
+%There exists a constant $C=C(\xi)$ such that
+%\begin{equation}
+%\label{eq:standard-alg-stable}
+%    \inf_{s\in (0,1)}
+%    \mathbb P\Big(
+%    \big\|\nabla H_{n,0}(\bu)-\nabla H_{n,s}(\bv) \big\| \leq C(\|\bu-\bv\|+s\sqrt{n}) \, ,~~\forall~\bu,\bv\in [-1,1]^n \Big)=1-o_n(1) \, .
+%\end{equation}
+%\end{lemma}
+%
+%\begin{proof}
+%
+%We write
+%\[
+%    \big\|\nabla H_{n,0}(\bu)-\nabla H_{n,s}(\bv) \big\|= \big\|\nabla H_{n,0}(\bu)-\nabla H_{n,0}(\bv) \big\| + \big\|\nabla H_{n,0}(\bv)-\nabla H_{n,s}(\bv)\big\|
+%\]
+%and estimate both terms. For a suitable constant $C(\xi) >0$, with probability $1-o_n(1)$ we have
+%\[
+%    \big\|\nabla H_{n,0}(\bu)-\nabla H_{n,0}(\bv) \big\| \leq C\|\bu-\bv\| \, ,\quad \forall~\bu,\bv\in [-1,1]^n \, .
+%\]
+%See e.g., \cite[Proposition 1.1]{huang2021tight} for a proof of this fact. \aelcomment{Write proof of this.}
+%By computing the variance of entries in $H_{n,0}-H_{n,s}$, it follows that 
+%\[
+%    \frac{H_{n,0}-H_{n,s}}{\sqrt{2-2\sqrt{1-s^2}}}
+%\]
+%has the same law as $H_n$. Moreover, $\sqrt{2-2\sqrt{1-s^2}} = \Theta(s)$ for small $s$. It again follows from \cite[Proposition 1.1, Inequality (1.11)]{huang2021tight} that with probability $1-o_n(1)$,
+%\[
+%    \big\|\nabla H_{n,0}(\bv)-\nabla H_{n,s}(\bv) \big\|\leq Cs\sqrt{n} \, , \quad \forall~\bv\in [-1,1]^n \, .
+%\]
+%Combining the two results concludes the proof.
+%\end{proof}
+
+
+
+\begin{proposition}
+\label{prop:standard-alg-stable}
+Suppose an algorithm $\ALG$ is given by an iterative procedure
+\begin{align*}
+    &\bz^{k+1}
+    = 
+    G_k\left((\bz^j,\beta\bA\m^j,\bA\m^j,\beta^2\m^j,\bw^j)_{0\leq j\leq k}\right),
+    \quad 0\leq k\leq K-1,\\
+    &\m^k =\rho_k(\bz^k),\quad 0\leq k\leq K-1,\\
+    &\ALG_n(\bA,\beta,\omega) := \m^K \, ,
+\end{align*}
+where the sequence $\omega=(\bw^0,\dots,\bw^{K-1})\in (\mathbb R^n)^K$, the initialization 
+$\bz^0\in\mathbb R^n$, and $\bA$ are mutually independent, and the functions 
+$G_k:(\mathbb R^n)^{5k+5}\to \mathbb R^n$ and $\rho_k:\mathbb R^n\to [-1,1]^n$ are $L_0$-Lipschitz for 
+$L_0\geq 0$ an $n$-independent constant. Then $\ALG$ is both disorder-stable and temperature-stable.
+\end{proposition}
+
+
+\begin{proof}
+
+Let us generate iterates $\bz^k=\bz^{k}(\bA_0,\beta)$ and $\wtbz^k=\bz^{k}(\bA_s,\wtbeta)$ for $0\leq k\leq K$ using the same initialization $\bz^0=\wtbz^0$ and external randomness $\omega=(\bw^0,\dots,\bw^{K-1})$, but with different Hamiltonians and inverse temperatures. Similarly let $\m^k=\rho_k(\bz^k)$ and $\wtm^k=\rho_k(\wtbz^k)$. We will allow $C$ to vary from line to line in the proof below.
+
+
+First by Lemma~\ref{lem:grad-stable}, with probability $1-o_n(1)$,
+\begin{align*}
+    \|\beta \bA_0 \m^k- \wtbeta\bA_s \wtm^k\|
+    &\leq
+    \|\beta \bA_0 \m^k - \beta \bA_s \wtm^k\|  
+    +
+    \|\beta \bA_s \wtm^k - \wtbeta \bA_s \wtm^k\|
+    \\
+    &\leq
+    C\beta \|\m^k-\wtm^k\| + C\beta s\sqrt{n}
+    + 
+    |\beta-\wtbeta|\cdot \| \bA_s \wtm^k\|\\
+    &\leq
+    C(\|\m^k-\wtm^k\|+s\sqrt{n}+|\beta-\wtbeta|\sqrt{n})\, .
+\end{align*}
+ Similarly as long as $\wtbeta\leq 2\beta$ so that $|\beta^2-\wtbeta^2|\leq 3\beta|\beta-\wtbeta|$, we have
+\begin{align*}
+    \|\beta^2\m^k-\wtbeta^2\wtm^k\|
+    &\leq
+    \|\beta^2\m^k-\beta^2\wtm^k\|
+    +
+    \|\beta^2\wtm^k-\wtbeta^2\wtm^k\|\\
+    &\leq
+    \beta^2 \|\m^k-\wtm^k\| 
+    +
+    3\beta|\beta-\wtbeta|\sqrt{n}.
+\end{align*}
+It follows that the error sequence 
+\[
+    A_k=\frac{1}{\sqrt{n}}\max_{j\leq k}\|\bz^{j+1}(\bA_0,\beta)-\bz^{j+1}(\bA_s,\wtbeta)\|
+\] 
+satisfies with probability $1-o_n(1)$ the recursion
+\begin{align*}
+    A_{k+1} & \leq L_0k^{1/2}C(A_k + s + |\beta-\wtbeta|) \, ,\\
+    A_0 &= 0 \, ,
+\end{align*}
+for a suitable $C=C(\beta)$. It follows that with probability $1-o_n(1)$,
+\begin{equation}\label{eq:A_k}
+    A_K\leq \sum_{k=1}^K (L_0k^{1/2}C)^k (s+ |\beta-\wtbeta|) \leq K(L_0KC)^K (s+|\beta-\wtbeta|) \, .
+\end{equation}
+Since $\|\m^K(\bA_0)-\m^K(\bA_s)\|\leq 2\sqrt{n}$ almost surely, we obtain for any $\eta>0$
+\[
+    n^{-1} \E\left[\big\|\m^K(\bA_0)-\m^K(\bA_s)\big\|^2\right] \leq \big(L_0K(L_0KC)^K (s+|\beta-\wtbeta|)\big)^2 + \eta
+\]
+if $n\geq n_0(\eta)$ is large enough so that Eq.~\eqref{eq:A_k} holds with probability at least $1-\frac{\eta}{4}$. The stability of the algorithm follows.   
+\end{proof}
+
+
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:stable}]
+
+We show that Algorithm \ref{alg:Sampling} with 
+$n$-independent parameters $(\beta,\eta,K_{\sAMP},K_{\sNGD},L,\delta)$
+ is of the form in Proposition~\ref{prop:standard-alg-stable} for a constant 
+ $L_0=L_0(\beta,\eta,K_{\sAMP},K_{\sNGD},L,\delta)$.
+ Indeed note that the algorithm goes through $L$ iterations, indexed by
+ $\ell\in\{0,\dots,L-1\}$. 
+ 
+ During each of these iterations, two loops 
+ are run (here we modify the notation introduced in Algorithm \ref{alg:Mean} and Algorithm \ref{alg:Sampling},
+ to account for the dependence on $\ell$, and to get closer to the notation of Proposition~\ref{prop:standard-alg-stable}):
+\begin{enumerate}
+    \item\label{it:stable-case-1}
+    The AMP loop, whereby, for $k = 0,\cdots,K_{\sAMP}-1$,
+    %
+    \begin{align}
+    \hm^{\ell,k} &= \tanh(\bz^{\ell,k} ) , ~~~~~~~ \sb(\hm^{\ell,k})= \frac{\beta^2}{n}
+    \sum_{i=1}^n\tanh'(z^{\ell,k}_i)\, ,\\
+\bz^{\ell,k+1} &= \beta \bA \hm^{\ell,k} + \hby_{\ell} - \sb(\bz^{\ell,k})\,\hm^{\ell,k-1}\, .
+    \end{align}
+    (Here $\tanh'(x)$ denotes the first derivative of $\tanh(x)$.)
+    \item\label{it:stable-case-2}
+    The NGD loop, whereby,  for $k = K_{\sAMP},\cdots,K_{\sAMP}+K_{\sNGD}-1$,
+    setting $q_{\ell} = q_{K_{\sAMP}}(\beta,t=\ell\delta)$,
+     %
+    \begin{align}
+    \hm^{\ell,k} & = \tanh(\bz^{\ell,k} ) \, ,\\
+    \bz^{\ell,k+1} &= \bz^{\ell,k} + \eta
+     \big[\beta \bA\hm^{\ell,k}+\by_{\ell}-\bz^{\ell,k}
+    - \beta^2\left(1-q_{\ell}\right)\m^{\ell,k} \big]\, . 
+    \end{align}
+\end{enumerate}
+%
+Further, recalling line  \ref{step:DiscreteSDE} of Algorithm \ref{alg:Sampling}, $\hby_{\ell}$
+ is updated via
+%
+\begin{align}
+\hby_{\ell+1} = \hby_{\ell} + \hm^{\ell,K_{\sAMP}+K_{\sNGD}} \, \delta + \sqrt{\delta} \, \bw_{\ell+1}\, .
+\label{eq:Yell}
+\end{align}
+
+These updates take the same form as in  Proposition~\ref{prop:standard-alg-stable},
+with iterations indexed by $(\ell,k)$, $\omega =(\bw_{\ell})_{\ell\le L}$, 
+$\rho_{\ell,k}(\bz)=\tanh(\bz)$ for all $\ell,k$,  and 
+%
+\begin{align}
+%
+ G_{\ell,k}
+ \left((\bz^{\ell',j},\beta\bA\hm^{\ell',j},\bA\hm^{\ell',j},\beta^2\hm^{\ell',j},\bw_{\ell'})_{\ell',j}\right)
+ &=\beta \bA \hm^{\ell,k} + \hby_{\ell} - \sb(\bz^{\ell,k}) \hm^{\ell,k-1}\, ,\;\;\;\;\;
+ 0\le k\le K_{\sAMP}-1\, ,\label{eq:G-AMP}\\
+  G_{\ell,k}\left(
+  (\bz^{\ell',j},\beta\bA\hm^{\ell',j},\bA\hm^{\ell',j},\beta^2\hm^{\ell',j},\bw_{\ell'})_{\ell',j}
+ \right)&= \nonumber\\
+  =\bz^{\ell,k} + \eta
+     \big[\beta \bA\hm^{\ell,k}+\by_{\ell}-&\bz^{\ell,k}
+    - \beta^2\left(1-q_{\ell}\right)\m^{\ell,k} \big]\, ,\;\;\;\;\;
+K_{\sAMP} \le k\le K_{\sAMP}+K_{\sNGD}-1\, .\label{eq:G-NGD}
+%
+\end{align}
+ %
+ Notice that these functions depend on previous iterates both explicitly, as 
+ noted, and implicitly through $\hby_{\ell}$. By summing up Eq.~\eqref{eq:Yell},
+ we obtain
+% 
+\begin{align}
+\hby_{\ell} = \sum_{j=0}^{\ell-1} \hm^{j,K_{\sAMP}+K_{\sNGD}} \, \delta + 
+\sqrt{\delta} \sum_{j=1}^{\ell}  \bw_{\ell+1}\, ,
+\end{align}
+%
+which is Lipschitz in the previous iterates  $(\m^{j,k})_{j\le \ell-1,k<K_{\sAMP}+K_{\sNGD}}$. 
+Since both \eqref{eq:G-AMP} and \eqref{eq:G-NGD} depend linearly on $\hby_{\ell}$
+(with $n$-independent coefficients), it is sufficient to consider 
+the explicit dependence on previous iterates of $G_{\ell,k}$.
+Namely, it is sufficient to control the Lipschitz modulus of the following functions
+ %
+\begin{align}
+%
+ \tG_{\ell,k}\left(\bz^{\ell,k},\beta\bA\hm^{\ell,k},\hm^{\ell,k-1}\right)
+ &=\beta \bA \hm^{\ell,k} - \sb(\bz^{\ell,k}) \hm^{\ell,k-1}
+ \, ,\;\;\;\;\;
+ k< K_{\sAMP}\label{eq:TG1}\\
+  \tG_{\ell,k}\left(\bz^{\ell,k},\beta\bA\m^{\ell,k},\beta^2\m^{\ell,k}\right)
+  &=\bz^{\ell,k} + \eta
+     \big[\beta \bA\hm^{\ell,k}-\bz^{\ell,k}
+    - \beta^2\left(1-q_{\ell}\right)\hm^{\ell,k} \big]  
+     \, ,\;\;\;\;\;
+ k> K_{\sAMP}\, .\label{eq:TG2}
+%
+\end{align}
+ %
+ 
+
+Consider first Eq.~\eqref{eq:TG1}. Since $|\tanh''(x)|\leq 2$ for all $x\in \R$, it follows that
+\[
+    |\sb(\bz)-\sb(\wtbz)|\leq \frac{2\beta^2}{n} \sum_{i=1}^n  |z_i-\tilde{z}_i|\leq \frac{2\beta^2}{\sqrt{n}} \|\bz-\wtbz\|_2 .
+\]
+Therefore, that for any $(\bu,\bv,\beta,\wtbu,\wtbv,\wtbeta)$
+(noting explicitly the dependence of $\sb$ upon $\beta$):
+\begin{align*}
+    \|\sb_{\beta}(\bu)\tanh(\bv)-\sb_{\wtbeta}(\wtbu)\tanh(\wtbv)\|
+    &\leq
+    \|\sb_{\beta}(\bu)\tanh(\bv)-\sb_{\beta}(\wtbu)\tanh(\bv)\|
+    +
+    \|\sb_{\beta}(\wtbu)\tanh(\bv)-\sb_{\wtbeta}(\wtbu)\tanh(\wtbv)\|
+    \\
+    &\leq \frac{2\beta^2}{\sqrt{n}} \|\bu-\wtbu\| \cdot \|\tanh(\bv)\| + \Big(\frac{1}{n} \sum_{i=1}^n \tanh'(\tilde{u}_i)\Big)  \|\beta^2\tanh(\bv)-\wtbeta^2\tanh(\wtbv)\| 
+    \\
+    &\leq
+    2\beta^2\|\bu-\wtbu\| + \|\beta^2\tanh(\bv)-\wtbeta^2\tanh(\wtbv)\| .
+\end{align*}
+%
+Using this bound implies that the function $\tG$ of Eq.~\eqref{eq:TG1}
+satisfies the Lipschitz assumption of Proposition~\ref{prop:standard-alg-stable}. 
+
+Consider next Eq.~\eqref{eq:TG2}. Since this function is linear in its arguments, 
+with coefficients independent of $n$, it follows that it satisfies  Lipschitz assumption of 
+Proposition~\ref{prop:standard-alg-stable}. This completes the proof.
+\end{proof}
+
+
+
+
+
+\subsection{Hardness for stable algorithms: Proof of Theorems \ref{thm:disorder_chaos_sk} and \ref{thm:disorder-stable-LB}}
+\label{sec:disorder}
+
+
+
+
+Before proving Theorem \ref{thm:disorder_chaos_sk} and Theorem \ref{thm:disorder-stable-LB} 
+we recall a known result about disorder chaos, already stated in Eq.~\eqref{eq:FirstDisorderChaos}. 
+ Draw $\bx^0\sim \mu_{\bA,\beta}$ independently of  
+$\bx^s\sim \mu_{\bA_s,\beta}$, and denote by $\mu^{(0,s)}_{\bA,\beta}:=\mu_{\bA,\beta}\otimes
+\mu_{\bA^s,\beta}$ their joint distribution.
+Then \cite[Theorem 1.11]{chatterjee2014superconcentration} implies that, for all $\beta\in (0,\infty)$,
+%
+\begin{align}\label{eq:FirstDisorderChaos-B}
+\lim_{s\to 0}\lim_{n\to\infty}\E\mu^{(0,s)}_{\bA,\beta} \Big\{\Big(\frac{1}{n}\<\bx^0,\bx^s\>\Big)^2\Big\}= 0
+\, .´
+\end{align}
+%
+
+The following simple estimate will be used in our proof.
+%
+\begin{lemma}\label{lem:continuity}
+Recall that $\cuP(\{-1,+1\}^n)$ denotes the space of probability distributions over 
+$\{-1,+1\}^n$, and 
+let the function $f : \cuP(\{-1,+1\}^n)^2 \to \R$ be defined as
+%
+\begin{equation}
+f(\mu,\mu')=  \E_{(\bx,\bx')\sim \mu\otimes\mu'} \Big\{\frac{1}{n}|\langle\bx,\bx'\rangle| \Big\}\, .
+\end{equation}
+%
+Then, for all $\mu_1,\mu_2, \nu_1,\nu_2 \in \cuP(\{-1,+1\}^n)$, we have 
+\[\big| f(\mu_1,\nu_1) - f(\mu_2,\nu_2) \big| \le W_{2,n}(\mu_1,\mu_2) + W_{2,n}(\nu_1,\nu_2) \, .\]
+\end{lemma} 
+%
+\begin{proof}
+Let the vector pairs $(\bx^{\mu_1},\bx^{\mu_2})$ and $(\bx^{\nu_1},\bx^{\nu_2})$ be 
+independently drawn from the optimal $W_{2,n}$-couplings of the pairs $(\mu_1,\mu_2)$ 
+and $(\nu_1,\nu_2)$, respectively. Then we have:
+\begin{align*}
+ \Big| \E\big\{|\< \bx^{\mu_1} , \bx^{\nu_1}\>|\big\} -  
+ \E\big\{|\< \bx^{\mu_2} , \bx^{\nu_2}\>|\big\} \Big| 
+ &\le 
+ \Big| \E\big\{|\< \bx^{\mu_1} , \bx^{\nu_1}\>| -  
+ |\< \bx^{\mu_2} , \bx^{\nu_1}\>|\big\} \Big| +
+ \Big| \E\big\{|\< \bx^{\mu_2} , \bx^{\nu_1}\>| -  
+ |\< \bx^{\mu_2} , \bx^{\nu_2}\>|\big\} \Big| \\
+&\le \sqrt{n} \Big(\E\big\|\bx^{\mu_1} -  \bx^{\mu_2}\big\| +  \E\big\|\bx^{\nu_1} - \bx^{\nu_2}\big\|\Big) \\
+&\le \sqrt{n} \Big(\E\Big[\big\|\bx^{\mu_1} -  \bx^{\mu_2}\big\|^2\Big]^{1/2} +  \E\Big[\big\|\bx^{\nu_1} - \bx^{\nu_2}\big\|^2\Big]^{1/2}\Big)  \, ,
+\end{align*}
+%
+where the second inequality follows from the fact that $\bx \mapsto |\<\bv,\bx\>|$ is Lipschitz
+continuous with Lipschitz constant $\|\bv\|_2$. 
+\end{proof}
+
+We are now in position to prove Theorem~\ref{thm:disorder_chaos_sk}.
+%
+\begin{proof}[Proof of Theorem~\ref{thm:disorder_chaos_sk}]
+Using the notations of the last lemma Eq.~\eqref{eq:FirstDisorderChaos-B}
+ implies that for all $s \in (0,1]$,
+\begin{equation}\label{eq:mu0mus} 
+\lim_{n \to \infty} \E f( \mu_{\bA_s,\beta}, \mu_{\bA_0,\beta}) = 0 \, . 
+\end{equation}
+Therefore, Theorem~\ref{thm:disorder_chaos_sk} follows from Lemma \ref{lem:continuity} if we can 
+show that 
+$ f( \mu_{\bA_0,\beta}, \mu_{\bA_0,\beta})$ remains bounded away from zero.
+ This is in turn a well-known consequence of the Parisi formula, as we recall below. 
+ 
+ Define the free energy density of the SK model as
+\begin{equation} \label{eq:free_energy}
+F_n(\beta) = \frac{1}{n} \E\, \log \Big\{\sum_{\bx \in \{-1,+1\}^n} e^{\beta\langle \bx , \bA \bx \rangle/2}
+\Big\} \, .
+\end{equation}
+The free energy $F_n$ is convex in $\beta$ and one obtains by Gaussian integration parts that
+\begin{equation} \label{eq:derivative_free_energy}
+\frac{\rmd ~}{\rmd \beta} F_n(\beta)=   \frac{\beta}{2} \Big( 1 - 
+\E \mu_{\bA_0,\beta}\otimes\mu_{\bA_0,\beta}\Big\{\Big(\frac{1}{n}\<\bx_1, \bx_2\>\Big)^2\Big\}\Big) \, .
+\end{equation}  
+%   
+Moreover, the limit of $F_n(\beta)$ for large $n$ is known to exist for all $\beta>0$ 
+and its value is given by the Parisi formula \cite{talagrand2006parisi}:
+%
+\begin{equation} \label{eq:parisi}
+\lim_{n\to\infty} F_n(\beta) = \inf_{\zeta \in \cuP([0,1])} \Par_{\beta}(\zeta) \, ,
+\end{equation}
+where $\cuP([0,1])$ denotes the set of Borel probability measures supported on $[0,1]$, and
+ $\Par_{\beta}$ is the Parisi functional at inverse temperature $\beta$; see for 
+ instance~\cite{talagrand2006parisi} or~\cite[Chapter 3]{panchenko2013sherrington} for 
+  definitions.   
+%
+
+The following properties are known:
+\begin{enumerate}
+    \item A unique minimizer $\zeta_{\beta}^*\in\cuP([0,1])$ of $\Par_{\beta}$ exists for all $\beta$~\cite{auffinger2015parisi}.
+    \item \label{it:lowtemp}If $\beta>1$, then $\zeta_{\beta}^*$ is not an atom on $0$: $\zeta_{\beta}^* \neq \delta_0$. 
+    This follows from Toninelli's theorem~\cite{toninelli2002almeida} that $\lim\sup_{n\to\infty}F_n(\beta) \le \log 2 + \beta^2/4-\eps(\beta)$
+    for some continuous $\eps(\beta)$, with $\eps(\beta)>0$ when $\beta>1$. 
+    \item The function $\beta \mapsto \Par_{\beta}(\zeta_{\beta}^*)$ is convex and differentiable at all $\beta > 0$, and
+    \begin{equation} \label{eq:derivative_parisi}
+    \frac{\rmd ~}{\rmd \beta} \Par_{\beta}(\zeta_{\beta}^*) = \frac{\beta}{2} \Big( 1 - \int q^2  \zeta_{\beta}^*(\rmd q) \Big) \, .
+    \end{equation} 
+    See for instance~\cite[Theorem 3.7]{panchenko2013sherrington} or~\cite[Theorem 1.2]{talagrand2006parisi-b} for a proof. 
+%    \item\label{it:zeta-continuous} The map $\beta\mapsto\zeta^{\beta}_*$ is continuous, where the codomain is equiped with the uniform norm \cite[Corollary 4.2]{panchenkoextra}.
+%\mscomment{Not sure if there is a real reference for this.}
+\end{enumerate}
+
+The convexity of $F_n$ implies that for almost all $\beta>0$, 
+$\lim_{n\to\infty}F_n'(\beta) = \frac{\rmd ~}{\rmd \beta} \Par_{\beta}(\zeta_{\beta}^*) $. 
+Using Eq.~\eqref{eq:derivative_free_energy} and  Eq.~\eqref{eq:derivative_parisi} we obtain 
+\begin{equation}\label{eq:lim_f}
+\lim_{n \to \infty} \frac{\beta}{2} \Big( 1 - 
+\E \mu_{\bA_0,\beta}\otimes\mu_{\bA_0,\beta}\Big\{\Big(\frac{1}{n}\<\bx_1, \bx_2\>\Big)^2\Big)\Big\}
+ = \frac{\beta}{2} \Big( 1 - \int q^2  \zeta_{\beta}^*(\rmd q) \Big)< \frac{\beta}{2}-\eps(\beta)\, ,
+\end{equation}
+%
+where the last inequality holds for almost all $\beta>1$ by Property~\ref{it:lowtemp}
+above. Since the both sides are non-decreasing and the right hand side is 
+continuous, the inequality holds for all $\beta$. This is equivalent to
+%
+\begin{equation}\label{eq:mu0mu0}
+\lim_{n \to \infty} \E f(\mu_{\bA_0,\beta}, \mu_{\bA_0,\beta}) >0 \, . 
+\end{equation}
+Now, using Eq.~\eqref{eq:mu0mus} and Eq.~\eqref{eq:mu0mu0}, together with the continuity of $f$ 
+(Lemma~\ref{lem:continuity}) implies the claim of the theorem.
+\end{proof}
+
+We next prove that  Theorem~\ref{thm:disorder-stable-LB} is an immediate consequence
+of Theorem~\ref{thm:disorder_chaos_sk}.  
+%
+\begin{proof}[Proof of Theorem \ref{thm:disorder-stable-LB}]
+Fix $s\in (0,1)$ and $\mu^{\salg}_{\bA_s,\beta}$ be the law of  $\ALG_n(\bA_s,\beta,\omega)$ 
+conditional on $\bA_s$. By the triangle inequality,
+\begin{align*}
+W_{2,n}(\mu_{\bA_s,\beta,s}, \mu_{\bA_0,\beta}) 
+\le W_{2,n}(\mu_{\bA_s,\beta}, \mu^{\salg}_{\bA_s,\beta}) + 
+W_{2,n}(\mu^{\salg}_{\bA_s,\beta}, \mu^{\salg}_{\bA_0,\beta}) + 
+W_{2,n}(\mu^{\salg}_{\bA_0,\beta}, \mu_{\bA_0,\beta,0}) \, .
+\end{align*}
+%
+ Taking expectations over $\bA$ and $\bA_s$, we have 
+ $\E\big[W_{2,n}(\mu_{\bA_s,\beta}, \mu^{\salg}_{\bA_s,\beta})\big] = \E\big[W_{2,n}(\mu^{\salg}_{\bA_0,\beta}, 
+ \mu_{\bA_0,\beta})\big]$. Further, by stability of the algorithm, 
+ $\E\big[W_{2,n}(\mu^{\salg}_{\bA_s,\beta}, \mu^{\salg}_{\bA_0,\beta})\big] \to 0$ when
+  $n \to \infty$ followed by $s \to 0$. Therefore, using Theorem~\ref{thm:disorder_chaos_sk} 
+   and choosing $s$ sufficiently small, we obtain
+ \[\liminf_{n\to\infty} \E \big[W_{2,n}(\mu^{\salg}_{\bA_0,\beta},~\mu_{\bA_0,\beta}) \big] \ge W_*>0\, .\]
+ \end{proof} 

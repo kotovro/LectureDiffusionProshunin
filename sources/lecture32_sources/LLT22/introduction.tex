@@ -1,0 +1,78 @@
+
+\section{Introduction}
+
+%\fixme{Notation: $\wt p$ vs. $p$}
+
+A key task in machine learning is to learn a probability distribution from data, in a way that allows efficient generation of additional samples from the learned distribution. 
+Score-based generative modeling (SGM) is one empirically successful approach that \emph{implicitly} learns the probability distribution by learning how to transform white noise into the data distribution, and gives state-of-the-art performance for generating images and audio \cite{song2019generative, dathathri2019plug, grathwohl2019your, song2020improved, song2020score, meng2021sdedit, song2021solving, song2021maximum, jing2022subspace}. It also yields a conditional generation process for inverse problems \cite{dhariwal2021diffusion}. The basic idea behind score-based generative modeling is to first estimate the score function from data \cite{song2020sliced} and then to sample the distribution based on the learned score function. %\fixme{More details on how it's applied, e.g., conditional generation.}
+Other approaches for generative modeling include generative adversarial networks (GANs) \cite{goodfellow2014generative, arjovsky2017wasserstein}, normalizing flows \cite{dinh2016density}, variational autoencoders \cite{kingma2019introduction}, and energy-based models \cite{zhao2016energy}. 
+%\fixme{Advantages of SGM. deal well with multimodal distributions.} \jl{not entirely sure about this as we don't really say anything for the multimodal cases?}
+While score-based generative modeling has achieved great success, its theoretical analysis is still lacking and is the focus of our work. 
+
+\subsection{Background}
+
+\paragraph{General framework.} 
+The \emph{score function} of a distribution $P$ with density $p$ is defined as the gradient of the log-pdf, $\nb \ln p$. Its significance arises from the fact that knowing the score function allows running a variety of sampling algorithms, based on discretizations of stochastic differential equations (SDE's), to sample from $p$. SGM consists of two steps: first, learning an estimate of the score function for a sequence of ``noisy" versions of the data distribution $P_{\textup{data}}$, and second, using the score function in lieu of the gradient of the log-pdf in the chosen sampling algorithm. We now describe each of these steps more precisely.
+
+First, a method of adding noise to the data distribution is fixed; this takes the form of evolving a (forward) stochastic differential equation (SDE) starting from the data distribution. 
+We fix a sequence of noise levels $\si_1<\cdots < \si_N$. For $\si\in \{\si_1,\ldots, \si_N\}$, let the resulting distributions be $P_{\si^2}$ and the distributions conditional on the starting data point be $P_{\si^2}(\cdot|x)$.
+Typically, $\si_1$ is chosen so that $P_{\si_1^2}\approx P_{\textup{data}}$ and $P_{\si_N^2}$ is close to some ``prior" distribution that is easy to sample from, such as $N(0,\si_N^2I_d)$.
+While the score $\nb\ln p_{\si^2}$ cannot be estimated directly, it turns out that a de-noising objective that is equivalent to the score-matching objective can be calculated \cite{song2019generative}. %\fixme{other approaches, like sliced score matching.}
+This de-noising objective can be estimated 
+%A estimate of the \emph{score function}, that is, $\nb\ln p_{\si^2}$, is obtained 
+from samples $(X, \wt X)$ where $\wt X \sim P_{\si^2}(\cdot|x)$.
+The objective is represented and optimized within an expressive function class, typically neural networks, to obtain a $L^2$-estimate of the score, that is, $s_\te(x,\sigma^2)$ such that 
+\begin{align}\label{e:score-l2}
+\E_{x\sim P_{\si^2}}
+[\|s_\te(x,\sigma^2) - \nb \ln p_{\si^2}(x)\|^2]
+\end{align}
+is small.
+
+The reason we estimate the score function $\nb \ln p_{\si^2}$ is that there are a variety of sampling algorithms---based on simulating SDE's---that can sample from $p$ given access to $\nb \ln p$, including Langevin Monte Carlo and Hamiltonian Monte Carlo. The second step is then to use the estimated score function $s_\te(x,t)$ in lieu of the exact gradient in the sampling algorithm to successively obtain samples from $p_{\si_N^2},\ldots, p_{\si_1^2}$. This sequence interpolates smoothly between the prior distribution (e.g., $N(0,\si_N^2I_d)$) and the data distribution $P_{\textup{data}}$; such an ``annealing" or ``homotopy" method is required in practice to generate good samples \cite{song2020score}.
+
+\paragraph{Examples of SGM's.}
+There have been several instantiations of this general approach.~\cite{song2019generative} add gaussian noise to the data %(so that $p_{\si^2} = p_{\textup{data}} * g_{\si^2}$)
+and then use Langevin diffusion at a discrete set of noise levels $\si_N>\cdots > \si_1$ as the sampling algorithm.~\cite{song2020score} take the continuous perspective and consider a more general framework, where the forward process can be any reasonable SDE. Then a natural \emph{reverse SDE} evolves the final distribution $p_{\si_N^2}$ back to the data distribution; this process can be simulated with the estimated score. They consider methods based on two different SDE's: score-matching Langevin diffusion (SMLD) based on adding Gaussian noise %---which can be thought of as the continuous version of the method of\cite{song2019generative}---
+and denosing diffusion probabilistic models (DDPM)~\cite{sohl2015deep,ho2020denoising}, based on the Ornstein-Uhlenbeck process. Note that a difference with MCMC-based methods is that these SDE's are evolved for a fixed amount of time, rather than until convergence. However, they can be combined with MCMC-based methods such as Langevin diffusion in the \emph{predictor-corrector} approach for improved convergence. \cite{dockhorn2021score} include Hamiltonian dynamics: they augment the state space with a velocity variable and consider a critically-damped version of the Ornstein-Uhlenbeck process. Finally, we note the work of~\cite{de2021diffusion}, who introduce the Diffusion Schr\"odinger Bridge method to learn a diffusion that more quickly transforms the prior into the data distribution.
+
+We will give a general analysis framework for SGM's that applies to the algorithms in both~\cite{song2019generative} and~\cite{song2020score}.
+
+
+\subsection{Prior work and challenges for theory}
+%\subsection{Prior work and challenges for theory.} 
+Although the literature on convergence for Langevin Monte Carlo~\cite{durmus2017nonasymptotic, cheng2018convergence, cheng2018underdamped, dalalyan2017theoretical, dalalyan2019user, majka2020nonasymptotic, erdogdu2021convergence} %, Hamiltonian Monte Carlo [cite], 
+and related sampling algorithms is extensive,
+prior works mainly consider the case of exact or stochastic gradients. In contrast, by the structure of the loss function~\eqref{e:score-l2}, the score function learned in SGM is only accurate in $L^2(p)$. This poses a significant challenge for analysis, as the stationary distribution of Langevin diffusion with $L^2(p)$-accurate gradient can be arbitrarily far from $p$ (see Appendix~\ref{a:far}). Hence, any analysis must be utilizing the short/medium-term convergence, while overcoming the potential issue of long-term behavior of convergence to an incorrect distribution.
+%\hlnote{I'm not sure this is that's posing the challenge?}
+
+\cite{block2020generative} give the first theoretical analysis of
+SGM, and in particular, Langevin Monte Carlo with $L^2(p)$-accurate gradients.
+First, they show using uniform generalization bounds that optimizing the de-noising autoencoder (DAE) objective does in fact give a $L^2(p)$-accurate score function, with sample complexity depending on the complexity of the function class. They analyze convergence of LMC in Wasserstein distance. However, the error they obtain (Theorem 13) only decreases as $\ep^{1/d}$ where $\ep$ is the accuracy of the score estimate---so it suffers from the curse of dimensionality---and increases exponentially in the time that the process is run, the dimension, and the smoothness of the distribution, as in ODE/SDE discretization arguments that do not depend on contractivity.
+%They also require a dissipativity condition.
+
+\cite{de2021diffusion} give an analysis for~\cite{song2020score}  in TV distance that requires a $L^\iy$-accurate score function and depends exponentially on the amount of time the reverse SDE is run. Although exponential dependence is bad in general, it is mollified using their Diffusion Schr\"odinger Bridge (DSB) approach, as it allows running for a shorter, fixed amount of time, before the forward SDE converges to the prior distribution. However, this supposes that a good solution can be found for the DSB problem, and theoretical guarantees may be difficult to obtain. 
+
+%\fixme{Analysis assuming log-concavity? Is the previous paper available?}
+
+We overcome the challenges of analysis with a $L^2(p)$-accurate gradient, and give the first analysis with only polynomial dependence on running time, dimension, and smoothness of the distribution, with rates that are a fixed power of $\ep$. 
+Our convergence result is in TV distance. We assume only smoothness conditions and a bounded log-Sobolev constant of the data distribution, a weaker condition than the dissipativity condition required by~\cite{block2020generative}.
+We introduce a general framework for analysis of sampling algorithms given $L^2$-accurate gradients (score function) based on constructing a ``bad set'' with small measure and showing convergence of the discretized process conditioned on not hitting the bad set. We use our framework to give an end-to-end analysis for both the algorithms in~\cite{song2019generative} and~\cite{song2020score}, and illuminate the relative performance of different methods in practice.
+
+% homotopy method of~\cite{song2019generative}.
+
+% setup in~\cite{song2020score}
+
+% \cite{block2020generative}: exponential dependence on $d$, Wasserstein error, assume dissipativity
+
+% \cite{de2021diffusion}: exponential dependence on time, assumes close in $L^\iy$. 
+
+\subsection{Notation and organization}
+
+%\hlnote{Paragraph about notations}
+Through out the paper, $p(x)\propto e^{-V(x)}$ denotes the target distribution in $\mathbb R^d$ and $V:\mathbb R^d\rightarrow \mathbb R$ is referred to as the potential. We abuse notation by identifying a measure with its density when context allows. We write \fixme{$a\wedge b:=\min\{a,b\}$ and $a\vee b:=\max\{a,b\}$}. We use $a=O(b)$ or $b=\Om(a)$ to indicate that $a\leq Cb$ for a universal constant $C>0$. Also, we write $a=\Theta(b)$ if there are universal constants $c'>c>0$ such that $cb\leq a\leq cb$, and the notation $\Tilde{O}(\cdot)$ means it hides polylog factors in the parameters.
+Definite integrals without limits are taken over $\R^d$.
+
+In Section~\ref{s:lmc} we explain our main results for Langevin Monte Carlo with $L^2(p)$-accurate score estimate and use it to derive convergence bounds for the annealed LMC method of~\cite{song2019generative}. In Section~\ref{s:pc}, we give our main results for the predictor-corrector algorithms of~\cite{song2020score} based on simulating reverse SDE's.
+Our proofs are based on a common framework which we introduce in Section~\ref{s:sketch}. Full proofs are in the appendix.
+
+

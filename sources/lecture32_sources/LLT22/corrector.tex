@@ -1,0 +1,463 @@
+\section{Analysis for LMC}
+\label{s:c}
+
+Let $p$ be the probability density we wish to sample from. 
+Suppose that we have an estimate $s$ of the score $\nb \ln p$. Our main theorem says that if the $L^2$ error $\E_p \ve{\nb \ln p - s}^2$ is small enough, then running LMC with $s$ for an \emph{appropriate} time results in a density that is close in \emph{TV distance} to a density that is close in \emph{$\chi^2$-divergence} to $p$. The following is a more precise version of Theorem~\ref{t:corrector-tv-chi2}.
+
+%Note that if we consider 
+
+%Suppose that $P$ is the probability measure with density $p\propto e^{-f}$ and our estimate of $\nb f$ is $\nb g=-\nb \ln q$ where $q\propto e^{-g}$. (For now, we assume that it is a gradient, so that we have an easy handle on the stationary distribution. We can perhaps also have a handle on the stationary distribution in the general case by some perturbation argument.) Our goal is to show that conditioned on not hitting a bad set, if we run Langevin with the estimated score, the %KL-divergence 
+%$\chi^2$-divergence to the desired stationary distribution decreases in the short-term. Note that if we consider TV-distance to the stationary distribution, it will decrease on the short-term but increase in the long-term (so this does not contradict the fact that the stationary distribution is different). 
+%By running for a moderate amount of time at each step (just enough for mixing), we can ensure that the hitting probabilities are small enough, and incur a TV-error at the end that is the sum of these probabilities over all steps.
+
+
+%\correctorthm*
+
+\begin{thm}[LMC with $L^2$-accurate score estimate]\label{t:corrector-tv-chi2-precise}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} with $\smf \ge 1$ and $s:\R^d\to \R^d$ be a score estimate  satisfying Assumption~\ref{a:score}(\ref{a:score-error}). %\fixme{some latex typo here}
+Consider the accuracy requirement in $\TV$ and $\chi^2$:
+$0<\ep_{\textup{TV}}<1$,
+$0<\ep_{\chi}<1$, 
+% $\smf,\sms\ge 1$, $\CLS\ge 1$. 
+and suppose furthermore the starting distribution satisfies $\chi^2(p_0||p)\le K_\chi^2$. 
+Then if
+\[
+\ep \le 
+    \fc{\ep_{\TV}\ep_\chi^3}{174080\sqrt 5 d\smf^2\CLS^{5/2} (C_T\ln (2K_\chi/\ep_\chi^2)\vee 2K_\chi) },
+\]
+then running %LMC 
+\eqref{e:lmc-se}
+with score estimate $s$ and step size 
+$
+h=\fc{\ep_\chi^2}{2720d\smf^2 \CLS}
+$
+for any time $T\in [T_{\min},C_TT_{\min}]$,
+where $T_{\min}=4\CLS \ln\pf{2K_\chi}{\ep_\chi^2}$, 
+results in a distribution $p_T$ such that 
+$p_T$ is $\ep_{\TV}$-far in TV distance from a distribution $\ol p_T$, 
+where $\ol p_T$ satisfies
+    $
+        \chi^2(\ol p_T || p) \le \ep_\chi^2.
+    $
+% \begin{itemize}
+%     \item $p_T$ is $\ep_{\TV}$-far in TV distance from a distribution $\ol p_T$,
+%     \item where $\ol p_T$ satisfies
+%     $
+%         \chi^2(\ol p_T || p) \le \ep_\chi^2.
+%     $
+% \end{itemize}
+In particular, taking $\ep_\chi=\ep_{\TV}$, we have the error guarantee that $\TV(p_T,p)=2\ep_{\TV}$.
+\end{thm}
+
+The main difficulty is that the stationary distribution of LMC using the score estimate may be arbitrarily far from $p$, even if the $L^2$ error of the score estimate is bounded. (See Section~\ref{a:far}.) 
+Thus, a long-time convergence result does not hold, and an upper bound on $T$ is required, as in the theorem statement.%\footnote{}
+
+We instead proceed by showing that \emph{conditioned on not hitting a bad set}, if we run LMC using $s$, the $\chi^2$-divergence to the stationary distribution will decrease. This means that the closeness of the overall distribution (in TV distance, say) will decrease in the short term, despite it will increase in the long term, as the probability of hitting the bad set increases. This does not contradict the fact that the stationary distribution is different from $p$. By running for a moderate amount of time  (just enough for mixing), we can ensure that the probability of hitting the bad set is small, so that the resulting distribution is close to $p$. 
+Note that we state the theorem with a $C_T$ parameter to allow a range of times that we can run LMC for.
+
+%we can ensure that the hitting probabilities are small enough, and incur a TV-error at the end that is the sum of these probabilities over all steps.
+
+
+%KL-divergence 
+%$\chi^2$-divergence to the desired stationary distribution decreases
+
+More precisely, we prove Theorem~\ref{t:corrector-tv-chi2-precise} in two steps.
+
+\paragraph{LMC under $L^\iy$ gradient error (Section~\ref{s:lmc-liy}, Theorem~\ref{t:lmc-iy}).} First, consider a simpler problem: proving a bound for $\chi^2$ divergence for LMC with score estimate $s$, when $\ve{s-\nb \ln p}$ is bounded everywhere, not just on average. For this, we follow the argument in~\cite{chewi2021analysis} for showing convergence of LMC in R\'enyi divergence; this also gives a bound in $\chi^2$-divergence. We define an interpolation of the discrete process and derive a upper bound for the derivative of R\'enyi divergence, $\pl_t\cR_q(q_t||p)$, using the log-Sobolev inequality for $p$. In the original proof, the error comes from the discretization error; here we have an additional error term coming from an inaccurate gradient, which is bounded by assumption. Note that a $L^2$ bound on $\nb f-s$ is insufficient to give an upper bound, as we need to bound $\E_{q_t\psi_t}[\|\nb f-s\|^2]$ for a different measure $q_t\psi_t$ that we do not have good control over. An $L^\iy$ bound works regardless of the measure.
+
+%\hlnote{Rewrite the sketch now that the proof is simplified.}
+
+\paragraph{Defining a bad set and bounding the hitting time (Section~\ref{s:hit}).} 
+The idea is now to reduce to the case of $L^\iy$ error by defining the ``bad set" $B$ to be the set where $\ve{s-\nb f}\ge \ep_1$, where $\ep\ll \ep_1\ll 1$. This set has small measure by Chebyshev's inequality.
+Away from the bad set, Theorem~\ref{t:lmc-iy} applies; it then suffices to bound the probability of hitting $B$. Technically, we define a coupling with a hypothetical process where the $L^\iy$ error is always bounded, and note that the processes disagree exactly when it hits $B$; this is the source of the TV error. %We also need to define a larger bad set $B'$ that contains a neighborhood of $B$.
+
+We consider the probability of being in $B$ at times $0, h, 2h,\ldots$. we note that Theorem~\ref{t:corrector-tv-chi2-precise} bounds the $\chi^2$-divergence of this hypothetical process $X_t$ at time $t$ to $p$. If the distribution were actually $p$, then the probability $X_t\in B'$ is exactly $p(B')$; we expect the probability to be small even if the distribution is close to $p$. Indeed, by Cauchy-Schwarz, we can bound the probability $X\in B$ in terms of $P(B)$ and $\chi^2(q_t||p)$; this bound is given in Theorem~\ref{t:framework}.
+%We bound the hitting probability in two steps: first, the probability of being in $B'\supeq B$ at a discrete set of points $\{0,\De t, 2\De t,\ldots\}$, and the probability of going from $B^{\prime c}$ to $B$ (penetrating the ``buffer zone" around $B$) within time $\De t$. For the first, we note that Theorem~\ref{t:corrector-tv-chi2-precise} bounds the $\chi^2$-divergence of this hypothetical process $X_t$ at time $t$ to $p$. If the distribution were actually $p$, then the probability $X_t\in B'$ is exactly $p(B')$; we expect the probability to be small even if the distribution is close to $p$. Indeed, by Cauchy-Schwarz, we can bound the probability $X\in B'$ in terms of $P(B')$ and $\chi^2(q_t||p)$.
+%For the second part, we use a bound on how far a diffusion process can travel within a given time, Lemma~\ref{l:hit}.
+Note that the eventual bound depends on $\chi^2(q_t||p)$, so we have to assume a warm start, that is, a reasonable bound on $\chi^2(q_0||p)$. %We can obtain such a warm start through annealing.
+
+
+\subsection{LMC under $L^\iy$ gradient error}
+\label{s:lmc-liy}
+
+The following gives a long-time convergence bound for LMC with inaccurate gradient, with error bounded in $L^\iy$; this may be of independent interest.
+
+\lmcliy*
+% \begin{thm}[LMC under $L^\iy$ bound on gradient error]\label{t:lmc-iy}
+% Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p}(\ref{a:p-smooth}, \ref{a:p-lsi}) and $s:\R^d\to \R^d$ be a score estimate $s$ satisfying Assumption~\ref{a:score}(\ref{a:score-smooth}) and the following (instead of (\ref{a:score-error})):
+% \begin{enumerate}
+%     \item[2$'$.] (Score estimate error bounded in $L^\iy$) For some $\ep_1\le \sfc{1}{48\CLS}$,
+%     \[
+%     \ve{\nb \ln p - s}_\iy = 
+%     \max_{x\in \R^d} \ve{\nb \ln p(x) - s(x)}]\le \ep_1.\]
+% \end{enumerate}
+% Let $N\in \N_0$ and $0<h\le \rc{4392d\CLS\smf^2}$, and assume $\smf\ge 1$. Let $q_{nh}$ denote the $n$th iterate of LMC with step size $h$ score estimate $s$. Then 
+% \begin{align*}
+%   \chi^2(q_{(k+1)h}||p)&\le 
+%     \exp\pa{-\fc{h}{4\CLS}}\chi^2(q_{kh}||p) +
+%     170 d\smf^2h^2 + 5\ep_1^2h 
+% \end{align*}
+% and
+% \begin{align*}
+%     % \chi^2(q_{Nh}||p)
+%     % &\le 2\exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p)+ 1376dh\CLS \smf^2 + 24\CLS\ep_1^2
+%     % \le  2\exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p)+1
+%     \chi^2(q_{Nh}||p) &\le \exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p) + 
+%     680 d\smf^2h\CLS + 20\ep_1^2 \CLS\le \exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p) + 1
+% \end{align*}
+% \end{thm}
+Following~\cite{chewi2021analysis}, convergence in R\'enyi divergence can also be derived; we only consider $\chi^2$-divergence because we will need a warm start in $\chi^2$-divergence for our application.
+Note that by letting $N\to \iy$ and $h\to 0$, we obtain the following.
+\begin{cor}
+Keep the assumptions in Theorem~\ref{t:lmc-iy}. The stationary distribution $q$ of Langevin diffusion with score estimate $s$ satisfies
+\[
+\chi^2(q||p) \le 20\CLS \ep_1^2.
+\]
+\end{cor}
+
+\begin{proof}[Proof of Theorem~\ref{t:lmc-iy}]
+We follow the proof of~\cite[Theorem 4]{chewi2021analysis}, except that we work with the $\chi^2$ divergence directly, rather than the R\'enyi divergence, and have an extra term from the inaccurate gradient~\eqref{e:lmc-A3}.
+Given $t\ge 0$, let $t_- = h\ff th$. %Given a bad set $B$, 
+Define the interpolated process by
+\begin{align}
+\label{e:interp2}
+    dz_t &= s(z_{t_-}) \,dt + \sqrt 2\,dw_t,
+\end{align}
+and let $q_t$ denote the distribution of $X_t$ at time $t$, when $X_0\sim q_0$. 
+
+%Let $V(x) = -\ln p(x)$. 
+%Negatives are confusing here
+By Lemma~\ref{l:d-chi2},
+\begin{align}
+\label{e:lmc-d-chi2}
+    \pdd t\chi^2(q_t||p) = -2\sE_p\pf{q_t}{p} + 2\E\ba{\an{s(z_{t_-}) - \nb \ln p(z_t) ,\nb\fc{q_t(z_t)}{p(z_t)}}}.
+\end{align}
+%\paragraph{Convergence in R\'enyi divergence.}
+By the proof of Theorem 4 in~\cite{chewi2021analysis}, 
+%\hlnote{[Add details here to make it self-contained]}
+%for $x_{t_-} \nin B$,
+\begin{align*}
+    \ve{\nb \ln p(x_t) - \nb \ln p(x_{t_-})}^2 &\le 9 \smf^2(t-t_-)^2 \ve{\nb \ln p(x_t)}^2 + 6\smf^2 \ve{B_t - B_{t_-}}^2.
+\end{align*}
+Then 
+%by Theorem~\ref{l:}
+%for $x_{t_-} \nin B$,
+\begin{align}
+\nonumber
+    \ve{s(z_{t_-}) - \nb \ln p(z_t)}^2 &\le  
+    2\ve{\nb \ln p(z_{t_-}) - \nb \ln p(z_{t})}^2 + 
+    2\ve{s(z_{t_-}) - \nb \ln p(z_{t_-})}^2 \\
+    &\le 
+    18 \smf^2(t-t_-)^2 \ve{\nb \ln p(z_t)}^2 + 12 \smf^2 \ve{B_t - B_{t_-}}^2 + 
+    2\ep_1^2.
+    \label{e:lmc-3terms}
+\end{align}
+Let $\phi_t :=q_t/p %\dd{q_t}{p}
+$ and $\psi_t := \fc{\phi_t}{\E_p (\phi_t^2)}$.
+By Lemma~\ref{l:inp-young}, 
+\begin{align}
+\nonumber
+    2\E\ba{\an{s(z_{t_-}) - \nb \ln p(z_t) ,\nb\fc{q_t(z_t)}{p(z_t)}}}
+    &\le 2\E_{p}\phi_t^2\cdot  \E\ba{\ve{s(z_{t_-}) - \nb \ln p(z_t)}^2\psi_t(z_t)} + \fc{1}{2} \sE_p\pf{q_t}{p}\\
+    &\le 
+    A_1 + A_2 + A_3 + \rc 2\sE_{p}(\phi_t)
+\label{e:lmc-As}
+\end{align}
+where $A_1,A_2,A_3$ 
+are obtained by substituting in the 3 terms in~\eqref{e:lmc-3terms}, and given in~\eqref{e:lmc-A1}, \eqref{e:lmc-A2}, and \eqref{e:lmc-A3}. Let $V(x) = -\ln p(x)$. We consider each term in turn.
+\begin{align}
+\label{e:lmc-A1}
+    A_1 :&= 36 \smf^2 (t-t_-)^2 \E_{p}\phi_t^2\cdot 
+    \E\ba{\ve{\nb V(z_t)}^2\psi_t(z_t)}\\
+    \nonumber
+    &\le 
+     36 \smf^2 (t-t_-)^2 \E_{p}\phi_t^2\cdot 
+    \pa{
+    \fc{4\sE_{p}(\phi_t)}{\E_p \phi_t^2} + 2d\smf
+    } & \text{by~\cite[Lemma 16]{chewi2021analysis}}\\
+    \nonumber 
+    &\le \rc 2 \sE_p(\phi_t) + 72d\smf^3(t-t_-)^2(\chi^2(q_t||p)+1)
+\end{align}
+when $h^2\le \rc{288\smf^2}$. By~\cite[p. 15]{chewi2021analysis}
+\begin{align}
+\label{e:lmc-A2}
+    A_2:&= 
+    24\smf^2\E_p\phi_t^2 \cdot \E\ba{\ve{B_t-B_{t_-}}^2\psi_t(z_t)}\\
+    \nonumber
+    &\le 24\smf^2\E_p\phi_t^2 \cdot
+    \pa{
+        14d\smf^2(t-t_-) + 32h\CLS \fc{\sE_p(\phi_t)}{\E_p\phi_t^2}
+    }\\
+    \nonumber
+    &\le 336d\smf^2(t-t_-)(\chi^2(q_t||p)+1)
+    + \rc 2 \sE_p(\phi_t)
+\end{align}
+%672
+when $h\le \rc{1536\smf^2\CLS}$. Finally, 
+\begin{align}
+\label{e:lmc-A3}
+    A_3:&=4\ep_1^2 \E_{p}\phi_t^2 = 4\ep_1^2(\chi^2(q_t||p)+1).
+\end{align}
+Combining~\eqref{e:lmc-d-chi2},~\eqref{e:lmc-As},~\eqref{e:lmc-A1},~\eqref{e:lmc-A2}, and~\eqref{e:lmc-A3} gives
+\begin{align*}
+    \pdd t\chi^2(q_t||p) &\le -\rc 2 \sE_p(\phi_t) + (\chi^2(q_t||p)+1) (72d\smf^3(t-t_-)^2 + 336 d\smf^2(t-t_-) + 4\ep_1^2)\\
+    &\le -\rc{2\CLS} \chi^2(q_t||p) + 
+     (\chi^2(q_t||p)+1) (72d\smf^3(t-t_-)^2 + 336 \smf^2d(t-t_-) + 4\ep_1^2)\\
+    &\le -\rc{4\CLS} \chi^2(q_t||p) + (72d\smf^3(t-t_-)^2 + 336 d\smf^2(t-t_-) + 4\ep_1^2)
+\end{align*}
+if $h\le \prc{12\cdot 72d\smf^3\CLS}^{1/2}\wedge \rc{12\cdot 336d\CLS}$ and $\ep_1\le \prc{48\CLS}^{1/2}$.
+Then for $t\in [kh,(k+1)h)$,
+\begin{align*}
+    \pdd t\pa{\chi^2(q_t||p) \exp\pf{t-t_-}{4\CLS}} &= \exp\pf{t-t_-}{4\CLS}(72d\smf^3(t-t_-)^2 + 336 d\smf^2(t-t_-) + 4\ep_1^2)\\
+    &\le 73d\smf^3(t-t_-)^2 + 337 d\smf^2(t-t_-) + 5\ep_1^2.
+\end{align*}
+Integrating over $t\in [kh,(k+1)h)$ gives
+\begin{align*}
+    \chi^2(q_{(k+1)h}||p)
+    &\le \exp\pa{-\fc{h}{4\CLS}}\chi^2(q_{kh}||p) + \fc{73}3d\smf^3h^3 + \fc{337}2 d\smf^2h^2 + 5\ep_1^2h\\
+    &\le 
+    \exp\pa{-\fc{h}{4\CLS}}\chi^2(q_{kh}||p) +
+    170 d\smf^2h^2 + 5\ep_1^2h
+\end{align*}
+using $h\le \rc{12\sqrt 2\smf}$. Unfolding the recurrence and summing the geometric series gives
+\begin{align*}
+    \chi^2(q_{kh}||p) &\le \exp\pa{-\fc{kh}{4\CLS}}\chi^2(q_0||p) + 
+    680 d\smf^2h\CLS + 20\ep_1^2 \CLS\\
+    &\le \exp\pa{-\fc{kh}{4\CLS}}\chi^2(q_0||p) + 1
+\end{align*}
+when $h\le \rc{1360 d\smf^2\CLS}$ and $\ep_1^2\le \rc{40\CLS}$. We can check that the given condition on $h$ and the fact that $\smf \CLS\ge 1$ (Lemma~\ref{l:lc}) imply all the required inequalities on $h$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{t:corrector-tv-chi2-precise}}
+\label{ss:lmc-l2-pf}
+\label{s:hit}
+%\hlnote{We can actually take $\De t=h$, which simplifies the proof a lot.}
+\begin{proof}[Proof of Theorem~\ref{t:corrector-tv-chi2-precise}]
+We first define the bad set where the error in the score estimate is large,
+\begin{align*}
+B:&=\bc{\ve{\nb \ln p (x)-s(x)}>\ep_1}
+\end{align*}
+for some $\ep_1$ to be chosen. 
+
+Given $t\ge 0$, let $t_- = h\ff th$. Given a bad set $B$, define the interpolated process by
+\begin{align}
+\label{e:interp}
+    d\ol z_t &= b(\ol z_{t_-}) \,dt + \sqrt 2\,dw_t,\\
+    \nonumber
+    \text{where }
+    b(z) &= \begin{cases}
+    s(z),& z\nin B\\
+    \nb \ln p(z), &z\in B
+    \end{cases}.
+\end{align}
+In other words, run LMC using the score estimate as long as the point is in the
+%asymp good
+good set at the previous discretization step, and otherwise use the actual gradient $\nb \ln p$. Let $\ol q_t$ denote the distribution of $\ol z_t$ when $\ol z_0\sim q_0$; note that $q_{nh}$ is the distribution resulting from running LMC with estimate $b$ for $n$ steps and step size $h$. Note that this auxiliary process is defined only for purposes of analysis; it cannot be used for practical algorithm as we do not have access to $\nb f$.
+
+We can couple this process with LMC using $s$ so that as long as $X_t$ does not hit $B$, the processes agree, thus satisfying condition~\ref{i:couple} of Theorem~\ref{t:framework}.
+
+Then by Chebyshev's inequality,
+\begin{align*}
+    P(B) \le \pf{\ep}{\ep_1}^2=:\de.
+\end{align*}
+Let $T=Nh$.
+Then by Theorem~\ref{t:lmc-iy},
+\begin{align*}
+\chi^2(\wt q_{kh}||p) &\le \exp\pa{-\fc{kh}{4\CLS}}\chi^2(q_0||p) + 
+    680 d\smf^2h\CLS + 20\ep_1^2 \CLS\le \exp\pa{-\fc{kh}{4\CLS}}\chi^2(q_0||p) + 1.
+\end{align*}
+For this to be bounded by $\ep_\chi^2$, it suffices for the terms to be bounded by  $\fc{\ep_\chi^2}2, \fc{\ep_\chi^2}4, \fc{\ep_\chi^2}4$; this is implied by
+\begin{align*}
+    T &\ge 4\CLS \ln \pf{2K_\chi}{\ep_\chi^2}=:T_{\min}\\
+    h &= \fc{\ep_\chi^2}{%2720
+    4392d\smf^2 \CLS}\\
+    \ep_1 &= \fc{\ep_\chi}{4\sqrt {5\CLS}}.
+\end{align*}
+(We choose $h$ so that the condition in Theorem~\ref{t:lmc-iy} is satisfied; note $\ep_\chi\le 1$.)
+By Theorem~\ref{t:framework}, \begin{align*}
+\TV(q_{Nh},\ol q_{Nh}) 
+&\le  
+\sum_{k=0}^{N-1} (1+\chi^2(q_{kh}||p))^{1/2}P(B)^{1/2}\\
+&\le 
+\pa{\sumz k{N-1} \exp\pa{-\fc{kh}{8\CLS}}\chi^2(q_0||p)^{1/2} + 2} \de^{1/2}\\
+&\le 
+\pa{\pa{\sumz k{\iy} \exp\pa{-\fc{kh}{8\CLS}}K_\chi} + 2N}\fc{\ep}{\ep_1}\\
+&\le 
+\fc{\ep}{\ep_1}\pa{\fc{16\CLS}hK_\chi + 2N}. 
+\end{align*}
+In order for this to be $\le \ep_{\TV}$, it suffices for
+\begin{align*}
+    \ep &\le \ep_1\ep_{\TV} \pa{\rc{4N} \wedge \fc{h}{32\CLS K_\chi}}. 
+\end{align*}
+Supposing that we run for time $T$ where $T_{\min}\le T\le C_TT_{\min}$, we have that $N=\fc{T}h\le \fc{C_TT_{\min}}h$. Thus it suffices for 
+\begin{align*}
+    \ep &\le \ep_1\ep_{\TV} \pa{\fc{h}{4C_TT_{\min}}\wedge \fc{h}{32\CLS K_\chi}}\\
+    &= \fc{\ep_\chi}{4\sqrt{5\CLS}} \cdot \ep_{\TV} \cdot 
+    \fc{\ep_\chi^2}{2720d\smf^2\CLS} 
+    \pa{\rc{16C_T\CLS \ln (2K_\chi/\ep_\chi^2)}\wedge \rc{32\CLS K_\chi} } \\
+    &= 
+    \fc{\ep_{\TV}\ep_\chi^3}{174080\sqrt 5 d\smf^2\CLS^{5/2} (C_T\ln (2K_\chi/\ep_\chi^2)\vee 2K_\chi) }. \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{t:ald}}
+
+We restate the theorem for convenience.
+\aldtheorem*
+
+\begin{proof}%[Proof of Theorem~\ref{t:ald}]
+We choose 
+\begin{align*}
+    h_M=\cdots=h_2 & = \Te\prc{dL^2\CLS} & 
+    h_1 &= \Te\pf{dL^2\CLS}{\etv^2}\\
+    T_{M-1}=\cdots = T_2&=\Te\pa{\CLS \ln \pf{M}{\etv}} & 
+    T_1&=\Te\pa{\CLS \ln \pf{1}{\etv}},
+\end{align*}
+and $T_M=0$, $N_m= T_m/h$.
+
+Choose the sequence $\si_{\min}^2=\si_1^2<\cdots<\si_M^2$ to be geometric with ratio $1+\Te\prc{\sqrt d}$.
+Note that 
+\begin{align*}
+    \chi^2(N(0,\si_2^2I_d) || N(0,\si_1^2 I_d))
+    &=
+    \fc{\si_1^{d}}{\si_2^{2d}} (2\si_2^{-2} - \si_1^{-2})^{-d/2}-1
+    = \pf{\si_2^2}{\si_1^2}^{-d/2} \pa{2-\pf{\si_2}{\si_1}^2}^{-\fc d2}. 
+\end{align*}
+For $\si_2^2 = (1+\ep)\si_1^2$, this equals $(1+\ep)^{-d/2} (1-\ep)^{-d/2} = (1-\ep^2)^{-d/2}-1$. For $\ep=\Te\prc{\sqrt d}$, this is $d\cdot O\prc{d} = O(1)$. Hence, the $\chi^2$-divergence between successive distributions $p_{\si_m^2}$ is $O(1)$. 
+Choosing $\si_M^2=\Om(d(M_1+\CLS))$ ensures we have a warm start for the highest noise level by Lemma~\ref{l:warm}: $\chi^2(\ppr||p_{\si_M^2})=O(1)$. This uses $O\pa{\sqrt d\log \pf{d\CLS}{\si_{\min}^2}}$ noise levels.  
+
+Write $p_m=p_{\si_m^2}$ for short. 
+Let $q_m$ be the distribution of the final sample $x^{(m)}$. 
+We show by downwards induction on $m$ that there is $\ol q_m$ such that 
+\begin{align*}
+    \TV(q_m, \ol q_m) &\le \fc{(M+1)-m}{M+1} \ep_{\TV} \\
+    \chi^2(\ol q_m || p_m) &\le %1.
+    %\fixme
+    {\pf{\etv}{4(M+1)}^2}.
+\end{align*}
+For $m=M$, this follows from the assumption on $\ep$ %~\eqref{e:lmc-ep} 
+and Theorem~\ref{t:corrector-tv-chi2} with $K_\chi=O(1)$ (given by the warm start). 
+
+Fix $m<M$ and suppose it holds for $m+1$. We use the closeness between $q_{m+1}$ and $p_{m+1}$ combined with $\chi^2(p_{m+1}||p_m)=O(1)$ to obtain %the warm start for $p_m$. 
+compute how close $q_{m+1}$ and $p_m$ are.
+Because the triangle inequality does not hold for $\chi^2$, we will incur an extra TV error. 
+
+Let $\ol q_{m,m+1}$ be the distribution of the final sample if $x^{(m+1)}_0\sim \ol q_m$. We have $\TV(q_{m+1}, \ol q_{m,m+1}) \le \TV(q_m, \ol q_m) \le \fc{(M+1)-m}{M+1} \etv$.
+
+% By Chebyshev's inequality, with appropriate choice of constants, 
+% \begin{align*}
+%     \Pj_{p_m} \pa{\fc{p_{m+1}^2}{p_m^2} \ge \fc{4M}{\etv}} &
+%     \le \fc{
+%     %\E_{p_m} \fc{p_{m+1}^2}{p_m^2} 
+%     \chi^2(p_{m+1}||p_m)+1
+%     }{4M/\etv} 
+%     \le 
+%     \fc{\etv}{2M}.
+% \end{align*}
+By Markov's inequality, 
+when $\chi^2(p_{m+1}||p_m)\le 1$,
+%with appropriate choice of constants, 
+\begin{align*}
+    \Pj_{p_{m+1}} \pa{\fc{p_{m+1}}{p_m} \ge \fc{8(M+1)}{\etv}} &
+    \le \fc{
+    %\E_{p_m} \fc{p_{m+1}^2}{p_m^2} 
+    \chi^2(p_{m+1}||p_m)+1
+    }{8(M+1)/\etv} 
+    \le 
+    \fc{\etv}{4(M+1)}.
+\end{align*}
+%Let $\ol q_{m}'$ be the distribution given by Theorem~\ref{t:corrector-tv-chi2} applied to LMC with the score estimate of $p_m$. 
+Let $\ol q_{m+1,m} = \one_{\bc{\fc{p_{m+1}}{p_m}\le \fc{8(M+1)}{\etv}}}\ol q_{m+1}\Big/{\int_{\bc{\fc{p_{m+1}}{p_m}\le \fc{8(M+1)}{\etv}}}\ol q_{m+1}}$.
+Note that (using $\TV(\ol q_{m+1},p_{m+1})\le \sqrt{\chi^2(\ol q_{m+1}||p_{m+1})}\le\fc{\etv}{4(M+1)}$)
+\begin{align}
+\nonumber
+    \Pj_{\ol q_{m+1}}\pa{\fc{p_{m+1}}{p_m} \ge \fc{8(M+1)}{\etv}}
+    & \le \Pj_{p_{m+1}}\pa{\fc{p_{m+1}}{p_m} \ge \fc{8(M+1)}{\etv}} + \TV(\ol q_{m+1} , p_{m+1}) \\
+    &\le \fc{\etv}{4(M+1)} + %\redd
+    {\fc{\etv}{4(M+1)}} \le \rc 2.
+    \label{e:pratio-large}
+\end{align}
+%%
+so $\ol q_{m+1,m}\le 2\ol q_{m+1}$ and
+\begin{align*}
+    \chi^2(\ol q_{m+1,m}||p_m)+1
+    &\le 
+    2(\chi^2(\ol q_{m+1}||p_m)+1)
+    \\
+    &=\int_{\bc{\fc{p_{m+1}}{p_m}\le \fc{8(M+1)}{\etv}}} \fc{\ol q_{m+1}(x)^2}{p_{m+1}(x)^2}\cdot \fc{p_{m+1}(x)}{p_m(x)}p_{m+1}(x)\dx\\
+    &\le \fc{8(M+1)}{\etv} (\chi^2(\ol q_{m+1}||p_{m+1})+1) \le 
+    \fc{16(M+1)}{\etv}. 
+\end{align*}
+%%
+Let $\ol q_{m+1,m}'$ be the distribution of $x_{N_m}^{(m)}$ when $x_0^{(m)}\sim \ol q_{m+1,m}$. 
+Then by assumption on $\ep$~\eqref{e:ep-almc} and  Theorem~\ref{t:corrector-tv-chi2} (with $K_\chi = %\fixme
+{4\sfc{M+1}{\etv}}$, $\echi = \fc{\etv}{4(M+1)}$, and $\etv \leftarrow \fc{\etv}{2(M+1)}$), there is $\ol q_m$ such that $\TV(\ol q_{m,m+1}',\ol q_m)\le \fc{\etv}{2(M+1)}$ and $\chi^2(\ol q_{m}||p_m)\le %\fixme
+{\fc{\etv}{4(M+1)}}$.
+It remains to bound
+\begin{align*}
+    \TV(q_{m}, \ol q_{m})
+    &\le 
+    \TV(q_{m}, \ol q_{m,m+1}') + \TV(\ol q_{m,m+1}', \ol q_{m})\\
+    &\le 
+    \TV(q_{m+1}, \ol q_{m,m+1})
+    +\fc{\etv}{2(M+1)}\\
+    &\le \TV(q_{m+1}, \ol q_{m+1}) + \TV(\ol q_{m+1}, \ol q_{m+1,m})+ \fc{\etv}{2(M+1)}\\
+    &\le \fc{(M+1)-(m+1)}{M+1}\etv + 
+    %\fixme
+    {\Pj_{\ol q_{m+1}} \pa{\fc{p_{m+1}}{p_m} \ge \fc{8(M+1)}{\etv}}} + \fc{\etv}{2(M+1)}\\
+    &\le \fc{(M+1)-(m+1)}{M+1}\etv + \fc{\etv}{2(M+1)} + \fc{\etv}{2(M+1)} 
+    = 
+    \fc{(M+1)-m}{M+1}\etv,
+\end{align*}
+where we use~\eqref{e:pratio-large} in the last line.
+This finishes the induction step.
+
+Finally, the theorem follows by taking $m=1$ and noting
+\begin{align*}
+    \TV(q_1, p_1)
+    &\le 
+    \TV(q_1,\ol q_1) + \TV(\ol q_1, p_1) \\
+    &\le \TV(q_1,\ol q_1) + \sqrt{\chi^2(\ol q_1 || p_1)} \le \fc{M\etv}{M+1} + \fc{\etv}{4(M+1)}\le \etv. \qedhere
+\end{align*}
+%\fixme{$O\pa{d \log \pf{d\CLS}{\si_{\min}^2}}$ to get $1+O\prc d$.}
+
+% \fixme{By Chebyshev's inequality, with appropriate choice of constants, 
+% \begin{align*}
+%     \Pj_{p_m} \pa{\fc{(p_{m+1}-p_m)^2}{p_m^2} \ge \fc{M}{\etv}} &
+%     \le \fc{
+%     %\E_{p_m} \fc{p_{m+1}^2}{p_m^2} 
+%     \chi^2(p_{m+1}||p_m)
+%     }{M/\etv} 
+%     \le 
+%     \fc{\etv}M.
+% \end{align*}
+% When $\fc{\etv}M\le \fc14$, we have that
+% \begin{align*}
+%     \Pj_{p_{m+1}}\pa{\fc{p_{m+1}-p_m}{p_m}<2 \sfc{M}{\etv}} \ge 
+%     \Pj_{p_{m+1}}\pa{\fc{p_{m+1}-p_m}{p_{m+1}}< \sfc{M}{\etv}} \ge 1-\fc{\etv}M,
+% \end{align*}
+% because the second condition implies $\fc{p_m}{p_{m+1}}<2$ and hence the first condition.
+
+% Then
+% \begin{align}
+%     \chi^2(\ol q_{m+1}||p_m) - 
+%     \chi^2(\ol q_{m+1}||p_{m+1})
+%     &= \int_{\R^d} \fc{q_{m+1}(x)^2}{p_m(x)}\dx
+%     - \int_{\R^d} \fc{q_{m+1}(x)^2}{p_{m+1}(x)}\dx\\
+%     &= \int_{\R^d} 
+%     \fc{q_{m+1}(x)^2}{p_m(x)^2} \fc{p_{m+1}(x)-p_m(x)}{p_{m+1}(x)} p_m(x)\dx.
+% \end{align}}
+
+% Hence by Theorem~\ref{t:corrector-tv-chi2}, substituting $K_\chi^2 = \fc{4\etv}M$ into~\eqref{e:lmc-ep} gives that the condition in $\ep$ implies that there is $\ol q_m$ such that 
+% \begin{align*}
+%     \TV(q_m,\ol q_m) &\le 
+%     \TV(q_m, 
+% \end{align*}
+
+% $\echi = \etv$ and ...
+
+% in~\eqref{e:lmc-ep} gives that with 
+% \begin{align*}
+% .    
+% \end{align*}
+\end{proof}

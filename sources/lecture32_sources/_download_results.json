@@ -1,0 +1,1612 @@
+{
+  "info": {
+    "ABV23": {
+      "key": "ABV23",
+      "body": "M.~S.~Albergo, N.~M.~Boffi, E.~Vanden-Eijnden. \\emph{Stochastic interpolants: a unifying framework for flows and diffusions}. arXiv:2303.08797, 2023.",
+      "arxiv": "2303.08797",
+      "source": "explicit",
+      "api_title": "Stochastic Interpolants: A Unifying Framework for Flows and Diffusions"
+    },
+    "AGBRV24": {
+      "key": "AGBRV24",
+      "body": "M.~S.~Albergo, M.~Goldstein, N.~M.~Boffi, R.~Ranganath, E.~Vanden-Eijnden. \\emph{Stochastic interpolants with data-dependent couplings}. ICML 2024, PMLR 235:921--937.",
+      "arxiv": "2310.03725",
+      "source": "title-search",
+      "api_title": "Stochastic interpolants with data-dependent couplings"
+    },
+    "AGS08": {
+      "key": "AGS08",
+      "body": "L.~Ambrosio, N.~Gigli, G.~Savar\\'e. \\emph{Gradient Flows in Metric Spaces and in the Space of Probability Measures}. 2nd ed., Birkh\\\"auser, 2008.",
+      "arxiv": null,
+      "source": null
+    },
+    "And82": {
+      "key": "And82",
+      "body": "B.~D.~O.~Anderson. \\emph{Reverse-time diffusion equation models}. Stochastic Process. Appl. 12(3):313--326, 1982.",
+      "arxiv": null,
+      "source": null
+    },
+    "AV23": {
+      "key": "AV23",
+      "body": "M.~S.~Albergo, E.~Vanden-Eijnden. \\emph{Building normalizing flows with stochastic interpolants}. ICLR 2023. arXiv:2209.15571.",
+      "arxiv": "2209.15571",
+      "source": "explicit",
+      "api_title": "Building Normalizing Flows with Stochastic Interpolants"
+    },
+    "BBDM24": {
+      "key": "BBDM24",
+      "body": "G.~Biroli, T.~Bonnaire, V.~de~Bortoli, M.~M\\'ezard. \\emph{Dynamical regimes of diffusion models}. Nature Commun. 15:9957, 2024. arXiv:2402.18491.",
+      "arxiv": "2402.18491",
+      "source": "explicit",
+      "api_title": "Dynamical Regimes of Diffusion Models"
+    },
+    "BDD24": {
+      "key": "BDD24",
+      "body": "J.~Benton, G.~Deligiannidis, A.~Doucet. \\emph{Error bounds for flow matching methods}. Trans. Mach. Learn. Res. (TMLR), 2024. arXiv:2305.16860.",
+      "arxiv": "2305.16860",
+      "source": "explicit",
+      "api_title": "Error Bounds for Flow Matching Methods"
+    },
+    "BDDD24": {
+      "key": "BDDD24",
+      "body": "J.~Benton, V.~De~Bortoli, A.~Doucet, G.~Deligiannidis. \\emph{Nearly $d$-linear convergence bounds for diffusion models via stochastic localization}. ICLR 2024. arXiv:2308.03686.",
+      "arxiv": "2308.03686",
+      "source": "explicit",
+      "api_title": "Nearly $d$-Linear Convergence Bounds for Diffusion Models via Stochastic Localization"
+    },
+    "BGL14": {
+      "key": "BGL14",
+      "body": "D.~Bakry, I.~Gentil, M.~Ledoux. \\emph{Analysis and Geometry of Markov Diffusion Operators}. Grundlehren Math. Wiss. 348, Springer, 2014.",
+      "arxiv": null,
+      "source": null
+    },
+    "BKRS15": {
+      "key": "BKRS15",
+      "body": "V.~I.~Bogachev, N.~V.~Krylov, M.~R\\\"ockner, S.~V.~Shaposhnikov. \\emph{Fokker--Planck--Kolmogorov Equations}. Math. Surveys Monogr. 207, AMS, 2015.",
+      "arxiv": null,
+      "source": null
+    },
+    "BLM13": {
+      "key": "BLM13",
+      "body": "S.~Boucheron, G.~Lugosi, P.~Massart. \\emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}. Oxford Univ. Press, 2013.",
+      "arxiv": null,
+      "source": null
+    },
+    "BPMD25": {
+      "key": "BPMD25",
+      "body": "S.~Buchanan, D.~Pai, Y.~Ma, V.~De~Bortoli. \\emph{On the edge of memorization in diffusion models}. NeurIPS 2025. arXiv:2508.17689.",
+      "arxiv": "2508.17689",
+      "source": "explicit",
+      "api_title": "On the Edge of Memorization in Diffusion Models"
+    },
+    "CCGL23": {
+      "key": "CCGL23",
+      "body": "P.~Cattiaux, G.~Conforti, I.~Gentil, C.~L\\'eonard. \\emph{Time reversal of diffusion processes under a finite entropy condition}. Ann. Inst. Henri Poincar\\'e Probab. Stat. 59(4), 2023. arXiv:2104.07708.",
+      "arxiv": "2104.07708",
+      "source": "explicit",
+      "api_title": "Time reversal of diffusion processes under a finite entropy condition"
+    },
+    "CCH+23": {
+      "key": "CCH+23",
+      "body": "S.~Chen, S.~Chewi, H.~Lee, Y.~Li, J.~Lu, A.~Salim. \\emph{The probability flow ODE is provably fast}. NeurIPS 2023. arXiv:2305.11798.",
+      "arxiv": "2305.11798",
+      "source": "explicit",
+      "api_title": "The probability flow ODE is provably fast"
+    },
+    "CCL+23": {
+      "key": "CCL+23",
+      "body": "S.~Chen, S.~Chewi, J.~Li, Y.~Li, A.~Salim, A.~R.~Zhang. \\emph{Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions}. ICLR 2023. arXiv:2209.11215.",
+      "arxiv": "2209.11215",
+      "source": "explicit",
+      "api_title": "Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions"
+    },
+    "CDG25": {
+      "key": "CDG25",
+      "body": "G.~Conforti, A.~Durmus, M.~Gentiloni~Silveri. \\emph{KL convergence guarantees for score diffusion models under minimal data assumptions}. SIAM J. Math. Data Sci., 2025, doi:10.1137/23M1613670. arXiv:2308.12240.",
+      "arxiv": "2308.12240",
+      "source": "explicit",
+      "api_title": "KL Convergence Guarantees for Score diffusion models under minimal data assumptions"
+    },
+    "CE22": {
+      "key": "CE22",
+      "body": "Y.~Chen, R.~Eldan. \\emph{Localization schemes: a framework for proving mixing bounds for Markov chains}. FOCS 2022, 110--122.",
+      "arxiv": "2203.04163",
+      "source": "title-search",
+      "api_title": "Localization Schemes: A Framework for Proving Mixing Bounds for Markov Chains"
+    },
+    "CLL23": {
+      "key": "CLL23",
+      "body": "H.~Chen, H.~Lee, J.~Lu. \\emph{Improved analysis of score-based generative modeling: user-friendly bounds under minimal smoothness assumptions}. ICML 2023. arXiv:2211.01916.",
+      "arxiv": "2211.01916",
+      "source": "explicit",
+      "api_title": "Improved Analysis of Score-based Generative Modeling: User-Friendly Bounds under Minimal Smoothness Assumptions"
+    },
+    "Csi75": {
+      "key": "Csi75",
+      "body": "I.~Csisz\\'ar. \\emph{I-divergence geometry of probability distributions and minimization problems}. Ann. Probab. 3(1):146--158, 1975.",
+      "arxiv": null,
+      "source": null
+    },
+    "Cut13": {
+      "key": "Cut13",
+      "body": "M.~Cuturi. \\emph{Sinkhorn distances: lightspeed computation of optimal transport}. NeurIPS 2013.",
+      "arxiv": "1306.0895",
+      "source": "title-search",
+      "api_title": "Sinkhorn Distances: Lightspeed Computation of Optimal Transportation Distances"
+    },
+    "DEKRZ26": {
+      "key": "DEKRZ26",
+      "body": "V.~De~Bortoli, R.~Elie, A.~Kazeykina, Z.~Ren, J.~Zhang. \\emph{Dimension-free error estimate for diffusion model and optimal scheduling}. Trans. Mach. Learn. Res. (TMLR), 2026. arXiv:2512.01820.",
+      "arxiv": "2512.01820",
+      "source": "explicit",
+      "api_title": "Dimension-free error estimate for diffusion model and optimal scheduling"
+    },
+    "DKMD24": {
+      "key": "DKMD24",
+      "body": "V.~De~Bortoli, I.~Korshunova, A.~Mnih, A.~Doucet. \\emph{Schr\\\"odinger bridge flow for unpaired data translation}. NeurIPS 2024.",
+      "arxiv": "2409.09347",
+      "source": "title-search",
+      "api_title": "Schrödinger Bridge Flow for Unpaired Data Translation"
+    },
+    "DTHD21": {
+      "key": "DTHD21",
+      "body": "V.~De~Bortoli, J.~Thornton, J.~Heng, A.~Doucet. \\emph{Diffusion Schr\\\"odinger bridge with applications to score-based generative modeling}. NeurIPS 2021. arXiv:2106.01357.",
+      "arxiv": "2106.01357",
+      "source": "explicit",
+      "api_title": "Diffusion Schrödinger Bridge with Applications to Score-Based Generative Modeling"
+    },
+    "EAM22": {
+      "key": "EAM22",
+      "body": "A.~El~Alaoui, A.~Montanari. \\emph{An information-theoretic view of stochastic localization}. IEEE Trans. Inf. Theory 68(11):7423--7426, 2022.",
+      "arxiv": "2109.00709",
+      "source": "title-search",
+      "api_title": "An Information-Theoretic View of Stochastic Localization"
+    },
+    "EAMS22": {
+      "key": "EAMS22",
+      "body": "A.~El~Alaoui, A.~Montanari, M.~Sellke. \\emph{Sampling from the Sherrington--Kirkpatrick Gibbs measure via algorithmic stochastic localization}. FOCS 2022, 323--334.",
+      "arxiv": "2203.05093",
+      "source": "title-search",
+      "api_title": "Sampling from the Sherrington-Kirkpatrick Gibbs measure via algorithmic stochastic localization"
+    },
+    "Eld13": {
+      "key": "Eld13",
+      "body": "R.~Eldan. \\emph{Thin shell implies spectral gap up to polylog via a stochastic localization scheme}. Geom. Funct. Anal. 23(2):532--569, 2013.",
+      "arxiv": "1203.0893",
+      "source": "title-search",
+      "api_title": "Thin shell implies spectral gap up to polylog via a stochastic localization scheme"
+    },
+    "FL89": {
+      "key": "FL89",
+      "body": "J.~Franklin, J.~Lorenz. \\emph{On the scaling of multidimensional matrices}. Linear Algebra Appl. 114/115:717--735, 1989.",
+      "arxiv": null,
+      "source": null
+    },
+    "FPHDP25": {
+      "key": "FPHDP25",
+      "body": "T.~Farghly, P.~Potaptchik, S.~Howard, G.~Deligiannidis, J.~Pidstrigach. \\emph{Diffusion models and the manifold hypothesis: log-domain smoothing is geometry adaptive}. NeurIPS 2025. arXiv:2510.02305.",
+      "arxiv": "2510.02305",
+      "source": "explicit",
+      "api_title": "Diffusion Models and the Manifold Hypothesis: Log-Domain Smoothing is Geometry Adaptive"
+    },
+    "FRDD26": {
+      "key": "FRDD26",
+      "body": "T.~Farghly, P.~Rebeschini, G.~Deligiannidis, A.~Doucet. \\emph{Implicit regularisation in diffusion models: an algorithm-dependent generalisation analysis}. ICLR 2026. arXiv:2507.03756.",
+      "arxiv": "2507.03756",
+      "source": "explicit",
+      "api_title": "Implicit Regularisation in Diffusion Models: An Algorithm-Dependent Generalisation Analysis"
+    },
+    "HJA20": {
+      "key": "HJA20",
+      "body": "J.~Ho, A.~Jain, P.~Abbeel. \\emph{Denoising diffusion probabilistic models}. NeurIPS 2020. arXiv:2006.11239.",
+      "arxiv": "2006.11239",
+      "source": "explicit",
+      "api_title": "Denoising Diffusion Probabilistic Models"
+    },
+    "HP86": {
+      "key": "HP86",
+      "body": "U.~G.~Haussmann, \\'E.~Pardoux. \\emph{Time reversal of diffusions}. Ann. Probab. 14(4):1188--1205, 1986.",
+      "arxiv": null,
+      "source": null
+    },
+    "Hyv05": {
+      "key": "Hyv05",
+      "body": "A.~Hyv\\\"arinen. \\emph{Estimation of non-normalized statistical models by score matching}. J. Mach. Learn. Res. 6:695--709, 2005.",
+      "arxiv": null,
+      "source": null
+    },
+    "KGSM24": {
+      "key": "KGSM24",
+      "body": "Z.~Kadkhodaie, F.~Guth, E.~P.~Simoncelli, S.~Mallat. \\emph{Generalization in diffusion models arises from geometry-adaptive harmonic representations}. ICLR 2024. arXiv:2310.02557.",
+      "arxiv": "2310.02557",
+      "source": "explicit",
+      "api_title": "Generalization in diffusion models arises from geometry-adaptive harmonic representations"
+    },
+    "KS91": {
+      "key": "KS91",
+      "body": "I.~Karatzas, S.~E.~Shreve. \\emph{Brownian Motion and Stochastic Calculus}. 2nd ed., Grad. Texts in Math. 113, Springer, 1991.",
+      "arxiv": null,
+      "source": null
+    },
+    "LCBNL23": {
+      "key": "LCBNL23",
+      "body": "Y.~Lipman, R.~T.~Q.~Chen, H.~Ben-Hamu, M.~Nickel, M.~Le. \\emph{Flow matching for generative modeling}. ICLR 2023. arXiv:2210.02747.",
+      "arxiv": "2210.02747",
+      "source": "explicit",
+      "api_title": "Flow Matching for Generative Modeling"
+    },
+    "Leo12": {
+      "key": "Leo12",
+      "body": "C.~L\\'eonard. \\emph{Girsanov theory under a finite entropy condition}. In: S\\'eminaire de Probabilit\\'es XLIV, Lecture Notes in Math. 2046, Springer, 2012, 429--465.",
+      "arxiv": "1101.3958",
+      "source": "title-search",
+      "api_title": "Girsanov theory under a finite entropy condition"
+    },
+    "Leo12b": {
+      "key": "Leo12b",
+      "body": "C.~L\\'eonard. \\emph{From the Schr\\\"odinger problem to the Monge--Kantorovich problem}. J. Funct. Anal. 262(4):1879--1920, 2012.",
+      "arxiv": "1011.2564",
+      "source": "title-search",
+      "api_title": "From the Schrödinger problem to the Monge-Kantorovich problem"
+    },
+    "Leo14": {
+      "key": "Leo14",
+      "body": "C.~L\\'eonard. \\emph{A survey of the Schr\\\"odinger problem and some of its connections with optimal transport}. Discrete Contin. Dyn. Syst. A 34(4):1533--1574, 2014. arXiv:1308.0215.",
+      "arxiv": "1308.0215",
+      "source": "explicit",
+      "api_title": "A survey of the Schrödinger problem and some of its connections with optimal transport"
+    },
+    "LGL23": {
+      "key": "LGL23",
+      "body": "X.~Liu, C.~Gong, Q.~Liu. \\emph{Flow straight and fast: learning to generate and transfer data with rectified flow}. ICLR 2023. arXiv:2209.03003.",
+      "arxiv": "2209.03003",
+      "source": "explicit",
+      "api_title": "Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow"
+    },
+    "LLT22": {
+      "key": "LLT22",
+      "body": "H.~Lee, J.~Lu, Y.~Tan. \\emph{Convergence for score-based generative modeling with polynomial complexity}. NeurIPS 2022. arXiv:2206.06227.",
+      "arxiv": "2206.06227",
+      "source": "explicit",
+      "api_title": "Convergence for score-based generative modeling with polynomial complexity"
+    },
+    "LWCC24": {
+      "key": "LWCC24",
+      "body": "G.~Li, Y.~Wei, Y.~Chen, Y.~Chi. \\emph{Towards non-asymptotic convergence for diffusion-based generative models}. ICLR 2024. Расширенная версия: \\emph{Towards faster non-asymptotic convergence for diffusion-based generative models}, arXiv:2306.09251.",
+      "arxiv": "2306.09251",
+      "source": "explicit",
+      "api_title": "Towards Faster Non-Asymptotic Convergence for Diffusion-Based Generative Models"
+    },
+    "LY24": {
+      "key": "LY24",
+      "body": "G.~Li, Y.~Yan. \\emph{$O(d/T)$ convergence theory for diffusion probabilistic models under minimal assumptions}. arXiv:2409.18959, 2024.",
+      "arxiv": "2409.18959",
+      "source": "explicit",
+      "api_title": "O(d/T) Convergence Theory for Diffusion Probabilistic Models under Minimal Assumptions"
+    },
+    "Mon23": {
+      "key": "Mon23",
+      "body": "A.~Montanari. \\emph{Sampling, diffusions, and stochastic localization}. arXiv:2305.10690, 2023.",
+      "arxiv": "2305.10690",
+      "source": "explicit",
+      "api_title": "Sampling, Diffusions, and Stochastic Localization"
+    },
+    "OAS23": {
+      "key": "OAS23",
+      "body": "K.~Oko, S.~Akiyama, T.~Suzuki. \\emph{Diffusion models are minimax optimal distribution estimators}. ICML 2023. arXiv:2303.01861.",
+      "arxiv": "2303.01861",
+      "source": "explicit",
+      "api_title": "Diffusion Models are Minimax Optimal Distribution Estimators"
+    },
+    "Oks03": {
+      "key": "Oks03",
+      "body": "B.~\\O ksendal. \\emph{Stochastic Differential Equations: An Introduction with Applications}. 6th ed., Springer, 2003.",
+      "arxiv": null,
+      "source": null
+    },
+    "PAD25": {
+      "key": "PAD25",
+      "body": "P.~Potaptchik, I.~Azangulov, G.~Deligiannidis. \\emph{Linear convergence of diffusion models under the manifold hypothesis}. COLT 2025, PMLR 291:4668--4685. arXiv:2410.09046.",
+      "arxiv": "2410.09046",
+      "source": "explicit",
+      "api_title": "Linear Convergence of Diffusion Models Under the Manifold Hypothesis"
+    },
+    "PC19": {
+      "key": "PC19",
+      "body": "G.~Peyr\\'e, M.~Cuturi. \\emph{Computational optimal transport}. Found. Trends Mach. Learn. 11(5--6):355--607, 2019.",
+      "arxiv": "1803.00567",
+      "source": "title-search",
+      "api_title": "Computational Optimal Transport"
+    },
+    "Pid22": {
+      "key": "Pid22",
+      "body": "J.~Pidstrigach. \\emph{Score-based generative models detect manifolds}. NeurIPS 2022.",
+      "arxiv": "2206.01018",
+      "source": "title-search",
+      "api_title": "Score-Based Generative Models Detect Manifolds"
+    },
+    "PW25": {
+      "key": "PW25",
+      "body": "Y.~Polyanskiy, Y.~Wu. \\emph{Information Theory: From Coding to Learning}. Cambridge Univ. Press, 2025.",
+      "arxiv": null,
+      "source": null
+    },
+    "Rus95": {
+      "key": "Rus95",
+      "body": "L.~R\\\"uschendorf. \\emph{Convergence of the iterative proportional fitting procedure}. Ann. Statist. 23(4):1160--1174, 1995.",
+      "arxiv": null,
+      "source": null
+    },
+    "SDCD23": {
+      "key": "SDCD23",
+      "body": "Y.~Shi, V.~De~Bortoli, A.~Campbell, A.~Doucet. \\emph{Diffusion Schr\\\"odinger bridge matching}. NeurIPS 2023. arXiv:2303.16852.",
+      "arxiv": "2303.16852",
+      "source": "explicit",
+      "api_title": "Diffusion Schrödinger Bridge Matching"
+    },
+    "SSK+21": {
+      "key": "SSK+21",
+      "body": "Y.~Song, J.~Sohl-Dickstein, D.~P.~Kingma, A.~Kumar, S.~Ermon, B.~Poole. \\emph{Score-based generative modeling through stochastic differential equations}. ICLR 2021. arXiv:2011.13456.",
+      "arxiv": "2011.13456",
+      "source": "explicit",
+      "api_title": "Score-Based Generative Modeling through Stochastic Differential Equations"
+    },
+    "Tsy09": {
+      "key": "Tsy09",
+      "body": "A.~B.~Tsybakov. \\emph{Introduction to Nonparametric Estimation}. Springer, 2009.",
+      "arxiv": null,
+      "source": null
+    },
+    "WWY24": {
+      "key": "WWY24",
+      "body": "A.~Wibisono, Y.~Wu, K.~Y.~Yang. \\emph{Optimal score estimation via empirical Bayes smoothing}. COLT 2024, PMLR 247:4958--4991.",
+      "arxiv": "2402.07747",
+      "source": "title-search",
+      "api_title": "Optimal score estimation via empirical Bayes smoothing"
+    }
+  },
+  "results": {
+    "ABV23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2303.08797",
+      "tex_like_files": [
+        "abstr.tex",
+        "ack.tex",
+        "app.tex",
+        "commands.tex",
+        "conclusion.tex",
+        "connections.tex",
+        "contrib.tex",
+        "denoiser.tex",
+        "design.tex",
+        "generalizations.tex",
+        "intro.tex",
+        "jmlr2e.sty",
+        "main.bbl",
+        "main.tex",
+        "method.tex",
+        "mirror.tex",
+        "numerics.tex",
+        "onesided.tex",
+        "practical.tex",
+        "rect.tex",
+        "related.tex",
+        "sb.tex",
+        "sbdm.tex",
+        "sisb.tex",
+        "specifics.tex"
+      ],
+      "pdfs_in_extracted": [
+        "figs\\5_nearest_img6.pdf",
+        "figs\\alphas-betas-gammas.pdf",
+        "figs\\big-comparison-paper.pdf",
+        "figs\\f_divergence_checker.pdf",
+        "figs\\front_figure-final.pdf",
+        "figs\\gmm_rhot.pdf",
+        "figs\\gmm_trajs.pdf",
+        "figs\\imgs_ode_sde_flowers_many_eps_paper.pdf",
+        "figs\\mirror_ex1.pdf",
+        "figs\\mixtures_6_6_23\\densities.pdf",
+        "figs\\mixtures_6_6_23\\density_errors.pdf",
+        "figs\\mixtures_6_6_23\\kl.pdf",
+        "figs\\mixtures_6_6_23\\target.pdf",
+        "figs\\overview_figs\\flow_chart_combined_reduced.pdf",
+        "figs\\various_interpolants_final.pdf"
+      ],
+      "n_files_total": 41
+    },
+    "AGBRV24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2310.03725",
+      "tex_like_files": [
+        "algorithm.sty",
+        "algorithmic.sty",
+        "fancyhdr.sty",
+        "icml2024.sty",
+        "icml2024_cameraready.bbl",
+        "icml2024_cameraready.bib",
+        "icml2024_cameraready.tex",
+        "natbib.sty",
+        "preamble\\acronyms.tex",
+        "preamble\\math_commands.tex",
+        "preamble\\other_commands.tex",
+        "preamble\\packages.tex"
+      ],
+      "pdfs_in_extracted": [
+        "figs\\appendix\\11example_super-compressed.pdf",
+        "figs\\appendix\\11example_super.pdf",
+        "figs\\appendix\\8example_mask-compressed.pdf",
+        "figs\\appendix\\8example_mask.pdf",
+        "figs\\coupling_v_conditioning_rasterized.pdf",
+        "figs\\front\\front_page-compressed.pdf",
+        "figs\\front\\front_page.pdf",
+        "figs\\masking\\mask_256-crop2.pdf",
+        "figs\\masking\\mask_512-crop2.pdf",
+        "figs\\new_super\\figs_espresso2.pdf",
+        "figs\\new_super\\figs_firetruck.pdf",
+        "figs\\new_super\\figs_large_many_dogs.pdf",
+        "figs\\new_super\\figs_large_nemo.pdf",
+        "figs\\new_super\\figs_large_outdoors.pdf",
+        "figs\\new_super\\figs_large_snowfuzz.pdf",
+        "figs\\new_super\\figs_macaw3.pdf",
+        "figs\\new_super\\figs_plate.pdf",
+        "figs\\new_super\\figs_scene.pdf",
+        "figs\\new_super\\figs_tram2.pdf"
+      ],
+      "n_files_total": 32
+    },
+    "AGS08": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "And82": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "AV23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2209.15571",
+      "tex_like_files": [
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\fancyhdr.sty",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\iclr2023_conference.sty",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\main.bbl",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\main.bib",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\main.tex",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\math_commands.tex",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\natbib.sty",
+        "fancyhdr.sty",
+        "iclr2023_conference.sty",
+        "main.bbl",
+        "main.bib",
+        "main.tex",
+        "math_commands.tex",
+        "natbib.sty"
+      ],
+      "pdfs_in_extracted": [
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\checker-opt-it-and-base-v2.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\cifar-10-many-paper.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\convergence-demo.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\flow-grid-bones.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\flow-samples-paper.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\flowers-many-uncond.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\for-paper-camera.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\grid.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\image-net-many-4.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\ot-checker.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\probflow6.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\swirls-to-checker-final.pdf",
+        "Building Normalizing Flows With Stochastic Interpolants_ICLR 2\\figs\\timings-v2.pdf",
+        "figs\\checker-opt-it-and-base-v2.pdf",
+        "figs\\cifar-10-many-paper.pdf",
+        "figs\\convergence-demo.pdf",
+        "figs\\flow-grid-bones.pdf",
+        "figs\\flow-samples-paper.pdf",
+        "figs\\flowers-many-uncond.pdf",
+        "figs\\for-paper-camera.pdf",
+        "figs\\grid.pdf",
+        "figs\\image-net-many-4.pdf",
+        "figs\\ot-checker.pdf",
+        "figs\\probflow6.pdf",
+        "figs\\swirls-to-checker-final.pdf",
+        "figs\\timings-v2.pdf"
+      ],
+      "n_files_total": 50
+    },
+    "BBDM24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2402.18491",
+      "tex_like_files": [
+        "natdin_et_al.tex",
+        "No_journal\\natdin_et_al.tex",
+        "No_journal\\no_journal.tex",
+        "No_journal\\style.sty",
+        "no_journal.bbl",
+        "no_journal.tex",
+        "pnas-sample.bib",
+        "style.sty"
+      ],
+      "pdfs_in_extracted": [
+        "Figures\\Collapse_ftalpha.pdf",
+        "Figures\\Collapse_GM.pdf",
+        "Figures\\Recap.pdf",
+        "Figures\\Speciation_GM.pdf",
+        "Figures\\Symmetry_breaking_all_3std.pdf",
+        "Figures_SM\\Collapse_LSUN_100.pdf",
+        "Figures_SM\\Collapse_LSUN_20000.pdf",
+        "Figures_SM\\samples_CIFAR.pdf",
+        "Figures_SM\\samples_Imagenet16.pdf",
+        "Figures_SM\\samples_Imagenet32.pdf",
+        "Figures_SM\\samples_LSUN_100.pdf",
+        "Figures_SM\\samples_LSUN_20000.pdf",
+        "Figures_SM\\samples_MNIST.pdf"
+      ],
+      "n_files_total": 21
+    },
+    "BDD24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2305.16860",
+      "tex_like_files": [
+        "appendix.tex",
+        "bibliography.bib",
+        "content.tex",
+        "fancyhdr.sty",
+        "macros.tex",
+        "main.bbl",
+        "main.tex",
+        "old.tex",
+        "tmlr.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 10
+    },
+    "BDDD24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2308.03686",
+      "tex_like_files": [
+        "abstract.tex",
+        "acknowledgments.tex",
+        "appendix.tex",
+        "arxiv.tex",
+        "bibliography.bib",
+        "content.tex",
+        "fancyhdr.sty",
+        "iclr2024_conference.bbl",
+        "iclr2024_conference.bib",
+        "iclr2024_conference.sty",
+        "iclr2024_conference.tex",
+        "macros.tex",
+        "math_commands.tex",
+        "natbib.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 16
+    },
+    "BGL14": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "BKRS15": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "BLM13": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "BPMD25": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2508.17689",
+      "tex_like_files": [
+        "fancy_theorems.sty",
+        "fancyhdr.sty",
+        "figs\\experiments\\avg_dist_nearest_sample.tex",
+        "figs\\experiments\\avg_dist_nearest_true_mean.tex",
+        "figs\\experiments\\fashionmnist_memorization_ratio.tex",
+        "figs\\experiments\\fashionmnist_test_loss_with_memorization.tex",
+        "figs\\experiments\\fashionmnist_train_loss_with_memorization.tex",
+        "figs\\experiments\\learned_variance.tex",
+        "figs\\experiments\\loss_weighting.tex",
+        "figs\\experiments\\memorization_ratio.tex",
+        "figs\\experiments\\memorization_ratio_with_errorbars.tex",
+        "figs\\experiments\\test_loss_with_memorization.tex",
+        "figs\\experiments\\test_loss_with_memorization_with_errorbars.tex",
+        "figs\\experiments\\train_loss_approx.tex",
+        "figs\\experiments\\train_loss_with_memorization.tex",
+        "figs\\experiments\\train_loss_with_memorization_with_errorbars.tex",
+        "neurips_2025.bbl",
+        "neurips_2025.sty",
+        "neurips_2025.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 23
+    },
+    "CCGL23": {
+      "status": "tex_source_single_gz",
+      "arxiv": "2104.07708",
+      "tex_like_files": [
+        "CCGL23_2104.07708.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 1
+    },
+    "CCH+23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2305.11798",
+      "tex_like_files": [
+        "_macros.tex",
+        "arxiv.bbl",
+        "arxiv.tex",
+        "conclusion.tex",
+        "corrector.tex",
+        "custom.sty",
+        "end-to-end.tex",
+        "experiments.tex",
+        "intro.tex",
+        "macros.tex",
+        "overview.tex",
+        "predictor.tex",
+        "prelim.tex",
+        "results.tex",
+        "score_perturbation.tex",
+        "sketch.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 68
+    },
+    "CCL+23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2209.11215",
+      "tex_like_files": [
+        "_macros.tex",
+        "arxiv3.bbl",
+        "arxiv3.tex",
+        "custom.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 4
+    },
+    "CDG25": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2308.12240",
+      "tex_like_files": [
+        "def.tex",
+        "header.tex",
+        "main.tex",
+        "mybib.bib"
+      ],
+      "pdfs_in_extracted": [
+        "test.pdf"
+      ],
+      "n_files_total": 6
+    },
+    "CE22": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2203.04163",
+      "tex_like_files": [
+        "bib.bib",
+        "localization-mixing-june6.bbl",
+        "localization-mixing-june6.tex",
+        "macros.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 4
+    },
+    "CLL23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2211.01916",
+      "tex_like_files": [
+        "main.bbl",
+        "main.tex",
+        "ref.bib",
+        "wustyle.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 4
+    },
+    "Csi75": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "Cut13": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "1306.0895",
+      "tex_like_files": [
+        "defs.tex",
+        "fast4.bbl",
+        "fast4.tex",
+        "marcodefs.tex"
+      ],
+      "pdfs_in_extracted": [
+        "computation_time2.pdf",
+        "deviation.pdf",
+        "lambdacompt.pdf",
+        "newtransp+4.pdf",
+        "res25000.pdf"
+      ],
+      "n_files_total": 10
+    },
+    "DEKRZ26": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2512.01820",
+      "tex_like_files": [
+        "diffusion_arxiv.tex",
+        "fancyhdr.sty",
+        "math_commands.tex",
+        "ref.bib",
+        "tmlr.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 11
+    },
+    "DKMD24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2409.09347",
+      "tex_like_files": [
+        "def.tex",
+        "fancytheorems.sty",
+        "main.bbl",
+        "main.tex",
+        "neurips_2024.sty"
+      ],
+      "pdfs_in_extracted": [
+        "img\\veryshortleftarrow.pdf",
+        "img\\veryshortrightarrow.pdf"
+      ],
+      "n_files_total": 94
+    },
+    "DTHD21": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2106.01357",
+      "tex_like_files": [
+        "bibliography.bib",
+        "def.tex",
+        "header.tex",
+        "image\\tikz.tex",
+        "main.bbl",
+        "main.tex",
+        "neurips_2021.sty"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 159
+    },
+    "EAM22": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2109.00709",
+      "tex_like_files": [
+        "commands.tex",
+        "entro2.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 2
+    },
+    "EAMS22": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2203.05093",
+      "tex_like_files": [
+        "amp_update.tex",
+        "appendix.tex",
+        "Feb_2024_sampling_sk_arxiv.bbl",
+        "Feb_2024_sampling_sk_arxiv.tex",
+        "ngd.tex",
+        "planted_update.tex",
+        "proofmain.tex",
+        "stability.tex",
+        "stochloc.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 9
+    },
+    "Eld13": {
+      "status": "tex_source_single_gz",
+      "arxiv": "1203.0893",
+      "tex_like_files": [
+        "Eld13_1203.0893.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 1
+    },
+    "FL89": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "FPHDP25": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2510.02305",
+      "tex_like_files": [
+        "arxiv.bbl",
+        "arxiv.tex",
+        "packages.tex",
+        "sections\\app_experiments.tex",
+        "sections\\app_proofs.tex",
+        "sections\\introduction.tex",
+        "sections\\meat.tex",
+        "sections\\related.tex"
+      ],
+      "pdfs_in_extracted": [
+        "images\\2d_circle_negative_log_likelihood.pdf",
+        "images\\2d_circle_samples.pdf",
+        "images\\bump_adapted_samples.pdf",
+        "images\\bump_gaussian_samples.pdf",
+        "images\\eta_L2s_n24.pdf",
+        "images\\eta_L2s_n32.pdf",
+        "images\\eta_L2s_n40.pdf",
+        "images\\gaussian_bump_anisotropy.pdf",
+        "images\\gaussian_bump_L2s.pdf",
+        "images\\gaussian_bump_manifold.pdf",
+        "images\\histograms\\histogram_adapted_smoothing_2_4.pdf",
+        "images\\histograms\\histogram_adapted_smoothing_3_8.pdf",
+        "images\\histograms\\histogram_adapted_smoothing_5_0.pdf",
+        "images\\histograms\\histogram_gaussian_smoothing_1_4.pdf",
+        "images\\histograms\\histogram_gaussian_smoothing_2_2.pdf",
+        "images\\histograms\\histogram_gaussian_smoothing_2_6.pdf",
+        "images\\mnist_fid_2s.pdf",
+        "images\\mnist_fid_4s.pdf",
+        "images\\mnist_fid_7s.pdf",
+        "images\\mnist_KDE_smoothing_L2_4s.pdf",
+        "images\\mnist_KDE_smoothing_plots_4s.pdf",
+        "images\\mnist_KDE_smoothing_plots_4s_2.pdf",
+        "images\\mnist_KDE_smoothing_plots_4s_3.pdf",
+        "images\\mnist_L2_2s.pdf",
+        "images\\mnist_L2_4s.pdf",
+        "images\\mnist_L2_7s.pdf",
+        "images\\mnist_pca_explained_variance_1s.pdf",
+        "images\\mnist_pca_explained_variance_4s.pdf",
+        "images\\mnist_pca_explained_variance_5s.pdf"
+      ],
+      "n_files_total": 49
+    },
+    "FRDD26": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2507.03756",
+      "tex_like_files": [
+        "main.bbl",
+        "main.tex",
+        "references.bib",
+        "sections\\app_contractions.tex",
+        "sections\\app_erm_stability.tex",
+        "sections\\app_gen_bound.tex",
+        "sections\\app_lemma.tex",
+        "sections\\app_sampling.tex",
+        "sections\\app_sgd_stability.tex",
+        "sections\\background.tex",
+        "sections\\introduction.tex",
+        "sections\\optimisation.tex",
+        "sections\\related.tex",
+        "sections\\sampling.tex",
+        "sections\\stability.tex"
+      ],
+      "pdfs_in_extracted": [
+        "img\\closedform_diffusion_cifar10.pdf"
+      ],
+      "n_files_total": 17
+    },
+    "HJA20": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2006.11239",
+      "tex_like_files": [
+        "main.bbl",
+        "main.bib",
+        "main.tex",
+        "neurips_2020.sty"
+      ],
+      "pdfs_in_extracted": [
+        "images\\interp_coarse_to_fine_jpg_small.pdf",
+        "images\\pgm_diagram_xarrow_small.pdf"
+      ],
+      "n_files_total": 24
+    },
+    "HP86": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "Hyv05": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "KGSM24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2310.02557",
+      "tex_like_files": [
+        "fancyhdr.sty",
+        "iclr2024_conference.sty",
+        "main.bbl",
+        "main.tex",
+        "math_commands.tex",
+        "natbib.sty",
+        "someRefs.bib"
+      ],
+      "pdfs_in_extracted": [
+        "figures\\bedroom\\closest_train_groupA.pdf",
+        "figures\\bedroom\\closest_train_groupB.pdf",
+        "figures\\bedroom\\convergence_example_group_A_seed1.pdf",
+        "figures\\bedroom\\convergence_example_group_B_seed1.pdf",
+        "figures\\bedroom\\psnr_psnr_plot_bed.pdf",
+        "figures\\bedroom\\similarity_convergence_stat_bed.pdf",
+        "figures\\bedroom\\similarity_convergence_stat_bfcnn_bed.pdf",
+        "figures\\bedroom\\train_sim_dist_bedroom.pdf",
+        "figures\\c_alpha\\denoised_im.pdf",
+        "figures\\c_alpha\\eigenvectors_blurred_sig_100.pdf",
+        "figures\\c_alpha\\psnr_psnr_plot_blurred.pdf",
+        "figures\\celeba\\closest_train_groupA.pdf",
+        "figures\\celeba\\closest_train_groupA_bfcnn.pdf",
+        "figures\\celeba\\closest_train_groupB.pdf",
+        "figures\\celeba\\closest_train_groupB_bfcnn.pdf",
+        "figures\\celeba\\convergence_example_group_A_seed3halfmean.pdf",
+        "figures\\celeba\\convergence_example_group_A_seed47_bfcnn.pdf",
+        "figures\\celeba\\convergence_example_group_B_seed3halfmean.pdf",
+        "figures\\celeba\\convergence_example_group_B_seed47_bfcnn.pdf",
+        "figures\\celeba\\convergence_many_group_A_seed.pdf",
+        "figures\\celeba\\convergence_many_group_B_seed.pdf",
+        "figures\\celeba\\convergence_N.pdf",
+        "figures\\celeba\\convergence_train_closest_groupA.pdf",
+        "figures\\celeba\\convergence_train_closest_groupB.pdf",
+        "figures\\celeba\\denoised_im_Unet.pdf",
+        "figures\\celeba\\eigenvalues_Unet.pdf",
+        "figures\\celeba\\eigenvectors_UNet.pdf",
+        "figures\\celeba\\psnr_psnr_plot_bfcnn_faces.pdf",
+        "figures\\celeba\\psnr_psnr_plot_celeba.pdf",
+        "figures\\celeba\\similarity_convergence_stat2.pdf",
+        "figures\\celeba\\similarity_convergence_stat_bfcnn_faces.pdf",
+        "figures\\celeba\\train_sim_dist_celeba.pdf",
+        "figures\\celeba\\traj_bifurcat_A_seed11.pdf",
+        "figures\\celeba\\traj_bifurcat_B_seed11.pdf",
+        "figures\\disc\\denoised_im.pdf",
+        "figures\\disc\\eigenvalues_circle.pdf",
+        "figures\\disc\\eigenvectors_circles.pdf",
+        "figures\\disc\\psnr_slope_circles2.pdf",
+        "figures\\disc\\true_basis_circles.pdf",
+        "figures\\shuffled\\shuffled_eigenvalue_decay.pdf",
+        "figures\\shuffled\\shuffled_eigenvectors.pdf",
+        "figures\\shuffled\\shuffled_images.pdf",
+        "figures\\shuffled\\shuffled_psnr_plot.pdf"
+      ],
+      "n_files_total": 73
+    },
+    "KS91": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "LCBNL23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2210.02747",
+      "tex_like_files": [
+        "fm_arxiv_v2.bbl",
+        "fm_arxiv_v2.bib",
+        "fm_arxiv_v2.tex",
+        "iclr2023_conference_arxiv.sty",
+        "math_commands.tex"
+      ],
+      "pdfs_in_extracted": [
+        "figures\\2d_vf\\2D_VF_.pdf",
+        "figures\\imagenet64\\fid_vs_epoch_imagenet64.pdf",
+        "figures\\plots\\2d_vf_flow_match_dif_0.pdf",
+        "figures\\plots\\2d_vf_flow_match_dif_1.pdf",
+        "figures\\plots\\2d_vf_flow_match_dif_2.pdf",
+        "figures\\plots\\2d_vf_flow_match_dif_3.pdf",
+        "figures\\plots\\2d_vf_flow_match_ot_0.pdf",
+        "figures\\plots\\2d_vf_flow_match_ot_1.pdf",
+        "figures\\plots\\2d_vf_flow_match_ot_2.pdf",
+        "figures\\plots\\2d_vf_flow_match_ot_3.pdf",
+        "figures\\plots\\2d_vf_score_dif_0.pdf",
+        "figures\\plots\\2d_vf_score_dif_1.pdf",
+        "figures\\plots\\2d_vf_score_dif_2.pdf",
+        "figures\\plots\\2d_vf_score_dif_3.pdf",
+        "figures\\plots\\error_vs_nfe.pdf",
+        "figures\\plots\\fid_vs_nfe_imagenet32_fm_dif.pdf",
+        "figures\\plots\\fid_vs_nfe_imagenet32_fm_ot.pdf",
+        "figures\\plots\\fid_vs_nfe_imagenet32_sm_dif.pdf",
+        "figures\\plots\\nfe_vs_epochs_cifar.pdf"
+      ],
+      "n_files_total": 313
+    },
+    "Leo12": {
+      "status": "tex_source_single_gz",
+      "arxiv": "1101.3958",
+      "tex_like_files": [
+        "Leo12_1101.3958.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 1
+    },
+    "Leo12b": {
+      "status": "tex_source_single_gz",
+      "arxiv": "1011.2564",
+      "tex_like_files": [
+        "Leo12b_1011.2564.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 1
+    },
+    "Leo14": {
+      "status": "tex_source_single_gz",
+      "arxiv": "1308.0215",
+      "tex_like_files": [
+        "Leo14_1308.0215.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 1
+    },
+    "LGL23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2209.03003",
+      "tex_like_files": [
+        "arxiv_textfiles\\appendix.tex",
+        "arxiv_textfiles\\conclusion.tex",
+        "arxiv_textfiles\\diffusion.tex",
+        "arxiv_textfiles\\experiments.tex",
+        "arxiv_textfiles\\method_new.tex",
+        "arxiv_textfiles\\related_diffusion.tex",
+        "arxiv_textfiles\\related_work.tex",
+        "def.tex",
+        "diffusion_generative.bib",
+        "main.bbl",
+        "main.tex",
+        "neurips_2022.sty",
+        "qiangstyle.sty",
+        "z_diffusion_models.bib"
+      ],
+      "pdfs_in_extracted": [
+        "arxiv_figures\\fig_cifar_step_123.pdf",
+        "arxiv_figures\\fig_cifar_step_method.pdf",
+        "arxiv_figures\\fig_cifar_straightness.pdf",
+        "arxiv_figures\\flow_target_comparison.pdf",
+        "arxiv_figures\\flow_wd0.01.pdf",
+        "arxiv_figures\\flow_wd0.pdf",
+        "arxiv_figures\\reflow1_wd0.01.pdf",
+        "arxiv_figures\\reflow2_wd0.pdf",
+        "arxiv_figures\\reflow_kernel1_h0.01.pdf",
+        "arxiv_figures\\reflow_kernel1_h1.pdf",
+        "arxiv_figures\\reflow_kernel2_h0.01.pdf",
+        "arxiv_figures\\reflow_kernel2_h1.pdf",
+        "arxiv_figures\\reflow_kernel_h0.01.pdf",
+        "arxiv_figures\\reflow_kernel_h1.pdf",
+        "arxiv_figures\\reflow_wd0.01.pdf",
+        "arxiv_figures\\reflow_wd0.pdf",
+        "arxiv_figures\\traj1.pdf",
+        "arxiv_figures\\traj2.pdf",
+        "arxiv_figures\\traj3.pdf"
+      ],
+      "n_files_total": 103
+    },
+    "LLT22": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2206.06227",
+      "tex_like_files": [
+        "abstract.tex",
+        "acknowledgement.tex",
+        "bib.bib",
+        "calcs.tex",
+        "checklist.tex",
+        "conclusion.tex",
+        "corrector.tex",
+        "counterex.tex",
+        "facts.tex",
+        "introduction.tex",
+        "macros.tex",
+        "macros2.tex",
+        "main.bbl",
+        "main.tex",
+        "neurips.tex",
+        "neurips_2022.sty",
+        "notations.tex",
+        "packages-neurips.tex",
+        "packages.tex",
+        "predictor.tex",
+        "results-corrector.tex",
+        "results-predictor.tex",
+        "sketch.tex",
+        "theorems.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 24
+    },
+    "LWCC24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2306.09251",
+      "tex_like_files": [
+        "abstract.tex",
+        "AMS_commands.tex",
+        "analysis.tex",
+        "appendix_preliminary.tex",
+        "DiffusionSGM.bbl",
+        "DiffusionSGM.tex",
+        "discussion.tex",
+        "intro.tex",
+        "main_results.tex",
+        "ode-lemmas.tex",
+        "other_preliminary.tex",
+        "preliminaries.tex",
+        "proof-lemma-ode-fast.tex",
+        "proof-lemmas-sde-fast.tex",
+        "proof-lemmas-sde.tex",
+        "proof-theorem-ode-fast.tex",
+        "proof-theorem-ode.tex",
+        "proof-theorem-sde-fast.tex",
+        "proof-theorem-sde.tex",
+        "reference-diffusion.bib",
+        "related_work.tex",
+        "STAT_macros.tex"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 26
+    },
+    "LY24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2409.18959",
+      "tex_like_files": [
+        "abstract.tex",
+        "analysis.tex",
+        "appendix_auxiliary.tex",
+        "appendix_low_d.tex",
+        "appendix_sde.tex",
+        "discussion.tex",
+        "intro.tex",
+        "main.bbl",
+        "main.tex",
+        "main_results.tex",
+        "reference-diffusion.bib"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 11
+    },
+    "Mon23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2305.10690",
+      "tex_like_files": [
+        "commands.tex",
+        "diff_rev.tex"
+      ],
+      "pdfs_in_extracted": [
+        "genX_04-28-2023_15-16-25_nolin.pdf",
+        "genX_04-28-2023_15-22-21_lin.pdf",
+        "plot_05-10-2023_12-05-45.pdf",
+        "plot_05-12-2023_11-08-24.pdf",
+        "samplesX_04-30-2023_13-39-33.pdf"
+      ],
+      "n_files_total": 8
+    },
+    "OAS23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2303.01861",
+      "tex_like_files": [
+        "algorithm.sty",
+        "algorithmic.sty",
+        "Appendix_Approximation.tex",
+        "Appendix_Auxiliary.tex",
+        "Appendix_Bounding.tex",
+        "Appendix_Estimation.tex",
+        "Appendix_Generalization.tex",
+        "Appendix_Manifold.tex",
+        "example_paper.bib",
+        "fancyhdr.sty",
+        "icml2023.sty",
+        "main.bbl",
+        "main.tex",
+        "mydefs.sty",
+        "trash\\algorithm.sty",
+        "trash\\algorithmic.sty",
+        "trash\\fancyhdr.sty",
+        "trash\\icml2022.sty",
+        "trash\\main2022.tex",
+        "trash.tex"
+      ],
+      "pdfs_in_extracted": [
+        "example_paper.pdf"
+      ],
+      "n_files_total": 23
+    },
+    "Oks03": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "PAD25": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2410.09046",
+      "tex_like_files": [
+        "AVT.sty",
+        "header.tex",
+        "main.bbl",
+        "main.tex",
+        "references.bib"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 8
+    },
+    "PC19": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "1803.00567",
+      "tex_like_files": [
+        "biblio\\all.bib",
+        "chapters\\abstract.tex",
+        "chapters\\algo-basics.tex",
+        "chapters\\dynamic.tex",
+        "chapters\\entropic.tex",
+        "chapters\\extensions.tex",
+        "chapters\\Intro.tex",
+        "chapters\\semi-discrete.tex",
+        "chapters\\statistical.tex",
+        "chapters\\theory.tex",
+        "chapters\\variational.tex",
+        "chapters\\w1.tex",
+        "ComputationalOT.bbl",
+        "ComputationalOT.tex",
+        "frontmatter.tex",
+        "logos\\sample.tex",
+        "MAL-editorialboard.tex",
+        "MAL-journaldata.tex",
+        "MAL-seriespage.tex",
+        "mystyle.sty",
+        "notations.sty",
+        "now.cls",
+        "nowfnt-biblatex.sty",
+        "NOWFnT-data.tex",
+        "nowfnt.cls"
+      ],
+      "pdfs_in_extracted": [
+        "essence_logo.pdf",
+        "images\\1d-cumulative\\cumul-eps-converted-to.pdf",
+        "images\\1d-cumulative\\cumul.pdf",
+        "images\\1d-cumulative\\icumul-eps-converted-to.pdf",
+        "images\\1d-cumulative\\icumul.pdf",
+        "images\\1d-cumulative\\input-mu-eps-converted-to.pdf",
+        "images\\1d-cumulative\\input-mu.pdf",
+        "images\\1d-cumulative\\input-nu-eps-converted-to.pdf",
+        "images\\1d-cumulative\\input-nu.pdf",
+        "images\\1d-cumulative\\interp-bary-eps-converted-to.pdf",
+        "images\\1d-cumulative\\interp-bary.pdf",
+        "images\\1d-cumulative\\interp-cumul-eps-converted-to.pdf",
+        "images\\1d-cumulative\\interp-cumul.pdf",
+        "images\\1d-cumulative\\transports-eps-converted-to.pdf",
+        "images\\1d-cumulative\\transports.pdf",
+        "images\\1d-discrete\\1d-schematic.pdf",
+        "images\\algo-basics-tree-solution\\dual_ascent.pdf",
+        "images\\algo-basics-tree-solution\\dual_ascent2.pdf",
+        "images\\algo-basics-tree-solution\\dual_ascent3.pdf",
+        "images\\algo-basics-tree-solution\\dual_ascent4.pdf",
+        "images\\algo-basics-tree-solution\\f_of_P.pdf",
+        "images\\algo-basics-tree-solution\\f_to_P.pdf",
+        "images\\algo-basics-tree-solution\\networksol.pdf",
+        "images\\algo-basics-tree-solution\\simplex-update.pdf",
+        "images\\algo-basics-tree-solution\\tree-linear-solve.pdf",
+        "images\\algo-basics-tree-solution\\tree-sol2.pdf",
+        "images\\barycenters-1d\\bary-eucl.pdf",
+        "images\\barycenters-1d\\bary-ot.pdf",
+        "images\\barycenters-surfaces\\mesh-iso-in.pdf",
+        "images\\barycenters-surfaces\\mesh-iso-out.pdf",
+        "images\\c-transform\\c-transf-u-10.pdf",
+        "images\\c-transform\\c-transf-u-15.pdf",
+        "images\\c-transform\\c-transf-u-20.pdf",
+        "images\\c-transform\\c-transf-u-5.pdf",
+        "images\\c-transform\\c-transf-v-10.pdf",
+        "images\\c-transform\\c-transf-v-15.pdf",
+        "images\\c-transform\\c-transf-v-20.pdf",
+        "images\\c-transform\\c-transf-v-5.pdf",
+        "images\\c-transform-1d\\c-transform-eps.pdf",
+        "images\\c-transform-1d\\c-transform-p.pdf",
+        "images\\c-transform-eps\\c-transf-u-10.pdf",
+        "images\\c-transform-eps\\c-transf-v-10.pdf",
+        "images\\counterexample_nsdness\\maxeig_vs_p.pdf",
+        "images\\couplings\\couplings-1.pdf",
+        "images\\couplings\\couplings-2.pdf",
+        "images\\couplings\\couplings-3.pdf",
+        "images\\couplings\\couplings-4.pdf",
+        "images\\couplings\\couplings-continuous.pdf",
+        "images\\couplings\\couplings-discr.pdf",
+        "images\\density-estimation\\kernel-1.pdf",
+        "images\\density-estimation\\kernel-2.pdf",
+        "images\\density-estimation\\kernel-3.pdf",
+        "images\\density-estimation\\kernel-4.pdf",
+        "images\\density-estimation\\kernel-5.pdf",
+        "images\\density-estimation\\nn-1.pdf",
+        "images\\density-estimation\\nn-2.pdf",
+        "images\\density-estimation\\nn-3.pdf",
+        "images\\density-estimation\\nn-4.pdf",
+        "images\\density-estimation\\nn-5.pdf",
+        "images\\density-fitting\\schematic-fitting.pdf",
+        "images\\displacement\\interp-points-1.pdf",
+        "images\\displacement\\interp-points-2.pdf",
+        "images\\displacement\\interp-points-3.pdf",
+        "images\\displacement\\interp-points-4.pdf",
+        "images\\displacement\\interp-points-5.pdf",
+        "images\\divergences\\divergences-comparison.pdf",
+        "images\\divergences\\divergences.pdf",
+        "images\\dual-norms\\1dirac-1dirac.pdf",
+        "images\\dual-norms\\1dirac-2dirac.pdf",
+        "images\\dual-solutions-overlay\\dual-sols2.pdf",
+        "images\\dual-solutions-overlay\\dual-sols3.pdf",
+        "images\\dual-solutions-overlay\\dual-solutions-plot.pdf",
+        "images\\dual-solutions-overlay\\dual-solutions.pdf",
+        "images\\dual-solutions-overlay\\dual4.pdf",
+        "images\\dual-solutions-overlay\\dual_plot.pdf",
+        "images\\dual-solutions-overlay\\dual_sols_final.pdf",
+        "images\\entropic\\densities.pdf",
+        "images\\entropic\\impact-eps-bary.pdf",
+        "images\\entropic\\matching-2d.pdf",
+        "images\\entropic\\simplex.pdf",
+        "images\\entropic\\sinkhorn-convergence.pdf",
+        "images\\entropic\\sinkhorn-rates.pdf",
+        "images\\eulerian-lagrangian\\eulerian-lagrangian.pdf",
+        "images\\gaussian-1d\\gaussian-param.pdf",
+        "images\\gaussian-1d\\interp-density.pdf",
+        "images\\gaussians-2d\\gaussians1.pdf",
+        "images\\gaussians-2d\\gaussians1_old.pdf",
+        "images\\gaussians-2d\\gaussians2.pdf",
+        "images\\gradflow-metric\\explicit.pdf",
+        "images\\gradflow-metric\\implicit.pdf",
+        "images\\gromov-hausdorff\\gh-concept.pdf",
+        "images\\gromov-hausdorff\\gh-convergence.pdf",
+        "images\\gromov-hausdorff\\hausdorff-1.pdf",
+        "images\\gromov-hausdorff\\hausdorff-2.pdf",
+        "images\\gromov-wasserstein\\matching-1.pdf",
+        "images\\gromov-wasserstein\\matching-2.pdf",
+        "images\\gromov-wasserstein\\matching-3.pdf",
+        "images\\gromov-wasserstein\\matching-4.pdf",
+        "images\\gromov-wasserstein\\matching-5.pdf",
+        "images\\gromov-wasserstein\\matching-6.pdf",
+        "images\\gw\\gw-concept.pdf",
+        "images\\hilbert-metric\\cones.pdf",
+        "images\\hilbert-metric\\hilbert-metric.pdf",
+        "images\\hilbert-metric\\simplex-0.pdf",
+        "images\\hilbert-metric\\simplex-1.pdf",
+        "images\\hilbert-metric\\simplex-2.pdf",
+        "images\\hilbert-metric\\simplex-evol.pdf",
+        "images\\hist-eq\\equalize-1.pdf",
+        "images\\hist-eq\\equalize-2.pdf",
+        "images\\hist-eq\\equalize-3.pdf",
+        "images\\hist-eq\\equalize-4.pdf",
+        "images\\hist-eq\\equalize-5.pdf",
+        "images\\hist-eq\\equalize-6.pdf",
+        "images\\hist-eq\\equalize-7.pdf",
+        "images\\hist-eq\\equalize-8.pdf",
+        "images\\hist-eq\\equalize-9.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-1.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-2.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-3.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-4.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-5.pdf",
+        "images\\interpolation-discrete\\empirical\\interp-6.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-1.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-2.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-3.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-4.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-5.pdf",
+        "images\\interpolation-discrete\\weighted\\interp-6.pdf",
+        "images\\jko\\heleshaw_profile.pdf",
+        "images\\kl-gaussian\\interp-kl.pdf",
+        "images\\kl-gaussian\\interp-ot.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-1.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-10.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-2.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-3.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-4.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-5.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-6.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-7.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-8.pdf",
+        "images\\lagrangian-flows\\lagrange-flow-9.pdf",
+        "images\\matching-kantorovitch\\matching.pdf",
+        "images\\matching-kantorovitch\\weighted.pdf",
+        "images\\measures\\density-1d.pdf",
+        "images\\measures\\density-2d.pdf",
+        "images\\measures\\discrete-1d.pdf",
+        "images\\measures\\discrete-2d.pdf",
+        "images\\non-unique-optimal-matching\\fig_marco.pdf",
+        "images\\non-unique-optimal-matching\\non-unique-optimal-matching.pdf",
+        "images\\non-unique-optimal-matching\\non-unique-optimal-matching2.pdf",
+        "images\\push-pull\\pull-back.pdf",
+        "images\\push-pull\\push-forward.pdf",
+        "images\\quadratic-regul\\input-1.pdf",
+        "images\\quadratic-regul\\input-2.pdf",
+        "images\\sample-complexity\\energy-rates-cropped.pdf",
+        "images\\sample-complexity\\energy-rates.pdf",
+        "images\\sample-complexity\\gaussian-rates.pdf",
+        "images\\sample-complexity\\wass2-rates-cropped.pdf",
+        "images\\sample-complexity\\wass2-rates.pdf",
+        "images\\sample-complexity-regul\\influ-epsilon-d2-cropped.pdf",
+        "images\\sample-complexity-regul\\influ-epsilon-d2.pdf",
+        "images\\sample-complexity-regul\\influ-epsilon-d3.pdf",
+        "images\\sample-complexity-regul\\influ-epsilon-d5-cropped.pdf",
+        "images\\sample-complexity-regul\\influ-epsilon-d5.pdf",
+        "images\\semi-discrete\\iteration-1.pdf",
+        "images\\semi-discrete\\iteration-10.pdf",
+        "images\\semi-discrete\\iteration-11.pdf",
+        "images\\semi-discrete\\iteration-12.pdf",
+        "images\\semi-discrete\\iteration-13.pdf",
+        "images\\semi-discrete\\iteration-2.pdf",
+        "images\\semi-discrete\\iteration-3.pdf",
+        "images\\semi-discrete\\iteration-4.pdf",
+        "images\\semi-discrete\\iteration-5.pdf",
+        "images\\semi-discrete\\iteration-6.pdf",
+        "images\\semi-discrete\\iteration-7.pdf",
+        "images\\semi-discrete\\iteration-8.pdf",
+        "images\\semi-discrete\\iteration-9.pdf",
+        "images\\semi-discrete\\matching.pdf",
+        "images\\settings\\continuous.pdf",
+        "images\\settings\\discrete.pdf",
+        "images\\settings\\semi-discrete.pdf",
+        "images\\sinkhorn-copula\\input-1.pdf",
+        "images\\sinkhorn-copula\\input-2.pdf",
+        "images\\sliced\\bary-entropic.pdf",
+        "images\\sliced\\bary-radon.pdf",
+        "images\\sliced\\bary-sliced.pdf",
+        "images\\sliced\\triangle-radon.pdf",
+        "images\\sliced\\triangle-sliced.pdf",
+        "images\\sliced\\triangle-wass.pdf",
+        "images\\soft-min\\sm-0.01.pdf",
+        "images\\soft-min\\sm-0.1.pdf",
+        "images\\soft-min\\sm-0.25.pdf",
+        "images\\soft-min\\sm-0.5.pdf",
+        "images\\soft-min\\sm-0.75.pdf",
+        "images\\soft-min\\sm-1.pdf",
+        "images\\unbalanced\\ot-1.pdf",
+        "images\\unbalanced\\ot-2.pdf",
+        "images\\unbalanced\\ot-3.pdf",
+        "images\\unbalanced\\ot-4.pdf",
+        "images\\unbalanced\\ot-5.pdf",
+        "images\\unbalanced\\unbal-1.pdf",
+        "images\\unbalanced\\unbal-2.pdf",
+        "images\\unbalanced\\unbal-3.pdf",
+        "images\\unbalanced\\unbal-4.pdf",
+        "images\\unbalanced\\unbal-5.pdf",
+        "images\\w1-graph\\flow.pdf",
+        "images\\w1-graph\\potential.pdf",
+        "logos\\essence_logo.pdf",
+        "logos\\now_logo.pdf",
+        "now_logo.pdf"
+      ],
+      "n_files_total": 640
+    },
+    "Pid22": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2206.01018",
+      "tex_like_files": [
+        "neurips_2022.bbl",
+        "neurips_2022.sty",
+        "neurips_2022.tex"
+      ],
+      "pdfs_in_extracted": [
+        "figures\\score_based_models_detect_mani.pdf"
+      ],
+      "n_files_total": 12
+    },
+    "PW25": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "Rus95": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "SDCD23": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2303.16852",
+      "tex_like_files": [
+        "bib.bib",
+        "def.tex",
+        "main.bbl",
+        "main.tex",
+        "neurips_2023.sty"
+      ],
+      "pdfs_in_extracted": [
+        "Figs\\analytic\\analytic_0.1_0.pdf",
+        "Figs\\analytic\\analytic_1_0.pdf",
+        "Figs\\analytic\\analytic_1_1.pdf",
+        "Figs\\analytic\\analytic_5_1.pdf",
+        "Figs\\CIFAR10\\cifar10_fid.pdf",
+        "Figs\\CIFAR10\\cifar10_fid_extended.pdf",
+        "Figs\\CIFAR10\\cifar10_fid_high.pdf",
+        "Figs\\Downscaler\\downscaler_l2_tueplots.pdf",
+        "Figs\\Downscaler\\kdes_ch1.pdf",
+        "Figs\\Downscaler\\kdes_ch2.pdf",
+        "Figs\\Downscaler\\mean_kdes_ch1.pdf",
+        "Figs\\Downscaler\\spectra_ch1.pdf",
+        "Figs\\Downscaler\\spectra_ch2.pdf",
+        "Figs\\Gaussian\\dim50_a0.1_mlp_large_10_10000_cov_tueplots_nomarker.pdf",
+        "Figs\\Gaussian\\dim50_a0.1_mlp_large_10_10000_mean_tueplots_nomarker.pdf",
+        "Figs\\Gaussian\\dim50_a0.1_mlp_large_10_10000_var_tueplots_nomarker.pdf",
+        "Figs\\MNIST_EMNIST\\mnist_emnist_fid_tueplots_new.pdf",
+        "img_celeba\\generated_128_female_dim_study_downscale.pdf",
+        "img_celeba\\init_128_male_dim_study_downscale.pdf",
+        "img_celeba\\sigma_1_dim_study.pdf"
+      ],
+      "n_files_total": 91
+    },
+    "SSK+21": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2011.13456",
+      "tex_like_files": [
+        "abstract.tex",
+        "appendix.tex",
+        "appendix_new.tex",
+        "background.tex",
+        "conclusion.tex",
+        "cond_gen.tex",
+        "fancyhdr.sty",
+        "iclr2021_conference.sty",
+        "intro.tex",
+        "main.bbl",
+        "main.tex",
+        "math_commands.tex",
+        "method.tex",
+        "natbib.sty",
+        "ncsn3.bib",
+        "sampling.tex",
+        "score sde (v2)_arXiv\\abstract.tex",
+        "score sde (v2)_arXiv\\appendix.tex",
+        "score sde (v2)_arXiv\\appendix_new.tex",
+        "score sde (v2)_arXiv\\background.tex",
+        "score sde (v2)_arXiv\\conclusion.tex",
+        "score sde (v2)_arXiv\\cond_gen.tex",
+        "score sde (v2)_arXiv\\fancyhdr.sty",
+        "score sde (v2)_arXiv\\iclr2021_conference.sty",
+        "score sde (v2)_arXiv\\intro.tex",
+        "score sde (v2)_arXiv\\main.bbl",
+        "score sde (v2)_arXiv\\main.tex",
+        "score sde (v2)_arXiv\\math_commands.tex",
+        "score sde (v2)_arXiv\\method.tex",
+        "score sde (v2)_arXiv\\natbib.sty",
+        "score sde (v2)_arXiv\\ncsn3.bib",
+        "score sde (v2)_arXiv\\sampling.tex",
+        "score sde (v2)_arXiv\\sdes_new.tex",
+        "sdes_new.tex"
+      ],
+      "pdfs_in_extracted": [
+        "figures\\accuracy_curve.pdf",
+        "figures\\computation_bedroom_compressed.pdf",
+        "figures\\computation_church_compressed.pdf",
+        "figures\\cond_gen.pdf",
+        "figures\\ddpm_mean.pdf",
+        "figures\\ddpm_var.pdf",
+        "figures\\diffusion_schematic.pdf",
+        "figures\\fir.pdf",
+        "figures\\identifiability.pdf",
+        "figures\\identifiability_boxplot.pdf",
+        "figures\\identifiability_cor.pdf",
+        "figures\\inpaint.pdf",
+        "figures\\NCSN_var.pdf",
+        "figures\\num_res_blocks.pdf",
+        "figures\\ode_tight.pdf",
+        "figures\\prog_arch.pdf",
+        "figures\\resblock_type.pdf",
+        "figures\\skip_rescale.pdf",
+        "figures\\teaser.pdf",
+        "score sde (v2)_arXiv\\figures\\accuracy_curve.pdf",
+        "score sde (v2)_arXiv\\figures\\computation_bedroom_compressed.pdf",
+        "score sde (v2)_arXiv\\figures\\computation_church_compressed.pdf",
+        "score sde (v2)_arXiv\\figures\\cond_gen.pdf",
+        "score sde (v2)_arXiv\\figures\\ddpm_mean.pdf",
+        "score sde (v2)_arXiv\\figures\\ddpm_var.pdf",
+        "score sde (v2)_arXiv\\figures\\diffusion_schematic.pdf",
+        "score sde (v2)_arXiv\\figures\\fir.pdf",
+        "score sde (v2)_arXiv\\figures\\identifiability.pdf",
+        "score sde (v2)_arXiv\\figures\\identifiability_boxplot.pdf",
+        "score sde (v2)_arXiv\\figures\\identifiability_cor.pdf",
+        "score sde (v2)_arXiv\\figures\\inpaint.pdf",
+        "score sde (v2)_arXiv\\figures\\NCSN_var.pdf",
+        "score sde (v2)_arXiv\\figures\\num_res_blocks.pdf",
+        "score sde (v2)_arXiv\\figures\\ode_tight.pdf",
+        "score sde (v2)_arXiv\\figures\\prog_arch.pdf",
+        "score sde (v2)_arXiv\\figures\\resblock_type.pdf",
+        "score sde (v2)_arXiv\\figures\\skip_rescale.pdf",
+        "score sde (v2)_arXiv\\figures\\teaser.pdf"
+      ],
+      "n_files_total": 122
+    },
+    "Tsy09": {
+      "status": "no_arxiv",
+      "arxiv": null
+    },
+    "WWY24": {
+      "status": "tex_source_tar_gz",
+      "arxiv": "2402.07747",
+      "tex_like_files": [
+        "main.bbl",
+        "main.tex",
+        "preamble.tex",
+        "score.bib"
+      ],
+      "pdfs_in_extracted": [],
+      "n_files_total": 4
+    }
+  }
+}

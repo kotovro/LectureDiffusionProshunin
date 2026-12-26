@@ -1,0 +1,586 @@
+% We want to decompose the noise in each update in to noise that we can use for contraction, and noise that we can control using the Lipschitz property of the covariance matrix. Using the spectral decomposition, we deduce that there exists a column-orthonormal real matrix \(Q_{x, y} \in \R^{n \times n}\) and a real diagonal matrix \(\lambda_{x, y} \in \R^{n \times n}\) such that
+% \begin{equation*}
+%     \sigma(y) - \sigma(x) = Q_{x, y}^T \Lambda_{x, y} Q_{x, y}.
+% \end{equation*}
+% \begin{equation*}
+%     \Delta_{x, y} = Q_{x, y}^T |\Lambda_{x, y}| Q_{x, y}.
+% \end{equation*}
+
+
+% \begin{gather*}
+%     \Delta_x(y) = \begin{cases}
+%         \Delta_{x, y}, & \text{ if } \sigma(x) - \Delta_{x, y} \succcurlyeq G/2\\
+%         \sigma(x) - G/2, & \text{ otherwise.}
+%     \end{cases}\\
+%     \Delta_y(x) = \begin{cases}
+%         \Delta_{x, y} + \sigma(y) - \sigma(x), & \text{ if } \sigma(x) - \Delta_{x, y} \succcurlyeq G/2\\
+%         \sigma(y) - G/2, & \text{ otherwise.}
+%     \end{cases}\\
+%     \bar{\sigma}_{x, y} = \begin{cases}
+%         \sigma(x) - \Delta_{x, y}, & \text{ if } \sigma(x) - \Delta_{x, y} \succcurlyeq G/2\\
+%         G/2, & \text{ otherwise.}
+%     \end{cases}
+% \end{gather*}
+% Therefore we have \(\bar{\sigma}_{x, y} + \Delta_x(y) = \sigma(x)\) and \(\bar{\sigma}_{x, y} + \Delta_y(x) = \sigma(x)\), \(\Delta_x(y) - \Delta_y(x) = \sigma(x) - \sigma(y)\), \(\bar{\sigma}_{x, y} \succcurlyeq G/2\).
+% \begin{lemma}
+% \begin{enumerate}
+%     \item We have \(\bar{\sigma}_{x, y} + \Delta_x(y) = \sigma(x)\) and \(\bar{\sigma}_{x, y} + \Delta_y(x) = \sigma(x)\) .and \(\)
+% \end{enumerate}
+% \end{lemma}
+In this section, we derive the Wasserstein contraction result used in the proof of Proposition \ref{prop:time_indep_bounds}. We begin with the more abstract problem of deriving Wasserstein contractions for a discrete time diffusion process with anisotropic non-constant volatility. We consider stochastic processes given by the discrete-time update,
+\begin{gather}
+    x_{k+1} = (1 - \eta \lambda) x_k + \eta b(x_k) + \sqrt{\eta} \sigma(x_k) \xi_k, \label{eq:stoch_proc_1}\\
+    y_{k+1} = (1 - \eta \lambda) y_k + \eta \tilde{b}(y_k) + \sqrt{\eta} \tilde{\sigma}(y_k) \xi_k, \label{eq:stoch_proc_2}
+\end{gather}
+for some \(b, \tilde{b}: \R^d \to \R^d, \sigma, \tilde{\sigma}: \R^d \to \R^{d \times d}\) where \(\xi_k \sim N(0, I_d)\), and we show that the laws of \(x_k\) and \(y_k\) contract in Wasserstein distance. We borrow the strategy developed by \cite{Eberle2016-te} and extended in \citep{Eberle2019-ai, Majka2020-lp}, constructing a coupling and a metric for which exponential contractions of the coupling can be obtained. However, these works are restricted to the setting of isotropic noise with constant volatility (i.e. \(\sigma(x) = c I_d\)) and so some careful modification to the strategy is required. In particular, we analyse this process with respect to the seminorm \(\|\cdot\|_{G^+}\) given by \(\|x\|_{G^+}^2 = x^T G^+ x\), where \(G^+\) denotes the Moore-Penrose pseudoinverse of the matrix \(G\). Furthermore, we allow for \(x_k\) and \(y_k\) to have different bias and volatility terms and so controlling for this will also require some modifications to the proof technique.
+
+To define our coupling we first suppose that there exists a symmetric positive semi-definite matrix \(G \in \R^{d \times d}\) such that \(\sigma(x), \tilde{\sigma}(y) \succcurlyeq G^{1/2}\) for all \(x \in \R^d\), and to couple an update from the above process starting at \(x, y \in \R^d\), we first define the update,
+\begin{gather*}
+    \tilde{x} = (1 - \eta \lambda) x + \eta b(x), \qquad \tilde{y} = (1 - \eta \lambda) y + \eta \tilde{b}(y),\\
+    \hat{x} = \tilde{x} + \sqrt{\eta} (\sigma(x) - G^{1/2}) Z', \qquad \hat{y} = \tilde{y} + \sqrt{\eta} (\tilde{\sigma}(y) - G^{1/2}) Z',
+\end{gather*}
+where \(Z' \sim N(0, I_d)\). We then define the \textit{synchronous coupled} processes,
+\begin{gather*}
+    X' = \hat{x} + \sqrt{\eta} G^{1/2} Z\\
+    Y'_s = \hat{y} + \sqrt{\eta} G^{1/2} Z,
+\end{gather*}
+with \(Z \sim N(0, I_d)\). We also consider the reflection coupling,
+\begin{equation}\label{eq:contraction_reflection}
+    Y'_r = \hat{y} + \sqrt{\eta} G^{1/2} \Big ( I - 2 (G^{1/2})^+ e e^T (G^{1/2})^+ \Big ) Z, \qquad \text{ with } e = (\hat{x} - \hat{y}) / \|\hat{x} - \hat{y}\|_{G^+}
+\end{equation}
+which has the noise act in the mirrored direction. We combine these couplings to arrive at the final coupling \((X', Y')\):
+\begin{equation}\label{eq:contraction_coupling}
+    Y' = \begin{cases}
+        X', & \text{ if } \zeta \leq \phi_{\hat{y}, \eta G}(X')/\phi_{\hat{x}, \eta G}(X'), |\langle e, Z \rangle|^2 < m^2/\eta \text{ and } \hat{r} \leq r_1\\
+        Y'_r, & \text{ if } \zeta > \phi_{\hat{y}, \eta G}(X')/\phi_{\hat{x}, \eta G}(X'), \ |\langle e, Z \rangle|^2 < m^2/\eta \text{ and } \hat{r} \leq r_1\\
+        Y'_s, & \text{ otherwise,}
+    \end{cases}
+\end{equation}
+for some fixed \(m > 0\).
+
+
+We assume the following regularity properties.
+\begin{assumption}\label{ass:contraction}
+Suppose that \(b\) is bounded, satisfying \(B := \sup_{x \in \R^n} \|b(x)\|_{G^+} < \infty\) and we have the Lipschitz property, \(\|b(x) - b(y)\|_{G^+} \leq L_b \|x - y\|_{G^+}\) and \(\|\sigma(x) - \sigma(y)\|_{op, G^+} \leq L_\sigma \|x - y\|_{G^+}\) for all \(x, y \in \R^n\) and for some \(L_b, L_\sigma \geq 0\).
+\end{assumption}
+
+We also allow for \(b \neq \tilde{b}\) and \(\sigma \neq \tilde{\sigma}\), making the following assumption.
+\begin{assumption}\label{ass:contraction_inaccurate}
+Suppose that \(b, \tilde{b}\) satisfy \(\|b(x) - \tilde{b}(x)\|_{G^+} \leq \tilde{B}_b, \|\sigma(x) - \tilde{\sigma}(x)\|_{op, G^+} \leq \tilde{B}_\sigma\) for all \(x \in \R^n\) and for some \(\tilde{B}_b, \tilde{B}_\sigma \geq 0\).
+\end{assumption}
+
+We define the objects,
+\begin{equation*}
+    R = \|x - y\|_{G^+}, \qquad \tilde{r} = \|\tilde{x} - \tilde{y}\|_{G^+}, \qquad \hat{r} = \|\hat{x} - \hat{y}\|_{G^+}, \qquad R' = \|X' - Y'\|_{G^+}.
+\end{equation*}
+We wish to show that \(R'\) contracts in expectation, i.e. it is less than \(R\) on average. We modify the metric to guarantee this is possible. We define the function,
+\begin{equation*}
+    f(r) = \begin{cases}
+        \frac{1}{a} (1 - e^{-ar}), & \text{ if } r \leq r_2,\\
+        \frac{1}{a} (1 - e^{-ar_2}) + \frac{1}{2 r_2} e^{-ar_2} (r^2 - r_2^2), & \text{ otherwise,}
+    \end{cases}
+\end{equation*}
+where \(a = 6L_br_1/c_0\), \(r_1 = 4 (1 + \eta_0 L_b) B / \lambda\), \(r_2 = r_1 + \sqrt{\eta_0}\) and \(c_0, \eta_0\) are defined below. The coupling and the strategy for proving contractions is closely based on an analysis in \cite{Majka2020-lp} and for the sake of comparison, we rely on similar notation. We will also heavily borrow properties of the function \(f\) that are proven in this work.
+
+By allowing \(\sigma\) to be non-constant, we run in to additional complications that are controlled by making the following assumption about the scale of \(L_\sigma\).
+\begin{assumption}\label{ass:contraction_l_sigma}
+Suppose that the following three inequalities hold:
+\begin{equation*}
+    n -1, (\lambda^2/16 L_\sigma^2 - 1)^2 \geq 32 \log \bigg ( \frac{8 L_\sigma (6 \vee (4a)) \kappa_0^{1/2}}{\sqrt{\eta} (1 - e^{-ar_2}) c} \bigg ), \qquad L_\sigma^2 \leq \lambda/8n,
+\end{equation*}
+for some universal constant \(\kappa_0\).
+\end{assumption}
+
+Under these assumptions, we obtain exponential contractions.
+
+\begin{proposition}\label{prop:contraction}
+Suppose that assumptions \ref{ass:contraction}, \ref{ass:contraction_inaccurate} and \ref{ass:contraction_l_sigma} hold and \(m = \sqrt{\eta_0}/2\), then for any \(\eta \leq \eta_0\) and \(x, y \in \R^d\), it holds that
+\begin{equation*}
+    \E[f(R')] \leq ( 1 - \eta c/4 ) f(r) + \frac{3}{2 r_2} e^{-ar_2}(\eta^2 \tilde{B}^2 + \eta n \tilde{B}_\sigma^2),
+\end{equation*}
+where
+\begin{gather*}
+    c := \min \bigg \{ e^{-ar_2} \frac{\lambda}{16}, \frac{\frac{1}{2} e^{-ar_2} r_2}{\frac{1}{a}(1-e^{-ar_2})} \frac{\lambda}{16}, \frac{9 L^2 r_1^2}{2 c_0} e^{-6L r_1^2/c_0}, \frac{3 L r_1}{16 \sqrt{\eta_0}} \bigg \},\\
+    \eta_0 := \min \bigg \{ \frac{\lambda}{4 L^2}, \frac{16}{\lambda}, \frac{1}{2L}, \frac{2c_0 \log(3/2) \lambda^2}{432 L^2 B^2}, \frac{4 B^2}{\lambda^2}, \frac{c_0^2 (\log(2))^2 \lambda^2}{2304 L^2 B^2} \bigg \},
+\end{gather*}
+for some universal \(c_0\) and \(L = 2 (L_b - \lambda)_+ + 4\eta^{-1/2} L_\sigma \sqrt{2(n-1)}\).
+\end{proposition}
+
+\subsection{The coupling}
+Before we provide the proof of Proposition \ref{prop:contraction}, we provide an explanation of how the coupling is arrived at. We begin by discussing the one-dimensional coupling of the Gaussian distribution that the construction is ultimately based on. Consider the following coupling of \(\mathcal{N}(t, \eta)\) and \(\mathcal{N}(s, \eta)\) for \(t, s \in \R\): with \(z \sim \mathcal{N}(0, 1)\),
+\begin{gather}
+    t' = t + \sqrt{\eta} z,\label{eq:coupling_oned_1}\\
+    s' = \begin{cases}
+        t', & \text{ if } \zeta \leq \phi_{s, \eta}(t')/\phi_{t, \eta}(t'), |\sqrt{\eta} z| < \tilde{m}, \text{ and } |t - s| \leq r_1,\\
+        s - \sqrt{\eta} z, & \text{ if } \zeta > \phi_{s, \eta}(t')/\phi_{t, \eta}(t'), |\sqrt{\eta} z| < \tilde{m}, \text{ and } |t - s| \leq r_1,\\
+        s + \sqrt{\eta} z, & \text{ otherwise.}
+    \end{cases}\label{eq:coupling_oned_2}
+\end{gather}
+This coupling has the following property given in lemmas 3.1 and 3.2 of \cite{Majka2020-lp}.
+\begin{lemma}\label{lem:coupling_oned}
+For the coupling defined in \eqref{eq:coupling_oned_1} and \eqref{eq:coupling_oned_2}, we have
+\begin{equation*}
+    \E[|t' - s'|] = |t - s|,
+\end{equation*}
+and if \(\eta \leq 4 \tilde{m}^2\), we have
+\begin{gather*}
+    \E \Big [ (|t' - s'| - |t-s|)^2 \mathbbm{1}_{|t' - s'| \in I_{|t-s|}} \Big ] \geq \frac{1}{2} c_0 \min(\sqrt{\eta}, |t-s|) \sqrt{\eta},\\
+    \text{where} \qquad I_r = \begin{cases}
+        (0, r + \sqrt{\eta}), & \text{ if } r \leq \sqrt{\eta},\\
+        (r - \sqrt{\eta}, r), & \text{ otherwise,}
+    \end{cases}
+\end{gather*}
+for some universal constant \(c_0 > 0\).
+\end{lemma}
+
+Thus, through the second bound, we have control of the probability that \(|t'-s'|\) contracts below \(|t-s|\). The coupling proposed in \eqref{eq:contraction_coupling} is a multivariate analogue of this that also accounts for the diffusion coefficient \(G^{1/2}\). Let the vector \(e \in \R^d\) be as defined in \eqref{eq:contraction_reflection}, then we obtain that,
+\begin{gather*}
+    \langle e, G^+ X' \rangle = \langle e, G^+ \hat{x} \rangle + \sqrt{h} \langle (G^{1/2})^+ e, Z \rangle,\\
+    \langle e, G^+ Y_s' \rangle = \langle e, G^+ \hat{y} \rangle + \sqrt{h} \langle (G^{1/2})^+ e, Z \rangle.
+\end{gather*}
+Therefore, \(\langle e, G^+ X' \rangle, \langle e, G^+ Y_s' \rangle\) are a synchronous coupling of \(\mathcal{N}(\langle e, G^+ \hat{x} \rangle, h)\) and \(\mathcal{N}(\langle e, G^+ \hat{y} \rangle, h)\). Furthermore, we have
+\begin{align*}
+    \langle e, G^+ Y_r' \rangle &= \langle e, G^+ \hat{y} \rangle + \sqrt{h} \langle (G^{1/2})^+ e, (I - 2 (G^{1/2})^+ e e^T (G^{1/2})^+) Z \rangle\\
+    &= \langle e, G^+ \hat{y} \rangle + \sqrt{h} \langle (G^{1/2})^+ e, Z \rangle - 2 \sqrt{h} \langle e, G^+ e \rangle \langle (G^{1/2})^+ e, Z \rangle\\
+    &= \langle e, G^+ \hat{y} \rangle - \sqrt{h} \langle (G^{1/2})^+ e,  Z \rangle,
+\end{align*}
+and so \(\langle e, G^+ X' \rangle, \langle e, G^+ Y_r' \rangle\) is the one-dimensional reflection coupling. Finally we obtain,
+\begin{align*}
+    \frac{\phi_{\hat{y}, \eta G}(X')}{\phi_{\hat{x}, \eta G}(X')} &= \frac{\phi_{(G^{1/2})^+(\hat{y} - \hat{x}), \eta (G^{1/2})^+ G^{1/2}}(\sqrt{\eta} Z)}{\phi_{\mathbf{0}, \eta (G^{1/2})^+ G^{1/2}}(\sqrt{\eta} Z)}\\
+    &= \exp \bigg ( - \frac{1}{2 \eta}\| \sqrt{\eta} Z - (G^{1/2})^+(\hat{y} - \hat{x}) \|_{(G^{1/2})^+ G^{1/2}}^2 + \frac{1}{2 \eta}\| \sqrt{\eta} Z \|_{(G^{1/2})^+ G^{1/2}}^2 \bigg )\\
+    &= \exp \bigg ( - \frac{1}{2 \eta} \|\hat{y} - \hat{x}\|_{G^+}^2 + \frac{1}{\eta} \sqrt{\eta} \langle (G^{1/2})^+(\hat{y} - \hat{x}), Z \rangle \bigg )\\
+    &= \exp \bigg ( - \frac{1}{2 \eta} |\langle e, G^+ (\hat{y} - \hat{x}) \rangle|^2 + \frac{1}{\eta} \sqrt{\eta} \langle e, G^+ (\hat{y} - \hat{x}) \rangle \langle (G^{1/2})^+ e, Z \rangle \bigg )\\
+    &= \exp \bigg ( - \frac{1}{2 \eta} ( \sqrt{\eta} \langle e, G^+ Z \rangle - \langle e, G^+ (\hat{y} - \hat{x}) \rangle)^2 + \frac{|\sqrt{\eta} \langle (G^{1/2})^+ e, Z \rangle|^2}{2 \eta} \bigg )\\
+    &= \frac{\phi_{\langle e, G^+ (\hat{y} - \hat{x}) \rangle, \eta }(\sqrt{\eta} \langle (G^{1/2})^+ e , Z \rangle)}{\phi_{0, \eta}(\sqrt{\eta} \langle (G^{1/2})^+ e , Z \rangle)}\\
+    &= \frac{\phi_{\langle e, G^+ \hat{y} \rangle, \eta}(\langle e, G^+ X' \rangle)}{\phi_{\langle e, G^+ \hat{x} \rangle, \eta}(\langle e, G^+ X' \rangle)}.
+\end{align*}
+From this, we deduce that \(\langle e, G^+ X' \rangle, \langle e, G^+ Y' \rangle\) are coupled as in \eqref{eq:coupling_oned_1}, \eqref{eq:coupling_oned_2}. The equivalence follows by setting
+\begin{gather}
+    t' = \langle e, G^+ X' \rangle, \qquad s' = \langle e, G^+ Y' \rangle \label{eq:coupling_one_to_multi_1}\\
+    t = \langle e, G^+ \hat{x} \rangle, \qquad s = \langle e, G^+ \hat{y} \rangle, \qquad z = \langle (G^{1/2})^+ e, Z \rangle.
+\end{gather}
+% Since \(\langle e, Z \rangle\) and \(Z - \langle e, Z \rangle e\) are independent Gaussian random variables and \(\|Z\|^2 = |\langle e, Z \rangle|^2 + \|Z - \langle e, Z \rangle e\|^2\) we can conclude this equivalence once we set \(\tilde{m}^2 = m^2\). 
+Through this equivalence, we can extend the previous lemma to obtain the following result about the high dimensional coupling.
+
+\begin{lemma}\label{lem:coupling_property}
+For the coupling defined in \eqref{eq:contraction_coupling}, we obtain that for \(\eta \leq 4 m^2\), we have the following:
+\begin{equation*}
+    \E[R'] = \hat{r}, \qquad \E \Big [ (R' - \hat{r})^2 \mathbbm{1}_{R' \in I_{\hat{r}}} \Big ] \geq \frac{1}{2} c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta},
+\end{equation*}
+where \(c_0\) and \(I_r\) is as in Lemma \ref{lem:coupling_oned}.
+\end{lemma}
+\begin{proof}
+Let \(\{e_i\}_{i=1}^n\) be a basis of \(\R^n\) with respect to the inner product \(\langle \cdot, \cdot \rangle_{G^+}\) with \(e_1 = e\). Then, we have that
+\begin{align}
+    (R')^2 &= \sum_{i=1}^n |\langle e_i, G^+ (X' - Y') \rangle|^2 \nonumber\\
+    &= |t' - s'|^2 + \sum_{i=2}^n |\langle e_i, G^+ (X' - Y') \rangle|^2,\label{eq:coupling_property_2}
+\end{align}
+where \(t', s'\) are as defined in \eqref{eq:coupling_one_to_multi_1}. For any \(i \neq 1\), we can use that \(e_i \perp e\), to obtain that
+\begin{align*}
+    \langle e_i, G^+ Y_r' \rangle &= \langle e_i, G^+ \hat{y} \rangle + \sqrt{h} \langle e_i, e \rangle + 2 \sqrt{h} \langle e_i, Z \rangle\\
+    &= \langle e_i, G^+ \hat{y} \rangle + 2 \sqrt{h} z.
+\end{align*}
+From this, we obtain that,
+\begin{equation*}
+    \langle e_i, G^+ (X' - Y_r') \rangle = \langle e_i, G^+ (\hat{x} - \hat{y}) \rangle = 0.
+\end{equation*}
+This also holds for the synchronous coupling and hence we obtain \(\langle e_i, G^+ (X' - Y') \rangle = 0\). Combined with \eqref{eq:coupling_property_2}, we obtain that \(R' = |t' - s'|\). Similarly it can be shown that \(\hat{r} = |t - s|\) and thus, from Lemma \ref{lem:coupling_oned}, the statement of the lemma follows.
+\end{proof}
+
+
+% \subsection{Proof of Proposition \ref{prop:contraction}}
+% To prove that the process is contractive, we consider two cases based on the initial distance \(r\).
+
+% \subsubsection{The case of \(r \geq r_1\)}
+
+% When \(r\) is large, we can rely on the contractive nature following from the weight decay. For this, we obtain the following.
+
+% \begin{lemma}\label{lem:contraction_rhat}
+% Consider the setting of Proposition \ref{prop:contraction} and suppose that \(r \geq \mathcal{R} := 4 B / \lambda\) and \(\bar{z} \leq \frac{\lambda}{2} L_\sigma^{-1} \sqrt{\eta}\), then,
+% \begin{equation*}
+%     \E[f(\hat{r})] \leq (1 - \eta c / 2)f(r),
+% \end{equation*}
+% where \(K = \lambda / 2\).
+% \end{lemma}
+
+% We will also need a property of \(f\) given in \cite{Majka2020-lp}.
+% \begin{lemma}\label{lem:contraction_concavity}
+% The function \(f\) satisfies the property that for all \(r \geq r_2\),
+% \begin{equation*}
+%     f \Big ( \Big ( 1 - \tfrac{\eta K}{2} \Big ) r \Big ) - f(r) \leq - \eta c f(r).
+% \end{equation*}
+% \end{lemma}
+
+% \begin{proof}
+% [TODO]
+% From the triangle inequality, we obtain
+% \begin{align*}
+%     \hat{r} &\leq (1 - \eta \lambda) \|x - y\|_{G^{-2}} + \eta \|b(x) - b(y)\|_{G^{-2}} + \sqrt{\eta} \|\sigma(x) - \sigma(y)\|_{\operatorname{op}, G^{-2}} \|\tilde{Z}\|\\
+%     &\leq (1 + \eta L_b - \eta \lambda + \sqrt{\eta} L_\sigma \|\tilde{Z}\|) r\\
+%     &\leq (1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|Z'\|) r.
+% \end{align*}
+% \begin{align*}
+%     & \E \bigg [ f \Big ( (1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|Z'\|) r \Big )- f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big ) \bigg ]\\
+%     & \qquad \leq \frac{1}{2 r_2} e^{-ar_2} r^2 \E \bigg [ (1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|Z'\|)^2 - \Big ( 1 - \frac{\eta K}{2} \Big )^2 \bigg ]\\
+%     & \qquad \leq \frac{1}{2 r_2} e^{-ar_2} r^2 \eta L_\sigma^2 n\\
+%     & \qquad \leq \eta L_\sigma^2 n f(r)
+% \end{align*}
+% \begin{align*}
+%     \E[f(\hat{r})] &\leq f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big ) + \eta L_\sigma^2 n f(r)\\
+%     &\leq (1 - \eta c + \eta L_\sigma^2 n) f(r).
+% \end{align*}
+% % \begin{align*}
+% %     &f \Big ( (1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|Z'\|) r \Big )- f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big )\\
+% %     & \qquad \leq (r_2^{-1} e^{-ar_2}(1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|Z'\|) r + 1) r | \sqrt{\eta} L_\sigma \|Z'\| - \eta \lambda / 4| \mathbbm{1}_{\sqrt{\eta} L_\sigma \|Z'\| \geq \eta \lambda / 4}
+% % \end{align*}
+% % \begin{align*}
+% %     f(\hat{r}) &\leq f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big ) + f \Big ( (1 - \eta \lambda/2 + \sqrt{\eta} L_\sigma \|\tilde{Z}\|) r \Big )- f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big )\\
+% %     &\leq f \Big ( \Big ( 1 - \frac{\eta K}{2} \Big ) r \Big ) + (r_2^{-1} e^{-ar_2}(1 - \eta \lambda/2 + ) + 1) r | \sqrt{\eta} L_\sigma \|Z'\| - \eta \lambda / 4| \mathbbm{1}_{\sqrt{\eta} L_\sigma \|Z'\| \geq \eta \lambda / 4}
+% % \end{align*}
+
+% % If \(\bar{z} \leq \frac{\lambda}{2} L_\sigma^{-1} \sqrt{\eta}\), we can utilise boundedness of \(b\) to get a contraction:
+% % \begin{align*}
+% %     \hat{r} &\leq (1 - \eta \lambda) \|x - y\|_{G^{-2}} + \eta \|b(x) - b(y)\|_{G^{-2}} + \sqrt{\eta} \|G^{-1}(\sigma(x) - \sigma(y))\|_{\operatorname{op}} \|\tilde{Z}\|\\
+% %     &\leq (1 - \eta \lambda + \sqrt{\eta} L_\sigma \bar{z}) r + \eta B\\
+% %     &\leq (1 - \eta \lambda/2) r + \eta B.
+% % \end{align*}
+% % In particular, if \(r \geq 4B/\lambda\), we obtain the bound in the statement.
+% \end{proof}
+
+% Thus, to obtain contractions of \(\E[f(R')]\) when \(r \geq r_1\), it is sufficient to show that \(\E[f(R')|Z'] \leq f(\hat{r})\). Note that when \(\hat{r} \geq r_1\) or \(\sqrt{\eta} |\langle e, Z \rangle| \geq m\), the synchronous coupling is used and so \(R' = \hat{r}\). Furthermore, if \(\hat{r} < r_1\) and \(\sqrt{\eta} |\langle e, Z \rangle | < m\), we have that \(R' \leq r_2\) and thus, using the concavity of \(f\), we deduce that
+% \begin{equation*}
+%     \E[f(R')|Z'] - f(\hat{r}) \leq f'(\hat{r}) (\E[R'|Z'] - \hat{r}) = 0.
+% \end{equation*}
+% Thus, we have shown that whenever \(r \geq r_1\), \(\E[f(R')|Z'] \leq f(\hat{r})\).
+
+% \subsubsection{The case of \(r < r_1\)}
+% When \(r\) is small we no longer have contractions due to weight decay and must instead rely on properties of the coupling and the function \(f\). From Taylor's theorem we have the following:
+% \begin{equation*}
+%     f(R') - f(\hat{r}) = f'(\hat{r}) (R' - \hat{r}) + \frac{1}{2} \sup_{\theta} f''(\theta) (R' - \hat{r})^2.
+% \end{equation*}
+% where the supremum is over all \(\theta \geq 0\) between \(R'\) and \(\hat{r}\). We note that in the present setting, \(\hat{r} \leq r_1 \) (this follows from Lemma \ref{lem:contraction_rhat}) and furthermore \(R' - \hat{r} \leq 2 m\) and hence \(R' \leq r_2\). Therefore, we can use that \(f\) is concave between \(R'\) and \(\hat{r}\) and so \(f''\) is negative. Using this fact, as well as the fact that \(\E[R'|Z'] = \hat{r}\), we obtain the bound,
+% \begin{align*}
+%     \E[f(R')|Z'] - f(\hat{r}) &\leq \frac{1}{2} \E \Big [ \sup_{\theta} f''(\theta) (R' - \hat{r})^2 \mathbbm{1}_{R' \in I_{\hat{r}}} \Big ]\\
+%     &\leq \frac{1}{2} \sup_{\theta \in I_{\hat{r}}} f''(\theta) \E \Big [ (R' - \hat{r})^2 \mathbbm{1}_{R' \in I_{\hat{r}}} \Big | Z' \Big ]\\
+%     &\leq \frac{1}{4} \sup_{\theta \in I_{\hat{r}}} f''(\theta) c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta}.
+% \end{align*}
+% \begin{lemma}
+% For all \(r\), we have,
+% \begin{equation*}
+%     \E[\hat{r}] \leq (1 + \eta L) r,
+% \end{equation*}
+% where \(L = L_b - \lambda/2\).
+% \end{lemma}
+% \begin{proof}
+% [TODO].
+% \end{proof}
+
+% Furthermore, we analyse the contractions between \(\hat{r}\) and \(r\) using the fact that the function is concave between these values, obtaining,
+% \begin{equation*}
+%     f(\hat{r}) - f(r) \leq f'(r) (\hat{r} - r) \leq f'(r) \eta L r.
+% \end{equation*}
+% Since we have the derivative \(f'(r) = e^{-ar} = f'(\hat{r}) e^{-a(r-\hat{r})} \leq f'(\hat{r}) e^{a \eta L r_1}\), it holds that
+% \begin{equation}\label{eq:f_grad_bound}
+%     f(\hat{r}) - f(r) \leq f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r},
+% \end{equation}
+% where we have used that \(f(\hat{r}) - f(r) \leq 0\) holds trivially whenever \(r \geq \hat{r}\). Putting these together, we obtain the bound,
+% \begin{equation*}
+%     \E[f(R')|Z'] - f(r) \leq f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r} + \frac{1}{4} \sup_{\theta \in I_{\hat{r}}} f''(\theta) c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta}.
+% \end{equation*}
+% To complete the analysis of this case, we borrow a result from \cite{Majka2020-lp}.
+% \begin{lemma}
+% The function \(f\), satisfies the property that for all \(\hat{r} \in [0, r_1]\),
+% \begin{equation*}
+%     f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r} + \frac{1}{4} c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta} \sup_{I_{\hat{r}}} f''(\hat{r}) \leq - c h f(\hat{r}).
+% \end{equation*}
+% \end{lemma}
+
+\subsection{Proof of Proposition \ref{prop:contraction}}
+
+We begin by considering the setting where \(Z'\) is truncated Gaussian noise and that \(b = \tilde{b}\), \(\sigma = \tilde{\sigma}\). We will then extend this to the more general setting in Section \ref{sec:contraction_full_noise}. We begin by decomposing \(\xi \sim N(0, I_d)\) in to directions parallel and perpendicular to the radial vector,
+\begin{equation*}
+    \xi_1 = v v^T \xi, \qquad \xi_2 = (I - v v^T) \xi, \qquad v = \frac{\tilde{x} - \tilde{y}}{\|\tilde{x} - \tilde{y}\|_{G^+}}.
+\end{equation*}
+We then clip each direction according to constants \(\bar{z}_1, \bar{z}_2 > 0\) and add them together:
+\begin{equation}\label{eq:contraction_gauss_trunc}
+    Z' = (1 \wedge \bar{z}_1 \|\xi_1\|_{G^+}^{-1}) \xi_1 + (1 \wedge \bar{z}_2 \|\xi_2\|_{G^+}^{-1}) \xi_2.
+\end{equation}
+
+To prove that the process is contractive, we consider two cases based on the initial distance \(r\).
+
+\subsubsection{The case of \(r \geq r_1\)}
+
+When \(r\) is large, we can rely on contractive properties following from the weight decay. For this, we obtain the following.
+\begin{lemma}\label{lem:contraction_rhat}
+Suppose that Assumption \ref{ass:contraction} holds and that \(4 \bar{z}_1 \leq \lambda L_\sigma^{-1} \sqrt{\eta}, 2 \bar{z}_2 \leq \sqrt{\lambda} L_\sigma, \eta \leq \lambda^{-1}\). Then whenever \(r \geq 4 B / \lambda\), we have
+\begin{equation}\label{contraction_rhat_0}
+    \hat{r} \leq \bigg ( 1 - \frac{\eta \lambda}{8} \bigg ) r,
+\end{equation}
+and when \(r < 4B/\lambda\),
+\begin{equation}\label{contraction_rhat_1}
+    \hat{r} \leq (1 + \eta L) r,
+\end{equation}
+where \(L = 2 (L_b - \lambda)_+ + 4 \eta^{-1/2} L_\sigma \bar{z}_1\).
+\end{lemma}
+\begin{proof}
+From the triangle inequality and the Lipschitz property of \(b\), we obtain
+\begin{align*}
+    \tilde{r} &\leq (1 - \eta \lambda) \|x - y\|_{G^+} + \eta \|b(x) - b(y)\|_{G^+}\\
+    &\leq (1 + \eta (L_b - \lambda)_+) r.
+\end{align*}
+Alternatively, we can use the fact that \(\|b\|_{G^+} \leq B\) to obtain, \(\tilde{r} \leq (1 - \eta \lambda) r + 2 \eta B\). In particular, if \(r \geq 4B/\lambda\), we obtain \(\tilde{r} \leq (1 - \eta \lambda / 2) r\). Next we bound \(\hat{r}\) using the decomposition,
+\begin{align}
+    \hat{r}^2 &= \|\tilde{x} - \tilde{y} + \sqrt{\eta}(\sigma(x) - \sigma(y)) Z'\|_{G^+}^2 \nonumber\\
+    &= \|\tilde{x} - \tilde{y} + \sqrt{\eta}(\sigma(x) - \sigma(y)) (1 \wedge \bar{z}_1 \|\xi_1\|_{G^+}^{-1})\xi_1\|_{G^+}^2 + \|\sqrt{\eta}(\sigma(x) - \sigma(y)) (1 \wedge \bar{z}_2 \|\xi_2\|_{G^+}^{-1})\xi_2\|_{G^+}^2 \nonumber\\
+    &\leq \|\tilde{x} - \tilde{y} + \sqrt{\eta}(\sigma(x) - \sigma(y)) (1 \wedge \bar{z}_1 \|\xi_1\|_{G^+}^{-1})\xi_1\|_{G^+}^2 \label{eq:contraction_rhat_2}
+\end{align}
+The second term is then bounded by,
+\begin{align}
+    \|\sqrt{\eta}(\sigma(x) - \sigma(y)) (1 \wedge \bar{z}_2 \|\xi_2\|_{G^+}^{-1})\xi_2\|_{G^+}^2 &\leq \eta \|\sigma(x) - \sigma(y)\|_{op, G^+} (1 \wedge \bar{z}_2 \|\xi_2\|_{G^+}^{-1})^2 \|\xi_2\|_{G^+}^2 \nonumber\\
+    &\leq \eta L_\sigma^2 \bar{z}_2^2 r^2 \label{eq:contraction_rhat_3},
+\end{align}
+and the first term is bounded by,
+\begin{align}
+    \|\tilde{x} - \tilde{y} + \sqrt{\eta}(\sigma(x) - \sigma(y)) (1 \wedge \bar{z}_1 \|\xi_1\|_{G^+}^{-1})\xi_1\|_{G^+}^2 &\leq \tilde{r}^2 + \eta L_\sigma^2 \bar{z}_1^2 r^2 + 2 \sqrt{\eta} L_\sigma \langle v, G^+ \xi_1 \rangle \tilde{r}^2 \nonumber\\
+    &\leq (1 + 2 \sqrt{\eta} L_\sigma \bar{z}_1) \tilde{r}^2 + \eta L_\sigma^2 \bar{z}_1^2 r^2. \label{eq:contraction_rhat_4}
+\end{align}
+We substitute \eqref{eq:contraction_rhat_3} and \eqref{eq:contraction_rhat_4} in to \eqref{eq:contraction_rhat_2} to obtain
+\begin{align*}
+    \hat{r}^2 &\leq (1 + 2 \sqrt{\eta} L_\sigma \bar{z}_1) \tilde{r}^2 + \eta L_\sigma^2 (\bar{z}_1^2 + \bar{z}_2^2) r^2\\
+    &\leq (1 + \eta (L_b - \lambda)_+)^2 (1 + 2 \sqrt{\eta} L_\sigma \bar{z}_1) r^2 + \eta L_\sigma^2 (\bar{z}_1^2 + \bar{z}_2^2) r^2\\
+    &\leq (1 + \eta (L_b - \lambda)_+ + 2 \eta^{3/2} (L_b - \lambda)_+ L_\sigma \bar{z}_1 + 2 \sqrt{\eta} L_\sigma \bar{z}_1 + \eta L_\sigma^2 (\bar{z}_1^2 + \bar{z}_2^2) ) r^2\\
+    &\leq (1 + 2\eta (L_b - \lambda)_+ + 4 \sqrt{\eta} L_\sigma \bar{z}_1) r^2,
+\end{align*}
+where we have used that \(2 \eta^{1/2} L_\sigma \bar{z}_1 \leq 1, \eta^{1/2} L_\sigma (z_1^2 + z_2^2) \leq \bar{z}_1\), producing the bound in \eqref{contraction_rhat_1}. In the case that \(r \leq 4 B / \lambda\), we can use the fact that \(2 \eta^{1/2} L_\sigma \bar{z}_1 \leq \eta \lambda / 2\) and \(L_\sigma^2 (\bar{z}_1^2 + \bar{z}_2^2) \leq \lambda / 4\) to refine this bound:
+\begin{align*}
+    \hat{r}^2 &\leq (1 - \eta \lambda / 2)^2 (1 + 2 \sqrt{\eta} L_\sigma \bar{z}_1) r^2 + \eta L_\sigma^2 (z_1^2 + z_2^2) r^2\\
+    &\leq (1 - \eta \lambda / 2) (1 - \eta^2 \lambda^2 / 4)^2 r^2 + \eta L_\sigma^2 (z_1^2 + z_2^2) r^2\\
+    &\leq (1 - \eta \lambda / 4) r^2.
+\end{align*}
+Using the fact that \((1 - \eta \lambda / 4)^{1/2} \leq 1 - \eta \lambda / 8\), we obtain the bound in \eqref{contraction_rhat_0}.
+\end{proof}
+
+We will also need a property of \(f\) given in \cite{Majka2020-lp}.
+\begin{lemma}\label{lem:contraction_concavity}
+The function \(f\) satisfies the property that for all \(r \geq r_2\),
+\begin{equation*}
+    f \Big ( \Big ( 1 - \tfrac{\eta K}{2} \Big ) r \Big ) - f(r) \leq - \eta c f(r).
+\end{equation*}
+\end{lemma}
+
+Using the fact that \(f\) is increasing, it follows from lemmas \ref{lem:contraction_rhat} and \ref{lem:contraction_concavity} that,
+\begin{equation*}
+    f(\hat{r}) \leq f \Big ( \Big ( 1 - \tfrac{\eta K}{2} \Big ) r \Big ) \leq (1 - \eta c) f(r).
+\end{equation*}
+
+Thus, to obtain contractions of \(\E[f(R')]\) when \(r \geq r_1\), it is sufficient to show that \(\E[f(R')|Z'] \leq f(\hat{r})\). Note that when \(\hat{r} \geq r_1\) or \(\|\sqrt{\eta} Z\| \geq m\), the synchronous coupling is used and so \(R' = \hat{r}\). Furthermore, if \(\hat{r} < r_1\) and \(\|\sqrt{\eta} Z\| < m\), we have that \(R' \leq r_2\) and thus, using the concavity of \(f\), we deduce that
+\begin{equation*}
+    \E[f(R')|Z'] - f(\hat{r}) \leq f'(\hat{r}) (\E[R'|Z'] - \hat{r}) = 0.
+\end{equation*}
+Thus, we have shown that whenever \(r \geq r_1\), \(\E[f(R')|Z'] \leq f(\hat{r})\).
+
+\subsubsection{The case of \(r < r_1\)}
+When \(r\) is small we no longer have contractions due to weight decay and must instead rely on properties of the coupling and function. From Taylor's theorem we have the following:
+\begin{equation*}
+    f(R') - f(\hat{r}) = f'(\hat{r}) (R' - \hat{r}) + \frac{1}{2} \sup_{\theta} f''(\theta) (R' - \hat{r})^2.
+\end{equation*}
+where the supremum is between all \(\theta \geq 0\) between \(R'\) and \(\hat{r}\). We note that in the present setting, \(\hat{r} \leq r_1 \) also (this follows from Lemma \ref{lem:contraction_rhat}) and furthermore \(R' - \hat{r} \leq 2 m \leq r_2\). Therefore, we can use that \(f\) is concave between \(R'\) and \(\hat{r}\) and so \(f''\) is negative. Using this fact, as well as the fact that \(\E[R'|Z'] = \hat{r}\), we obtain the bound,
+\begin{align*}
+    \E[f(R')|Z'] - f(\hat{r}) &\leq \frac{1}{2} \E \Big [ \sup_{\theta} f''(\theta) (R' - \hat{r})^2 \mathbbm{1}_{R' \in I_{\hat{r}}} \Big ]\\
+    &\leq \frac{1}{2} \sup_{\theta \in I_{\hat{r}}} f''(\theta) \E \Big [ (R' - \hat{r})^2 \mathbbm{1}_{R' \in I_{\hat{r}}} \Big | Z' \Big ]\\
+    &\leq \frac{1}{4} \sup_{\theta \in I_{\hat{r}}} f''(\theta) c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta}.
+\end{align*}
+Furthermore, we analyse the contractions between \(\hat{r}\) and \(r\) using the fact that the function is concave between these values, obtaining,
+\begin{equation*}
+    f(\hat{r}) - f(r) \leq f'(r) (\hat{r} - r) \leq f'(r) \eta L r.
+\end{equation*}
+Since we have the derivative \(f'(r) = e^{-ar} = f'(\hat{r}) e^{-a(r-\hat{r})} \leq f'(\hat{r}) e^{a \eta L r_1}\), it holds that
+\begin{equation}\label{eq:f_grad_bound}
+    f(\hat{r}) - f(r) \leq f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r},
+\end{equation}
+where we have used that \(f(\hat{r}) - f(r) \leq 0\) holds trivially whenever \(r \geq \hat{r}\). Putting these together, we obtain the bound,
+\begin{equation*}
+    \E[f(R')|Z'] - f(r) \leq f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r} + \frac{1}{4} \sup_{\theta \in I_{\hat{r}}} f''(\theta) c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta}.
+\end{equation*}
+To complete the analysis of this case, we borrow a result from \cite{Majka2020-lp}.
+\begin{lemma}
+The function \(f\), satisfies the property that for all \(\hat{r} \in [0, r_1]\),
+\begin{equation*}
+    f'(\hat{r}) e^{a \eta L r_1} \eta L \hat{r} + \frac{1}{4} c_0 \min(\sqrt{\eta}, \hat{r}) \sqrt{\eta} \sup_{I_{\hat{r}}} f''(\hat{r}) \leq - c h f(\hat{r}).
+\end{equation*}
+\end{lemma}
+
+Between this section and the previous, we have shown that for any \(x, y \in \R^n\),
+\begin{equation*}
+    \E[f(R')] \leq (1 - \eta c /2) f(r),
+\end{equation*}
+in the setting where \(Z'\) is the truncated Gaussian defined in \eqref{eq:contraction_gauss_trunc} and \(b = \tilde{b}, \sigma = \tilde{\sigma}\).
+
+\subsubsection{Full noise and inaccurate drift}\label{sec:contraction_full_noise}
+
+We now consider the more general case of \(b \neq \tilde{b}\), \(\sigma \neq \tilde{\sigma}\) necessarily and also set \(Z' = \xi\), so that it is Gaussian distributed. We do this by borrowing the contraction analysis above. We use the notation \(R'' = \|X' - Y'\|_{G^+}\) to not confuse it with \(R'\) used above. We obtain,
+\begin{align*}
+    R'' &\leq R' + \eta \|b(y) - \tilde{b}(y)\|_{G^+} + \sqrt{\eta} \|(\sigma(y) - \tilde{\sigma}(y)) \xi\|_{G^+} + \sqrt{\eta}\|(\sigma(x) - \sigma(y))(Z' - \xi_1 - \xi_2)\|_{G^+}\\
+    &\leq R' + \eta \tilde{B} + \sqrt{\eta} \tilde{B}_\sigma \|\xi\|_{G^+} + \sqrt{\eta} \|\sigma(x) - \sigma(y)\|_{op, G^+} \|Z' - (1 \wedge \bar{z}_1 \|\xi_1\|_{G^+}^{-1}) \xi_1 - (1 \wedge \bar{z}_2 \|\xi_2\|^{-1}) \xi_2\|_{G^+}\\
+    &\leq R' + \eta \tilde{B} + \sqrt{\eta} \tilde{B}_\sigma \|\xi\|_{G^+} + \sqrt{\eta} L_\sigma r ( \|\xi_1\|_{G^+} \mathbbm{1}_{\|\xi_1\|_{G^+} \geq \bar{z}_1} + \|\xi_2\|_{G^+} \mathbbm{1}_{\|\xi_2\|_{G^+} \geq \bar{z}_2}).
+\end{align*}
+We use the following stability bound for the function \(f\) given in the proof of Theorem 2.5 in \cite{Majka2020-lp}.
+
+\begin{lemma}\label{lem:contraction_f_bound}
+For any \(t, s \geq 0\), we have
+\begin{equation*}
+    f(t) - f(s) \leq (r_2^{-1} e^{-ar_2} (t \vee s) + 1) |t - s|.
+\end{equation*}
+\end{lemma}
+Thus, the difference between \(f(R'')\) and \(f(R')\) is given by,
+\begin{align}
+    f(R'') - f(R') &\leq f(R' + \eta \tilde{B} + \sqrt{\eta} \tilde{B}_\sigma \|\xi\|_{G^+} + \sqrt{\eta} L_\sigma r ( \|\xi_1\|_{G^+} \mathbbm{1}_{\|\xi_1\|_{G^+} \geq \bar{z}_1} + \|\xi_2\|_{G^+} \mathbbm{1}_{\|\xi_2\|_{G^+} \geq \bar{z}_2})) - f(R') \nonumber\\
+    &\leq (r_2^{-1} e^{-ar_2} (R' + \eta \tilde{B} + \sqrt{\eta} \tilde{B}_\sigma \|\xi\|_{G^+} + \sqrt{\eta} L_\sigma r ( \|\xi_1\|_{G^+} \mathbbm{1}_{\|\xi_1\|_{G^+} \geq \bar{z}_1} + \|\xi_2\|_{G^+} \mathbbm{1}_{\|\xi_2\|_{G^+} \geq \bar{z}_2})) \nonumber\\
+    & \qquad + 1)(\eta \tilde{B} + \sqrt{\eta} \tilde{B}_\sigma \|\xi\|_{G^+} + \sqrt{\eta} L_\sigma r ( \|\xi_1\|_{G^+} \mathbbm{1}_{\|\xi_1\|_{G^+} \geq \bar{z}_1} + \|\xi_2\|_{G^+} \mathbbm{1}_{\|\xi_2\|_{G^+} \geq \bar{z}_2})).\label{eq:contraction_w_err}
+\end{align}
+
+We now control the expected value of this. Using concentration of the \(\chi^2\) distribution (see Example 2.11 of \citet{Wainwright2019-rz}), we obtain that for any \(\bar{z}_1 = \sqrt{2\lambda_{\text{gap}}(G)^{-1}(n-1)}\),
+\begin{align*}
+    \E[\|\xi_2\|_{G^+}^2 \mathbbm{1}_{\|\xi_2\|_{G^+} \geq \bar{z}_2}] &\leq \lambda_{\text{gap}}(G)^{-1} \E[\|\xi_2\|^2 \mathbbm{1}_{\|\xi_2\| \geq \lambda_{\text{gap}}(G)^{1/2}\bar{z}_2}]\\
+    &\leq \lambda_{\text{gap}}(G)^{-1} \int_{\lambda_{\text{gap}}(G)\bar{z}_2^2}^\infty \prob(\|\xi_2\|^2 \geq r) \, dr + \lambda_{\text{gap}}(G)^{-1} \int^{\lambda_{\text{gap}}(G)\bar{z}_2^2}_0 \prob(\|\xi_2\| \geq \bar{z}_2) \, dr\\
+    &\leq \lambda_{\text{gap}}(G)^{-1} \int_{\lambda_{\text{gap}}(G)\bar{z}_2^2}^\infty \exp \bigg ( - \frac{(r - (n-1))^2}{8n} \bigg ) dr\\
+    & \qquad + \lambda_{\text{gap}}(G)^{-1} \exp \bigg ( - \frac{(\lambda_{\text{gap}}(G) \bar{z}_2^2-(n-1))^2}{8n} \bigg ) \bar{z}^2\\
+    &\leq \lambda_{\text{gap}}(G)^{-1} (\sqrt{8(n-1)\pi} + \lambda_{\text{gap}}(G) \bar{z}_2^2) \exp \bigg ( - \frac{(\lambda_{\text{gap}}(G) \bar{z}_2^2-(n-1))^2}{8(n-1)} \bigg )\\
+    &\leq \lambda_{\text{gap}}(G)^{-1} \bigg ( \sqrt{8(n-1)\pi} \exp(-(n-1)/16)\\
+    & \qquad + \lambda_{\text{gap}}(G) \bar{z}_2^2 \exp(-\bar{z}_2^4/64) \bigg ) \exp \bigg ( - \frac{(\lambda_{\text{gap}}(G) \bar{z}_2^2-(n-1))^2}{16(n-1)} \bigg )\\
+    &\leq \kappa_0 \lambda_{\text{gap}}(G)^{-1} \exp \bigg ( - \frac{(\lambda_{\text{gap}}(G) \bar{z}_2^2-(n-1))^2}{16(n-1)} \bigg )\\
+    &\leq \kappa_0 \lambda_{\text{gap}}(G)^{-1} \exp \bigg ( - \frac{n-1}{16} \bigg ),
+\end{align*}
+for some universal constant \(\kappa_0 \geq 1\) (independent of \(n\) and \(\bar{z}\)). Similarly, we have
+\begin{align*}
+    \E[\|\xi_1\|_{G^+}^2 \mathbbm{1}_{\|\xi_1\|_{G^+} \geq \bar{z}_1}] \leq \kappa_0 \lambda_{\text{gap}}(G)^{-1} \exp \bigg ( - \frac{(\lambda_{\text{gap}}(G)\bar{z}_1^2-1)^2}{16} \bigg ),
+\end{align*}
+for any \(\bar{z}_1 \geq \lambda_{\text{gap}}(G)^{-1/2}\). Therefore, we choose \(\bar{z}_1 = \frac{\lambda}{4} L_\sigma^{-1} \sqrt{\eta}\)We now return to \eqref{eq:contraction_w_err} using these bounds as well as the fact that \(\E[R'|Z'] = \hat{r}\). Defining the quantity,
+\begin{equation*}
+    A := \kappa_0^{1/2} \lambda_{\text{gap}}(G)^{-1/2} \exp(-(n-1)/32) + \kappa_0^{1/2} \lambda_{\text{gap}}(G)^{-1/2} \exp(-(\lambda_{\text{gap}}(G) \bar{z}_1^2 - 1)^2/32),
+\end{equation*}
+we obtain that for \(\eta \leq \min\{ \tilde{B}/2, d \tilde{B}_\sigma^2 / 4, 1/2L, 1/2 L_\sigma^2 A^2\}\)
+\begin{align*}
+    \E[f(R'') - f(R')] &= (r_2^{-1} e^{-ar_2} (\E[\hat{r}^2]^{1/2} + \eta \tilde{B} + \sqrt{\eta d} \tilde{B}_\sigma + \sqrt{\eta} L_\sigma r A) + 1)(\eta \tilde{B} + \sqrt{\eta d} \tilde{B}_\sigma + \sqrt{\eta} L_\sigma r A)\\
+    &\leq (r_2^{-1} e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) r + 1)\sqrt{\eta} L_\sigma r A + \frac{1}{r_2} e^{-a r_2} (\eta^2 \tilde{B}^2 + \eta d \tilde{B}_\sigma^2)\\
+    & \qquad + (r_2^{-1} e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) r + 1) (\eta \tilde{B} + \sqrt{\eta d} \tilde{B}_\sigma)\\
+    & \qquad + r_2^{-1} e^{-ar_2} (\eta \tilde{B} + \sqrt{\eta d} \tilde{B}_\sigma) \sqrt{\eta} L_\sigma r^2 A\\
+    &\leq (4 r_2^{-1} e^{-ar_2} r + 1)\sqrt{\eta} L_\sigma r A + \frac{3}{2 r_2} e^{-a r_2} (\eta^2 \tilde{B}^2 + \eta d \tilde{B}_\sigma^2).
+\end{align*}
+When \(r \leq r_2\), we have
+\begin{align*}
+    (r_2^{-1} e^{-ar_2} (1 + \eta L + 3 \sqrt{\eta} L_\sigma A) r + 1) r &\leq ( e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) + 1) r\\
+    &\leq ( e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) + 1) (a^{-1}(1 - e^{-ar_2}))^{-1} a^{-1}(1 - e^{-ar})\\
+    &\leq 4 (a^{-1}(1 - e^{-ar_2}))^{-1} f(r),
+\end{align*}
+where in the final line, we used \(\eta \leq L^{-1}\) and \(\sqrt{\eta} L_\sigma \kappa_0^{1/2} \leq 1\). When \(r > r_2\), we have
+\begin{align*}
+    (r_2^{-1} e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) r + 1) r &\leq ( e^{-ar_2} (1 + \eta L + \sqrt{\eta} L_\sigma A) + 1) r_2^{-1} r^2\\
+    &\leq 2 ( 2 + e^{ar_2}) f(r).
+\end{align*}
+Thus, we obtain,
+\begin{align*}
+    \E[f(R'')] &\leq \E[f(R')] + \sqrt{\eta} L_\sigma A \tfrac{6 \vee (4a)}{1 - e^{-ar_2}} f(r) + \frac{1}{2r_2} e^{-a r_2} (\eta^2 \tilde{B}^2 + \eta d \tilde{B}_\sigma^2)\\
+    &\leq (1 - \eta c /2 + \sqrt{\eta} L_\sigma A \tfrac{6 \vee (4a)}{1 - e^{-ar_2}}) f(r) + \frac{3}{2r_2} e^{-a r_2} (\eta^2 \tilde{B}^2 + \eta d \tilde{B}_\sigma^2),
+\end{align*}
+where we used \(A L_\sigma \tfrac{6 \vee (4a)}{1 - e^{-ar_2}} \leq \sqrt{\eta} c/4\).
+
+
+\section{Proofs for the stability of the noisy gradient estimator}
+
+Using the Wasserstein contraction obtained in the previous section, we will now prove Proposition \ref{prop:time_indep_bounds}.
+
+\pasteenv{proposition}{prop:time_indep_bounds}
+
+The proof of Proposition follows from an application of Proposition \ref{prop:contraction} to the process in \eqref{eq:sgd_gaussian_approx}. Similar to the proof of Proposition \ref{prop:sgd_stability}, we obtain stability estimates by analysing the trajectories \(\theta_k\) and \(\tilde{\theta}_k\) trained on \(S\) and \(S^N\) with coupled minibatch indices. In particular, given a set of minibatch indices \(B \subset [N]\) with \(|B| = N_B\), if we set
+\begin{gather*}
+    b(\theta) := \E \Big [ \clip_C(G(\theta, (x_i)_{i \in B})) \Big | \theta, B, S \Big ], \qquad \tilde{b}(\theta) := \E \Big [ \clip_C(G(\theta, (\tilde{x}_i)_{i \in B})) \Big | \theta, B, S^N \Big ]\\
+    \sigma(\theta) := \sqrt{\eta} \, \Sigma_S(\theta, B)^{1/2}, \qquad \tilde{\sigma}(\theta) := \sqrt{\eta} \, \Sigma_{S^N}(\theta, B)^{1/2},
+\end{gather*}
+where we use \((\tilde{x}_i)_{i=1}^N\) to denote the dataset \(S^N\) (i.e. \(\tilde{x}_i = x_i\) for all \(i \neq N\) and \(\tilde{x}_N = \tilde{x}\)), then the trajectories \(\theta_k\) and \(\tilde{\theta}_k\) are updated as in \eqref{eq:stoch_proc_1}, \eqref{eq:stoch_proc_2}. Using the shorthand, \(v_{i, j}(\theta) = w_{t_{(i, j)}} \nabla_\theta \|s_\theta(X_{(i, j)}, t_{(i, j)}) - \nabla \log p_{t_{(i, j)}|0}(X_{(i, j)}| x_i)\|^2\), we obtain the bound,
+\begin{align*}
+    \Sigma_S(\theta, B) &\succcurlyeq \cov \bigg ( \frac{1}{P N_B} \sum_{i \in B} \sum_{j=1}^P \clip_C(v_{i, j}(\theta)) \bigg | \theta, B, S \bigg )\\
+    &\succcurlyeq \frac{1}{P} \frac{1}{N_B^2} \sum_{i \in B} \cov \big ( \clip_C(v_{i, j}(\theta)) \big | \theta, B, S \big )\\
+    &\succcurlyeq\frac{1}{P N_B} \bar{\Sigma}.
+\end{align*}
+Therefore, we have \(\sigma(\theta) \succcurlyeq \sqrt{\eta/PN_B} \, \bar{\Sigma}^{1/2} =: G^{1/2}\), and similarly, \(\tilde{\sigma}(\theta) \succcurlyeq G^{1/2}\). The weighted norm \(\|\cdot\|_{G^+}\) satisfies the property,
+\begin{equation*}
+    \|\theta\|_{G^+} \leq \lambda_{\text{max}}(G^+)^{1/2} \|\theta\| \leq \sqrt{\frac{PN_B}{\eta \lambda_{\text{gap}}}} \|\theta\|
+\end{equation*}
+Therefore, due to the gradient clipping, we have \(\|b(\theta)\|_{G^+} \leq \sqrt{PN_B/\eta \lambda_{\text{gap}}} C =: B\). Furthermore, by Assumption \ref{ass:covariance_smoothness}, we apply the same argument used in the proof of Proposition \ref{prop:sgd_stability} to obtain
+\begin{align*}
+    \| b(\theta) - b(\theta')\|_{G^+} \leq (\overline{M}_4 B_\ell C_\tau^{1/2} + \overline{L}_4^2 ) \|\theta - \theta'\|_{G^+}
+\end{align*}
+so \(L_b = \overline{M}_4 B_\ell C_\tau^{1/2} + \overline{L}_4^2\). To obtain the Lipschitz constant for the volatility matrix, we first obtain,
+\begin{align*}
+    \sigma(\theta) - \sigma(\theta') &\preccurlyeq \sqrt{\eta} \cov \bigg ( \frac{1}{P N_B} \sum_{i \in B} \sum_{j=1}^P \Big ( (1 \vee (C \|v_{i, j}(\theta)\|^{-1}))v_{i, j}(\theta) - (1 \vee (C \|v_{i, j}(\theta')\|^{-1}))v_{i, j}(\theta') \Big ) \bigg | \theta, B, S \bigg )^{1/2}.
+\end{align*}
+From this, we deduce,
+\begin{align*}
+    \|\sigma(\theta) - \sigma(\theta')\|_{op, G^+} &\leq \sqrt{\eta} \sup_{\|v\|_{G^+}=1} \var \Big ( \Big \langle G^+ v, \frac{1}{P N_B} \sum_{i \in B} \sum_{j=1}^P \Big ( (1 \vee (C \|v_{i, j}(\theta)\|^{-1}))v_{i, j}(\theta) \\
+    & \qquad \qquad - (1 \vee (C \|v_{i, j}(\theta')\|^{-1}))v_{i, j}(\theta') \Big ) \Big \rangle \Big | \theta, B, S \bigg )^{1/2}\\
+    &\leq \sqrt{\eta} \bigg ( \frac{1}{P N_B^2} \sum_{i \in B} \var \Big ( \|v_{i, j}(\theta) - v_{i, j}(\theta')\|_{G^+}\Big | \theta, B, S \Big ) \bigg )^{1/2}.
+\end{align*}
+To control this further, we use the Lipschitz assumption on to show that \(\upsilon\) is Lipschitz also:
+\begin{align*}
+    \|v_{i, j}(\theta)& - v_{i, j}(\theta')\|_{G^+}\\
+    &\leq 2 \|s_\theta(X_{(i, j)}, t_{(i, j)}) - s_{\theta'}(X_{(i, j)}, t_{(i, j)})\|_{G^+} \| \nabla_\theta s_\theta(X_{(i, j)}, t_{(i, j)})\|_{op, G^+}\\
+    & \qquad + 2 \|s_\theta(X_{(i, j)}, t_{(i, j)}) - \nabla \log p_{t_{(i, j)}|0}(X_{(i, j)}| x_i)\|_{G^+}  \| \nabla_\theta s_\theta(X_{(i, j)}, t_{(i, j)}) - \nabla_\theta s_{\theta'}(X_{(i, j)}, t_{(i, j)})\|_{op, G^+}\\
+    &\leq 2 L(X_{(i, j)}, t_{(i, j)})^2 \|\theta - \theta'\|_{G^+} + \frac{2 c^{1/2} \mu_t}{\sigma_t^2} M(X_{(i, j)}, t_{(i, j)}) \|\theta - \theta'\|_{G^+}.
+\end{align*}
+Computing the variance of this leads to the bound,
+\begin{align*}
+    \|\sigma(\theta) - \sigma(\theta')\|_{op, G^+} \leq 2 \sqrt{\frac{\eta}{P N_B \lambda_{\text{gap}}}} (\overline{M}_4 B_\ell C_\tau^{1/2} + \overline{L}_4^2) \|\theta - \theta'\|_{G^+} =: L_\sigma \|\theta - \theta'\|_{G^+}.
+\end{align*}
+Next, we use a similar argument to the proof of Proposition \ref{prop:sgd_stability} to obtain
+\begin{equation*}
+    \|b(\theta) - \tilde{b}(\theta)\|_{G^+} \leq \sqrt{\frac{PN_B}{\eta \lambda_{\text{gap}}}} \|b(\theta) - \tilde{b}(\theta)\| \leq \sqrt{\frac{PN_B}{\eta \lambda_{\text{gap}}}} \frac{2C}{N_B} \mathbbm{1}_{N \in B} =: \tilde{B}_b.
+\end{equation*}
+
+\begin{align*}
+    \|\sigma(\theta) - \tilde{\sigma}(\theta')\|_{op, G^+} &\leq \sqrt{\eta} \bigg ( \frac{1}{P N_B^2} \sum_{i \in B} \var \Big ( \|\clip_C(v_{i, j}(\theta)) - \clip_C(v_{i, j}(\theta'))\|_{G^+}\Big | \theta, B, S \Big ) \bigg )^{1/2}\\
+    &\leq \sqrt{\frac{\eta}{P N_B^2}} \var \Big ( \|\clip_C(v_{N, j}(\theta)) - \clip_C(v_{N, j}(\theta'))\|_{G^+}\Big | \theta, B, S \Big )^{1/2} \mathbbm{1}_{N \in B}
+\end{align*}
+Since \(0 \leq \|\clip_C(v_{i, N}(\theta)) - \clip_C(\tilde{v}_{i, N}(\theta'))\|_{G^+} \leq 2C \sqrt{\frac{PN_B}{\eta \lambda_{\text{gap}}}}\)
+\begin{align*}
+    \|\sigma(\theta) - \tilde{\sigma}(\theta')\|_{op, G^+} &\leq \sqrt{\frac{\eta}{P N_B^2}} \sqrt{\frac{PN_B}{\eta \lambda_{\text{gap}}}} C \mathbbm{1}_{N \in B}\\
+    &\leq \sqrt{\frac{1}{N_B \lambda_{\text{gap}}}} C \mathbbm{1}_{N \in B}\\
+    &=: \tilde{B}_\sigma.
+\end{align*}
+Therefore we have satisfied all assumptions of Proposition \ref{prop:contraction} aside from Assumption \ref{ass:contraction_l_sigma}. To satisfy this assumption we use that \(L_\sigma \sim \sqrt{\eta/P}\) and so if \(\eta\) is sufficiently small, or \(P\) is sufficiently large, this assumption is satisfied once \(n\) is sufficiently large also.
+
+Using Proposition \ref{prop:contraction}, we obtain the contraction,
+\begin{align*}
+    \E[d(\theta_{k+1}, \tilde{\theta}_{k+1})|\theta_k, \tilde{\theta}_k, B_k] \leq (1 - \eta c/2) d(\theta_k, \tilde{\theta}_k) + \frac{3}{2 r_2} e^{-ar_2} \bigg ( \eta \frac{4 P C^2}{\lambda_{\text{gap}} N_B} \mathbbm{1}_{N \in B} + \frac{\eta n}{N_B \lambda_{\text{gap}}} C^2 \mathbbm{1}_{N \in B} \bigg ).
+\end{align*}
+Using the fact that \(\prob(N \in B_k) = N_B/N\), we obtain,
+\begin{align*}
+    \E[d(\theta_{k+1}, \tilde{\theta}_{k+1})] \leq (1 - \eta c/2) \E[d(\theta_k, \tilde{\theta}_k)] + \eta \frac{3}{2 r_2} e^{-ar_2} \bigg ( \frac{4 P C^2}{\lambda_{\text{gap}}} + \frac{n}{\lambda_{\text{gap}}} C^2 \bigg ) \frac{1}{N}.
+\end{align*}
+Thus, by comparison, we obtain the bound,
+\begin{align*}
+    \E[d(\theta_K, \tilde{\theta}_K)] &\leq \frac{3}{2 r_2} e^{-ar_2} \bigg ( \frac{4 P C^2}{\lambda_{\text{gap}}} + \frac{n}{\lambda_{\text{gap}}} C^2 \bigg ) \frac{1}{N} \eta \sum_{k=0}^{K-1} (1 - \eta c/2)^k\\
+    &= \frac{3}{2 r_2} e^{-ar_2} \bigg ( \frac{4 P C^2}{\lambda_{\text{gap}}} + \frac{n}{\lambda_{\text{gap}}} C^2 \bigg ) \frac{1 - (1 - \eta c/2)^K}{N c / 2}\\
+    &\leq \frac{3}{2 r_2} e^{-ar_2} (4 P + n) \frac{C^2}{\lambda_{\text{gap}}N} (\eta K \wedge 2/c).
+\end{align*}
+By the definition of \(f(r)\), we have that it dominates \(r^2\) up to a multiplicative constant:
+\begin{align*}
+    f(r) &\geq \bigg ( \bigg ( \frac{1}{a} (1 - e^{-ar_2}) \bigg ) \wedge \bigg ( \frac{1}{2 r_2} e^{-ar_2} \bigg ) \bigg ) r^2\\
+    &\geq \frac{1}{2 r_2} e^{-ar_2} \bigg ( \bigg ( \frac{2 r_2}{a} (e^{ar_2} - 1) \bigg ) \wedge 1 \bigg ) r^2\\
+    &\geq \frac{1}{2 r_2} e^{-ar_2} ( (2 r_2^2) \wedge 1 ) r^2.
+\end{align*}
+Thus, using assumption \ref{ass:covariance_smoothness}, it follows that
+\begin{align*}
+    \int \E[\|s_{\theta_K}(X_t, t) - s_{\tilde{\theta}_K}(X_t, t) \|^2|X_0=\tilde{x}, S] \tau(dt) &\leq \bar{L}^2 \E \Big [ \| \theta_K -\tilde{\theta}_K\|_{G^+}^2 \Big ]\\
+    &\leq \bar{L}^2 \bigg ( \frac{1}{2 r_2} e^{-ar_2} ( (2 r_2^2) \wedge 1 ) \bigg )^{-1} \E \Big [ d(\theta_K, \tilde{\theta}_K) \Big ]\\
+    &\leq 3 \bar{L}^2 ((2 r_2^2)^{-1} \vee 1) (4 P + n) \frac{C^2}{\lambda_{\text{gap}}N} (\eta K \wedge 2/c).
+\end{align*}
+We then use the fact that when \(\eta\) is sufficiently small, we obtain the estimate \(\eta_0 \gtrsim \lambda^{-1}\) and therefore,
+\begin{equation*}
+    r_1^2, r_2^2 \gtrsim \frac{P N_B C}{\eta \lambda_{\text{gap}} \lambda^2}, \qquad L \lesssim (\overline{M}_4 B_\ell C_\tau^{1/2} + \overline{L}_4^2) (P N_B \lambda_{\text{gap}})^{-1/2} \vee 1
+\end{equation*}
+and since \(L\) and \(r_1\) explode as \(\eta \to 0^+\), we also have,
+\begin{align*}
+    r_2^2 c &\gtrsim L^2 r_1^4 \exp(-6 L r_1^2 / c_0)\\
+    &\gtrsim \exp(- 6 L r_1^2 / c_0).
+\end{align*}

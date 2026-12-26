@@ -1,0 +1,248 @@
+We fix $(\beta,\T)$ and choose constants $K_{\sAMP}=K_{\sAMP}(\beta,\T,\eps)$,
+ $\rho_0=\rho_0(\beta,\T, \eps, K_{\sAMP})$, $\rho\in (0,\rho_0)$
+ and $K_{\sNGD} = K_{\sNGD}(\beta,\T,\eps,\rho)$ so that Lemma~\ref{lem:local-landscape} holds. 
+ 
+ %We assume $\T\in\delta\Z$ and consider the times $(\delta,2\delta,\cdots,\T)$. 
+ We couple the discretized process $(\hby_{\ell})_{\ell\ge 0}$ defined in Eq.~\eqref{eq:approx} 
+(line \ref{step:DiscreteSDE} of Algorithm \ref{alg:Sampling})
+ to the continuous time process $(\by(t))_{t\in \R_{\geq 0}}$ (cf. Eq.~\eqref{eq:Q})
+ via the driving noise, as follows: 
+\begin{equation}
+\label{eq:BM-couple}
+    \bw_{\ell+1}=\frac{1}{\sqrt{\delta}} \int_{\ell\delta}^{(\ell+1)\delta}\rmd \bB(t) \, .
+\end{equation}
+We denote by $\hm(\bA,\by)$ the output of the mean estimation algorithm 
+\ref{alg:Mean} on input $\bA,\by$.  By Lemma~\ref{lem:local-landscape}, which ensures that,
+ for any $t\in (0,\T]$, 
+with probability $1-o_n(1)$,
+\begin{equation}
+\label{eq:TAP-near-optimizer}
+    \big\|\hm(\bA,\by(t))-\m_*(\bA,\by(t);q_*(\beta,t))\big\|\leq 
+     \rho \sqrt{t n} \, .
+\end{equation}
+%
+Here and below we note explicitly the dependence of $\m_*$ on $t$ via $q_*$.
+The next lemma provides a crude estimate on the Lipschitz continuity of AMP with respect to its 
+input.
+
+
+\begin{lemma}
+\label{lem:AMP-lip}
+Recall that $\AMP(\bA,\by;k)\in \R^n$ denotes the output of the AMP 
+algorithm on input $(\bA,\by)$, after $k$ iterations, cf. Eq.~\eqref{eq:AMP}.
+If $\|\bA\|_{\textup{op}}\leq 3$, then, for any $\by,\hby\in \R^n$, 
+\begin{equation}
+\label{eq:AMP-lip}
+    \big\|\atanh\big(\AMP(\bA,\by;k)\big) - \atanh\big(\AMP(\bA,\hby;k)\big)\big\|_2\leq k6^k \,\|\by-\hby\|_2\, .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $0\leq j\leq k$, set:
+\begin{align*}
+ \m^j&=\AMP(\bA,\by;j),
+ &&\bz^j=\atanh(\m^j),
+ &&\sb_j=\frac{\beta^2}{n}\sum_{i=1}^n \big(1-\tanh^2(z^j_i)\big),
+ \\
+\hm^j&=\AMP(\bA,\hby;j),
+&&\hbz^j=\atanh(\hm^j),
+&&\hat \sb_j=\frac{\beta^2}{n}\sum_{i=1}^n \big(1-\tanh^2(\hat z^j_i)\big).
+\end{align*}
+Using the AMP update equation (line \ref{eq:AMP-main-step} of Algorithm \ref{alg:Mean})
+ and the fact that $\tanh(\, \cdot\, )$ is $1$-Lipschitz, we obtain
+\begin{align*}
+    \|\bz^{j+1}-\hbz^{j+1}\|
+    &\leq \|\beta \bA(\m^j-\hm^j)\| + 
+    \|\by-\hby\| + 
+    \|\sb_j \m^{j-1}-\sb_j \hm^{j-1}\| + 
+    \|\sb_j \hm^{j-1}-\hat \sb_j \hm^{j-1}\| 
+    \\
+     &\leq 3\beta \|\bz^{j}-\hbz^{j}\| + \|\by-\hby\| + \sb_j \|\bz^{j-1}-\hbz^{j-1}\| + |\sb_j-\hat \sb_j|\sqrt{n} \, .
+\end{align*}
+Note that $|1-\tanh^2(x)|\leq 1$ for all $x\in\mathbb R$ and $|b_j|\leq \beta^2$. Setting $E_j=\max_{i\leq j}\|\bz^{i+1}-\hbz^{i+1}\|$, we find
+\begin{align*}
+    E_{j+1} &\le (3\beta^2+3\beta)E_j + \|\by-\hby\| \\
+    &\le 6 E_j + \|\by-\hby\| \, .
+\end{align*}
+It follows by induction that
+\[
+    E_j \leq j 6^j  \|\by-\hby\| \, .
+\]
+Setting $j=k$ concludes the proof.
+\end{proof}
+
+
+
+Define the random approximation errors 
+\begin{align}
+    A_{\ell} &:= \frac{1}{\sqrt{n}} \big\|\hby_{\ell}-\by({\ell}\delta)\big\| \, ,\\
+    B_{\ell} &:= \frac{1}{\sqrt{n}} \big\|\hm(\bA,\hby_{\ell})-\m(\bA,\by({\ell}\delta))\big\| \, .
+\end{align}
+Note that $A_0=B_0=0$. In the next lemma we bound the above quantities:
+
+
+\begin{lemma}
+\label{lem:discretization-works}
+For $\beta<1/2$ and $\T>0$, there exists a constant $C = C(\beta) <\infty$,
+and a deterministic non-negative sequence $\xi(n)$ with $\lim_{n\to\infty}\xi(n)= 0$  
+such that the following holds with probability $1-o_n(1)$. 
+For every $\ell \geq 0$, $\delta \in (0,1)$ such that $\ell\delta \le \T$,
+\begin{align}
+    \label{eq:A-bound}
+    A_{\ell}\leq Ce^{C\ell\delta}\ell\delta \big(\rho\sqrt{\ell\delta}+\sqrt{\delta}\big) + \xi(n) \, ,\\
+    \label{eq:B-bound}
+     B_{\ell}\leq Ce^{C\ell\delta}\ell\delta \big(\rho\sqrt{\ell\delta}+\sqrt{\delta}\big)+ C \rho\sqrt{\ell\delta}+ \xi(n) \, .
+\end{align}
+
+\end{lemma}
+
+\begin{proof}
+Throughout the proof, we denote by $\xi(n)$ a deterministic 
+non-negative sequence $\xi(n)$ with $\lim_{n\to\infty}\xi(n)= 0$, which can change from 
+line to line. Also, $C$ will denote a generic constant that may depend on $\beta,\T,K_{\sAMP}$.
+
+
+The proof proceeds by induction on $\ell$. As the base case is trivial,
+we assume the result holds for all $ j \le \ell$ and we prove it for $\ell+1$.
+ We first claim that with probability $1-o_n(1)$,
+\begin{equation}
+\label{eq:A-recursion}
+    A_{{\ell}+1}\leq A_{\ell}+\delta B_{\ell}+C\delta^{3/2}.
+\end{equation}
+Indeed, using \eqref{eq:BM-couple} we find
+\begin{align*}
+    A_{{\ell}+1}-A_{\ell}&\leq n^{-1/2}\int_{{\ell}\delta}^{({\ell}+1)\delta} \big\|\hm(\bA,\hby_{\ell})-\m(\bA,\by(t)) \big\|\, \rmd t
+    \\
+    &\leq 
+    \delta n^{-1/2}\Big(\big\|\hm(\bA,\hby_{\ell})-\m(\bA,\by({\ell}\delta))\big\| 
+    +
+     \sup_{t\in [{\ell}\delta,({\ell}+1)\delta]} \big\|\m(\bA,\by(t))-\m(\bA,\by({\ell}\delta))\big\|\Big)
+    \\
+    &\leq 
+    \delta B_{\ell} 
+    + 
+    \delta n^{-1/2}\cdot\sup_{t\in [{\ell}\delta,({\ell}+1)\delta]} \big\|\m(\bA,\by(t))-\m(\bA,\by({\ell}\delta))\big\| 
+    \\
+    &\leq 
+    \delta B_{\ell} + C(\beta)\delta^{3/2} + \xi(n)\, ,
+\end{align*}
+where the last line holds with high probability by Lemma~\ref{lem:uniform-path} and
+ Eq.~\eqref{eq:gamma*-Lipschitz} of Lemma~\ref{lem:properties}.
+ Using this bound together with the inductive hypothesis on
+ $A_{\ell}$ and $B_{\ell}$, we obtain
+\begin{align*}
+    A_{{\ell}+1}&\leq Ce^{C({\ell}+1)\delta}\ell\delta (\rho\sqrt{\ell\delta} + \sqrt{\delta})+ C\rho\delta\sqrt{\ell\delta} + C\delta^{3/2} + \xi(n)\\
+    &\leq Ce^{C(\ell+1)\delta}(\ell+1)\delta (\rho +\sqrt{\delta}) + \xi(n) \, .
+\end{align*}
+This implies Eq.~\eqref{eq:A-bound} for ${\ell}+1$.
+
+We next show that Eq.~\eqref{eq:B-bound} holds with $\ell$ replaced by  $\ell+1$.
+% we first use Lemma~\ref{lem:local-landscape}. 
+By the bound \eqref{eq:A-bound} for ${\ell}+1$,
+taking $\delta \le \delta(\beta,\eps,K_{\sAMP},\T)$ and $\rho\in (0,\rho_0)$
+ $\rho=  \rho(\beta,\eps,K_{\sAMP},\T)$ ensures that
+\[
+    A_{\ell+1}\leq \frac{c\sqrt{\eps \ell \delta}}{200 K_{\sAMP}6^{K_{\sAMP}}} \, ,
+\]
+where $\eps$ can be chosen an arbitrarily small constant.
+So by Lemma~\ref{lem:AMP-lip}, we have with probability $1-o_n(1)$,
+\begin{align*}
+    \big\|\atanh(\AMP(\bA,\by((\ell+1)\delta);K_{\sAMP}))-\atanh(\AMP(\bA,\hby_{\ell+1};K_{\sAMP})) \big\|_2
+    &\leq 
+    K_{\sAMP} 6^{K_{\sAMP}}  A_{\ell+1} \sqrt{n}\\
+    &\leq \frac{c\sqrt{\eps \ell \delta n}}{200}\, .
+\end{align*}
+By choosing $\eps\le \eps_0(\beta,\T)$, we obtain that Lemma~\ref{lem:local-landscape}, 
+part \ref{it:landscape-NGD} applies. We thus find
+\[
+    \|\hm(\bA,\hby_{\ell+1})-\m_*(\bA,\hby_{\ell+1})\|\leq \rho\sqrt{\ell\delta n}\, .
+\]
+Using parts 3 and 2 respectively of Lemma~\ref{lem:local-landscape} on the other terms below, 
+by triangle inequality  we obtain
+(writing for simplicity $q_{\ell}:=q_{*}(\beta,\ell\delta)$)
+\begin{equation}
+\begin{aligned}
+\label{eq:low-error-TAP}
+    \|\hm(\bA,\hby_{{\ell}+1})-\m(\bA,\by(({\ell}+1)\delta))\|
+    &\leq 
+    \|\hm(\bA,\hby_{\ell+1})-\m_*(\bA,\hby_{\ell+1};q_{\ell+1})\| \\
+    &\quad\quad+ \|\m_*(\bA,\hby_{\ell+1};q_{\ell+1})-\m_*(\bA,\by((\ell+1)\delta);q_{\ell+1})\| \\
+    &\quad\quad + \|\m_*(\bA,\by((\ell+1)\delta);q_{\ell+1})-\m(\bA,\by(({\ell}+1)\delta))\|\\
+    &\leq 
+    \big(\rho\sqrt{\ell\delta} + c^{-1}A_{{\ell}+1}+\rho\sqrt{\ell\delta} + \xi(n)\big)\sqrt{n} \, .
+\end{aligned}
+\end{equation}
+% We next write
+% \begin{align*}
+%     \|\hat{\m}_{\NGD}(\bA,\hby_{{\ell}+1})-\m(\bA,\by(({\ell}+1)\delta))\|&\leq \|\hat{\m}_{\NGD}(\bA,\hby_{{\ell}+1})-\hat{\m}_{\NGD}(\bA,\by(({\ell}+1)\delta))\|]\\
+%     &\quad +\|\hat{\m}_{\NGD}(\bA,\by(({\ell}+1)\delta))-\m(\bA,\by(({\ell}+1)\delta))\|.
+% \end{align*}
+% The first term of the right-hand side is bounded by \eqref{eq:low-error-TAP}. Summing the approximation errors in Lemma~\ref{lem:local-landscape} (the middle of which is $0$) shows that the last term is at most $\frac{\delta^{3/2}\sqrt{n}}{2}$. 
+In other words with probability $1-o_n(1)$,
+\[
+    B_{{\ell}+1}\leq c^{-1}A_{{\ell}+1} +2\rho\sqrt{\ell\delta} + \xi(n) \, .
+\]
+Using this together with the bound \eqref{eq:A-bound} for $\ell+1$
+  verifies the inductive step for \eqref{eq:B-bound} and concludes the proof. 
+% \mscomment{Remainder of proof: if small error so far, then $B_{\ell}\leq CA_{\ell}$ thanks to local Lipschitz result. Then, verify that the induction fits together and everything works.}
+\end{proof}
+
+
+Finally we show that standard randomized  rounding is continuous in $W_{2,n}$. 
+%
+\begin{lemma}
+\label{lem:rounding-safe}
+Suppose probability distributions $\mu_1,\mu_2$ on $[-1,1]^n$ are given. 
+Sample $\m_1\sim \mu_1$ and $\m_2\sim\mu_2$ and let $\bx_1,\bx_2\in \{-1,+1\}^n$ be standard 
+randomized roundings, respectively of $\m_1$ and $\m_2$. (Namely,
+the coordinates of $\bx_i$ are conditionally independent given $\m_i$,
+with $\E[\bx_i|\m_i]=\m_i$.) Then
+\[
+    W_{2,n}(\mathcal L(\bx_1),\mathcal L(\bx_2))\leq 2\sqrt{W_{2,n}(\mu_1,\mu_2)}\, .
+\] 
+\end{lemma}
+
+
+\begin{proof}
+Let $(\m_1,\m_2)$ be distributed according to a $W_{2,n}$-optimal coupling
+ between $\mu_1,\mu_2$. Couple the roundings $\bx_1,\bx_2$ by choosing i.i.d.\ uniform 
+ random variables $u_i\sim\Unif ([0,1])$ for $i\in [n]$, and for $(i,j)\in [n]\times \{1,2\}$ setting
+\begin{align*}
+ (\bx_j)_i &= 
+\begin{cases}
+ +1, & \mbox{if}~ u\leq \frac{1+(\m_j)_i}{2} \, ,\\
+-1, & \mbox{else.} 
+    \end{cases}
+\end{align*}
+Then it is not difficult to see that
+\begin{align*}
+    \frac{1}{n} \E\big[\|\bx_1-\bx_2\|^2~|(\m_1,\m_2)\big] &= \frac{2}{n}\sum_{i=1}^n |(\m_1)_i-(\m_2)_i|\\
+    & \leq 2\sqrt{\frac{1}{n}\|\m_1-\m_2\|^2 }.
+\end{align*}
+Averaging over the choice of $(\m_1,\m_2)$ implies the result.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $\ell=L=\T/\delta$ and $\rho=\sqrt{\delta}$ in Eq.~\eqref{eq:B-bound}. With all laws 
+$\cL(\, \cdot\,)$ conditional on $\bA$ below, we find
+\begin{align*}
+    \E W_{2,n}(\mu_{\bA},\cL(\hm(\bA,\hby_L)))
+    &\leq 
+    \E W_{2,n}(\mu_{\bA},\cL(\m(\bA,\by(\T))))
+    +
+    \E W_{2,n}(\cL(\m(\bA,\by(\T)))),\cL(\hm(\bA,\hby_L)))
+    \\
+    &\leq 
+    \T^{-1/2}+C(\beta,\T)\sqrt{\delta} +o_n(1).
+\end{align*}
+Here the first term was bounded by Eq.~\eqref{eq:W2bound} in Section~\ref{sec:stochloc} and the second by Eq.~\eqref{eq:B-bound}. Taking $\T$ sufficiently large, $\delta$ sufficiently small, and $n$ sufficiently large, we may obtain 
+\[
+   \E  W_{2,n}\big(\mu_{\bA},\cL(\hat{\m}_{\NGD}(\bA,\hby_L))\big)\leq \frac{\eps^2}{4}
+\]
+for any desired $\eps>0$. Applying Lemma~\ref{lem:rounding-safe} shows that
+\[
+    \E W_{2,n}(\mu_{\bA},\bx^{\salg})\leq \eps \, .
+\]
+The Markov inequality now implies that \eqref{eq:main} holds with probability $1-o_n(1)$ as desired.
+\end{proof}

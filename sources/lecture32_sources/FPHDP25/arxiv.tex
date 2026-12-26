@@ -1,0 +1,81 @@
+\documentclass[10pt]{article}
+\RequirePackage{natbib}
+\usepackage[top=1in, bottom=1in, left=1in, right=1in]{geometry}
+
+
+
+
+
+
+
+
+
+
+\usepackage[utf8]{inputenc} %
+\usepackage[T1]{fontenc}    %
+\usepackage{hyperref}       %
+\usepackage{url}            %
+\usepackage{booktabs}       %
+\usepackage{amsfonts}       %
+\usepackage{nicefrac}       %
+\usepackage{microtype}      %
+\usepackage{xcolor}         %
+
+\bibliographystyle{abbrvnat}
+
+\input{packages.tex}
+
+\title{Diffusion Models and the Manifold Hypothesis:\\
+Log-Domain Smoothing is Geometry Adaptive}
+
+
+
+
+
+
+
+
+\author{
+    \hspace{50pt}
+    \and Tyler Farghly\thanks{Authors contributed equally to this work. Correspondence to \texttt{\{last name\}@stats.ox.ac.uk}}
+    \and Peter Potaptchik\footnotemark[1]
+    \and Samuel Howard\footnotemark[1]
+    \and \hspace{50pt}
+    \and George Deligiannidis
+    \and Jakiw Pidstrigach \\[-10pt]
+    \and Department of Statistics, University of Oxford
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Diffusion models have achieved state-of-the-art performance, demonstrating remarkable generalisation capabilities across diverse domains. However, the mechanisms underpinning these strong capabilities remain only partially understood. A leading conjecture, based on the manifold hypothesis, attributes this success to their ability to adapt to low-dimensional geometric structure within the data. This work provides evidence for this conjecture, focusing on how such phenomena could result from the formulation of the learning problem through score matching. We inspect the role of implicit regularisation by investigating the effect of smoothing minimisers of the empirical score matching objective. Our theoretical and empirical results confirm that smoothing the score function—or equivalently, smoothing in the log-density domain—produces smoothing tangential to the data manifold. In addition, we show that the manifold along which the diffusion model generalises can be controlled by choosing an appropriate smoothing.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/meat}
+
+\subsection{Conclusion}
+
+In this work, we have investigated how the implicit regularisation caused by smoothing of the empirical score function interacts with manifold structure in the data. In particular, we identify that smoothing at the level of the log-domain is implicitly geometry-adaptive, behaving similarly to a manifold-adapted kernel when given enough samples. 
+Beyond the data-rich setting, we observe that the \textit{choice} of smoothing kernel can induce different structures in the generated distribution. Future work could investigate how inductive biases due to neural architectural designs influence the types of smoothing that occur in practice.
+
+\section*{Acknowledgements}
+Tyler Farghly was supported by Engineering and Physical Sciences Research Council (EPSRC) [grant number EP/T517811/1] and by the DeepMind scholarship.
+Peter Potaptchik and Samuel Howard are supported by the EPSRC CDT in Modern Statistics and Statistical Machine Learning [grant number EP/S023151/1].
+George Deligiannidis and Jakiw Pidstrigach acknowledge support from EPSRC [grant number EP/Y018273/1]. The authors would like to thank Iskander Azangulov and Arya Akhavan for stimulating discussions and Ioannis Siglidis for valuable feedback.
+
+\bibliography{references}
+
+
+
+\newpage
+\appendix
+
+\input{sections/app_proofs}
+\input{sections/app_experiments}
+
+
+\end{document}

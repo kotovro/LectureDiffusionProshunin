@@ -1,0 +1,354 @@
+\section{Introduction}
+
+Denoising diffusion models are a recent advance in generative modeling which have produced state-of-the-art results in many domains \citep{sohldickstein2015deep, song2019generative, ho2020denoising, song2021score}, including image and text generation \citep{dhariwal2021diffusion, austin2021structured, ramesh2022hierarchical, saharia2022photorealistic}, text-to-speech synthesis \citep{popov2021grad}, and molecular structure modeling \citep{xu2022geodiff, trippe2023diffusion,watson2023novo}. Denoising diffusion models take data samples, corrupt them through the iterated application of noise, and learn to reverse this noising procedure. For data on $\R^d$, we typically use a stochastic differential equation (SDE) as the noising process. Then, learning the reverse process is equivalent to learning the score of the noised distributions \citep{vincent2011connection, song2019generative, song2021score}. 
+
+Recently, significant progress has been made on improving our theoretical understanding of diffusion models, including several works which have established polynomial convergence bounds for such models \citep{chen2023improved, chen2023sampling, lee2023convergence, li2023towards}. The current state-of-the-art bound without Lipschitz assumptions on the score of the data distribution is provided by \citet{chen2023improved}, who show that diffusion models require at most $\tilde O\big(\frac{d^2 \log^2(1/\delta)}{\varepsilon^2}\big)$ steps to approximate a given distribution to within $\varepsilon^2$ in KL divergence, assuming only a finite second moment of the target distribution and early stopping at time $\delta$. However, \citet{chen2023improved, chen2023sampling} suggest that the iteration complexity ought to scale linearly in the data dimension (see e.g. \citet[Theorem 6]{chen2023sampling}).
+
+In this work, we close this gap. We derive the first convergence bounds for diffusion models which are linear in the data dimension (up to logarithmic factors) without smoothness assumptions. We deduce that an early stopped diffusion model has iteration complexity $\tilde O(\frac{d \log^2(1/\delta)}{\varepsilon^2})$. Our proof builds on \citet{chen2023improved, chen2023sampling}, who use Girsanov's theorem to measure the distance between the true and approximate reverse paths. However, we provide a refined treatment of the time discretization error, using techniques from stochastic calculus to derive a differential inequality for the expected difference between the drift terms at different times. By bounding the terms of this differential inequality, we achieve tighter bounds on the difference between the true and approximate path measures.
+
+A key ingredient in our proof will be Lemma \ref{lem:keySLresult}, which allows us to perform several calculations explicitly. This result is inspired by stochastic localization \citep{eldan2013thin, eldan2020taming}, developed to study the KLS conjecture and applied to sampling. Stochastic localization sampling is equivalent to diffusion models \citep{montanari2023sampling}, letting us transfer insights from stochastic localization to our proof.
+
+\subsection{Diffusion Models}
+
+A diffusion model starts with a stochastic process $(X_t)_{t \in [0,T]}$ constructed by initializing $X_0$ in the data distribution $p_{\data}$ and then evolving according to the Ornstein--Uhlenbeck (OU) SDE
+\begin{equation}
+\label{eq:forwardOU}
+    \rmd X_t = - X_t \rmd t + \sqrt{2} \rmd B_t \quad \text{for } 0 \leq t \leq T,
+\end{equation}
+where $(B_t)_{t \in [0,T]}$ is a Brownian motion on $\R^d$ \citep{song2021score}. We then learn the dynamics of the reverse process $(Y_t)_{t \in [0,T]}$ defined by $Y_t = X_{T-t}$. If we let $q_t(\x_t)$ denote the marginals of the forward process, then under mild regularity conditions on $p_{\data}$, the reverse process satisfies the SDE
+\begin{equation}
+\label{eq:reverseSDE}
+    \rmd Y_t = \{Y_t + 2 \nabla \log q_{T-t}(Y_t)\} \rmd t + \sqrt{2} \rmd B'_t, \quad \quad Y_0 \sim q_T,
+\end{equation}
+where $(B'_t)_{t \in [0,T]}$ is another Brownian motion \citep{anderson1982reverse, cattiaux2022time}. We can thus generate samples $\xi \sim p_\data$ by sampling $Y_0 \sim q_T$, running the reverse SDE, and setting $\xi = Y_T$. 
+
+The OU process is a convenient choice of forward process as its transition densities are analytically tractable, with $q_{t | 0}(\x_t | \x_0) = \N(\x_t; \x_0 e^{-t}, \sigma_t^2 I_d)$ where $\sigma_t^2 := 1 - e^{-2t}$. In what follows, we will denote the posterior mean $\m_t(\x_t) := \E[q_{0|t}(\cdot | \x_t)]{X_0}$ and variance $\Sig_t(\x_t) := {\cov}_{q_{0|t}(\cdot | \x_t)}(X_0)$; $\m_t$ is related to the score function via $\nabla \log q_t(\x_t) = - \sigma_t^{-2} \x_t + e^{-t} \sigma_t^{-2} \m_t$ (see Lemma \ref{lem:gradientformulae} below).
+
+For convenience, we will assume throughout that our data distribution $p_\data$ has identity covariance matrix (as is standard in applications), though our analysis holds similarly without this assumption. We also focus on an OU noising process rather than a general noising SDE (as in e.g. \citet{chen2023restoration}), since the OU process is most common in practice. However, our results can be straightforwardly extended to any linear SDE (including in particular the VE SDE \citep{song2021score}).
+
+To simulate \eqref{eq:reverseSDE}, we must make three approximations. First, as we do not have access to $\nabla \log q_t(\x_t)$ directly, we learn an approximation $s_\theta(\x_t, t)$ to $\nabla \log q_t(\x_t)$ for $t \in [0,T]$ by minimising
+\begin{equation}
+\label{eq:lossfunction}
+    \cal{L}(s_\theta) = \int_0^T \E[q_t]{\|s_\theta(X_t, t) - \nabla \log q_t(X_t) \|^2} \rmd t.
+\end{equation}
+Although $\cal{L}(s_\theta)$ cannot be estimated directly, there are techniques such as denoising or implicit score matching which provide equivalent tractable objectives \citep{hyvarinen2005estimation, vincent2011connection}. In practice, we empirically estimate these objectives using samples drawn from the forward process, which can be analytically simulated. We typically parameterize $s_\theta(\x_t, t)$ via a neural network for a vector of parameters $\theta \in \R^D$ and minimise the objective function using stochastic gradient descent.
+
+Second, since we do not have access to the initial distribution $q_T$ of the reverse process, we instead initialize the reverse process in the standard Gaussian, which we denote $\pi_d$. This is a reasonable approximation since the OU process converges exponentially quickly to $\pi_d$ \citep{bakry2014analysis}.
+
+Third, since \eqref{eq:reverseSDE} is a continuous-time process we must discretize time in order to simulate it. We pick time steps $0 = t_0 < t_1 < \dots < t_N \leq T$, sample $\hat Y_0 \sim \pi_d$ and define $(\hat Y_t)_{t \in [0,T]}$ via the SDE
+\begin{equation}
+\label{eq:exponentialintegrator}
+    \rmd \hat Y_t = \{\hat Y_t + 2 s_\theta(\hat Y_{t_k}, T - t_k)\} \rmd t + \rmd \hat B_t
+\end{equation}
+for each interval $[t_k, t_{k+1}]$ and $k=0, \dots, N-1$, for a Brownian motion $(\hat B_t)_{t \in [0,T]}$. We use the notation $\gamma_k := t_{k+1} - t_k$ for the step size and denote the marginals of the approximate reverse process by $p_t(\x)$. The sampling scheme defined via \eqref{eq:exponentialintegrator} is known as the exponential integrator \citep{zhang2023fast, debortoli2022convergence, chen2023improved}. An alternative is the Euler--Maruyama (EM) scheme, which replaces the time-dependent drift term in \eqref{eq:exponentialintegrator} with its value at the start of the associated interval \citep{song2021score, chen2023improved}. Both methods give similar asymptotic convergence rates, as indicated by \citet{chen2023improved}, so we focus on the exponential integrator.
+
+Finally, instead of running \eqref{eq:exponentialintegrator} all the way back to the start time, we perform early stopping and set $t_N = T-\delta$ for some small $\delta$. We do this because for non-smooth data distributions $\nabla \log q_t$ can blow up as $t \rightarrow 0$. This means that our model will approximate $q_\delta$ rather than $q_0 = p_\data$, which is acceptable since for small $\delta$ the distance (e.g. in Wasserstein-$p$ metric) between $q_\delta$ and $p_\data$ is small. Early stopping is frequently used in practical applications of diffusion models \citep{song2021score}.
+
+\subsection{Stochastic Localization}
+
+Stochastic localization sampling schemes were developed by \citet{alaoui2022sampling, montanari2023sampling}. To sample from a distribution $p_{\data}$, we construct a measure-valued stochastic process $(\mu_s)_{s \geq 0}$ such that $\mu_s$ ``localizes'' as $s \rightarrow \infty$, meaning that there a.s. exists some $\xi$ such that $\mu_s \rightarrow \delta_{\xi}$ as $s \rightarrow \infty$, and $\xi \sim p_{\data}$. We construct this process by sampling $\xi \sim p_{\data}$ and defining a sequence $(U_s)_{s \geq 0}$ of noisy observations of $\xi$ via
+\begin{equation}
+\label{eq:SLprocess}
+    U_s = s \xi + W_s,
+\end{equation}
+where $(W_s)_{s \geq 0}$ is a Brownian motion on $\R^d$ \citep{montanari2023sampling}. We then define $\mu_s = \textup{Law}(\xi \;|\; U_s)$, so that $\mu_s$ is a random measure depending on $U_s$. Since $U_s / s \rightarrow \xi$ almost surely as $s \rightarrow \infty$, we see $(\mu_s)_{s \geq 0}$ does indeed localize and $\lim_{s \rightarrow \infty} U_s / s$ is distributed according to $p_{\data}$.
+
+However, constructing $(U_s)_{s \geq 0}$ via \eqref{eq:SLprocess} requires sampling $\xi \sim p_{\data}$, which we cannot do. Fortunately, we avoid this using the observation that if $p_{\data}$ has finite second moments, then $(U_s)_{s \geq 0}$ is equivalent in law to the unique solution to the SDE
+\begin{equation}
+\label{eq:reverseSLSDE}
+    \rmd U_s = \a_s(U_s) \rmd s + \rmd W_s',
+\end{equation}
+where $(W'_s)_{s \geq 0}$ is a Brownian motion and $\a_s(U_s) = \E[\mu_s]{\xi} = \E{\xi \;|\; U_s}$ \citep{lipster1977statistics, montanari2023sampling}. This allows us to construct the stochastic localization process without direct access to $p_{\data}$, so long as we have access to the function $\a_s(U_s)$. We also define $\A_s(U_s) = \cov(\mu_s)$.
+
+Diffusion models and stochastic localization are equivalent under a time change \citep{montanari2023sampling}. If we define $(X_t)_{t \geq 0}$, $(U_s)_{s \geq 0}$ according to \eqref{eq:forwardOU}, \eqref{eq:SLprocess} respectively and let $t(s) := \frac{1}{2} \log(1 + s^{-1})$, then $(U_s)_{s \geq 0}$ and $(s e^{t(s)} X_{t(s)})_{s \geq 0}$ have the same law. In addition, $\a_s(U_s)$ and $\m_t(X_t)$ have the same law and $\A_s(U_s)$ and $\Sig_t(X_t)$ have the same law when $t = t(s)$. We will sometimes suppress the dependence of $\a_s, \A_s$ and $\m_t, \Sig_t$ on $U_s$ and $X_t$ respectively when the meaning is clear. For more details and an explicit derivation of the equivalence, see Appendix \ref{app:SLanddiffusions}.
+
+We now recall two lemmas from the stochastic localization literature. The first can be found in \citet{eldan2013thin, alaoui2022information}. The second follows from the first plus the argument in \citet{eldan2020taming}. We provide proofs for both results in Appendix \ref{app:proofofSLresults} for the reader's convenience.
+
+\begin{proposition}[\citet{alaoui2022information}, Theorem 2]
+\label{prop:SLSDE}
+If we define $L_s(\x) = \frac{\rmd \mu_s}{\rmd p_{\data}}(\x)$, then $\rmd L_s(\x) = L_s(\x) (\x - \a_s) \cdot \rmd W'_s$ for all $s \geq 0$.
+\end{proposition}
+
+\begin{proposition}[\citet{eldan2020taming}, Equation 11]
+\label{prop:SLcovarianceasderivative}
+For all $s \geq 0$, $\frac{\rmd}{\rmd s} \E{\A_s} = - \E{\A_s^2}$.
+\end{proposition}
+
+Translating Proposition \ref{prop:SLcovarianceasderivative} into the language of diffusion models, using that $\A_s$ and $\Sig_t$ are equal in law when $t = \frac{1}{2} \log(1 + s^{-1})$, we get the following directly from Proposition \ref{prop:SLcovarianceasderivative} and the chain rule.
+
+\begin{lemma}
+\label{lem:keySLresult}
+For all $t > 0$, $\frac{\sigma_t^3}{2 \dot \sigma_t} \frac{\rmd}{\rmd t} \E{\Sig_t} = \E{\Sig_t^2}$.
+\end{lemma}
+
+Lemma \ref{lem:keySLresult} is the key insight that allows us to control the discretization error more precisely than previous works. In Lemma \ref{lem:gradientformulae}, we will see that $\Sig_t$ is related to the Jacobian of the score. Control of $\Sig_t$ via Lemma \ref{lem:keySLresult} will thus allow us to control time-discretization terms $E_{s,t}$ (defined in Section \ref{sec:mainproofs}).
+
+\subsection{Related Work}
+
+\paragraph{Convergence of diffusion models} Initial results on the convergence of diffusion models required restrictive assumptions on the data distribution such as a log-Sobolev inequality \citep{lee2022convergence, yang2022convergence}, or produced bounds that were non-quantitative \citep{pidstrigach2022score,  liu2022let} or exponential in the problem parameters \citep{debortoli2021diffusion,debortoli2022convergence, block2022generative}. Recently however, several works have proven polynomial convergence rates for diffusion models \citep{chen2023improved, chen2023sampling, lee2023convergence, li2023towards}.
+
+First, \citet{chen2023sampling} gave polynomial TV error bounds, assuming a Lipschitz score for all $t \geq 0$. They used Girsanov's theorem to measure the KL divergence between the true and approximate reverse processes (similar to \citet{song2021maximum}), with an approximation argument since the standard assumptions for Girsanov's theorem do not hold in their setting. Second, \citet{chen2023improved} developed this method, introducing a tighter bound on the drift terms and an exponentially decaying sequence of time steps. They provide two bounds on the KL error. The first (Theorem 1) is linear in the data dimension $d$ but requires Lipschitz scores for $t \geq 0$ and depends quadratically on the Lipschitz constant. This is unideal since the Lipschitz assumption excludes many distributions of interest, such as those supported on a submanifold. In addition, the Lipschitz constant can hide additional dimension dependence in some cases (such as when the data are approximately supported on a submanifold). The second (Theorem 2) uses early stopping and applies to any data distribution with finite second moments but is quadratic in $d$. The latter gives the current best bound on the iteration complexity of diffusion models without smoothness assumptions of $\tilde O\big(\frac{d^2 \log^2(1/\delta)}{\varepsilon^2}\big)$\footnote{Note that their bound is stated incorrectly in their abstract; the correct bound can be found in their Table 1.}.
+
+In parallel, \citet{lee2023convergence} derived weaker polynomial convergence bounds using a $\chi^2$-based analysis and a method to convert $L^\infty$-accurate score estimates into $L^2$-accurate estimates. Most recently, \citet{li2023towards} demonstrated bounds for several deterministic and non-deterministic discrete-time sampling methods using elementary techniques, assuming control of the approximate score and its derivative. We summarise the results of \citet{chen2023improved, chen2023sampling} and compare them to ours in Table \ref{tab:previouswork}.
+
+\begin{table}[t!] %SPACE
+    \centering
+    \def\arraystretch{1.2}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        Regularity condition & Metric & Complexity & Result \\
+        \hline
+        $\forall t$, $\nabla \log q_t$ $L$-Lipschitz & $\textup{TV}(q_0, p_T)^2$ & $\tilde O \big( \frac{d L^2}{\varepsilon^2} \big)$ & \citep[Thm 2]{chen2023sampling} \\
+        $\forall t$, $\nabla \log q_t$ $L$-Lipschitz & $\KL{q_0}{p_T}$ & $\tilde O \big( \frac{d L^2}{\varepsilon^2} \big)$ & \citep[Thm 1]{chen2023improved} \\
+        % Supported on $B_R(0)$ & $\textup{TV}(q_\delta, p_{t_N})^2$ & $\tilde O \big( \frac{d R^4}{\varepsilon^2 \delta^4} \big)$ & \citep[Thm 2, Lem 20]{chen2023sampling} \\
+        None & $\KL{q_\delta}{p_{t_N}}$ & $\tilde O \big( \frac{d^2 \log^2(1/\delta)}{\varepsilon^2} \big)$ & \citep[Thm 2]{chen2023improved} \\
+        None & $\KL{q_\delta}{p_{t_N}}$ & $\tilde O \big( \frac{d \log^2(1/\delta)}{\varepsilon^2} \big)$ & This work: Corollary \ref{cor:iterationcomplexity}
+        \hspace{2mm} \\
+        \hline
+    \end{tabular}
+    \caption{Summary of previous bounds and our results. Bounds expressed in terms of the number of steps required to guarantee an error of at most $\varepsilon^2$ in the stated metric, assuming perfect score estimation. We assume $p_{\data}$ has finite second moments and is normalized so that $\cov(p_\data) = I_d$.}
+    \label{tab:previouswork}
+\end{table}
+
+In addition, several works have studied the convergence properties of deterministic or approximately deterministic sampling schemes based on diffusion models \citep{chen2023probability, chen2023restoration, albergo2023building, albergo2023stochastic, benton2023error, li2023towards}. Other work has focused on the problem of score estimation. In particular, \citet{oko2023diffusion} bound the error when approximating the score with a neural network and show that diffusion models are approximately minimax optimal for a certain class of target distributions, while \citet{chen2023score} study the sample complexity and convergence properties of diffusion models when the data lies on a linear submanifold.
+
+\paragraph{Stochastic localization} Stochastic localization was developed by Ronen Eldan to study isoperimetric inequalities \citep{eldan2013thin} such as the Kannan--Lov{\'{a}}sz--Simonovits (KLS) conjecture \citep{kannan1995isoperimetric} and the thin shell conjecture \citep{anttila2003central, bobkov2003central}. It was based on the original localization methodologies of Lov{\'{a}}sz, Simonovits and Kannan \citep{lovasz1993random, kannan1995isoperimetric} used to study high-dimensional and isoperimetric inequalities. Subsequently, stochastic localization has been used to make significant progress towards the KLS conjecture \citep{lee2017eldan, chen2021almost}, as well as to prove measure decomposition results \citep{eldan2020taming, alaoui2022information} and for studying mixing times of Markov Chains \citep{chen2022localization}. Recently, several works developed algorithmic sampling techniques based on stochastic localization \citep{alaoui2022sampling, montanari2023posterior}, and \citet{montanari2023sampling} has shown that these sampling approaches are equivalent in the Gaussian setting to diffusion models.
+
+\paragraph{Concurrent work:} After the first version of our work was made publicly available, an independent work appeared by \cite{conforti2023score} who derive similar bounds. In contrast to our work, they take a stochastic control perspective and work under a finite Fisher information smoothness condition. This condition can be removed with early stopping, giving bounds that are linear in data dimension up to logarithmic factors, similar to our own.
+
+\section{Main Results}
+\label{sec:mainresults}
+
+The core assumption required for our main result is the following control of the score approximation.
+\begin{assumption}
+\label{ass:scoreapproximation}
+The score approximation function $s_\theta(\x, t)$ satisfies
+\begin{equation}
+\label{eq:scoreapproximation}
+    \sum_{k=0}^{N-1} \gamma_k \E[q_{t_k}]{\|\nabla \log q_{T-t_k}(X_{t_k}) - s_\theta(X_{t_k}, T-t_k)\|^2} \leq \varepsilon_{\textup{score}}^2.
+\end{equation}
+\end{assumption}
+We can view \eqref{eq:scoreapproximation} as a time-discretized version of $\cal{L}(s_\theta)$, so Assumption \ref{ass:scoreapproximation} suggests we learn a score approximation with $L^2$ error at most $\varepsilon_\textup{score}$, adjusting for the discretization of the reverse process. Though this assumption is standard in the literature \citep{chen2023improved,chen2023score}, there may be statistical barriers to efficient estimation of the score in high dimensions \citep{biroli2023generative, ghio2023sampling} and Assumption \ref{ass:scoreapproximation} may not capture the full practical difficulty of learning the score.
+
+\begin{assumption}
+\label{ass:secondmoment}
+The data distribution $p_\data$ has finite second moments, and $\cov(p_\data) = I_d$.
+\end{assumption}
+The first part of Assumption \ref{ass:secondmoment} is required for the convergence of the forward SDE. We include the second part for convenience when stating our results. Our analysis is not dependent on it, and we outline how to adapt our proofs for a general covariance matrix in Appendix \ref{app:generalcovariance}.
+
+\begin{theorem}
+\label{thm:KLearlystoppedbound}
+Suppose that Assumptions \ref{ass:scoreapproximation} and \ref{ass:secondmoment} hold, that $T \geq 1$, and that there is some $\kappa > 0$ such that for each $k = 0, \dots, N-1$ we have $\gamma_k \leq \kappa \min\{1, T-t_{k+1}\}$. Then,
+\begin{equation*}
+    \KL{q_{\delta}}{p_{t_N}} \lesssim \varepsilon^2_{\textup{score}} + \kappa^2 d N + \kappa d T + d e^{-2T},
+\end{equation*}
+where $f_1 \lesssim f_2$ denotes that there is a universal constant C such that $f_1 \leq C f_2$.
+\end{theorem}
+This is our main bound, and it consists of three parts. The first term $\varepsilon_{\textup{score}}^2$ measures the error from using a learned rather than exact score. The second terms $\kappa^2 d N + \kappa d T$ are due to the discretization of the reverse SDE. The final term $d e^{-2T}$ controls the convergence of the forward SDE.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{stepsizes.png}
+    \caption{Illustration of a typical choice of step sizes satisfying $\gamma_k \leq \kappa \min\{1, T-t_{k+1}\}$.}
+    \label{fig:stepsizes}
+\end{figure}
+
+We interpret $\kappa$ as controlling the maximum step size; $\gamma_k$ is bounded by $\kappa$ for $t \in [0,T-1]$, and for $t \in [T-1, T]$ the condition $\gamma_k \leq \kappa(T-t_{k+1})$ forces $\gamma_k$ to decay exponentially at rate $(1+\kappa)^{-1}$. We visualise this in Figure \ref{fig:stepsizes}. As in Corollary \ref{cor:iterationcomplexity} below, for any $N$ there is a choice of time steps such that $\kappa = \tilde O(1/N)$, up to factors which are linear in $T$ and logarithmic in $1/\delta$. Since $T$ will scale logarithmically in $d$ and $\varepsilon_{\textup{score}}$, we think of the second terms in Theorem \ref{thm:KLearlystoppedbound} as scaling like $\tilde O(d/N)$.
+
+We expect the first term $\varepsilon_\textup{score}^2$ to scale linearly in $d$ in many cases, e.g. if the target distribution were the product of i.i.d. components. The convergence of the forward process is also linear in $d$. As such, Theorem \ref{thm:KLearlystoppedbound} improves upon the previous state-of-the-art bounds \citep{chen2023improved, chen2023sampling}, which either require strong smoothness assumptions on $p_{\data}$ or have at least quadratic dependence on $d$.
+
+We next show that given $N$ we can choose a suitable sequence of time steps. This results in a bound on the iteration complexity of the diffusion model.
+
+\begin{corollary}
+\label{cor:iterationcomplexity}
+For $T \geq 1$, $\delta < 1$ and $N \geq \log(1/\delta)$, there exist $0 = t_0 < t_1 < \dots < t_N = T-\delta$ such that for some $\kappa = \Theta\big(\frac{T + \log(1/\delta)}{N}\big)$ we  have $\gamma_k \leq \kappa \min\{1, T-t_{k+1}\}$ for each $k = 0, \dots, N-1$. Then, if we take $T = \frac{1}{2} \log \big(\frac{d}{\varepsilon_\textup{score}^2}\big)$ and $N = \Theta\big(\frac{d (T + \log(1/\delta))^2}{\varepsilon_\textup{score}^2}\big)$, we have $\KL{q_{\delta}}{p_{t_N}} = O(\varepsilon_{\textup{score}}^2)$. Hence, the diffusion model requires at most $\tilde O\big(\frac{d \log^2(1/\delta)}{\varepsilon^2}\big)$ steps to approximate $q_\delta$ to within $\varepsilon^2$ in KL divergence, assuming a sufficiently accurate score estimator.
+\end{corollary}
+
+Corollary \ref{cor:iterationcomplexity} shows that by making a suitable choice of $T$, $N$ and $t_0, \dots, t_N$ we achieve a bound on the iteration complexity which is linear in the data dimension (up to logarithmic factors) under minimal smoothness assumptions, resolving the question raised in \citet{chen2023improved}. The proof of Corollary \ref{cor:iterationcomplexity} is deferred to Appendix \ref{app:corproof}, where we show that taking half the time steps to be linearly spaced between $0$ and $T-1$ and half to be exponentially spaced between $T-1$ and $T-\delta$, as illustrated in Figure \ref{fig:stepsizes} is sufficient. This choice is similar to that made in \citet{chen2023improved}, reflecting their observation that exponentially decaying time steps appear optimal, at least theoretically.
+
+The tightest previous bounds on the iteration complexity were obtained by \citet{chen2023improved, chen2023sampling}. Assuming only finite second moments of $p_{\data}$, \citet{chen2023improved} showed that diffusion models with early stopping have an iteration complexity of $\tilde O\big(\frac{d^2 \log^2(1/\delta)}{\varepsilon^2}\big)$. Alternatively, \citet{chen2023improved, chen2023sampling} showed that if the score is $L$-Lipschitz for all $t \geq 0$ then the iteration complexity is $\tilde O\big(\frac{d L^2}{\varepsilon^2}\big)$. The Lipschitz assumption can be removed using early stopping at the cost of an additional factor of $1/\delta^4$, arising from the fact that for an arbitrary data distribution the Lipschitz constant of $\nabla \log q_t$ explodes at rate $1/t^2$ as $t \rightarrow 0$ \citep[Lemma 20]{chen2023sampling}. As the distance between $q_0$ and $q_\delta$ scales with $d^{1/2}$ (e.g. in Wasserstein-$p$ metric), for a fixed Wasserstein-plus-KL (or Wasserstein-plus-TV) error we should scale $\delta$ proportionally to $d^{-1/2}$. As a result, for a fixed approximation error for $p_\data$, the bounds of \citet{chen2023sampling} and \citet[Theorem 2]{chen2023improved} also scale superlinearly with $d$.
+
+\section{Proof of Theorem \ref{thm:KLearlystoppedbound}}
+\label{sec:mainproofs}
+
+We now provide the proof of Theorem \ref{thm:KLearlystoppedbound}, which comes in three steps. We view Step 1 as our main novel contribution, while Steps 2 and 3 closely follow \citet{chen2023improved, chen2023sampling}.
+
+\textbf{Step 1:} We bound the error from discretizing the reverse SDE (see Lemma \ref{lem:discretizationerror} below). Previous works bound $E_{s,t} := \E{\|\nabla \log q_{T-t}(Y_t) - \nabla \log q_{T-s}(Y_s)\|^2}$ using a Lipschitz assumption. We use a new It\^o calculus argument to get a differential inequality for $E_{s,t}$ (Lemmas \ref{lem:gradlogSDE} and \ref{lem:diffinequality}), relate the coefficients of this inequality to $\m_t$ and $\Sig_t$ using known results (Lemma \ref{lem:gradientformulae}), and bound the differential inequality coefficients using our key Lemma \ref{lem:keySLresult} (resulting in Lemmas \ref{lem:expectationbounds} and \ref{lem:E12bounds}).
+
+\textbf{Step 2:} We bound the KL distance between the path measures of the true and approximate reverse process (Lemma \ref{lem:pathmeasures}). We use an analogous Girsanov-based method to \citet{chen2023improved, chen2023sampling}.
+
+\textbf{Step 3:} We use the data processing inequality to bound $\KL{q_{\delta}}{p_{t_N}}$ in terms of the distance between reverse path measures and the distance between $q_T$ and $\pi_d$. We bound the former using Step 2 and the latter using the convergence of the OU process (Proposition \ref{prop:convergenceforward}), as in \citet{chen2023improved, chen2023sampling}.
+
+Rather than work with two processes $(Y_t)_{t \in [0,T]}$ and $(\hat Y_t)_{t \in [0,T]}$ which are solutions to \eqref{eq:reverseSDE} and \eqref{eq:exponentialintegrator} under the same probability measure, it is more convenient to follow \citet{chen2023improved, chen2023sampling} and fix a single process $(Y_t)_{t \in [0,T]}$ and then define $Q$ and $P^{\pi_d}$ to be two different probability measures such that $(Y_t)_{t \in [0,T]}$ is a solution to \eqref{eq:reverseSDE} under $Q$ and to \eqref{eq:exponentialintegrator} under $P^{\pi_d}$. In addition, we define a probability measure $P^{q_T}$ under which  $(Y_t)_{t \in [0,T]}$ is a solution to \eqref{eq:exponentialintegrator} but with the initial condition $Y_0 \sim q_T$.
+
+\subsection{Bounding the Discretization Error}
+
+\begin{lemma}[Bound on discretization error]
+\label{lem:discretizationerror}
+If $(Y_t)_{t \in [0,T]}$ is the solution to the SDE \eqref{eq:reverseSDE}, then we have
+\begin{equation*}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - \nabla \log q_{T-t_k}(Y_{t_k})\|^2} \rmd t \lesssim \kappa^2 d N + \kappa d T.
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+We start by controlling $E_{s,t}$ for $0 \leq s \leq t < T$, where $(Y_t)_{t \geq 0}$ follows the law $Q$ of the exact reverse process \eqref{eq:reverseSDE}. Since $\nabla \log q_{T-t}(\x)$ is smooth, we may apply It\^o's lemma to get the following result, proved in Appendix \ref{app:proofssection}.
+
+\begin{lemma}
+\label{lem:gradlogSDE}
+If $(Y_t)_{t \in [0,T]}$ is the solution to the SDE \eqref{eq:reverseSDE}, then for all $t \in [0,T)$ we have
+\begin{equation*}
+    \rmd (\nabla \log q_{T-t}(Y_t)) = - \nabla \log q_{T-t}(Y_t) \rmd t + \sqrt{2} \nabla^2 \log q_{T-t}(Y_t) \cdot \rmd B_t'.
+\end{equation*}
+\end{lemma}
+From Lemma \ref{lem:gradlogSDE} and the product rule, we have $\rmd (e^t \nabla \log q_{T-t}(Y_t)) = \sqrt{2} e^t \nabla^2 \log q_{T-t}(Y_t) \cdot \rmd B_t'$. Since, by \eqref{eq:frobeniusnormbound} below, $\int_s^t e^{2r} \E[Q]{\|\nabla^2 \log q_{T-r}(Y_r)\|_F^2} \rmd r < \infty$ for $0 \leq s \leq t < T$, where we denote by $\| A \|_F = \Tr(A^T A)^{1/2}$ the Frobenius norm of a matrix $A$, the RHS is a square-integrable martingale. So, we may apply It\^o's isometry \citep[Equation 5.8]{legall2016brownian} and differentiate to get
+\begin{equation}
+\label{eq:expectationderivative1}
+    \frac{\rmd}{\rmd t} \E[Q]{\|e^t \nabla \log q_{T-t}(Y_t) - e^s \nabla \log q_{T-s}(Y_s) \|^2} = 2 e^{2t} \E[Q]{\| \nabla^2 \log q_{T-t}(Y_t) \|^2_F}.
+\end{equation}
+In addition, for $0 \leq s \leq t < T$ where $s$ is considered fixed and $t$ may vary, from Lemma \ref{lem:gradlogSDE} we have
+\begin{multline*}
+    \rmd (\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)) = - \nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t) \rmd t \\ + \sqrt{2} \nabla \log q_{T-s}(Y_s) \cdot \nabla^2 \log q_{T-t}(Y_t) \cdot \rmd B_t'.
+\end{multline*}
+Since $\int_s^t \E[Q]{\|\nabla^2 \log q_{T-r}(Y_r)\|_F^2} \rmd r < \infty$ for $0 \leq s \leq t < T$, the final term is a square-integrable martingale. Integrating and taking expectations, we get
+\begin{equation}
+\label{eq:expectationderivative2}
+    \frac{\rmd}{\rmd t} \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)} = - \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)},
+\end{equation}
+where again we may interchange integration and expectation using Fubini. Combining \eqref{eq:expectationderivative1} and \eqref{eq:expectationderivative2}, we deduce the following differential inequality for $E_{s,t}$. (See Appendix \ref{app:proofssection} for full derivation.)
+\begin{lemma}
+\label{lem:diffinequality}
+For all $0 \leq s \leq t < T$, we have
+\begin{multline}
+\label{eq:lemdiffinequality}
+    \frac{\rmd E_{s,t}}{\rmd t} = 2 \E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 } - 2 \E[Q]{ \| \nabla \log q_{T-t}(Y_t) - \nabla \log q_{T-s}(Y_s) \|^2 } \\ + 2 \E[Q]{\{\nabla \log q_{T-s}(Y_s) - \nabla \log q_{T-t}(Y_t)\} \cdot \nabla \log q_{T-s} (Y_s)}.
+\end{multline}
+\end{lemma}
+
+To further bound the RHS of \eqref{eq:lemdiffinequality}, note that by Young's inequality
+\begin{multline*}
+    \E[Q]{\{\nabla \log q_{T-s}(Y_s) - \nabla \log q_{T-t}(Y_t)\} \cdot \nabla \log q_{T-s} (Y_s)} \\ \leq \frac{1}{2} \Big\{ \E[Q]{ \| \nabla \log q_{T-t}(Y_t) - \nabla \log q_{T-s}(Y_s) \|^2 } + \E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2 } \Big\}.
+\end{multline*}
+Therefore,
+\begin{equation}
+\label{eq:diffineq}
+    \frac{\rmd E_{s,t}}{\rmd t} \leq \E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2} + 2 \E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 }.
+\end{equation}
+We must thus bound $\E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2}$ and $\E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 }$. We make use of the following lemma, which is found in previous work on diffusion models (see e.g. \citet{debortoli2022convergence,lee2023convergence, benton2023error}) and which we prove for completeness in Appendix \ref{app:proofssection}.
+
+\begin{lemma}
+\label{lem:gradientformulae}
+For all $t > 0$, we have $\nabla \log q_t(\x_t) = - \sigma_t^{-2} \x_t + e^{-t} \sigma_t^{-2} \m_t$ and $\nabla^2 \log q_t(\x_t) = - \sigma_t^{-2} I + e^{-2t} \sigma_t^{-4} \Sig_t$.
+\end{lemma}
+
+We may use Lemma \ref{lem:gradientformulae} to rewrite $\|\nabla \log q_{T-s}(Y_s)\|^2$ and $\|\nabla^2 \log q_{T-t} (Y_t)\|^2_F$ in terms of $Y_t$, $\m_t$ and $\Sig_t$. Expanding out the resulting expressions, the first can be bounded using elementary properties of the OU process, while the second can be bounded using properties of the OU process plus our key Lemma \ref{lem:keySLresult}. We obtain the following inequalities (see Appendix \ref{app:proofssection} for derivations).
+
+\begin{lemma}
+\label{lem:expectationbounds}
+If $(Y_t)_{t \in [0,T]}$ is the solution to the reverse SDE \eqref{eq:reverseSDE}, then for all $t, s \in [0,T)$ we have
+\begin{equation}
+\label{eq:normgradientbound}
+    \E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2} \leq d \sigma_{T-s}^{-2},
+\end{equation}
+and
+\begin{align}
+\label{eq:frobeniusnormbound}
+    \E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 } % & \leq d \sigma_{T-t}^{-4} + \frac{1}{2} \frac{\rmd}{\rmd r} \big( \sigma_r^{-4} \E{\Tr(\Sig_r)} \big) |_{r = T-t} \\
+    & \leq d \sigma_{T-t}^{-4} - \frac{1}{2} \frac{\rmd}{\rmd r} \big( \sigma_{T-r}^{-4} \E{\Tr(\Sig_{T-r})} \big) |_{r = t}.
+\end{align}
+\end{lemma}
+
+Putting the bounds in \eqref{eq:normgradientbound} and \eqref{eq:frobeniusnormbound} together, we get
+\begin{multline*}
+    \E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2} + 2 \E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 } \\ \leq d \sigma_{T-s}^{-2} + 2 d \sigma_{T-t}^{-4} - \frac{\rmd}{\rmd r} \big( \sigma_{T-r}^{-4} \E{\Tr(\Sig_{T-r})} \big) |_{r = t}.
+\end{multline*}
+Let us denote the two parts of this error term by
+\begin{equation*}
+    E_{s,t}^{(1)} := d \sigma_{T-s}^{-2} + 2 d \sigma_{T-t}^{-4}, \quad\quad E_{s,t}^{(2)} := - \frac{\rmd}{\rmd r} \big( \sigma_{T-r}^{-4} \E{\Tr(\Sig_{T-r})} \big) |_{r = t}.
+\end{equation*}
+From \eqref{eq:diffineq}, it follows that
+\begin{equation}
+\label{eq:Estbound}
+    E_{t_k, t} \leq \int_{t_k}^t \E[Q]{ \| \nabla \log q_{T-t_k}(Y_{t_k}) \|^2} + 2 \E[Q]{ \|\nabla^2 \log q_{T-s} (Y_s) \|_F^2 } \rmd s \leq \int_{t_k}^t E^{(1)}_{t_k,s} + E^{(2)}_{t_k,s} \rmd s.
+\end{equation}
+
+We now bound the contributions to $E_{t_k,t}$ from $E_{t_k,s}^{(1)}$ and $E^{(2)}_{t_k,s}$. It will be convenient to divide our time period into intervals $[0,T-1]$ and $[T-1, T-\delta]$ and treat these separately. We therefore assume there is an index $M$ with $t_M = T-1$. This assumption is purely for presentation clarity and our argument works similarly without it. Then, the following lemma bounds the various contributions to $E_{t_k,t}$. The proof of Lemma \ref{lem:E12bounds} is elementary but technical, so we defer it to Appendix \ref{app:proofssection}.
+
+\begin{lemma}
+\label{lem:E12bounds}
+The error terms $E^{(1)}_{t_k, s}$ satisfy
+\begin{equation}
+\label{eq:E1}
+    \sum_{k=0}^{M-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(1)}_{t_k, s} \rmd s } \rmd t \lesssim \kappa d T, \quad \quad \sum_{k=M}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(1)}_{t_k, s} \rmd s } \rmd t \lesssim \kappa^2 d N,
+\end{equation}
+and the error terms $E^{(2)}_{t_k, s}$ satisfy
+\begin{equation}
+\label{eq:E2}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(2)}_{t_k, s} \rmd s } \rmd t \lesssim \kappa d + \kappa^2 d N.
+\end{equation}
+\end{lemma}
+Finally, by combining \eqref{eq:Estbound} with \eqref{eq:E1} and \eqref{eq:E2} we complete the proof of Lemma \ref{lem:discretizationerror}.
+\end{proof}
+
+\subsection{Bounding the KL Distance Between Path Measures}
+
+\begin{lemma}[Bound on distance between path measures]
+\label{lem:pathmeasures}
+If $Q$ and $P^{q_T}$ are the true and approximate path measures respectively then $\KL{Q}{P^{q_T}} \lesssim \varepsilon_{\textup{score}}^2 + \kappa^2 d N + \kappa d T$.
+\end{lemma}
+
+\begin{proof}
+We use the following result from \citet{chen2023sampling} (proof recalled in Appendix \ref{app:Girsanov}).
+\begin{proposition}[Section 5.2 of \citet{chen2023sampling}]
+\label{prop:Girsanov}
+Let $Q$ and $P^{q_T}$ be the path measures of the solutions to \eqref{eq:reverseSDE} and \eqref{eq:exponentialintegrator} respectively, both started in $Y_0 \sim q_T$ and run from $t=0$ to $t=t_N$. Assume that
+\begin{equation*}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t < \infty.
+\end{equation*}
+Then, we have
+\begin{equation*}
+    \KL{Q}{P^{q_T}} \leq \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t.
+\end{equation*}
+\end{proposition}
+
+To apply Proposition \ref{prop:Girsanov}, we note that by Lemma \ref{lem:discretizationerror} and Assumption \ref{ass:scoreapproximation} we have
+\begin{align*}
+    & \hspace{-0mm}\sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t \\
+    & \hspace{20mm} \lesssim \sum_{k=0}^{N-1} \gamma_k \E[Q]{\|\nabla \log q_{T-t_k}(Y_{t_k}) - s_\theta(Y_{t_k}, T-t_k)\|^2} \\
+    & \hspace{40mm} + \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - \nabla \log q_{T-t_k}(Y_{t_k})\|^2} \rmd t \\
+    & \hspace{20mm} \lesssim \varepsilon_{\textup{score}}^2 + \kappa^2 d N + \kappa d T < \infty.
+\end{align*}
+Therefore, the conditions of Proposition \ref{prop:Girsanov} hold and Lemma \ref{lem:pathmeasures} follows by applying Proposition \ref{prop:Girsanov}.
+\end{proof}
+
+\subsection{Completing the Proof}
+
+Finally, we show how to complete the proof of Theorem \ref{thm:KLearlystoppedbound} from Lemma \ref{lem:pathmeasures}. As a corollary of Lemma \ref{lem:pathmeasures}, we see that $Q$ is absolutely continuous with respect to $P^{q_T}$. Since $P^{q_T}$ and $P^{\pi_d}$ differ only by a change of starting distribution, we can write $\frac{\rmd P^{q_T}}{\rmd P^{\pi_d}}(\y) = \frac{\rmd q_T}{\rmd \pi_d}(\y_0)$ for a path $\y = (\y_t)_{t \in [0,t_N]}$, and deduce that $P^{q_T}$ and $P^{\pi_d}$ are mutually absolutely continuous. It follows that $Q$ is absolutely continuous with respect to $P^{\pi_d}$ and $\frac{\rmd Q}{\rmd P^{\pi_d}}(\y) = \frac{\rmd Q}{\rmd P^{q_T}}(\y) \frac{\rmd P^{q_T}}{\rmd P^{\pi_d}}(\y) = \frac{\rmd Q}{\rmd P^{q_T}}(\y) \frac{\rmd q_T}{\rmd \pi_d}(\y_0)$.
+Therefore,
+\begin{equation}
+\label{eq:KLchainrule}
+    \KL{Q}{P^{\pi_d}} = \E[Q]{\log \lr{\frac{\rmd Q}{\rmd P^{q_T}}(Y) \frac{\rmd q_T}{\rmd \pi_d}(Y_0)}} = \KL{Q}{P^{q_T}} + \KL{q_T}{\pi_d}
+\end{equation}
+
+The first term is bounded by Lemma \ref{lem:pathmeasures}. The second is controlled by the convergence of the forward process in KL divergence and can be bounded using the following proposition (which is very similar to Lemma 9 in \citet{chen2023improved}). We defer the proof of Proposition \ref{prop:convergenceforward} to Appendix \ref{app:convergenceforward}.
+
+\begin{proposition}
+\label{prop:convergenceforward}
+Under Assumption \ref{ass:secondmoment}, we have $\KL{q_T}{\pi_d} \lesssim d e^{-2T}$ for $T \geq 1$.
+\end{proposition}
+
+Since $q_\delta$ and $p_{t_N}$ are the pushfowards of the path measures $Q$ and $P^{\pi_d}$ under $f : (\omega_t)_{t \in [0,t_N]} \mapsto \omega_{t_N}$, the data processing inequality implies that $\KL{q_{\delta}}{p_{t_N}} \leq \KL{Q}{P^{\pi_d}}$. Finally, combining this with \eqref{eq:KLchainrule}, Lemma \ref{lem:pathmeasures}, and Proposition \ref{prop:convergenceforward} completes the proof of Theorem \ref{thm:KLearlystoppedbound}.
+
+\section{Discussion}
+
+Inspecting our bound in Theorem \ref{thm:KLearlystoppedbound}, the error from approximating $q_T$ by $\pi_d$ decays exponentially in $T$ and so is typically negligible. If the $L^2$ error of our score approximation is $\varepsilon_\textup{score}^2$, then we cannot hope to improve on the term of order $\varepsilon_\textup{score}^2$ for the KL error due to using an approximate score. It remains to consider how tight the term corresponding to the discretization of the reverse process is.
+
+Our proof shows that under our assumptions, with perfect score approximation and initializing the reverse SDE in $q_T$, the KL error induced by discretizing time is of order $\kappa^2 d N + \kappa d T$. As explained in Section \ref{sec:mainresults}, we can think of this as being $\tilde O(d / N)$, assuming a suitable choice of time steps and $\kappa$, or equivalently $\tilde O(d \eta)$ where $\eta$ is the average step size. We note that the linear dependence on $d$ (up to logarithmic factors) here is optimal (for justification, see Appendix \ref{app:linearoptimal}).
+
+However, it is unclear whether the linear dependence on $\eta$ is optimal here. On the one hand, the KL divergence between the true and approximate reverse path measures is $\Theta(d \eta)$ in the worst case (consider the case where $p_\data$ is a point mass, or see Theorem 7 in \citet{chen2023sampling} in the critically damped Langevin setting). Thus, our Girsanov-based method cannot improve upon the rate of $\tilde O(d \eta)$ without significant modification. In addition, the best known convergence rates in KL divergence for Langevin Monte Carlo (LMC) under various functional inequalities are $\tilde O(d \eta)$ \citep{cheng2018convergence, vempala2019rapid, chewi2022analysis, yang2022convergence}.
+
+On the other hand, the increasing noise schedule of diffusion models may allow for improved convergence rates compared to LMC. As evidence, \citet{mou2022improved} show that the EM discretization of an SDE has error $O(\eta^2)$ in reverse KL divergence, under smoothness assumptions which should be satisfied under early stopping, making only mild additional assumptions on the data distribution such as bounded support. We could apply their results to get $O(\eta^2)$ convergence bounds for the diffusion model, but the implicit constant would depend on $d$ and on the smoothness parameters, which in turn depend polynomially on $d$ and $1/\delta$. This leads to bounds which are quadratic in $\eta$ but superlinear in $d$. We expect such bounds to be tighter than our own when $\eta^{-1} \gg \textup{poly}(d)$.
+
+We may also get better convergence bounds by working in weaker metrics. Under some smoothness assumptions on $p_{\data}$, our KL error bounds imply a bound of $\tilde O(\sqrt{\eta})$ in Wasserstein-2 distance via a Talagrand inequality \citep{otto200generalization}. However, there is evidence that this rate is suboptimal. Under smoothness assumptions on the drift, the EM discretization has error $\tilde O(\eta)$ in Wasserstein-$\rho$ metric for $\rho \geq 1$ \citep{alfonsi2015optimal}. Under smoothness and convexity assumptions on the data distribution, LMC converges at rate $O(\eta)$ \citep{durmus2019high, li2022sqrt}. However, these results require additional smoothness assumptions and have superlinear dependence on $d$.
+
+Ultimately, there appears to be a trade off between the dependence on the data dimension and the step size. Our key to obtaining bounds which are tight in $d$ was to use bounds on the drift coefficient of the reverse SDE which hold in expectation. All methods of which we are aware that achieve a better dependence on $\eta$ require stronger (e.g. $L^\infty$) control on the drift. These necessitate worse dimension dependence and additional smoothness assumptions. We leave bridging the gap between these two strands of proofs to future work.

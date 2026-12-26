@@ -1,0 +1,545 @@
+\section{Several high-probability bounds on the backward paths}\label{section:Appendix-HPB}
+One of the difficulties in the analysis is the unboundedness of the space and the value of the score.
+This subsection aims to provide several treatments for such issues.
+These inequalities allow us to focus on the score approximation within the bounded region.
+We note that, however, some of the following bounds still depend on the time $t$, and therefore the level of difficulty for approximation and estimation of the score differs with respect to $t$.
+
+In the following, we define several constants $C_{{\rm a},i}$.
+Other than in this section, we simply denote them as $C_{{\rm a}}$ for simplicity.
+\subsection{Bounds on $\|Y_t\|$ and $\|\Delta Y_t\|$ with high probability}
+We first provide several high-probability bounds, which guarantee that most of the paths travel within some bounded region.
+% First, we show that $Y_t$ remains in some bounded region with high probability and that the distance that $Y_t$ moves over a certain time interval is also bounded.
+\begin{lemma}[Bounds on $\|Y_t\|$ and $\|\Delta Y_t\|$ with high probability]\label{lemma:Appendix-HPB-1}
+    There exists a constant $C_{{\rm a},1}$ such that
+    \begin{align}
+       \mathbb{P}\left[
+       \|Y_t\|_\infty \leq m_{\overline{T}-t}+C_{{\rm a},1}\sigma_{\overline{T}-t}\sqrt{\log (\eps^{-1}\underline{T}^{-1}\overline{T})}
+    \ \text{for all $t\in [0,\overline{T}-\underline{T}]$}\right] \geq 1-\eps.
+    \end{align}
+    Moreover, for an arbitrarily fixed $0<\tau\leq 1$,
+    \begin{align}
+       \mathbb{P}\left[
+       \|Y_t-Y_{t+\tau}\|_\infty \leq C_{{\rm a},1}\sqrt{\tau\log (\eps^{-1}\tau^{-1}\overline{T})}
+    \ \text{for all $t\in [0,\overline{T}-\tau]$}\right] \geq 1-\eps.
+    \end{align}
+\end{lemma}
+\begin{proof}
+Remind that $Y_t=X_{\overline{T}-t}$. Thus we discuss bounding $X_{t}$ in the following.
+
+We begin with the first assertion.
+Let $t_1,t_2,\cdots,t_K$ be time steps satisfying $\underline{T}=t_1<t_2<\cdots<t_K=\overline{T}$ with $t_i-t_{i-1}=\Delta t$ that is some scaler value specified later. 
+We first show the following for some constant $C_1$:
+    \begin{align}\label{eq:Appendix_PathUniformBound-1}
+     \mathbb{P}\left[
+       \|X_t\|_\infty \leq m_{t}+C_1\sigma_t\sqrt{\log \eps^{-1}}
+    \ \text{for all $t=t_i\ (i=1,2,\cdots,K)$}\right] \geq 1-\eps K
+    .
+    \end{align}
+Remind that $X_{t}|X_0$ follows $\mathcal{N}(m_{t}X_0,\sigma_t^2)$ and $\|X_0\|_\infty \leq 1$.
+\cref{Lemma:GaussianBound} yields that
+\begin{align}
+  \mathbb{P}\left[
+       \|X\|_\infty \leq m_{t}+C_1\sigma_{t}\sqrt{\log \eps^{-1}}
+\ \text{for some fixed $t=t_i$}\right]\geq 1- \eps,
+\end{align}
+which immediately yields \eqref{eq:Appendix_PathUniformBound-1}.
+
+Then we consider how far each particle $X_t$ moves from $t=t_{i-1}$ to $t_{i}$.
+Equivalently, we consider $X_t$ and decompose it into
+\begin{align}\label{eq:Appendix_PathUniformBound-3}
+    X_{t} = 
+    \exp\left(-\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds\right)X_{t_{i-1}}+B_{1-\exp(-2\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds)},
+\end{align}
+where $B_s$ denotes a $d$-dimensional Brownian motion.
+This is obtained by considering the Ornstein-Uhlenbeck process starting from $t=t_{i-1}$.
+By \cref{Lemma:HittingTime}, with probability at least $\eps$, the following holds uniformly over $t\in [t_{i-1},t_{i}]$: 
+\begin{align}
+    \|X_{t}\|_\infty &\leq  \exp\left(-\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds\right)\|X_{t_{i-1}}\|_\infty
+    +
+    \sqrt{1-\exp(-2\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds)} \cdot 2\sqrt{\betahigh 2\log d\eps^{-1}}
+    \\
+    &\leq  \exp\left(-\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds\right)\|X_{t_{i-1}}\|_\infty
+    +
+    \sqrt{2\betalow \Delta t} \cdot 2\sqrt{\betahigh 2\log d\eps^{-1}}.
+\end{align}
+If $ \|X_{t_{i-1}}\|_\infty \leq m_{t_{i-1}}+C_1\sigma_{t_{i-1}}\sqrt{\log \eps^{-1}}$, this is further bounded by
+\begin{align}
+    \|X_{t}\|_\infty &\leq m_{t_{i-1}}+C_1\sigma_{t_{i-1}}\sqrt{\log \eps^{-1}}
+    +
+    \sqrt{\Delta t} \cdot 4\sqrt{\betahigh \betalow \log d\eps^{-1}}.
+\end{align}
+Because we can check that $\sigma_t \simeq \sqrt{t} \land 1\geq \sqrt{\underline{T}}$ holds, if we take $\Delta \leq \underline{T}$, then we have that
+\begin{align}
+    C_1\sigma_{t_{i-1}}\sqrt{\log \eps^{-1}}
+    +
+    \sqrt{\Delta t} \cdot 4\sqrt{\betahigh \betalow \log d\eps^{-1}}
+    \lesssim
+    C_2\sigma_{t_{i-1}}\sqrt{\log \eps^{-1}}
+    \label{eq:Appendix_PathUniformBound-2}
+\end{align}
+for all $t\in [t_{i-1},t_{i}]$, with some constant $C_2$.
+
+Therefore, with probability $1-2K\eps$ we have \eqref{eq:Appendix_PathUniformBound-1}, and \eqref{eq:Appendix_PathUniformBound-2} for all $i$.
+We need to take $K = \Ord(\overline{T}/\underline{T})$ to satisfy $\Delta \leq \underline{T}$.
+We reset $\frac{\eps}{K}$ as a new $\eps$ and adjust $C_2$ accordingly.
+Now the first assertion is proved.
+
+Next, we consider the second assertion.
+Let us consider a different time discretization $t_0=0,t_1=\tau,t_2=2\tau,\cdots,t_K=K\tau$ with $K=\min\{i\in \N|K\tau\geq \overline{T}\}$.
+Then, from the first argument, we have that
+$
+    \|X_t\|_\infty \leq m_{t}+C_2\sigma_{t}\sqrt{\log (\eps^{-1}\tau^{-1}\overline{T})}
+$
+holds with probability at least $1-\eps$, for all $t=t_0,t_1,\cdots,t_K$.
+We condition the event conditioned by this.
+By \eqref{eq:Appendix_PathUniformBound-3}, we have that, for $t\geq t_{i-1}$,
+\begin{align}
+    X_{t}-X_{t_{i-1}} = 
+  \left[  \exp\left(-\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds\right)-1\right]X_{t_{i-1}}+B_{1-\exp(-2\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds)},
+\end{align}
+which yields that
+\begin{align}
+   \| X_{t}-X_{t_{i-1}}\|_\infty & \leq 
+  \left|  \exp\left(-\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds\right)-1\right|\|X_{t_{i-1}}\|_\infty+\left\|B_{1-\exp(-2\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds)}\right\|_\infty
+ \\ & \leq
+ \tau \betahigh (m_{t_{i-1}}+C_2\sigma_{t_{i-1}}\sqrt{\log (\eps^{-1}\tau^{-1}\overline{T})})+\left\|B_{1-\exp(-2\int_{s=t_{i-1}}^{t_{i}}\beta_s \ds)}\right\|_\infty
+\end{align}
+We bound the last term over $t\in [t_{i-1},t_{i}]$.
+With probability at least $1-\frac{\eps}{K}$, that is bounded by $\sqrt{2\betalow \tau} \cdot 2\sqrt{\betahigh 2\log dK\eps^{-1}}$ according to \cref{Lemma:HittingTime}.
+To summarize, with probability at least $1-2\eps$, 
+\begin{align}
+    \sup_{t\in [t_{i-1},t_i]} \| X_{t}-X_{t_{i-1}}\|_\infty
+     \leq \tau \betahigh (m_{t_{i-1}}+C_2\sigma_{t_{i-1}}\sqrt{\log (\eps^{-1}\tau^{-1}\overline{T})})
+     +
+     \sqrt{2\betalow \tau} \cdot 2\sqrt{\betahigh 2\log dK\eps^{-1}}
+\end{align}
+holds for all $i=0,1,\cdots,K-1$. RHS is bounded by $ C_3\sqrt{\tau\log \eps^{-1}\tau^{-1}\overline{T}}$ with some sufficiently large constant $C_3$.
+
+Then, for any $t$, there exists $i$ such that $t\leq t_i \leq t+\tau$.
+Thus, with probability $1-2\eps$, $\| X_{t}-X_{t+\tau}\|_\infty\leq \| X_{t}-X_{t_{i-1}}\|_\infty+\| X_{t_i}-X_{t_{i-1}}\|_\infty+\| X_{t+\tau}-X_{t_{i}}\|_\infty$ is bounded by $ 3C_3\sqrt{\tau\log \eps^{-1}\tau^{-1}\overline{T}}$ for all $t$.
+Setting $2\eps$ to $\eps$ yields the second assertion.
+\end{proof}
+\subsection{Bounds on $p_t(x)$}
+We then give upper and lower bounds on $p_{t}(x)$.
+% They are rather loose with respect to the dependency on $d$, but they suffice to derive bounds on the score function $s^\circ(x,t)$ and its derivatives allowing logarithmic terms later.
+% We do not pursue tightening these bounds here.
+\begin{lemma}[Upper and lower bounds on the density $p_t(x)$]\label{Lemma:LowerandUpperBounds}
+    % Let $t$ satisfies $\eps^C \leq t \leq C\log \eps^{-1}$ for some $C$.
+    The following upper and lower bounds on $p_t(x)$ holds for a constant $\ConstDifBoundK$ depending on 
+    % $C$, 
+    $C_f$ and $d$: %, $\betalow$, and $\betahigh$.
+    % When $x\in [-m_t,m_t]^d$
+    % \begin{align}
+    %    \ConstDifBoundK^{-1} \leq  p_t(x) \leq \ConstDifBoundK.
+    % \end{align}
+    % Moreover, when $x\notin [-m_t,m_t]^d$,
+    \begin{align}
+       \ConstDifBoundK^{-1}\exp\left(-\frac{d(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}\right) \leq  p_t(x) \leq \ConstDifBoundK\exp\left(-\frac{(\|x\|_\infty - m_t)_+^2}{2\sigma_t^2}\right).\quad (\text{for all $t$.})
+    \end{align}
+\end{lemma}
+\begin{proof}
+    We first consider the case when $x\in [-m_t,m_t]^d$.
+    The upper bound is relatively easy. 
+    $f(y) \leq C_f\mathbbm{1}[y\in [-1,1]^d]$ means
+    \begin{align}\label{eq:Appendix-HPB-2-Bound-1}
+        p_t(x) =  
+        \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \leq \int \frac{C_f\mathbbm{1}[y\in [-1,1]^d]}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy = \frac{2^dC_f}{\sigma_t^d(2\pi)^\frac{d}{2}} .
+    \end{align}
+    At the same time, we have that
+    \begin{align}\label{eq:Appendix-HPB-2-Bound-2}
+        p_t(x) 
+        \leq \int \frac{C_f}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy = \frac{C_f}{m^d_t}.
+    \end{align}
+    Thus, according to \eqref{eq:Appendix-HPB-2-Bound-1} and \eqref{eq:Appendix-HPB-2-Bound-2}, $p_t(x)$ is bounded by $\min\left\{\frac{2^dC_f}{\sigma_t^d(2\pi)^\frac{d}{2}} ,\frac{C_f}{m_t^d}\right\}$. This is further bounded by a constant that depends only on $C_f$ and $d$, because $m_t^2 + \sigma_t^2=1$ holds for all $t$.
+    
+    The lower bound can be understood as follows.
+    We have
+    \begin{align}
+        p_t(x) &=  
+        \int \frac{C_f^{-1}}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \\ & \geq
+        \frac{1}{(2\pi)^\frac{d}{2}} \int f(x/m_t-\sigma_t y)\exp\left(-\frac{\|m_ty\|^2}{2}\right) \dy
+        \quad (\text{by letting $(x-m_ty)/\sigma_t \mapsto m_ty$}).
+        \label{eq:LemmaApproxScoreA-1}
+    \end{align}
+    Since $x\in [-m_t,m_t]^d$, we have $x/m_t\in [-1,1]^d$.
+    Thus, $|\{y\in [-1,1]^d|\ x/m_t-\sigma_t y \in [-1,1]\}|\geq 1$.
+    Moreover, $\exp\left(-\frac{\|m_ty\|^2}{2}\right) \geq \exp(-d^2/2)$ in $y\in [-1,1]^d$.
+    Therefore, the integral \eqref{eq:LemmaApproxScoreA-1} is lower bounded by $\exp(-d^2/2)$.
+
+    We then consider the case when $x \notin [-m_t,m_t]^d$.
+    For such $x$, let $r = (\|x\|_\infty - m_t)/\sigma_t$ and choose $i^* $ from $ \{1,2,\cdots,d\}$ such that $|x_{i^*}| = \|x\|_\infty= m_t + r/\sigma_t$ holds.
+    Then, we have the upper bound of $p_t(x)$ as
+    \begin{align}
+         p_t(x) &= 
+        \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \\ & 
+         \leq \ConstDensityBoundE \prod_{i=1}^d  \int\frac{\mathbbm{1}[-1\leq y_i\leq 1]}{\sigma_t(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right) \dy_i
+           \\ & \label{eq:Appendix_ProbabilityBound-1}
+         \lesssim C_f \int_{y_{i^*} \in [-1,1]} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_{i^*}-m_t y_{i^*})^2}{2\sigma_t^2}\right) \dy
+         \\ & \left(\text{because $\int\frac{\mathbbm{1}[-1\leq y_i\leq 1]}{\sigma_t(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right) \dy_i$ for $i\ne i^*$ is bounded by $\Ord(1)$, as $p_t(x)$ for $x\in [-m_t,m_t]^d$.}\right)
+         \\ &
+         \leq \frac{C_f}{m_t} \int_{a=r/\sqrt{2}}^\infty \frac{1}{\sqrt{\pi}}\exp\left(-a^2\right) \mathrm{d}a \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad (\text{by }a=x_{i*}-m_ty_{i_*} /\sqrt{2}\sigma_t)
+           \\ &
+         \leq \frac{\ConstDensityBoundE}{m_t} \exp\left(-r^2/2\right)  = \frac{\ConstDensityBoundE}{m_t} \exp\left(-\frac{(\|x\|_\infty - m_t)^2}{2\sigma_t^2}\right)
+    \end{align}
+    where we used $\int_z^\infty e^{-a^2} \mathrm{d}a \leq e^{-z^2} $ (see, e.g. \citet{chang2011chernoff}) for the last inequality.
+    Also, \eqref{eq:Appendix_ProbabilityBound-1} is alternatively bounded by $\frac{2C_f}{\sigma_t(2\pi)^\frac12}\exp\left(-\frac{(\|x\|_\infty - m_t)^2}{2\sigma_t^2}\right)$.
+    Because $m_t^2 + \sigma_t^2=1$ means that $\min\{m_t,\sigma_t\}\gtrsim 1$, it holds that $p_t(x) \lesssim C_f\exp\left(-\frac{(\|x\|_\infty - m_t)^2}{2\sigma_t^2}\right).$
+    
+        On the other hand, 
+    \begin{align}
+         p_t(x) &= 
+        \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \\ & 
+         \geq \ConstDensityBoundE^{-1} \prod_{i=1}^d  \underbrace{\int_{y_i \in [-1,1]} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right) \dy}_{\rm (a)}
+           \\ & 
+         = \ConstDensityBoundE^{-1} \left(\int_{y_{i^*} \in [-1,1]} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_{i^*}-m_t y_{i^*})^2}{2\sigma_t^2}\right) \dy\right)^d \quad (\text{because (a) is minimized when $i=i_*$})
+           \\ &    \geq \frac{\ConstDensityBoundE^{-1}}{m_t^d} \left(\int_{a=r/\sqrt{2}}^{r/\sqrt{2}+\sqrt{2}m_t/\sigma_t} \frac{1}{\sqrt{\pi}}\exp\left(-a^2\right) \dy\right)^d  \quad (\text{by }(x_{i^*}-m_t y_{i^*})/\sqrt{2}\sigma_t)
+           \\             &
+         \geq \frac{\ConstDensityBoundE^{-1}}{m_t^d} \left(\int_{a=r/\sqrt{2}}^{r/\sqrt{2}+\sqrt{2}m_t} \frac{1}{\sqrt{\pi}}\exp\left(-a^2\right) \dy\right)^d 
+         \end{align}
+         \begin{align}
+          % \label{eq:LemmaApproxScoreA-2}
+         % \\ & \geq \frac{\ConstDensityBoundE^{-1}}{m_t^d} \left(\frac12 e^{-r^2/2} - e^{-(r/\sqrt{2}+\sqrt{2}m_t/\sigma_t)^2}\right)^d.
+         % \label{eq:LemmaApproxScoreA-3}
+       \hspace{13mm}  &
+         \geq \frac{\ConstDensityBoundE^{-1}}{m_t^d} \left( \frac{\sqrt{2}m_t}{\sqrt{\pi}}\exp\left(-(r/\sqrt{2}+\sqrt{2}m_t)^2\right) \right)^d  
+         \\ & \quad\quad \quad \quad \quad \quad   (\text{by lower bounding $\exp(-a^2)$ in the integral interval and just multiplying the width of the interval})
+         \\ &
+         \geq \frac{\ConstDensityBoundE^{-1}}{m_t^d} \left( \frac{\sqrt{2}m_t}{\sqrt{\pi}}\exp\left(-r^2 - 4\right) \mathrm{d}a\right)^d
+         \\ &
+         \geq \frac{\ConstDensityBoundE^{-1}2^{d/2}}{e^{4d}\pi^{d/2}} \exp\left(-dr^2\right) ,
+           \end{align}
+  which gives the lower bound on $p_t(x)$.
+\end{proof}
+\subsection{Bounds on the derivatives of $p_t(x)$ and the score}
+This subsection evaluates the derivatives of $p_t(x)$ and the score.
+On the one hand, straightforward argument yields that the derivatives of $p_t(x)$ is bounded by $\pd^k p_t(x) = \Ord(1/\sigma_t^k) = \Ord(t^{-k/2})$.
+% , including the score $\nabla \log p_t(x).$
+On the other hand, as for the score, $\sup_{x\in \R^d}\|\nabla \log p_t(x)\|=\infty$ holds in general, which prevents us to construct an approximation of the score with neural networks.
+This is because $\nabla \log p_t(x)=\frac{\nabla p_t(x)}{p_t(x)}$ and $p_t(x)$ can be arbitrarily small as $\|x\|\to \infty$.
+Nevertheless, using \cref{Lemma:LowerandUpperBounds}, we can show the bounds on the score dependent on $x$ and $t$, in the next \cref{Lemma:Smooth1}.
+In \cref{Lemma:Decay1}, \cref{Lemma:Smooth1} is used to show that the decay of $p_t$ is so fast that the approximation error in the region with small $p_t(x)$ (that can be $\gg 1$ in some $x$) does not much affects the $L^2(p_t)$ approximation error bound;
+We can show that $\|\nabla \log p_t(x)\| = \tilde{\Ord}(1/\sigma_t) = \tilde{\Ord}(1 \lor 1/\sqrt{t})$ with high probability (when $x\sim p_t$).
+% Therefore, we exclude the region with small $p_t(x)$ from evaluation of differentials in the following part.
+% Excluding such points does not cause a major problem after all, since in such a case $p_t(x)$ is so small that the contribution of the approximation error at $x$ is negligible when considering the total approximation  %on the KL divergence
+%  error in $L^2(p_t)$.
+
+\begin{lemma}[Boundedness of derivatives]\label{Lemma:Smooth1}
+    For $k\in \Z_+$, there exists a constant $\ConstDifBoundC$ depending only on $k$, $d$, and $C_f$ such that
+    \begin{align}\label{eq:LemmaSmooth1-1}
+        |\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} p_t(x)| \leq \frac{\ConstDifBoundC}{\sigma_t^{k}}.
+        %\frac{\ConstDifBoundC}{m_t^{d}\sigma_t^{k}}.
+    \end{align}
+    % Moreover, if the time $t$ satisfies $\eps^C \leq t \leq C\log \eps^{-1}$ for some $C$.
+    % Moreover, if $p_t(x) \geq \frac{\epsC}{m_t^d}$, then
+    % \begin{align}\label{eq:LemmaSmooth1-2}
+    %     \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \nabla \log p_t(x)\|
+    %     \leq 
+    %     \frac{\ConstDifBoundC\log^{(k+1)/2} \epsC^{-1}}{\sigma_t^{k+1}} %\lor \ConstDifBoundC
+    % \end{align}
+    % holds for all $0<\epsC<\frac12$.
+    % Moreover, we have that
+    % \begin{align}\label{eq:LemmaSmooth1-2}
+    %     \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \nabla \log p_t(x)\|
+    %     \leq 
+    %     \frac{\ConstDifBoundC}{\sigma_t^{k+1}} \left(\frac{(\|x\|_\infty - m_t)_+^2\log m_t^{-1}}{\sigma_t^2}\right)^{(k+1)/2}
+    %     .
+    % \end{align}
+    Moreover, we have that
+    \begin{align}\label{eq:LemmaSmooth1-2}
+        \| \nabla \log p_t(x)\|
+        \leq 
+         \frac{\ConstDifBoundC}{\sigma_t} \cdot \left(\frac{(\|x\|_\infty - m_t)_+}{\sigma_t}\lor 1\right)
+        ,
+    \end{align}
+    and that for $i\in \{1,2,\cdots,d\}$,
+    \begin{align}\label{eq:LemmaSmooth1-4}
+        \|\pd_{x_{i}} \nabla \log p_t(x)\|
+        \leq 
+          \frac{\ConstDifBoundC}{\sigma_t^2} \left(\frac{(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}\lor 1\right)
+        .
+    \end{align}
+    and that
+    \begin{align}\label{eq:LemmaSmooth1-10}
+        \|\pd_{t} \nabla \log p_t(x)\|
+        \leq 
+        \frac{\ConstDifBoundC}{\sigma_t^{3}}\left[|\pd_t \sigma_t |+ |\pd_t m_t |\right]\left(\frac{(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}\lor 1\right)^\frac32
+        .
+    \end{align}
+\end{lemma}
+\begin{proof}
+First, we consider \eqref{eq:LemmaSmooth1-1}.
+    Let 
+    $
+     g_1(x) = p_t(x) = 
+        \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+    .$
+For $s\in \Z_+^d$, we abbreviate the notation as 
+    $
+        g_1^{(s)}(x) = \pd_{x_1}^{s_1} \pd_{x_2}^{s_2} \cdots \pd_{x_d}^{s_d} g_1 (x).
+    $
+For $s\in \Z_+^d$, we define $B_{s} = \{s'\in \Z_+^d|{s'}_i \leq s_i\ (i=1,\cdots,d)\}$ and a constant
+    $c_s$ such that $\pd_{x_1}^{s_1} \pd_{x_2}^{s_2} \cdots \pd_{x_d}^{s_d} e^{-\|x\|^2/2} = \sum_{s'\in B_{s}}c_{s'} x_1^{s_1'}x_2^{s_2'}\cdots x_d^{s_d'}e^{-\|x\|^2/2}$ holds.
+    Then, because of $\pd_{x_i} = \frac{1}{\sigma}\pd_{\frac{x_i}{\sigma}}$, we can write $g_1^{(s)}(x)$ as
+    \begin{align}\label{eq:LemmaSmooth1-7}
+        % \pd_{x_1}^{s_1} \pd_{x_2}^{s_2} \cdots \pd_{x_d}^{s_d}
+        g_1^{(s)}(x) = \frac{\sum_{s'\in B_{s}}c_{s'}}{\sigma_t^{\sum_{i=1}^d s_i}} \underbrace{\int \prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma_t}\right)^{s_i'}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}_{\rm (a)}.
+    \end{align}
+    Note that $\max_{s\colon \sum s_i \leq k} \{\sum_{s'\in B_{s}}c_{s'}\}$ is bounded by a constant that only depends on $k$.
+    Thus we focus on the evaluation of $\mathrm{(a)}$.
+    When $t\leq 1$, $\rm (a)$ in \eqref{eq:LemmaSmooth1-7} can be bounded by $\Ord(1/m_t^d)\simeq \Ord(1)$ (we hide dependency on $\sum_{i=1}^d s_i' \leq k$ and $C_f$).
+    This is because $m_t\simeq 1$ and $f(y)\leq C_f$.
+     On the other hand, when $t\geq 1$, $\sigma_t \gtrsim 1$ holds, we can bound $\rm (a)$ by $\Ord(1)$ by noting that $f(y)\ne 0$ only for $y\in [-1,1]^d$.
+    Now, the first statement \eqref{eq:LemmaSmooth1-1} has been proven.
+    % and therefore $|g_1^{(s)}(x)|$ is bounded by $\lesssim \sigma_t^{-k}$, which gives the first bound \eqref{eq:LemmaSmooth1-1}.
+ 
+    We then consider $\nabla \log p_t(x)$ and its derivatives.
+% In the following proof we sometimes abbreviate $\sigma_t$ and $m_t$ as $\sigma$ and $m$, for simple presentation.
+    We can focus on $[\nabla \log p_t(x)]_1$, and all the other coordinates of the score are bounded in the same way.
+% respectively, so that we can reserve $t$ as a parameter representing orders of differentiation except for when writing $p_t(x)$.
+    Let 
+    $
+    g_2(x) = \sigma_t[\nabla p_t(x)]_1= - \int \frac{x_1-m_t y_1}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+    ,
+    $
+     and define  $g_2^{(s)}$ in the same way as that for  $g_1^{(s)}$.
+     
+    We can see that 
+    \begin{align}\label{eq:LemmaSmoothness-6}
+      [ \nabla \log p_t(x)]_1
+        =
+        \frac{1}{\sigma_t}\cdot \frac{g_2(x)}{g_1(x)},\quad 
+        [ \pd_{x_{i}}\nabla \log p_t(x)]_1
+        =
+        \frac{1}{\sigma_t}\cdot \frac{\pd_{x_{i}} g_2(x)}{g_1(x)} -\frac{1}{\sigma_t}\cdot \frac{ g_2(x)(\pd_{x_{i}} g_1(x))}{g_1^2(x)}
+       .
+    \end{align}
+    Moreover, 
+    \begin{align}
+   \frac{g_2(x)}{g_1(x)}& = \frac{- \int \frac{x_1-m_t y_1}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy},\label{eq:g2g1}
+   \\ 
+   \frac{\pd_{x_i} g_1(x)}{g_1(x)}& = \frac{1}{\sigma_t}\cdot \frac{- \int \frac{x_i-m_ty_i}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy},\label{eq:pg1g1}
+   \\ 
+   \frac{\pd_{x_i} g_2(x)}{g_1(x)}& = -\frac{1}{\sigma_t}\cdot \frac{\int \frac{\mathbbm{1}[i=1]-\frac{x_1-m_ty_1}{\sigma_t}\frac{x_i-m_ty_i}{\sigma_t}}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}.\label{eq:pg2g1}
+    \end{align}
+
+    In order to bound them, we consider the following quantity with $\sum_{i=1}^d s_i\leq 2$.
+    Also, let $\eps$ be a scaler value specified later, with which we assume $p_t(x)\geq \eps$ holds for the moment.
+    % We assume $p_t(x) \geq \epsC$ and let $s\in \Z_+ $ with $k =\sum_{i=1}^d s_i$.
+  \begin{align}\label{eq:Target-1}
+    \frac{
+      \int \prod_{i=1}^d \left(\frac{x_{i}-m_ty_{i}}{\sigma_t}\right)^{s_i}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        }{
+ \int\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{\sigma_t^2}\right) \dy        
+        }
+  \end{align}
+  According to \cref{Lemma:ClipInt}, we have that 
+    \begin{align}
+        &\left|
+\int_{A^x} \prod_{i=1}^d \left(\frac{x_i-m_ty_i}{\sigma_t}\right)^{s_i}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma_t^2}\right) \dy
+\right. \\ & \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \left.
+-
+ \int_{\R^d} \prod_{i=1}^d \left(\frac{x_i-m_ty_i}{\sigma_t}\right)^{s_i}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma_t^2}\right) \dy
+        \right|
+    \leq \frac{\epsC}{2}.
+    \end{align}
+        where $A^x = \prod_{i=1}^d a^x_i $ with $ a^x_i =  [\frac{x_1}{m_t} - \frac{\sigma_tC_{\mathrm{f}}}{m_t}\sqrt{\log 2\epsC^{-1}}, \frac{x_1}{m_t} + \frac{\sigma_tC_{\mathrm{f}}}{m_t}\sqrt{\log 2\epsC^{-1}}]$.
+        Note that $C_{\mathrm{f}}$ only depends on $\sum_{i=1}^d s_i$, $d$, and $C_f$.
+
+        Therefore, when $p_t(x)=g_1(x) \geq \epsC$, 
+    \begin{align}{\rm \eqref{eq:Target-1}} 
+       &\leq
+        \frac{2\int\prod_{i=1}^d \left(\frac{x_{i}-m_ty_{i}}{\sigma_t}\right)^{s_i}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        }{
+ \int_{A^x} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{\sigma_t^2}\right) \dy        
+        }
+        \end{align}
+        \begin{align}\hspace{7mm} & \leq 
+        \frac{2\int_{A^x}\prod_{i=1}^d \left(\frac{x_{i}-m_ty_{i}}{\sigma_t}\right)^{s_i}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        }{
+ \int_{A^x} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{\sigma_t^2}\right) \dy        
+        }
+        + \frac{2\cdot\frac{\epsC}{2}}{\epsC}
+\\ & \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\left(\text{note that the denominator is larger than $\eps$}\right)
+        \\ & \leq
+        2\max_{y\in A_x}\left[\prod_{i=1}^d\left(\frac{{x}_{i}-m_t{y}_{i}}{\sigma_t}\right)^{s_i}\right]
+        +1
+         \\ & \leq 
+        2\left(C_{\mathrm{f}}^2\log \epsC^{-1}\right)^{(\sum_{i=1}^d s_i)/2}  +1
+        \label{eq:LemmaSmoothness-5}
+         % \leq 3\left(\ConstExpClipC^2\log \epsC^{-1}\right)^{k/2}
+         %   \quad  (\text{when $\ConstExpClipC$ sufficiently large})
+         .
+    \end{align}
+    % Similarly, for $s\in Z_+^d$, we have that
+    % \begin{align} 
+    %     \left| \frac{g_2^{(s)}(x)}{g_1(x)}\right|
+    %     \leq \frac{4 \ConstDifBoundA \left(\ConstExpClipC^2\log \epsC^{-1}\right)^{(\sum_{i=1}^d s_i+1)/2} }{\sigma^{\sum_{i=1}^d s_i}} %+\frac{\ConstDifBoundA}{2}
+    %     .
+    % \end{align}
+    Applying this bound to \eqref{eq:g2g1}, \eqref{eq:pg1g1}, and \eqref{eq:pg2g1}, $\frac{g_2(x)}{g_1(x)}, \frac{\pd_{x_i}g_1(x)}{g_1(x)}$, and $\frac{\pd_{x_i}g_2(x)}{g_1(x)}$ are bounded by
+    \begin{align}
+       % \left(\ConstExpClipC^2\log \epsC^{-1}\right)^{1/2}, \left(\ConstExpClipC^2\log \epsC^{-1}\right)^{1/2}\sigma_t^{-1}, \text{ and }\left(\ConstExpClipC^2\log \epsC^{-1}\right)\sigma_t^{-1},
+\log^{1/2} \epsC^{-1},  \frac{ \log^{1/2} \epsC^{-1}}{\sigma_t}, \text{ and }\frac{\log \epsC^{-1}}{\sigma_t},
+    \end{align}
+    up to constant factors, respectively.
+    Finally, we apply this to \eqref{eq:LemmaSmoothness-6} and obtain that
+    % \begin{align}
+    %     \| \nabla \log p_t(x)\|
+    %     \leq 
+    %     \frac{4^{k+1}\ConstDifBoundA^{k+2}\ConstExpClipC^{(k+1)}\log^{(k+1)/2} \epsC^{-1}}{\sigma^{k+1}} %+ 2^{k}\ConstDifBoundA^{k+1}
+    %     ,
+    % \end{align}
+    \begin{align}
+        \| \nabla \log p_t(x)\|
+        \lesssim 
+        \frac{\log^{1/2} \epsC^{-1}}{\sigma_t} %+ 2^{k}\ConstDifBoundA^{k+1}
+       \text{\ and},
+        \|\pd_{x_i} \nabla \log p_t(x)\|
+        \lesssim 
+        \frac{\log \epsC^{-1}}{\sigma^{2}_t} %+ 2^{k}\ConstDifBoundA^{k+1}
+        .
+    \end{align}
+% Define $\ConstDifBoundC:=4^{k+1}\ConstDifBoundA^{k+2}\ConstExpClipC^{(k+1)}$.  % gives \eqref{eq:LemmaSmooth1-2}.
+    % We get \eqref{eq:LemmaSmooth1-1} from \eqref{eq:LemmaSmooth1-3}, considering the case of $\sum_{i=1}^d s_i = k$.
+    % Note that $f(y)$ is bounded with $C_f$.
+    Now we replace $\eps$ with a specific value. 
+    Remember that $\eps$ should satisfy $\eps\leq p_t(x)$.
+    According to \cref{Lemma:LowerandUpperBounds}, we have $\ConstDifBoundK^{-1}\exp\left(-\frac{d(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}\right) \leq  p_t(x)$, which yields that
+        \begin{align}
+       & \|\nabla \log p_t(x)\|
+        \leq 
+        \frac{\ConstDifBoundC}{\sigma_t} \cdot \frac{(\|x\|_\infty - m_t)_+}{\sigma_t}\lor 1 \text{, and}\quad 
+        \|\pd_{x_{i}} \nabla \log p_t(x)\|
+        \leq 
+        \frac{\ConstDifBoundC}{\sigma_t^2} \left(\frac{(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}\lor 1\right),
+    \end{align}
+    with $\ConstDifBoundC$ depending on $k$, $d$ and $C_f$. Thus, we obtain \eqref{eq:LemmaSmooth1-2} and \eqref{eq:LemmaSmooth1-4}.
+
+    Finally, we consider $\pd_t \nabla \log p_t(x).$
+    \begin{align}
+      \pd_t &\nabla \log p_t(x) = \pd_t\left(\frac{1}{\sigma_t}\cdot \frac{g_2(x)}{g_1(x)}\right)
+      =\left(\pd_t \frac{1}{\sigma_t}\right)\frac{g_2(x)}{g_1(x)}  -\frac{1}{\sigma_t}\cdot\frac{(\pd_t g_1(x))}{g_1(x)}\cdot \frac{g_2(x)}{g_1(x)}+ \frac{1}{\sigma_t}\cdot\frac{ \pd_t g_2(x)}{g_1(x)} 
+    \\ &= \frac{(-\pd_t\sigma_t)}{\sigma_t}\nabla \log p_t(x)
+    \\ & \quad - \frac{1}{\sigma_t}\cdot \frac{ \int \frac{-d(\pd_t\sigma_t)\sigma_t^{-1} + \|x-m_t y\|^2(\pd_t \sigma_t)\sigma_t^{-3} -(\pd_t m_t)y^\top (m_ty-x)\sigma_t^{-2} }{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)\dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)\dy}\cdot \nabla \log p_t(x).
+   \\  &\quad + \frac{1}{\sigma_t}\cdot \frac{\int \frac{ (\pd_t m_t) y_1 + (x_1-m_ty_1)((d+1)(\pd_t \sigma_t)\sigma_t^{-1} - \|x-m_t y\|^2(\nabla_t \sigma_t)\sigma_t^{-3} + (\pd_t m_t)y^\top (m_ty-x)\sigma_t^{-2})}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}
+       % \\ &+ \frac{ \int \frac{-d(\pd_t\sigma_t)\sigma_t^{-1} + \|x-m_t y\|^2(\pd_t \sigma_t)\sigma_t^{-3} +(\pd_t m_t)y^\top (m_ty-x)\sigma_t^{-2} }{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)\dy\int \frac{x_1-m_t y_1}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\left(\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)\dy\right)}.
+    \end{align}
+    By carefully decomposing this into the sum of \eqref{eq:Target-1}, and then applying \eqref{eq:LemmaSmoothness-5} and \cref{Lemma:LowerandUpperBounds}, we have the final bound \eqref{eq:LemmaSmooth1-10}.
+    % Finally, we sketch the induction for \eqref{eq:LemmaSmoothness-1}.
+    % Since $\nabla \log p_t(x) = -\frac{1}{\sigma}\cdot \frac{g_2(x)}{g_1(x)}$, \eqref{eq:LemmaSmoothness-1} is true for $k=0$.
+    % When \eqref{eq:LemmaSmoothness-1} holds for some $k\in \Z_+$, we have that
+    % \begin{align}&
+    %     \pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}}\pd_{x_{i_{k+1}}} \nabla \log p_t(x)
+    % \\ &  =
+    %     \frac{1}{\sigma}\cdot \frac{\sum_{(s,t)\in B^2_{i_1,i_2,\cdots,i_k}} (k+1)c^{3}_{s,t} g_2^{(s)}(x) g_1(x)\prod_{l=1}^{k} g_1^{(t^l)}(x)\pd_{x_{k+1}}g_1(x) }{g_1^{k+2}(x)}
+    % \\ &  \quad -
+    %     \frac{1}{\sigma}\cdot \frac{\sum_{(s,t)\in B^2_{i_1,i_2,\cdots,i_k}} c^{3}_{s,t}  (\pd_{x_{k+1}}g_2^{(s)}(x)) \prod_{l=1}^{k} g_1^{(t^l)}(x)
+    %     }{g_2^{k+2}(x)}
+    % \\ &  \quad -
+    %     \frac{1}{\sigma}\cdot \frac{\sum_{(s,t)\in B^2_{i_1,i_2,\cdots,i_k}} c^{3}_{s,t} g_2^{(s)}(x) \sum_{l=1}^{k} (g_1(x)(\pd_{x_{k+1}}g_1^{(t^l)}(x))\prod_{l'=\{1,2,\cdots,k\}\setminus \{l\}}^{k} g_1^{(t^{l'})}(x))
+    %     }{g_1^{k+2}(x)}
+    %     .
+    % \end{align}
+    % This equation gives a concrete construction of $\{c^{3}_{s,t}\}_{s,t}$ for $k+1$, and therefore we have \eqref{eq:LemmaSmoothness-1} for $k+1$.
+    % \begin{align}
+    %     \frac{\round^k}{\round}
+    % \end{align}
+\end{proof}
+
+
+Now, based on \cref{Lemma:Smooth1}  we show that we only need to approximate $\nabla \log p_t(x)$ on some bounded region and on $x$ where $p_t(x)$ is not too small.
+\begin{lemma}[Error bounds due to clipping operations]\label{Lemma:Decay1}
+    %Let $0<\eps<\frac12$ and $t>0$.
+    Let $t\geq \underline{T}$.
+    There exists a constant $C_{{\rm a},4}$ depending on $d$ and $\ConstDensityBoundE$, we have
+    \begin{align}\label{eq:Appendix-HPB-Clip-1}
+    &  \int_{\|x\|_\infty \geq m_t + C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}\underline{T}^{-1}}}  p_t(x)\|\nabla \log p_t(x) \|^2 \dx \leq  
+  \eps,
+    % \frac{\eps\ConstDifBoundG}{m_t^{2d}\sigma_t^2}\log^{(d-1)/2}\eps^{-1},
+  \\ & \label{eq:Appendix-HPB-Clip-2}  \int_{\|x\|_\infty \geq m_t + C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}\underline{T}^{-1}}}  p_t(x)\dx \leq \eps
+  % \frac{\eps\ConstDifBoundG}{m_t^{d}\sigma_t}\log^{(d-2)/2}\eps^{-1}.
+    % \\ &   \int_{\|x\|_\infty \geq m_t + \sigma_t\sqrt{2\log \eps^{-1}}}   p_t(x)\|x\|^2 \dx \leq  \frac{\eps\ConstDifBoundG}{m_t\sigma_t}\log^{d/2}\eps^{-1}.
+    \end{align}
+    for all $t\geq \underline{T}$.
+
+    Moreover, there exists a constant $\ConstDifBoundG$ depending on $d$ and $\ConstDensityBoundE$ and, 
+    for $x$ such that $\|x\|_\infty \leq m_t + C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}}$, we have
+    \begin{align} \label{eq:Appendix-HPB-Clip-3}  
+       \|\nabla \log p_t(x) \|  \leq 
+        \frac{C_{{\rm a},5}}{\sigma_t} \sqrt{\log \eps^{-1}}
+       % \frac{\ConstDifBoundG}{\sigma_t} \sqrt{\log \eps^{-1}\log m_t^{-1}}.
+       .
+    \end{align}
+    % \begin{align}
+    %   \|\nabla \log p_t(x) \| \leq  \frac{\ConstDifBoundL}{m_t} +\ConstDifBoundL \frac{\ConstDifBoundL\epsilon}{\sigma_t}.
+    % \end{align}
+    Therefore, 
+    \begin{align}\label{eq:Appendix-HPB-Clip-4}  
+        &\int_{\|x\|_\infty \leq m_t + C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}\underline{T}^{-1}}} p_t(x) \mathbbm{1}[p_t(x) \leq \eps]\| \nabla \log p_t(x)\|^2 \dx \leq \frac{\ConstDifBoundG\eps}{\sigma_t^2} \cdot \log^\frac{d+2}{2} (\eps^{-1}\underline{T}^{-1}),
+        % \eps \cdot \frac{\ConstDifBoundG \log \eps^{-1}\log m_t^{-1}(m_t + \sigma_t\sqrt{2\log \eps^{-1}})^d}{\sigma_t^2} 
+        \\ & \int_{\|x\|_\infty \leq m_t + C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}\underline{T}^{-1}}} p_t(x) \mathbbm{1}[p_t(x) \leq \eps] \dx \leq \ConstDifBoundG\eps\cdot\log^\frac{d}{2} (\eps^{-1}\underline{T}^{-1}).
+        \label{eq:Appendix-HPB-Clip-5}  
+    \end{align}
+    % where $\ConstDifBoundI $ is a constant depending on $d$ and $\ConstDensityBoundE$.
+\end{lemma}
+\begin{proof}
+    According to \cref{Lemma:LowerandUpperBounds} and \cref{Lemma:Smooth1},
+    \begin{align}
+       p_t(x)\| \nabla \log p_t(x)\|^2 &\leq \ConstDifBoundK \exp\left(-\frac{(\|x\|_\infty - m_t)_+^2}{2\sigma_t^2}\right) \cdot    \frac{\ConstDifBoundC^2}{\sigma_t^2}\frac{(\|x\|_\infty - m_t)_+^2}{\sigma_t^2}
+    \\ &   \leq \frac{\ConstDifBoundK\ConstDifBoundC^2}{\sigma_t^2} \exp\left(-\frac{r^2}{2}\right)r^2,
+    \end{align}
+    where we let $r:= (\|x\|_\infty - m_t)_+/\sigma_t$.
+    Then, 
+ \begin{align}
+    &  \int_{\|x\|_\infty\geq m_t+ C_{{\rm a},4}\sigma_t \sqrt{\log \eps^{-1}}} p_t(x)\| \nabla \log p_t(x)\|^2 \dx\\ &
+      \leq \int_{C_{{\rm a},4}\sqrt{\log \eps^{-1}}}^\infty  \frac{\ConstDifBoundK\ConstDifBoundC^2}{\sigma_t}\exp\left(-\frac{r^2}{2}\right)r^2(d-1)(\sigma_t r+m_t)^{d-1} \mathrm{d}r
+      \\ & \lesssim \frac{1}{\sigma_t}\eps\log^{d/2}\eps^{-1} .
+    \end{align}
+    We can make sure the final inequality by integration by parts.
+    % where we used $\int_a^\infty e^{-x^2}\dx \leq e^{-x^2}$.
+    Because $\sigma_t \gtrsim \sqrt{\underline{T}}$, if we take $\eps'= \sqrt{\underline{T}} \cdot \eps^2$ then we have that $\frac{1}{\sigma_t}\eps'\log^{d/2}((\eps')^{-1}) \lesssim \eps$.
+    Therefore, replacing $\eps$ with $\eps'$ and adjusting $C_{{\rm a},4}$ yield the bound \eqref{eq:Appendix-HPB-Clip-1}.
+
+    In the same way, 
+    \begin{align}
+      \int_{\|x\|_\infty\geq m + C_{{\rm a},4}\sigma_t \sqrt{\log \eps^{-1}}} p_t(x) \dx &
+      \leq \int_{C_{{\rm a},4}\sqrt{\log \eps^{-1}}}^\infty \ConstDifBoundK\sigma_t\exp\left(-\frac{r^2}{2}\right)(d-1)(\sigma_t r+m)^{d-1} \mathrm{d}r
+      \\ & \lesssim \sigma_t\eps\log^{(d-2)/2}\eps^{-1},
+    \end{align}
+    which yields \eqref{eq:Appendix-HPB-Clip-2}.
+%     and
+% \begin{align}
+%       \int_{\|x\|_\infty\geq m + \sigma \sqrt{2\log \eps^{-1}}} p_t(x) \|x\|^2 \dx&
+%       \leq \int_{\sqrt{2\log \eps^{-1}}}^\infty  \frac{\ConstDifBoundK d r^2}{2m\sigma }\exp\left(-\frac{r^2}{2}\right)(d-1)(\sigma_t r+m)^{d-1} \mathrm{d}r
+%       \\ & \leq \frac{C_1}{m\sigma}\eps\log^{d/2}\eps^{-1}.
+%     \end{align}
+%     Thus, the former part of the lemma holds by letting $\ConstDifBoundG \geq C_1$.
+    
+    We then consider the second part of the lemma.
+    Eq. \eqref{eq:Appendix-HPB-Clip-2} is a direct corollary of \cref{Lemma:Smooth1}:
+    for $x$ with $\|x\|_\infty\leq m_t + C_{{\rm a},5}\sigma_t \sqrt{\log \eps^{-1}}$
+     \begin{align}
+        \|\nabla \log p_t(x)\|
+        \leq 
+          % \frac{\ConstDifBoundC}{\sigma_t} \sqrt{\log \eps^{-1}+\log m_t^{-1}+1}
+            \frac{\ConstDifBoundC}{\sigma_t} \cdot C_{{\rm a},4}\sqrt{\log \eps^{-1}} \leq \frac{C_{{\rm a},5}}{\sigma_t}\sqrt{\log \eps^{-1}}. \quad (\text{by taking $C_{{\rm a},5}$ larger than $C_{{\rm a},3}C_{{\rm a},4}.$})
+        % \frac{\ConstDifBoundC}{\sigma} \left(\frac{d^2(\sigma \sqrt{2\log \eps^{-1}})_+^2\log m^{-1}}{\sigma^2}\right)^{1/2}
+        % =  \frac{d\ConstDifBoundC\sqrt{2}}{\sigma}\sqrt{\log \eps^{-1}\log m^{-1}}.
+    \end{align}
+    Using this, we have
+    \begin{align}
+        \int_{\|x\|_\infty \leq m_t +  C_{{\rm a},4}\sigma_t\sqrt{\log \eps^{-1}}} p_t(x) \mathbbm{1}[p_t(x) \leq \eps]\| \nabla \log p_t(x)\|^2 \dx \lesssim \eps  \cdot \frac{C_{{\rm a},4}^2}{\sigma_t^2} \log \eps^{-1}\cdot (m_t + C_{{\rm a},5}\sigma_t\sqrt{\log \eps^{-1}})^d.
+        % \cdot \frac{2d^2\ConstDifBoundC^2 \log \eps^{-1}\log m_t^{-1}(2m_t + 2\sigma_t\sqrt{2\log \eps^{-1}})^d}{\sigma_t^2}
+    \end{align}
+    Adjusting $C_{{\rm a},4},C_{{\rm a},5}$ and resetting $\eps$ yields \eqref{eq:Appendix-HPB-Clip-4}.
+    Eq. \eqref{eq:Appendix-HPB-Clip-5} follows in the same way.
+    % \begin{align}
+    %    \int_{\|x\|_\infty \leq m_t + \sigma_t\sqrt{2\log \eps^{-1}}} p_t(x) \mathbbm{1}[p_t(x) \leq \eps] \dx \leq \eps \cdot (2m_t +2 \sigma_t\sqrt{2\log \eps^{-1}})^d .
+    % \end{align}
+    % Therefore, letting $ \ConstDifBoundG = \ConstDifBoundG(C_1, d, \ConstDifBoundC) $  %= \max\{C_1, 2d^22^d\ConstDifBoundC^2, 2^d \}$
+    % concludes the proof.
+\end{proof}

@@ -1,0 +1,241 @@
+\section{End-to-end analysis}\label{sec:end_to_end}
+
+%TODO: write in terms of generic score perturbation bound and corrector bound. for score perturbation lemma, state it in terms of $\E[\norm{\nabla \ln q_t(X_t) - \nabla \ln q_0(X_0)}^2]$ -- assigned to Holden :)
+
+
+
+%\holden{Do we need take the $N$'s different? Use $L$ instead of $\Lmax$?}
+
+%\sitan{i guess there is a slight notation clash between the ``window'' size $T$ for individual predictor/corrector rounds, and the overall time $T$ of the algorithm?}
+
+%\subsection{Corrector step}
+
+%\subsection{Predictor step}
+
+% \begin{lem}\label{l:opc}
+%     Let $T \asymp 1/\Lmax$. 
+%     After one round of predictor + corrector,
+%     \begin{align*}
+%     &\TV(p\Podes^N\Plans^N, q\Pode^N\Plan^N) \\
+%         &\qquad \le
+%         \TV(p,q)
+%         + O\Bigl(\sqrt{\Lmax dh}  + \frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+%     \end{align*}
+% \end{lem}
+
+% \begin{proof}
+
+%     By the data-processing inequality,
+%     \begin{align*}
+%         \TV(p\Podes^N, q\Podes^N)
+%         &\le \TV(p,q)\,.
+%     \end{align*}
+%     For the Wasserstein term, Proposition~\ref{prop:pred} yields
+%     \begin{align*}
+%         W_2(q\Podes^N, q\Pode^N)
+%         &\lesssim \sqrt{dL}h + \frac{\esc}{\Lmax}\,.
+%     \end{align*}
+%     Combining these bounds yields the result.
+% \end{proof}
+%\subsection{Putting it all together}
+\begin{lem}[TV error after one round of predictor and corrector]\label{l:pc}
+    %Let $T \asymp 1/\Lmax$. 
+    Choose predictor step sizes $h_1,\ldots, h_{\Npred}$ as in Lemma~\ref{lem:pred} with $\Tpred=h_1+\cdots+h_{\Npred}\le 1/L$.
+    That is, if $T-t_0-\Tpred \lesssim 1/L$, then we ensure that $h_{n+1} \le \frac{T-t_0 - h_1 - \cdots - h_n}{2}$ for all $n$, and if $T-t_0 \gtrsim 1/L$, then we can take $h_1 = \cdots = h_N$.
+    Let $\hpred \deq \max_{1\le n\le \Npred} h_n$ and abbreviate $\Pode^{(\Npred)} \deq \Podeth{t_0}{h_1,\dotsc,h_{\Npred}}$ (and similarly for $\Podes$).
+    \begin{enumerate}
+        \item Consider running the overdamped Langevin corrector for time $\Tcorr\asymp 1/L$, step size $\hcorr$, and stationary distribution $q_{t_0}\Pode^{(\Npred)} = q_{t_0+\Tpred}$; set $\Ncorr = \Tcorr/\hcorr$. Then,
+        \begin{align*}
+            \TV(p\Podes^{(\Npred)}\Plans^{\Ncorr},\, q_{t_0+\Tpred}) 
+            &\le
+            \TV(p,q_{t_0})
+            + O\Bigl( L\sqrt d \, \hpred + \sqrt{\Lmax d\hcorr}  + \frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+        \end{align*}
+        \item Consider running the underdamped Langevin corrector for time $\Tcorr\asymp 1/\sqrt L$, step size $\hcorr$, and stationary distribution $q_{t_0}\Pode^{(\Npred)} = q_{t_0+\Tpred}$; set $\Ncorr = \Tcorr/\hcorr$. Then,
+        \begin{align*}
+            \TV(p\Podes^{(\Npred)}\Pulds^{\Ncorr},\, q_{t_0+\Tpred}) 
+            &\le
+            \TV(p,q_{t_0})
+            + O\Bigl( L\sqrt d \, \hpred + \sqrt{\Lmax d}\,\hcorr  + \frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+        \end{align*}
+    \end{enumerate}
+    %and corrector step sizes as in ??? \sitan{for the underdamped corrector we're taking $T$ to be $\Theta(1/\sqrt{L})$ in Theorem~\ref{thm:main_underdamped}, though come to think of it, maybe we should pick some other setting to better balance the $W_{2(p,q)}/L^{1/4}T^{3/2}$ and $L^{3/4}T^{1/2}d^{1/2}h$ terms?}. Letting $N_P$ and $N_C$ denote the number of predictor and corrector steps, respectively, and 
+    %and letting $\Podes^{N_P} = \Podesth{T}{h_1,\ldots, h_{N_P}}$,
+    %after one round of predictor + corrector,
+    %\begin{align*}
+    %\TV(p\Podes^{N_P}\Plans^{N_C}, q\Pode^{N_P}\Plan^{N_C}) 
+    %    &\le
+    %    \TV(p,q)
+    %    + O\Bigl(\sqrt{\Lmax dh}  + \frac{\esc}{\sqrt{\Lmax}} \Bigr)\,,\\
+    %    \TV(p\Podes^{N_P}\Pulds^{N_C}, q\Pode^{N_P}\Puld^{N_C}) & \le \TV(p,q)
+    %    + O\Bigl(\sqrt{d}\Lmax h  + \frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+    %\end{align*}
+\end{lem}
+%\holden{$h$ is ``$h_{\max}$" in the case of variable step size}
+\begin{proof}
+%Abbreviate $\Pode^{N_P} = \Podeth {T}{h_1,\ldots, h_{N_P}}$. 
+    By the triangle inequality and the data-processing inequality,
+    \begin{align*}
+        &\TV(p\Podes^{(\Npred)} \Plans^{\Ncorr}, \, q_{t_0+\Tpred}) \\
+        &\qquad \le \TV(p\Podes^{(\Npred)} \Plans^{\Ncorr}, \, q_{t_0} \Podes^{(\Npred)} \Plans^{\Ncorr}) + \TV(q_{t_0}\Podes^{(\Npred)} \Plans^{\Ncorr}, \,q_{t_0+\Tpred}) \\
+        &\qquad \le \TV(p, q_{t_0}) + \TV(q_{t_0}\Podes^{(\Npred)} \Plans^{\Ncorr}, \,q_{t_0+\Tpred})\,.
+    \end{align*}
+    %by the data-processing inequality.
+    For overdamped Langevin, applying Theorem~\ref{thm:main_overdamped},
+    \begin{align}\label{eq:overdamped_corr}
+        \TV(q_{t_0}\Podes^{(\Npred)} \Plans^{\Ncorr}, \,q_{t_0+\Tpred})
+        &\lesssim \sqrt L\,W_2(q\Podes^{(\Npred)}, \, q_{t_0+\Tpred}) + \esc/\sqrt L + \sqrt{Ld\hcorr}\,.
+    \end{align}
+    %\begin{align*}
+    %    &\TV(p\Podes^{(\Npred)}\Plans^{\Ncorr}, q\Pode^{(\Npred)}\Plan^{\Ncorr}) \\
+    %    &\le \TV(p\Podes^{N_P}, q\Podes^{N_P})  + O\Bigl(\sqrt{\Lmax}\,W_2(q\Podes^{N_P}, q\Pode^{N_P}) + \frac{\esc}{\sqrt{\Lmax}} + \sqrt{\Lmax dh}\Bigr)\,.
+    %\end{align*}
+    %For underdamped Langevin, applying Theorem~\ref{thm:main_underdamped}, %with $\tilde p = q\Podes^{N_P}$,
+    %%\begin{align*}
+    %%    &\TV(p\Podes^{N_P}\Pulds^{N_C}, q\Pode^{N_P}\Puld^{N_C}) \\
+    %%    &\le \TV(p\Podes^{N_P}, q\Podes^{N_P})  + O\Bigl(\sqrt{\Lmax}\,W_2(q\Podes^{N_P}, q\Pode^{N_P}) + \frac{\esc}{\sqrt{\Lmax}} + \sqrt{\Lmax d}h\Bigr)\,.
+    %%\end{align*}
+    %\begin{align*}
+    %    \TV(q_{t_0}\Podes^{(\Npred)} \Plans^{\Ncorr}, \,q_{t_0+\Tpred})
+    %    &\lesssim \sqrt L\,W_2(q\Podes^{(\Npred)}, \, q_{t_0}) + \esc/\sqrt L + \sqrt{Ld\hpred}\,.
+    %\end{align*}
+    For the Wasserstein term, Lemma~\ref{lem:pred} yields
+    \begin{align*}
+        W_2(q_{t_0} \Podes^{(\Npred)}, q_{t_0+\Tpred})
+        &= W_2(q_{t_0} \Podes^{(\Npred)}, q_{t_0} \Pode^{(\Npred)})
+        \lesssim \sqrt{Ld}\,\hpred + \frac{\esc}{\Lmax}\,.
+    \end{align*}
+    %In either case, by the data-processing inequality,
+    %\begin{align*}
+    %    \TV(p\Podes^{N_P}, q\Podes^{N_P})
+    %    &\le \TV(p,q)\,.
+    %\end{align*}
+    Combining these bounds yields the result for the overdamped corrector.
+    For the underdamped corrector, we modify~\eqref{eq:overdamped_corr} by replacing the use of Theorem~\ref{thm:main_overdamped} with Theorem~\ref{thm:main_underdamped}.
+\end{proof}
+
+We also need the following lemma on the convergence of the OU process.
+
+\begin{lem}\label{lem:ou_conv}
+    Let ${(\quo_t)}_{t\ge 0}$ denote the marginal law of the OU process started at $\quo_0 = \qdata$. Then, for all $T\gtrsim 1$, it holds that
+    \begin{align*}
+        \TV(\quo_T, \gamma^d)
+        &\lesssim (\sqrt d+\mf m_2)\exp(-T)\,.
+    \end{align*}
+\end{lem}
+\begin{proof}
+    This follows from~\cite[Lemma 9]{chen2022improved}. Alternatively, using the short-time regularization result of~\cite[Lemma 4.2]{bobkov2001hypercontractivity} for time $t_0 \asymp 1$ and the Wasserstein contraction of the OU process,
+    \begin{align*}
+        \TV(\quo_T, \gamma^d)
+        &\lesssim \sqrt{\KL(\quo_T \mmid \gamma^d)}
+        \lesssim \frac{W_2(\quo_{T-t_0}, \gamma^d)}{\sqrt{t_0}}
+        \le \exp(-(T-t_0)) \,W_2(\qdata, \gamma^d)\,.
+    \end{align*}
+    The result follows from $W_2(\qdata,\gamma^d) \le W_2(\qdata, \delta_0) + W_2(\delta_0, \gamma^d) \le \mf m_2 +\sqrt d$.
+\end{proof}
+
+We now prove our main theorems.
+
+\begin{proof}[Proof of Theorems~\ref{thm:pc_over} and~\ref{thm:pc_under}]
+%In the forward pass, we have \holden{Should this be $\exp(-T)$?}
+%\begin{align}
+%    \TV(q_0, p_0)
+%    = \TV(q_T^\rightarrow, \gamma^d)
+%    &\lesssim \sqrt{\KL(q_T^\rightarrow\| \gamma^d)}\\
+%    &
+%    \lesssim \exp(-T/2)  \sqrt{\KL(q_0^\rightarrow \mmid \gamma^d)\wedge (d+\mathfrak m_2)} \,,
+%    \label{e:fwd-bd}
+%\end{align}
+%where the first bound is by the convergence of the OU process and the second bound follows from \cite[Lemma 9]{chen2022improved}.
+For $t\in [0,T]$, let $p_t \deq \law(\widehat x_t)$.
+From Lemma~\ref{lem:ou_conv},
+\begin{align*}
+    \TV(p_0, q_0)
+    &= \TV(\quo_T, \gamma^d)
+    \lesssim (\sqrt d + \mf m_2) \exp(-T)\,.
+\end{align*}
+
+We divide our analysis according to the two stages of the algorithm.
+In the first stage, after iterating Lemma~\ref{l:pc} for $N_0\asymp LT$ steps,
+\begin{align*}
+    \TV(p_{T-\hpred}, q_{T-\hpred})
+    &\le \TV(p_0, q_0) + O\Bigl(L\sqrt d\,\hpred + \sqrt{Ld}\,\hcorr^\pow + \frac{\esc}{\sqrt L}\Bigr) \times N_0 \\
+    &\lesssim (\sqrt d + \mf m_2) \exp(-T) + L^2 T d^{1/2} \hpred + L^{3/2} T d^{1/2} \hcorr^\pow + L^{1/2}T \esc
+\end{align*}
+where $\pow = \frac{1}{2}$ if we use the overdamped corrector and $\pow = 1$ if we use the underdamped corrector.
+Applying the second part of Lemma~\ref{l:pc} for the second stage of the algorithm, we then conclude that
+\begin{align*}
+    \TV(p_{T-\delta}, q_{T-\delta})
+    &\lesssim (\sqrt d + \mf m_2) \exp(-T) + L^2 T d^{1/2} \hpred + L^{3/2} T d^{1/2} \hcorr^\pow + L^{1/2}T \esc\,.
+\end{align*}
+Finally, we note that if we take $\de \asymp \fc{\ep^2}{L^2\,(d\vee \mf m_2^2)}$, then by~\cite[Lemma 6.4]{leelutan23sgmgeneral}, $\TV(q_{T-\de},q_T)\le \ep$; a triangle inequality thus finishes the proof.
+%and appropriate choice of constants then gives $\TV(p_{T},q_{T-\de})\le \ep$.
+\end{proof}
+
+%After iterating Lemma~\ref{l:pc} for $O(LT)$ steps, (denoting $h_{\max}$ simply by $h$)
+%\begin{align}
+%\label{e:iter-tv-o}
+% \TV(p_{T-\de}, q_{T-\de})
+%    &\lesssim \TV(p_0,q_0) + \Lmax T\, \Bigl(\sqrt{d\Lmax h} +\frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+%\end{align}
+%Putting together~\eqref{e:fwd-bd} and~\eqref{e:iter-tv-o} gives
+%\begin{align}
+%     \TV(p_{T-\de}, q_{T-\de})
+%    &\lesssim
+%    \exp(-T/2)  \sqrt{\KL(q_0^\rightarrow \mmid \gamma^d)\wedge (d+\mathfrak m_2)} + \Lmax T\, \Bigl(\sqrt{d\Lmax h} +\frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+%\end{align}
+%To achieve $\varepsilon$ error in total variation distance, we take the total time to satisfy 
+%\begin{align}\label{e:T}
+%T &\asymp \log\pf{\KL(q_0^\rightarrow \mmid \gamma^d)\wedge (d+\mathfrak m_2)}{\varepsilon^2}.
+%\end{align}
+%It follows that if the step size and score error satisfy 
+%\begin{align*}
+%h &=  \Theta \pf{\ep^2}{\Lmax^3T^2 d}
+%&\esc
+%    &=  O \pf{\varepsilon}{T\sqrt{\Lmax}}\,,
+%\end{align*}
+%then the total error is $O(\ep)$ and the iteration complexity is
+%\begin{align*}
+%N &= O\pa{\fc Th + \ln\pa{\fc{h}{\de}\wedge 1} } = O\pa{\fc{\Lmax^3T^3d}{\ep^2} + \ln\pa{\fc{h}{\de}\wedge 1}}.
+%\end{align*}
+%Here, the second term comes from the fact that we need to take exponentially decreasing step size once the forward time $t$ satisfies $t=O(h)$; see~\eqref{e:N-round}. 
+%Finally, we note that if we take $\de \asymp \fc{\ep^2}{\max\{d,\mathfrak m_2^2\}L^2} $ appropriately, then by~\cite[Lemma 6.4]{leelutan23sgmgeneral}, $\TV(p_{T-\de},p_T)\le \ep/2$; a triangle inequality and appropriate choice of constants then gives $\TV(p_{T},q_{T-\de})\le \ep$.
+%%Note L6.4 doesn't do the scaling to get optimal dependencies, but whatever.
+%%\holden{Do early stopping at $\de \asymp \fc{\ep_{\TV}^2}{\max\{d,\mathfrak m_2^2\}L^2} $, then bound TV with~\cite[Lemma 6.4]{leelutan23sgmgeneral}. 
+%%Gives extra additive 
+%%$\ln (h/\delta)$ %%$=\ln\pf{\ep_{\TV}}{L^2\sqrt d\de} = \ln \pf{\max\{d, \mathfrak m_2^2\}}{\sqrt d\ep_{\TV}}$ 
+%%number of steps.
+%%%OR use the original score perturbation lemma for the last stretch.
+%%}
+%\end{proof}
+%\begin{proof}[Proof of Theorem~\ref{thm:pc_under}]
+%After iterating Lemma~\ref{l:pc} for $O(LT)$ steps, 
+%\begin{align}
+%\label{e:iter-tv-u}
+% \TV(p_{T-\de}, q_{T-\de})
+%    &\lesssim \TV(p_0,q_0) + \Lmax T\, \Bigl(\sqrt{d}\Lmax h +\frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+%\end{align}
+%Putting together~\eqref{e:fwd-bd} and~\eqref{e:iter-tv-u} gives
+%\begin{align}
+%     \TV(p_{T-\de}, q_{T-\de})
+%    &\lesssim
+%    \exp(-T/2)  \sqrt{\KL(q_0^\rightarrow \mmid \gamma^d)\wedge (d+\mathfrak m_2)} + \Lmax T\, \Bigl(\sqrt{d}\Lmax h +\frac{\esc}{\sqrt{\Lmax}} \Bigr)\,.
+%\end{align}
+%Take $T$ as in~\eqref{e:T}. 
+%It follows that if the step size and score error satisfy 
+%\begin{align*}
+%h &=  \Theta \pf{\ep}{\Lmax^2T \sqrt d}
+%&\esc
+%    &=  O \pf{\varepsilon}{T\sqrt{\Lmax}}\,,
+%\end{align*}
+%then the total error is $O(\ep)$ and the iteration complexity is
+%\begin{align*}
+%N &= O\pa{\fc Th + \ln\pa{\fc{h}{\de}\wedge 1} } = 
+%O\pa{\pf Th + \ln\pa{\fc{h}{\de}\wedge 1}}.
+%\end{align*}
+%We finish as before with the choice of $\de$.
+%\end{proof}
+
+\begin{rmk}
+    Alternatively, instead of taking geometrically decreasing step sizes and employing early stopping, we could split the algorithm into two stages: for time $t < T-\hpred$, we take constant step size $\hpred$, and for time $t > T-\hpred$, we use a smaller constant step size $h'$ as required if working with the original score perturbation lemma (see Remark~\ref{r:sp}).
+\end{rmk}

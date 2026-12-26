@@ -1,0 +1,163 @@
+\usepackage[T1]{fontenc}      % Police contenant les caractÃ¨res franÃ§ais
+\usepackage[utf8]{inputenc}   % LaTeX, comprends les accents !
+%\usepackage[french]{babel}  % Placez ici une liste de langues
+%\usepackage{multicol}
+
+%%%%%%%%%%%%%%
+%% comment uncomment
+%\usepackage[notref,notcite]{showkeys}
+%%%%
+\usepackage{hyperref}
+\usepackage{amsmath,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{amssymb,mathrsfs} 
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{upgreek}
+\usepackage{nicefrac}
+%\usepackage{geometry}
+%\usepackage{authblk}
+\usepackage{graphicx}
+ \usepackage{color}
+ \usepackage{algorithm2e}
+%###########
+%\usepackage{manuColor}
+\usepackage{stmaryrd}
+\DeclareMathAlphabet{\mathpzc}{OT1}{pzc}{m}{it}
+\usepackage[inline]{enumitem}
+%[wide, labelwidth=!, labelindent=0pt]
+%\usepackage{textcomp}
+%\usepackage{charter}
+%\usepackage[svgnames]{color}
+\usepackage{url}
+\usepackage{graphicx} %insertion d'images 
+\usepackage{lmodern} %% improve pdf rendering
+%\usepackage{mathtools}
+%\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{bbm,bm}
+% \RequirePackage{tikz}
+% \usetikzlibrary{external}
+
+\usepackage{ifthen}
+\usepackage{xargs}
+\usepackage{caption}
+\usepackage{subcaption}
+% \usepackage{pgfplots}
+% \pgfplotsset{compat=1.9}
+% \usepackage{scalefnt}
+%\usepgfplotslibrary{external}
+%\usetikzlibrary{external}
+%\tikzexternalize[prefix=../Img/tikzPlots/]
+%\tikzexternalize[shell escape=-enable-write18, prefix=../Img/tikzPlots/]
+%\usepackage{pstricks}
+%\usepackage[squaren,Gray]{SIunits}
+
+%\usepackage[style=verbose]{biblatex}
+%\usepackage{biblatex}
+%\bibliography{bibLatex}
+% \usepackage{physics}
+% \usepackage{dsfont}		% "doublestroke font" for the characteristic function \mathds{1}
+
+%\usepackage[disable]{todonotes}
+\usepackage{todonotes}
+
+
+
+\hypersetup{
+  colorlinks = true,
+  citecolor = blue,
+ %   linkbordercolor = {white},
+}
+%\usepackage[disable]{todonotes}
+
+
+\usepackage{aliascnt}
+\usepackage{cleveref}
+\usepackage{autonum}
+\makeatletter
+\newtheorem{theorem}{Theorem}
+\crefname{theorem}{theorem}{Theorems}
+\Crefname{Theorem}{Theorem}{Theorems}
+
+
+
+\newtheorem{lemma}{Lemma}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{Lemma}{Lemma}{Lemmas}
+
+\newtheorem{corollary}{Corollary}
+\crefname{corollary}{corollary}{corollaries}
+\Crefname{Corollary}{Corollary}{Corollaries}
+
+\newtheorem{proposition}{Proposition}
+\crefname{proposition}{proposition}{propositions}
+\Crefname{Proposition}{Proposition}{Propositions}
+
+\newtheorem{definition}{Definition}
+\crefname{definition}{definition}{definitions}
+\Crefname{Definition}{Definition}{Definitions}
+
+
+
+
+\newtheorem{remark}{Remark}
+\crefname{remark}{remark}{remarks}
+\Crefname{Remark}{Remark}{Remarks}
+
+
+\newtheorem{example}[theorem]{Example}
+\crefname{example}{example}{examples}
+\Crefname{Example}{Example}{Examples}
+
+
+\crefname{figure}{figure}{figures}
+\Crefname{Figure}{Figure}{Figures}
+
+
+\newtheorem{assumption}{\textbf{H}\hspace{-3pt}}
+\Crefname{assumption}{\textbf{H}\hspace{-3pt}}{\textbf{H}\hspace{-3pt}}
+\crefname{assumption}{\textbf{H}}{\textbf{H}}
+
+\newtheorem{assumptionAO}{\textbf{AO}\hspace{-3pt}}
+\Crefname{assumptionAO}{\textbf{AO}\hspace{-3pt}}{\textbf{AO}\hspace{-3pt}}
+\crefname{assumptionAO}{\textbf{AO}}{\textbf{AO}}
+
+
+\newtheorem{assumptionL}{\textbf{L}\hspace{-3pt}}
+\Crefname{assumptionL}{\textbf{L}\hspace{-3pt}}{\textbf{L}\hspace{-3pt}}
+\crefname{assumptionL}{\textbf{L}}{\textbf{L}}
+
+
+\newtheorem{assumptionA}{\textbf{A}\hspace{-3pt}}
+\Crefname{assumptionA}{\textbf{A}\hspace{-3pt}}{\textbf{A}\hspace{-3pt}}
+\crefname{assumptionA}{\textbf{A}}{\textbf{A}}
+
+
+\newtheorem{assumptionG}{\textbf{G}\hspace{-3pt}}
+\Crefname{assumptionG}{\textbf{G}\hspace{-3pt}}{\textbf{G}\hspace{-3pt}}
+\crefname{assumptionG}{\textbf{G}}{\textbf{G}}
+
+\newtheorem{assumptionAp}{\textbf{A'}\hspace{-3pt}}
+\Crefname{assumptionAp}{\textbf{A'}\hspace{-3pt}}{\textbf{A'}\hspace{-3pt}}
+\crefname{assumptionAp}{\textbf{A'}}{\textbf{A'}}
+
+\makeatletter
+
+\newenvironment{customTheorem}[1]
+  {\count@\c@Theorem
+   \global\c@Theorem#1 %
+    \global\advance\c@Theorem\m@ne
+   \Theorem}
+  {\endTheorem
+   \global\c@Theorem\count@}
+
+\makeatother
+
+
+
+\usepackage{version}
+% \newenvironment{commenta}{}{}
+% \includecomment{commenta}
+\excludeversion{commenta}
