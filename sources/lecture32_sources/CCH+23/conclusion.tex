@@ -1,0 +1,10 @@
+\section{Conclusion}\label{sec:conclusion}
+
+In this work, we have provided the first polynomial-time guarantees for the probability flow ODE implementation of SGMs with corrector steps and exhibited improved dimension dependence of the ODE framework over prior results for DDPMs (\textit{i.e.,} the SDE framework).
+Our analysis raises questions relevant for practice, of which we list a few.
+\begin{itemize}
+    \item Although we need the corrector steps for our proof, are they in fact necessary for the algorithm to work efficiently in practice?
+    \item Is it possible to obtain even better dimension dependence, perhaps using higher-order solvers and stronger smoothness assumptions? 
+    \item Can we obtain improved dimension dependence even in the non-smooth setting, compared to the result of~\cite{chen2022improved}?
+    %\item Finally, is the worse dependence on score error (as compared to~\cite{Chenetal23diffmodels}) necessary?
+\end{itemize}

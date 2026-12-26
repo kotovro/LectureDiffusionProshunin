@@ -1,0 +1,213 @@
+\section{Theoretical framework and proof sketches}
+\label{s:sketch}
+
+The main idea of our analysis framework is to convert a $L^2$ error guarantee to a $L^{\infty}$ error guarantee by excluding a bad set, formalized in the following theorem. 
+
+\begin{thm}\label{t:framework}
+Let $(\Omega, \cal F, \Pj)$ be a probability space and $\{\cal F_n\}$ be a filtration of the sigma field $\cal F$. Suppose $X_n\sim p_n$, $Z_n\sim q_n$, and $\ol Z_n\sim \ol q_n$ are $\cal F_n$-adapted random processes taking values in $\Om$, and $B_n\subeq \Om$ are sets such that the following hold for every $n\in \N_0$.
+\begin{enumerate}
+    \item If $Z_k \in B_k^c$ for all $0\le k\le n-1$, then $Z_n=\ol Z_n$. (For $n=0$, this says $Z_0=\ol Z_0$.)
+    \label{i:couple}
+    \item $\chi^2(\ol q_n||p_n)\le D_n^2$.
+    \item 
+    $\Pj(X_n\in B_n)\le \de_n$.
+\end{enumerate}
+Then the following hold.
+\begin{align}
+\TV(q_n, \ol q_n)&\le \sumz k{n-1} (D_k^2+1)^{1/2}\de_k^{1/2}&
+\TV(p_n, q_n) &\le D_n+ \sumz k{n-1} (D_k^2+1)^{1/2}\de_k^{1/2} 
+\end{align}
+% \begin{enumerate}
+%     \item $\TV(p_n, \ol q_n)\le \sumz k{n-1} (D_k^2+1)^{1/2}\de_k$
+%     \item  
+% \end{enumerate}
+\end{thm}
+For our setting, we will take the ``bad sets" $B_n$ to be the set of $x$ where $\ve{s_\te(x) - \nb \ln p}$ is large, 
+$q_n$ to be the discretized process with estimated score, and $\ol q_n$ to be the discretized process with estimated score except in $B_n$ where the error is large. Because $\ol q_n$ uses an $L^\iy$-accurate score estimate, we can use existing techniques for analyzing Langevin Monte Carlo~\cite{vempala2019rapid,erdogdu2021convergence,chewi2021analysis} to bound $\chi^2(\ol q_n||p_n)$. %\hlnote{Change $\wt q_n$ to $\ol q_n$?}
+\begin{proof}
+First note that if some $Z_k\in B_k$ for $0\le k\le n-1$, then for the smallest such $k$, we have $\ol Z_k = Z_k\in B_k$; the same is true if $\ol Z_k\in B_k$ for some $0\le k\le n-1$. 
+We then bound using condition 1 and  Cauchy-Schwarz:
+\begin{align*}
+\Pj\pa{Z_n \ne \ol Z_n} &\le 
+\Pj\pa{\bigcup_{k=0}^{n-1}\bc{Z_k\in B_k}}
+= \Pj \pa{\bigcup_{k=0}^{n-1}\{\ol Z_k\in B_k\}} 
+\\
+&\le 
+    \sumz k{n-1} 
+\Pj\pa{\ol Z_k\in B_k} 
+= \sumz k{n-1}
+\E_{\ol q_k} \one_{B_k}
+\\
+&\le \sumz k{n-1} \pa{\E_{p_k} \pf{\ol q_k}{p_k}^2}^{1/2} \pa{\E_{p_k}\one_{B_k}}^{1/2} 
+= \sumz k{n-1} (D_k^2+1)^{1/2}\de_k^{1/2}.
+\end{align*}
+The second inequality then follows from the triangle inequality and Cauchy-Schwarz:
+\begin{align*}
+    \TV(p_n, q_n)&\le 
+    \TV(p_n, \ol q_n) + \TV(\ol q_n, q_n)\\ 
+    &\le 
+    \sqrt{\chi^2(\ol q_n||p_n)} + \TV(\ol q_n, q_n) 
+    \le 
+    D_n + 
+    \sumz k{n-1} (D_k^2+1)^{1/2}\de_k^{1/2}.
+    \qedhere 
+\end{align*}
+\end{proof}
+
+It now remains to give $\chi^2$ convergence bounds under $L^\iy$-accurate score estimate. The following theorem may be of independent interest.
+
+%\begin{thm}[LMC under $L^\iy$ bound on gradient error]\label{t:lmc-iy}
+\begin{restatable}[LMC under $L^\iy$ bound on gradient error]{thm}{lmcliy}\label{t:lmc-iy}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p}(\ref{a:p-smooth}, \ref{a:p-lsi}) and $s:\R^d\to \R^d$ be a score estimate $s$ %satisfying
+with error bounded in $L^\iy$: for some $\ep_1\le \sfc{1}{48\CLS}$,
+%Assumption~\ref{a:score}(\ref{a:score-smooth}) and the following (instead of (\ref{a:score-error})):
+%\begin{enumerate}
+%    \item[2$'$.] (Score estimate error bounded in $L^\iy$) For some $\ep_1\le \sfc{1}{48\CLS}$,
+    \[
+    \ve{\nb \ln p - s}_\iy = 
+    \max_{x\in \R^d} \ve{\nb \ln p(x) - s(x)}]\le \ep_1.\]
+%\end{enumerate}
+Let $N\in \N_0$ and $0<h\le \rc{4392d\CLS\smf^2}$, and assume $\smf\ge 1$. Let $q_{nh}$ denote the $n$th iterate of LMC with step size $h$ score estimate $s$. Then 
+\begin{align*}
+   \chi^2(q_{(k+1)h}||p)&\le 
+    \exp\pa{-\fc{h}{4\CLS}}\chi^2(q_{kh}||p) +
+    170 d\smf^2h^2 + 5\ep_1^2h 
+\end{align*}
+and
+\begin{align*}
+    \chi^2(q_{Nh}||p) &\le \exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p) + 
+    680 d\smf^2h\CLS + 20\ep_1^2 \CLS
+    \le \exp\pa{-\fc{Nh}{4\CLS}}\chi^2(q_0||p) + 1
+\end{align*}
+\end{restatable}
+% \hlnote{Add a summary of how to prove this using ideas from~\cite{chewi2021analysis}.}
+Following~\cite{chewi2021analysis}, we prove this by first defining a continuous-time interpolation $q_t$ of the discrete process, and then deriving a differential inequality for $\chi^2(q_t||p)$ using the log-Sobolev inequality for $p$. Compared to~\cite{chewi2021analysis}, we incur an extra error term arising from the inaccurate gradient.
+%The exact continuous process exhibits a 
+
+%\end{thm}
+This allows us to sketch the proof of Theorem~\ref{t:corrector-tv-chi2}; a complete proof is in Section~\ref{s:c}.
+\begin{proof}[Proof sketch of Theorem~\ref{t:corrector-tv-chi2}]
+We first define the bad set where the error in the score estimate is large,
+\begin{align*}
+B:&=\bc{\ve{\nb \ln p(x)-s(x)}>\ep_1}
+\end{align*}
+for some $\ep_1$ to be chosen. Then by Chebyshev's inequality, $P(B) \le \pf{\ep}{\ep_1}^2=:\de$. Let $\ol q_{nh}$ be the discretized process, but where the score estimate is set to be equal to $\nb \ln p$ on $B$; note it agrees with $q_{nh}$ as long as it has not hit $B$.
+Because $\ol q_{nh}$ uses a score estimate that has $L^\iy$-error $\ep_1$, Theorem~\ref{t:lmc-iy} gives a bound for $\chi^2(\ol q_{Nh}||p)$. 
+Then Theorem~\ref{t:framework} gives
+\begin{align*}
+\TV(q_{nh},\ol q_{nh}) 
+&\le  
+\sum_{k=0}^{n-1} (\chi^2(\ol q_{kh}||p)+1)^{1/2}P(B)^{1/2}\le 
+\sumz k{n-1} \pa{\exp\pa{-\fc{kh}{8\CLS}}\chi^2(q_0||p)^{1/2} + 1} \de^{1/2}
+\end{align*}
+The theorem then follows from choosing parameters so that $\chi^2(\ol q_{T}||p)\le \ep_\chi^2$ and $\TV(q_{T},\ol q_{T})\le \ep_{\TV}$. \end{proof}
+We remark that the main inefficiency in the proof comes from the use of Chebyshev's inequality, and a $L^p$ bound on the error for $p>2$ will improve the bound.
+%\hlnote{Note that the main inefficiency in the proof comes from the use of Chebyshev's inequality; a $L^p$ bound on the error for $p>2$ will improve the bound. (Not sure where is a good place to mention this. Alternatively, we can change the assumption to be $L^p$ error---very little changes!)}
+
+\begin{proof}[Proof sketch of Theorem~\ref{t:ald}]
+Choosing the sequence $\si_1<\cdots<\si_M$ to be geometric with ratio $1+\rc{\sqrt{d}}$ ensures that the $\chi^2$-divergence between successive distributions $p_{\si_m^2}$ is $O(1)$. 
+Then, choosing $\si_M^2=\Om(\CLS d)$ ensures we have a warm start for the highest noise level: $\chi^2(\ppr||p_{\si_M^2})=O(1)$. This uses $O\pa{\sqrt d\log \pf{d\CLS}{\si_{\min}^2}}$ noise levels. Chebyshev's inequality can be used to show that the distribution of the final sample $x^{(m)}$ for $p_{\si_m^2}$ is $O(\etv/M)$ close to a distribution that is $O(M/\etv)$ in $\chi^2$-divergence from $p_{\si_{m+1}^2}$. This gives the warm start parameter $K_\chi = (M/\etv)^{1/2}$; substituting into Theorem~\ref{t:corrector-tv-chi2} then gives the required bound for $\ep$. Note that the TV errors accrued from each level add to $O(\etv)$.
+\end{proof}
+
+To analyze the predictor-based algorithms, we also first prove convergence bounds under $L^\iy$-accurate score estimate.
+\begin{thm}[Predictor steps under $L^\iy$ bound on score estimate, DDPM]
+%\hlnote{Rough version of Theorem \ref{t:p-iy}: roughly fill in bounds with $O(\cdot)$}
+\label{t:p-iy-simple}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} 
+%\fixme{with some $\CLS\ge 1$ and $\smf=O(1)$} 
+%(\ref{a:p-smooth}, \ref{a:p-lsi}) 
+and $s(\cdot, t):\R^d\to \R^d$ be a score estimate $s$ %satisfying
+with error bounded in $L^\iy$ for each $t\in [0,T]$: 
+%for some $\ep_1=O\prc{\sqrt{C_T}}$,
+%Assumption~\ref{a:score}(\ref{a:score-smooth}) and the following (instead of (\ref{a:score-error})):
+%\begin{enumerate}
+%    \item[2$'$.] (Score estimate error bounded in $L^\iy$) For some $\ep_1\le \sfc{1}{48\CLS}$,
+    \[
+    \ve{\nb \ln p - s(\cdot, t)}_\iy = 
+    \max_{x\in \R^d} \ve{\nb \ln \wt p_t(x) - s(x, t)}]\le \ep_1.\]
+%\end{enumerate}
+%Here $C_t$ is a bound on the log-Sobolev constant for $\Tilde p_{t}$. Suppose moreover that $\E_{\pdata}\ve{x}^2=O(d)$.
+%Let $q_{nh}$ denote the $n$th iterate of \eqref{e:P} with step size $h$ and score estimate $s$. Let $N\le T/h$.
+%\begin{enumerate}
+    % \item Consider \hyperref[i:SMLD]{SMLD}. We can take $C_T=\CLS+T$. Let $g\equiv 1$, $T\ge \CLS d$, and  $h=O\prc{C_T(C_T^2+Td)}$. Then
+    % \begin{align*}
+    % \chi^2(q_{(k+1)h}||p_{(k+1)h}) &\leq
+    % \chi^2(q_{kh}||p_{kh}) e^{-\rc{16C_{T-kh}}} + O(\ep_1^2 h + (C_T^2 + Td)h^2)
+    % \end{align*}
+    % and letting $t=T-Nh$,
+    % \begin{align*}
+    % \chi^2(q_{Nh}||p_{Nh}) &\leq
+    % \fc{\CLS+t}{\CLS+T} 
+    % \chi^2(q_{0}||p_{0})
+    % + (\CLS+t)\pa{\ep_1^2 \ln \pf{\CLS+T}{\CLS + t} 
+    % + T^2h}.
+    % % \\
+    % % &\le 
+    % % \fc{}{} 
+    % \end{align*}
+    % Moreover, for
+    % $q_0=\ppr$, 
+    % %$q_0=\ph_{T}$, 
+    % $\chi^2(q_0||p_0)\le \fc{\CLS d}{T}$.
+%     \item Consider \hyperref[i:DDPM]{DDPM}. We can take $C_T=\CLS$.  Let $g\equiv 1$, $T\ge 1\wedge \ln(\CLS d)$, and $h=O\prc{\CLS(\CLS^2+d)}$. Then
+%     \begin{align*}
+%     \chi^2(q_{(k+1)h}||p_{(k+1)h}) \leq
+%     \chi^2(q_{kh}||p_{kh}) e^{-\rc{16\CLS}} + O(\ep_1^2 h + (\CLS^2 + d)h^2)
+%     \end{align*}
+%     and 
+%     \begin{align*}
+%         \chi^2(q_{Nh}||p_{Nh})
+%         &\le 
+%         e^{-\fc{Nh}{16\CLS}} \chi^2(q_0||p_0) + O\pa{\CLS\pa{\ep_1^2 + (\CLS^2+d)h}}.
+%         % \\
+%         % &\le 
+%         % e^{-\fc{T}{2}} \CLS d + O\pa{\CLS\pa{\ep_1^2 + (\CLS^2+d)h}}.
+%     \end{align*}
+%     Moreover, for $q_0 = \ppr$, $\chi^2(q_0||p_0)\le e^{-T/2}\CLS d$.
+% \end{enumerate}
+%\hyperref[i:SMLD]{SMLD} or~\hyperref[i:DDPM]{DDPM}
+Consider \hyperref[i:DDPM]{DDPM} with $g\equiv 1$, $T\ge 1\vee \ln(\CLS d)$, and %$h=O\prc{\CLS(\CLS^2+d)}$. 
+\fixme{$h=O\prc{\CLS (d+\CLS)(\smf\vee\sms)^2}$}. (Recall that $p_{kh}$ and $q_{kh}$ are the $k$-th iterate of LMC with step size $h$ and true/estimated score respectively.)
+Then
+    \begin{align*}
+    \chi^2(q_{(k+1)h}||p_{(k+1)h}) \leq
+    \chi^2(q_{kh}||p_{kh}) e^{\pa{-\rc{8\CLS} + 8\ep_1^2}\fixme{h}} + O(\ep_1^2 h + %(\CLS^2 + d)h^2
+    \fixme{(\sms^2 + \smf^2d)}h^2
+    )
+    \end{align*}
+    and if $\ep_1 <\rc{128\CLS}$,
+    \begin{align*}
+        \chi^2(q_{Nh}||p_{Nh})
+        &\le 
+        e^{-\fc{Nh}{16\CLS}} \chi^2(q_0||p_0) + O\pa{\CLS\pa{\ep_1^2 + %(\CLS^2+d)
+        \fixme{(\sms^2 + \smf^2d)}
+        h}}.
+        % \\
+        % &\le 
+        % e^{-\fc{T}{2}} \CLS d + O\pa{\CLS\pa{\ep_1^2 + (\CLS^2+d)h}}.
+    \end{align*}
+    %where the $O(\cdot)$ omits polynomial dependence on $\smf,\sms$. 
+    Moreover, for $q_0 = \ppr$, $\chi^2(q_0||p_0)\le e^{-T/2}\CLS d$.
+\end{thm}
+We give a more precise statement %(including the polynomial dependencies on $\smf$) 
+in Section~\ref{s:pc-proof}.
+Note that unlike the case for LMC as in Theorem~\ref{t:lmc-iy}, the
+base density $p_t$ is also evolving in time, which produces additional error terms  and necessitates a more involved analysis.
+%; this produces additional error terms and necessitates a more involved analysis, giving extra factors of $\smf, \sms, \CLS$. 
+The additional error terms can be bounded using the  Donsker-Varadhan variational principle, concentration for distributions satisfying LSI, and error bounds between $p_t$ and $p_{t+h}$ for small $h$.
+
+Here, we only state the result about DDPM, which has better bounds than SMLD (when $g\equiv 1$) because both the forward and backwards processes exhibit better mixing properties: the warm start improves exponentially rather than inversely with $T$, and the log-Sobolev constant is uniformly bounded by that of $\pdata$ rather than increasing. However, the analysis in Section~\ref{s:pc-proof} can be directly applied to SMLD and other models as well. \fixme{We also note there is a sense in which DDPM and SMLD are equivalent under a rescaling in time and space (see discussion in Section~\ref{ss:p-1step}).} 
+%\hlnote{What about the equivalence?}
+
+Note that the choice of $h$ is necessary for exponential decay of error; as if $h$ is not small enough, we would get an exponential growing instead of decaying factor in the one-step error (See Section~\ref{s:pc-proof} for details). Such an $h$ may however still be a suitable choice when used in conjunction with a corrector step. 
+Moreover, as $\ep_1\to 0$, with appropriate choice of $T$ and $h$, $q_{Nh}$ and $p_{Nh}$ can be made arbitrarily close.
+%if we have an estimated score which is accurate in $L^\infty$, i.e., $\ep_1= o(\fc{1}{\sqrt{C_T}})$, then we can expect $q_{Nh}$ and $p_{Nh}$ be arbitrarily close by choosing $T$ and $h$ appropriately.
+
+
+Theorem~\ref{t:p} now follows from the $L^\iy$ result (Theorem~\ref{t:p-iy-simple}) in the same way that Theorem~\ref{t:corrector-tv-chi2} follows from Theorem~\ref{t:lmc-iy}. 
+
+\fixme{To prove Theorem~\ref{t:pc}, it suffices to run the corrector steps only at the lowest noise level, that is, set $N_m=0$ for $1\le m<T/h$, although we note that interleaving the predictor and corrector steps does empirically help with mixing. The proof follows from using the predictor and the corrector theorems in series: first apply Theorem~\ref{t:p} with $\echi=O(1)$ to show that the predictor  results a warm start $\pdata$, then use Theorem~\ref{t:corrector-tv-chi2} to show the corrector reduces the error to the desired $\etv$.
+}
+% To prove Theorem~\ref{t:pc}, we bound the $\chi^2$-divergence of the iterates by interleaving the one-step $\chi^2$ inequalities in Theorems~\ref{t:lmc-iy} and~\ref{t:p-iy-simple} and choosing $N,h,h_m$ appropriately.
+
+%\hlnote{Proof sketch of Theorem~\ref{t:p} and~\ref{t:pc}}

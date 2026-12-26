@@ -1,0 +1,133 @@
+\section{Computations}
+
+%\hlnote{Collecting/rewriting some calculations to make them more general/reusable}
+
+We start the proofs by collecting some preliminary results. 
+In the following, we will consider the SDE 
+\begin{align}
+\label{e:sde-xt}
+    dx_t &= f(x,t)\,dt + G(t)\,dw_t
+\end{align}
+and the interpolation of the discretization of an approximation
+\begin{align}
+    \label{e:sde-zt}
+    dz_t &= \wh f(z_{t_-},t)\,dt + G(t)\,dw_t
+\end{align}
+when $t\ge t_-$. 
+Let $P_t$ and $Q_t$ denote the law of $x_t$ and $z_t$, respectively. We will take $t_-=kh$ and $t\in [kh,(k+1)h)$. We will assume that $f,\wh f, G$ are continuous and the functions $f(\cdot, t)$, $\wh f(\cdot, t)$ are uniformly Lipschitz for each $t\in [kh, (k+1)h]$.
+
+In this section, we will make some computations that will be used in both Sections~\ref{s:c} and~\ref{s:pc-proof}.
+%We note that 
+First, we derive how the density evolves in time.
+\begin{lem}
+\label{l:dqt}
+Let $Q_t$ denote the law of the interpolated process~\eqref{e:sde-zt}.  %\fixme{[conditions]}
+% \begin{align*}
+%     dz_t &= -f(z_0)\,dt + G(t)\,dW_t.
+% \end{align*}
+Then 
+\begin{align*}
+    \fc{\partial q_{t}(z)}{\partial t} & = \nb\cdot \ba{-q_{t}(z)\E\ba{\wh f(z_{t_-}, t)|z_t = z} + \fc{ G(t)G(t)^\top}{2}\nb q_t(z)}.
+\end{align*}
+\end{lem}
+\begin{proof}
+Let $q_{t|t_-}$ denote the distribution of $z_t$ conditioned on $z_{t_-}$. Then the Fokker-Planck equation gives
+\begin{align*}
+    \fc{\partial q_{t|t_-}(z|z_{t_-})}{\partial t} = -\nb q_{t|t_-}(z|z_{t_-}) \cdot [\wh f(z_{t_-}, t)] + \fc{G(t)G(t)^\top}{2}\Delta q_{t|t_-}(z|z_{t_-}) 
+\end{align*}
+Taking expectation with respect to $z_{t_-}$ we get
+\begin{align*}
+    \fc{\partial q_{t}(z)}{\partial t} & = \nb\cdot \int -q_{t|t_-}(z)\wh f(y, t)q_{t_-}(y)dy + \nb\cdot \ba{\fc{G(t)G(t)^\top}{2}\nb\int  q_{t|t_-}(z|y)q_{t_-}(y)dy}\\
+    & = \nb\cdot q_t(z)\int \ba{-\wh f(y, t)q_{k|t}(y|z)dy + \fc{G(t)G(t)^\top}{2}\nb \int q_{t_-|t}(y|z)q_t(z)dy}.
+\end{align*}
+Note that for fixed $z$, $\int q_{t_-|t}(y|z)dy=1$. Hence
+\begin{align*}
+    \fc{\partial q_{t}(z)}{\partial t} & = \nb\cdot \ba{-q_{t}(z)\E\ba{\wh f(z_{t_-}, t)|z_t = z} + \fc{G(t)G(t)^\top}{2}\nb q_t(z)}.
+\end{align*}
+\end{proof}
+%%%%%%%%%%%
+
+% Define the relative Fisher information of $q$ with respect to $p$ by 
+% \begin{align}
+%     \sE_p\pf{q}{p} &:= \E_q\ba{ \ve{\nb \pf{q}{p}}^2}. 
+% \end{align}
+We now use Lemma~\ref{l:dqt} to compute how the $\chi^2$-divergence between the approximate and exact densities changes. The following generalizes the calculation of~\cite{erdogdu2021convergence} in the case where $x_t$ is a non-stationary stochastic process. For simplicity of notation, from now on, we wil consider the case $G(t)$ being a scalar. 
+\begin{lem}
+\label{l:d-chi2}
+Let $P_t$ and $Q_t$ be the laws of~\eqref{e:sde-xt} and~\eqref{e:sde-zt} for $G(t)=g(t)I_d$. Then
+\[\pdd t\chi^2(q_t||p_t) = -g(t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\E\ba{\an{\wh f(z_{t_-}, t) - f(z_t, t)  ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}.\]
+\end{lem}
+
+\begin{proof}
+The Fokker-Planck equation gives
+\begin{align*}
+    \fc{\partial p_t(x)}{\partial t} = \nb\cdot\ba{-f(x,t) p_t(x) + \fc{g(t)^2}{2}\nb p_t(x) }.
+\end{align*}
+We have
+\begin{align*}
+    \fc{d}{dt}\chi^2(q_t||p_t)
+     = \fc{d}{dt}\int \fc{q_t(x)^2}{p_t(x)}dx = \int\ba{2\fc{\partial q_t(x)}{\partial t}\fc{q_t(x)}{p_t(x)} - \fc{\partial p_t(x)}{\partial t}\fc{q_t(x)^2}{p_t(x)^2}}dx.
+\end{align*}
+For the first term, by Lemma~\ref{l:dqt},
+\begin{align}
+\nonumber
+    2\int \fc{\partial q_t(x)}{\partial t}\fc{q_t(x)}{p_t(x)} dx& = 2\int \nb\cdot \ba{-q_{t}(x)\E\ba{\wh f(z_0,t) |z_t = x} + \fc{g(t)^2}{2}\nb q_t(x)}\cdot \fc{q_t(x)}{p_t(x)}dx\\
+    & = 2\int q_t(x) \an{\E\ba{\wh f(z_{0}, t)|z_t = x}, \nb \fc{q_t(x)}{p_t(x)}}dx-g(t)^2\int \an{\nb q_t(x), \nb \fc{q_t(x)}{p_t(x)}}dx.
+    \label{e:comp1}
+\end{align}
+For the second term, using integration by parts,
+\begin{align}
+\nonumber
+    -\int \fc{\partial p_t(x)}{\partial t}\fc{q_t(x)^2}{p_t(x)^2} dx & = \int \nb\cdot\ba{ f(x,t)p_t(x)- \fc{g(t)^2}{2}\nb p_t(x)}\cdot \fc{q_t(x)^2}{p_t(x)^2}dx\\
+    \nonumber
+    & = \int  -f(x,t)p_t(x)\nb \fc{q_t(x)^2}{p_t(x)^2} + \fc{g(t)^2}{2}\an{\nb p_t(x), \nb \fc{q_t(x)^2}{p_t(x)^2}} \dx\\
+    \nonumber
+    & = -2\int q_t(x)\an{f(x,t) , \nb\fc{q_t(x)}{p_t(x)}}dx\\
+    &\ \ \ + g(t)^2\int \fc{q_t(x)}{p_t(x)} \an{\nb p_t(x), \nb \fc{q_t(x)}{p_t(x)}}dx .
+    \label{e:comp2}
+\end{align}
+Note that
+\begin{align*}
+    \int \an{\nb q_t(x), \nb \fc{q_t(x)}{p_t(x)}} - \fc{q_t(x)}{p_t(x)}\an{\nb p_t(x), \nb \fc{q_t(x)}{p_t(x)}} &= 
+    \int \an{\nb \fc{q_t(x)}{p_t(x)}, \nb \fc{q_t(x)}{p_t(x)}} q_t(x)\dx = \sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+Combining~\eqref{e:comp1} and~\eqref{e:comp2},
+\begin{align*}
+    \fc{d}{dt}\chi^2(q_t||p_t)
+    & = -g(t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\int q_t(x)\an{\E\ba{\wh f(z_{t_-},t) - f(x, t)|z_t = x}, \nb\fc{q_t(x)}{p_t(x)}}dx\\
+    & = -g(t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\E\ba{\an{\wh f(z_{t_-}, t) - f(z_t, t)  ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}.
+\end{align*}
+\end{proof}
+
+Finally, we will make good use of the following lemma to bound the second term in Lemma~\ref{l:d-chi2}. 
+
+\begin{lem}[cf. {\cite[Lemma 1]{erdogdu2021convergence}}]
+\label{l:inp-young}
+Let $\phi_t(x) = \fc{q_t(x)}{p_t(x)}$ and $\psi_t(x) = \phi_t(x)/\E_{p_t}\phi_t^2$. For any $c$ and any $\R^d$-valued random variable $u$, we have
+\begin{align*}
+\E\ba{\an{u ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}
+\le \E\ba{\ve{u}\ve{\nb\fc{q_t(z_t)}{p_t(z_t)}}}
+   & \leq 
+   C\cdot\E_{p_t}\phi_t^2\cdot  \E\ba{\ve{u}^2\psi_t(z_t)} + \fc{1}{4C} \sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+\end{lem}
+\begin{proof}
+Note that $\E\psi_t(z_t)=1$ and the normalizing factor is $\E_{p_t}\phi_t^2 = \chi^2(q_t||p_t)+1$.
+By Young's inequality,
+\begin{align*}
+    \E\ba{\an{u ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}
+    &= \E\ba{\an{
+    u\sfc{q_t(z_t)}{p_t(z_t)}
+    ,\sfc{p_t(z_t)}{q_t(z_t)} \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    &\le C\E\ba{\ve{u}^2 \fc{q_t(z_t)}{p_t(z_t)}
+    } + \rc{4C}\E_{p_t}\ba{\ve{\nb \fc{q_t(x)}{p_t(x)}}^2
+    }\\
+    & = C\E\ba{\ve{u}^2 \fc{q_t(z_t)}{p_t(z_t)}
+    } + \fc{1}{4C} \sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+% \begin{align*}
+%     \int q_t(x)\an{u(x), \nb \fc{q_t(x)}{p_t(x)}}dx & = \int \an{q_t(x)u(x)\cdot \fc{1}{\sqrt{p_t(x)}}, \nb \fc{q_t(x)}{p_t(x)}\cdot \sqrt{p_t(x)}}dx\\
+%     & \leq c\int \fc{q_t(x)}{p_t(x)}\ve{u(x)}^2q_t(x)dx + \fc{1}{4c} \int p_t(x)\ve{\nb\fc{q_t(x)}{p_t(x)}}^2 dx\\
+%     & = c\int \fc{q_t(x)}{p_t(x)}\ve{u(x)}^2q_t(x)dx + \fc{1}{4c} \sE\pf{q_t}{p_t}.
+% \end{align*}
+\end{proof}

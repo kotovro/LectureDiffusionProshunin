@@ -1,0 +1,543 @@
+
+In this section we analyze the AMP iteration of Algorithm~\ref{alg:Mean},
+recalled here for the reader's convenience:
+%
+\begin{align}
+\hm^{-1} &= \bz^{0}= 0,\nonumber\\
+\hm^{k} &= \tanh(\bz^{k} ) , ~~~~~~~ \sb_{k}= \frac{\beta^2}{n}\sum_{i=1}^n 
+\big(1-\tanh^2(z^{k}_i) \big)\,  ~~~~~~~  \forall k\ge 0\, ,\label{eq:AMPreminder}\\
+\bz^{k+1} &= \beta \bA \hm^{k} + \by - \sb_{k} \hm^{k-1}\, .\nonumber
+\end{align}
+%
+When needed, we will specify the dependence on $\bA,\by$ by writing 
+$\hm^k = \hm^k(\bA,\by)=\AMP(\bA,\by;k)$
+and  $\bz^k = \bz^k(\bA,\by)$. Throughout this section $(\bA,\by)\sim \P$ will be distributed
+according to the planted model introduced above.
+
+Our analysis will be based on the general state evolution result of 
+\cite{bayati2011dynamics,javanmard2013state},
+which implies the following asymptotic characterization for the iterates.  Set $\gamma_0(\beta,t)=0,\Sigma_{0,i}(\beta,t)=0$ and recursively define
+\begin{align}
+    \label{eq:AMP-nu}
+    \gamma_{k+1}(\beta,t)
+    &=
+    \beta^2\cdot \E\left[\tanh\left(\gamma_k(\beta,t)+t+G_k\right)\right] \, ,
+    \\
+    \label{eq:AMP-sig}
+    \Sigma_{k+1,j+1}(\beta,t)
+    &= 
+    \beta^2\cdot\E\left[\tanh\left(\gamma_k(\beta,t)+t+G_k\right)\tanh\left(\gamma_j(\beta,t)+t+G_j\right)\right] \, ,
+\end{align}
+where $(\bG_{j})_{\j\le k}$ are jointly Gaussian, with zero mean and covariance 
+$\bSigma_{\le k}+t\bfone\bfone^\top$, $\bSigma_{\le k}:=(\Sigma_{ij})_{i,j\le k}$.
+
+
+\begin{proposition}[Theorem 1 of \cite{bayati2011dynamics}]\label{prop:state_evolution}
+For $(\bA,\by)\sim \mathbb \P$ and any $k\in\mathbb Z_{\ge 0}$, the empirical distribution of the 
+coordinate of the AMP iterates converges almost surely in $W_2(\mathbb R^{k+2})$ as follows:
+%
+\begin{align}
+%
+    &\frac{1}{n}\sum_{i=1}^n \delta_{(z^1_i,\cdots,z^k_i,x_i,y_i)}
+    \xrightarrow[n \to \infty]{W_2}
+    \cL\left(\bgamma_{\le k}(\beta,t) X+\bG+Y\bfone,X,Y\right) \, ,\\
+    &\bgamma_{\le k}(\beta,t) = \big(\gamma_1(\beta,t),\dots,\gamma_k(\beta,t)\big)\, ,
+    \;\;\;\;\; \bG \sim \normal(0,\bSigma_{\le k})\, .
+%
+\end{align}
+On the right-hand side, $X$ is uniformly random in $\{-1,+1\}$,  $Y=tX+\sqrt{t}W$ where
+ $W\sim\normal(0,1)$ and $X,\bG,W$ are mutually independent.
+\end{proposition}
+%
+\begin{remark}
+This specific statement follows from \cite[Theorem 1]{bayati2011dynamics} by a change of variables,
+as in \cite{deshpande2017asymptotic} or \cite{montanari2021estimation}. 
+\end{remark}
+
+
+As in \cite[Eqs.\ (69,70)]{deshpande2017asymptotic} we argue that the state evolution equations
+ \eqref{eq:AMP-nu}, \eqref{eq:AMP-sig} take a simple form thanks to our specific choice of AMP 
+ non-linearity $\tanh(\cdot)$. It will be convenient to use the notations
+\begin{align*}
+    \wtgamma_{k}(\beta,t)&=\gamma_{k}(\beta,t)+t \, ,\\
+    \wtSigma_{k,j}(\beta,t)&=\Sigma_{k,j}(\beta,t)+t\, .
+\end{align*}
+
+
+\begin{proposition}
+\label{prop:bayes-opt-SE}
+For any $t\in\mathbb R_{\geq 0}$ and $k,j\in\mathbb Z_{\geq 0}$,
+\begin{align*}
+    \Sigma_{k,j}(\beta,t)=\gamma_{k\wedge j}(\beta,t)\, , ~~~\mbox{and}~~~ 
+     \wtSigma_{k,j}(\beta,t)=\wtgamma_{k\wedge j}(\beta,t) \, .
+\end{align*}
+\end{proposition}
+
+
+\begin{proof}
+The two claims are equivalent and we proceed by induction. The base case $k=0$ holds by 
+definition, so we may assume $\Sigma_{i,j}(\beta,t)=\gamma_{i\wedge j}(\beta,t)$ for $i,j\le k-1$. Set
+ $Z_{j}=\gamma_{j}X+\wtG_{j}$ where $\wtbG \sim \normal(0,\widetilde{\bSigma}_{\le k-1})$. 
+ Note that, by the induction hypothesis,  $Z_{k-1}$ is a sufficient statistic for $X$ given 
+ $(Z_j)_{j\le k-1}$.
+ Using Bayes' rule, and writing $\wtsigma_{k-1}^2:=\wtSigma_{k-1,k-1}$, one easily computes
+\begin{align*}
+    \mathbb E[X|Z_{k-1}]
+    &=
+    \frac{e^{\wtgamma_{k-1}Z_{k-1}/\wtsigma_{k-1}^2}-e^{-\wtgamma_{k-1}Z_{k-1}/\wtsigma_{k-1}^2}}{e^{\wtgamma_{k-1}Z/\wtsigma_{k-1}^2}+e^{-\wtgamma_{k-1}Z/\wtsigma_{k-1}^2}}
+    =\tanh(Z) \, .
+\end{align*}
+Therefore using Eq.~\eqref{eq:AMP-nu}, the fact that $\tanh$ is an odd function and $WX \stackrel{\rmd}{=} W$,
+\begin{align*}
+\wtSigma_{k,j} &= 
+\E\big[\E[X|Z_{k-1}]\E[X|Z_{j-1}] \big]\\
+& \stackrel{(a)}{=} \E\big[X\E[X|Z_{j-1}] \big]\\
+&=\E\left[ X  \tanh(\wtgamma_{j-1}X+\wtsigma_{j-1}^2W)\right]\\
+&=\E\left[ \tanh(\wtgamma_{j-1}+\wtsigma_{j-1}^2W)\right] =\gamma_j\, ,
+\end{align*}
+where in step $(a)$ we crucially used the sufficient statistic property.
+This completes the inductive step and hence the proof.
+\end{proof}
+
+
+Define the function $\mmse:\mathbb R\to\mathbb R$ given by
+\[
+    \mmse(\gamma)\equiv 1-\E\big[\tanh(\gamma+\sqrt{\gamma}W)^2\big]=1-\E\big[\E[X|\gamma X+\sqrt{\gamma}W]^2\big].
+\]
+It follows from Proposition~\ref{prop:bayes-opt-SE} that \eqref{eq:AMP-nu} and \eqref{eq:AMP-sig} can be expressed just in terms of the sequence $\gamma_k(\beta,t)$ defined by $\gamma_0(t)=0$ and the recursion
+\begin{equation}
+\label{eq:gamma-recusion}
+    \gamma_{k+1}(\beta,t)=\beta^2\big(1-\mmse(\gamma_k(\beta,t)+t)\big).
+\end{equation}
+Note that $\gamma_k(\beta,t)$ depends also on $\beta$, which is usually treated as constant. 
+The following result details some useful properties of $\mmse$.
+We note that we do not assume $\beta<1$ unless explicitly stated, which is important for Proposition~\ref{prop:bayes-opt-MMSE}.
+%
+\begin{lemma}[Lemma 6.1 of \cite{deshpande2017asymptotic}]
+\label{lem:properties}
+The following properties hold, where $\{\gamma_k(\beta,t)\}_{k\geq 1}$ is as defined by \eqref{eq:gamma-recusion}.
+\begin{enumerate}[label=(\alph*)]
+    \item 
+    \label{it:mmse-decreasing-convex} 
+    $\mmse$ is differentiable,  strictly decreasing, and convex in $\gamma\in\mathbb R_{\geq 0}$.
+    \item
+    \label{it:mmse-boundary-values} 
+    $\mmse(0)=1$, $\mmse'(0)=-1$ and $\lim_{\gamma\to\infty}\mmse(\gamma)=0$.
+    \item\label{it:mmseExistence} For $t\geq 0$ there exists a non-negative solution $\gamma_*=\gamma_*(\beta,t)$ to the fixed point equation
+     \begin{equation}
+        \label{eq:gamma*}
+        \gamma_*=\beta^2(1-\mmse(\gamma_*+t))\, .
+    \end{equation}
+The solution to this equation is unique for all $t>0$, and $\lim_{k\to\infty}\gamma_k(\beta,t)=\gamma_*(\beta,t)$.
+    \item \label{it:mmseSolSmooth} The function $(\beta,t)\mapsto \gamma_*(\beta,t)$ is differentiable for $t>0$ and $\beta<1$. 
+    \item For all $\beta<1$ and $t>0$, 
+    \begin{equation}
+    \label{eq:uniform-gamma-limit}
+        %\lim_{k\to\infty} \inf_{t>0}\frac{\gamma_k(\beta,t)}{\gamma_*(\beta,t)}=1.
+        1-\beta^{2k} \le \frac{\gamma_{k}(\beta,t)}{\gamma_*(\beta,t)} \le 1 \, .
+    \end{equation}
+    \item 
+    \label{it:gamma*-near0}
+    For $\beta<1$ and $\T>0$, there exist constants $c(\beta,\T),C(\beta,\T)\in (0,\infty)$
+    such that, for all $t\in (0,\T]$,
+    \begin{equation}
+    \label{eq:gamma*-near0}
+        %c(\beta,\T)\leq \frac{\gamma_1(\beta,t)}{t}\leq \frac{\gamma_*(\beta,t)}{t}\leq C(\beta,\T).
+        c(\beta,\T)\leq \frac{\gamma_*(\beta,t)}{t}\leq C(\beta,\T) \, .
+    \end{equation}
+    \item
+    \label{it:gamma*-Lipschitz}
+    For $\beta<1$ and any $t_1,t_2\in (0,\infty)$,
+    \begin{equation}
+    \label{eq:gamma*-Lipschitz}
+        \gamma_*(\beta,t_1)-\gamma_*(\beta,t_2)\leq \frac{\beta^2}{1-\beta^2} |t_1-t_2|.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+
+\begin{proof}
+ Lemma 6.1 in \cite{deshpande2017asymptotic} proves that $\gamma\mapsto\mmse(\gamma)$ 
+ is differentiable,  strictly decreasing, and convex in $\gamma\in\mathbb R_{\geq 0}$
+ (note that the statement of that Lemma does not claim differentiability, but this is actually proved 
+ there by a simple application of dominated convergence). This proves point 
+ \ref{it:mmse-decreasing-convex}.
+ 
+  Point \ref{it:mmse-boundary-values} follows by a direct calculation, cf. \cite{deshpande2017asymptotic}.
+  Indeed,  by Stein's lemma (Gaussian integration by parts), with $Z=\gamma+W\sqrt{\gamma}$,
+\begin{align*}
+    -\mmse'(\gamma)&=\frac{\rmd~}{\rmd\gamma}\E[\tanh(\gamma+W\sqrt{\gamma})^2]\\
+    &=\E[2\tanh(Z)\tanh'(Z)+\tanh'(Z)^2 +\tanh(Z)\tanh''(Z)]
+\end{align*}
+Evaluating at $\gamma=0$ shows
+\[
+    \mmse'(0)=-1.
+\]
+Also, dominated convergence yields the desired limit values.
+
+Point \ref{it:mmseExistence} will follow from the above
+monotonicity and convexity properties.
+Indeed, we have $0< \beta^2(1-\mmse(t))$ while $\gamma> \beta^2(1-\mmse(\gamma+t))$ for all sufficiently large $\gamma$.  
+Thus a solution $\gamma_*$ exists by the intermediate value theorem, and since $\gamma\mapsto \beta^2(1-\mmse(\gamma+t))$ is concave, this solution is unique.
+Point \ref{it:mmseSolSmooth} follows from the implicit function theorem.
+
+
+We are left with the task of proving 
+\eqref{eq:uniform-gamma-limit}, \eqref{eq:gamma*-near0} and \eqref{eq:gamma*-Lipschitz},
+which are not given in  \cite{deshpande2017asymptotic}.
+
+
+
+Define
+\[
+    f_t(\gamma)\equiv \beta^2(1-\mmse(\gamma+t))
+\]
+so that $f_t(\gamma_k(\beta,t))=\gamma_{k+1}(\beta,t)$.
+By point~\ref{it:mmse-boundary-values}, $f_t(0)\geq 0$. By point~\ref{it:mmse-decreasing-convex}, $f_t(\cdot)$ is increasing and concave. Combined with the computation above, we conclude that $f_t'(\gamma)\in [0,\beta^2]$ for all $\gamma\geq 0$. By the mean value theorem, it follows that for $\gamma<\gamma_*$,
+\begin{equation}
+\label{eq:gamma-linear-convergence}
+    0
+    \leq 
+    \gamma_*(\beta,t)-f_t(\gamma)
+    =
+    f(\gamma_*(\beta,t))-f_t(\gamma)
+    \leq 
+    \beta^2(\gamma_*(\beta,t)-\gamma) \, .
+\end{equation}
+Setting $\gamma=\gamma_{j}(\beta,t)$, we obtain
+\[
+    0 \le \frac{\gamma_*(\beta,t)-\gamma_{j+1}(\beta,t)}{\gamma_*(\beta,t)-\gamma_{j}(\beta,t)}\leq \beta^2 .
+\]
+Multiplying for $j\in \{0,\dots,k-1\}$, we find   
+\[0\le \frac{\gamma_*(\beta,t)-\gamma_k(\beta,t)}{\gamma_*(\beta,t)}\leq \beta^{2k} \, ,\]
+or, 
+\[\frac{\gamma_{k}(\beta,t)}{\gamma_*(\beta,t)} \in \left[ 1-\beta^{2k}, 1\right] \, ,\]  
+which proves \eqref{eq:uniform-gamma-limit}. 
+%
+
+To prove \eqref{eq:gamma*-near0}, note that we just showed 
+\[
+    \frac{\gamma_1(\beta,t)}{\gamma_*(\beta,t)}\in \left[ 1-\beta^2, 1\right].
+\]
+Therefore it suffices to show that
+\begin{equation}
+\label{eq:gamma1/t}
+    c(\beta,\T)\leq\frac{\gamma_1(\beta,t)}{t}\leq C(\beta,\T),\quad t\in (0,\T] \, .
+\end{equation}
+By definition, $\gamma_1(\beta,t)=\beta^2(1-\mmse(t))$. Thus \eqref{eq:gamma1/t} follows from the fact that $\mmse(0)=1$, $\mmse'(0)=-1$, and $\mmse:\mathbb R_{\geq 0}\to [0,1]$ is convex and strictly decreasing. In fact we have $\gamma_1(\beta,\T)/\T \le \gamma_1(\beta,t)/t \le \beta^2$ for all $t \in (0,\T]$.
+
+
+
+Finally, we prove \eqref{eq:gamma*-Lipschitz}. Since $|\mmse'(t)|\leq 1$ for all $t\geq 0$ we find that for $t_1,t_2\geq 0$,
+\begin{align*}
+    |\gamma_*(\beta,t_1)-\gamma_*(\beta,t_2)|
+    &=
+    \beta^2 |\mmse(\gamma_*(\beta,t_1)+t_1)-\mmse(\gamma_*(\beta,t_2)+t_2)|\\
+    &\leq 
+    \beta^2 |\gamma_*(\beta,t_1)-\gamma_*(\beta,t_2)| +\beta^2|t_1-t_2|.
+\end{align*}
+Rearranging, we obtain
+\[
+    \frac{|\gamma_*(\beta,t_1)-\gamma_*(\beta,t_2)|}{|t_1-t_2|}\leq \frac{\beta^2}{1-\beta^2}.
+\]
+
+
+\end{proof}
+
+
+For $(\bA,\by)\sim \P$ and $\bx\sim\mu_{\bA,\by(t)}$, define
+\begin{equation}\label{eq:MSE_AMP}
+    \MSE_{\AMP}(k;\beta,t)=
+    \plim_{n\to\infty}
+    \frac{1}{n}
+    \E \big\|\bx-\hm^k(\bA,\by(t)) \big\|_2^2 \, ,
+    \;\;\;\hm^k(\bA,\by(t)):=\AMP(\bA,\by(t);k)\,,
+\end{equation}
+where the limit is guaranteed to exist by Proposition~\ref{prop:state_evolution}. 
+
+\begin{lemma}
+\label{lem:MSE-k}
+We have
+\begin{align*}
+    \MSE_{\AMP}(k;\beta,t)
+    %&=1-\plim_{n\to\infty}\frac{1}{n} \big\|\AMP_{\beta}(\bA,\by(t);k)\big\|_2^2\\
+    &=1-\frac{\gamma_{k+1}(\beta,t)}{\beta^2} \, .
+\end{align*}
+In particular,
+\begin{align*}
+\lim_{k\to\infty}\MSE_{\AMP}(k;\beta,t)&=1-\frac{\gamma_*(\beta,t)}{\beta^2} \, .
+\end{align*}
+\end{lemma} 
+%
+%
+\begin{proof}
+By state evolution
+\begin{align*}
+    \MSE_{\AMP}(k;\beta,t)&=\plim_{n\to\infty}\frac{1}{n}\E\big\|\hm^k(\bA,\by(t))-\bx\big\|_2^2\\
+    &= \E\big[\big(\tanh(\gamma_k X+\sigma_k W+Y)-X\big)^2\big]\\
+    &= \E\big[\big(\tanh(\wtgamma_k X+\wtsigma_k W)-X\big)^2\big]\\
+    &= 1 - 2 \E[\tanh(\wtgamma_k X+\wtsigma_k W)X]+\E[\tanh(\wtgamma_k X+\wtsigma_k W)^2]\\
+    &= 1 - 2 \gamma_{k+1}/\beta^2 + \sigma_{k+1}^2/\beta^2 \\
+    &=1 - \gamma_{k+1}/\beta^2,
+\end{align*}
+where the last line follows from Proposition~\ref{prop:bayes-opt-SE}.
+\end{proof}
+
+
+
+We next show that,
+for any $t>0$, the mean square error achieved by AMP is the same as the Bayes optimal error,
+i.e., the mean squared error achieved by the posterior expectation $\m(\bA,\by(t))$.
+%
+\begin{proposition}
+\label{prop:bayes-opt-MMSE}
+Fix $\beta<1$ and $t\ge0$. We have
+\begin{equation}
+\label{eq:MMSE}
+    \lim_{n\to\infty}\frac{1}{n}\E\left[\big\|\bx-\m(\bA,\by(t))\big\|_2^2\right]=
+    \frac{\gamma_{*}(\beta,t)}{\beta^2}\, .
+\end{equation}
+\end{proposition}
+%
+\begin{proof}
+The proof is an adaptation from \cite{deshpande2017asymptotic}, which we will present
+succinctly. 
+In fact we show the result for all $\beta$ in the planted model.
+%Alternative proofs could be given using the results of \cite{}. \amcomment{Add refs}
+
+Let $I(X;Y)$ denote the mutual information between random variables $X,Y$
+on the same probability space. Letting $X\sim\Unif(\{-1,+1\})$ independent of 
+$W\sim\normal(0,1)$,  define the function 
+%
+\begin{align}
+\info(\gamma) &:= I\big(X;\gamma X+\sqrt{\gamma} W\big) \\
+& = \gamma -\E\log\cosh\big(\gamma +\sqrt{\gamma} W)\big)\, .
+\end{align}
+%
+We also define the function
+%
+\begin{align}
+\Psi(\gamma;\beta,t):= \frac{\beta^2}{4}+\frac{\gamma^2}{4\beta^2}-\frac{\gamma}{2}+\info(\gamma+t)\, . 
+\end{align}
+%
+As in \cite{deshpande2017asymptotic}, it is easy to check that 
+$\partial_{\gamma}\Psi(\gamma_*(\beta,t);\beta,t)=0$ and,
+using the continuity of $(\beta,t)\mapsto \gamma_*(\beta,t)$, 
+%
+\begin{align}
+\frac{\de\phantom{\beta^2}}{\de(\beta^2)}\Psi(\gamma_*(\beta,t);\beta,t)&=
+\frac{1}{4} \Big(1-\frac{\gamma_*(\beta,t)^2}{\beta^4}\Big)\, ,\label{eq:DerivativePsiBeta}\\
+\frac{\de\phantom{t}}{\de t}\Psi(\gamma_*(\beta,t);\beta,t)&=
+\frac{1}{2} \Big(1-\frac{\gamma_*(\beta,t)}{\beta^2}\Big)\, .
+\label{eq:DerivativePsit}
+\end{align}
+%
+We further note that by the de Brujin identity (also known as I-MMSE relation \cite{Guo05mutualinformation})
+%
+\begin{align}
+%
+\frac{\de\phantom{\beta^2}}{\de(\beta^2)}I(\bx;\bA(\beta),\by(t)) &=
+\frac{1}{4n}\E\left[\big\|\bx\bx^{\top}-\E\{\bx\bx^{\top}|\bA(\beta),\by(t)\}\big\|_F^2\right] \, ,
+\label{eq:DerivativeIBeta}\\
+\frac{\de\phantom{t}}{\de t}I(\bx;\bA(\beta),\by(t)) &=
+\frac{1}{2}\E\left[\big\|\bx-\E\{\bx|\bA(\beta),\by(t)\}\big\|_2^2\right]\, .
+\label{eq:DerivativeIt}
+%
+\end{align}
+%
+Here we write $\bA=\bA(\beta)$ to emphasize the dependence upon $\beta$.
+Using Eqs.~\eqref{eq:DerivativePsiBeta} and \eqref{eq:DerivativeIBeta}, 
+we have
+%
+\begin{align*}
+%
+\log 2-\info(t) &=\lim_{\beta\to\infty}\lim_{n\to\infty}\frac{1}{n}\big[I(\bx;\bA(\beta),\by(t))-I(\bx;\bA(0),\by(t))\big]\\
+&=\lim_{n\to\infty} \int_{0}^{\infty}\frac{1}{4n}\E\left[\big\|\bx\bx^{\top}-\E\{\bx\bx^{\top}|\bA(\beta),\by(t)\}\big\|_F^2\right] \,\de\beta^2\\
+&\le \lim_{k\to\infty}\lim_{n\to\infty}
+\int_{0}^{\infty}\frac{1}{4n}\E\left[\big\|\bx\bx^{\top}-\hm^k(\bA(\beta),\by(t))\hm^k(\bA(\beta),\by(t))^\top\big\|_F^2\right] \,\de\beta^2\\
+& =  \lim_{k\to\infty}\int_{0}^{\infty} \frac{1}{4} \Big(1-\frac{\gamma_k(\beta,t)^2}{\beta^4}\Big)\,\de\beta^2\\
+& =  \int_{0}^{\infty} \frac{1}{4} \Big(1-\frac{\gamma_*(\beta,t)^2}{\beta^4}\Big)\,\de\beta^2\\
+& = \lim_{\beta\to\infty}\big[\Psi(\gamma_*(\beta,t);\beta,t)-\Psi(\gamma_*(0,t);0,t)\big]\, .
+%
+\end{align*}
+%
+(The exchanges of limits are justified by dominated convergence.)
+
+Finally, a direct calculation reveals that 
+$\lim_{\beta\to\infty}\big[\Psi(\gamma_*(\beta,t);\beta,t)-\Psi(\gamma_*(0,t);0,t)\big]=\log(2)-\info(t)$
+and therefore equality holds at each of the steps above. We deduce that 
+$\lim_{n\to\infty}n^{-1}I(\bx;\bA(\beta),\by(t))=\Psi(\gamma_*(\beta,t);\beta,t)$.
+
+Using this fact, together with Eqs.~\eqref{eq:DerivativePsit}, \eqref{eq:DerivativeIt}
+and the fact that the right hand sides of these equations are monotone decreasing in $t$,
+we get that the following holds for almost every $t>0$:
+%
+\begin{align}
+\lim_{n\to\infty}\frac{1}{n}\E\left[\big\|\bx-\E\{\bx|\bA(\beta),\by(t)\}\big\|_2^2\right]
+= 1-\frac{\gamma_*(\beta,t)}{\beta^2}\, .
+\end{align}
+%
+This coincides with the claim \eqref{eq:MMSE}, and actually holds for every $t>0$ since 
+the right-hand side of Eq.~\eqref{eq:MMSE} is continuous in $t>0$ by Lemma \ref{lem:properties}.
+\end{proof}
+
+It follows that AMP approximately computes the posterior mean 
+$\m(\bA,\by(t))$ 
+in the following sense.
+%
+\begin{proposition}
+\label{prop:amp-posterior-mean}
+Fix $\beta<1$, $\T>0$ and let $t \in (0,\T]$. Recalling that 
+$\hm^k(\bA,\by(t)):=\AMP(\bA,\by(t);k)$ denotes the AMP estimate after $k$ iterations, 
+and that $\bz^k$ is defined by Eq.~\eqref{eq:AMPreminder}, we have
+\begin{align}
+\label{eq:m-converge}
+    &\lim_{k\to\infty}\sup_{t\in (0,\T)}\plim_{n\to\infty} 
+    \frac{\|\m(\bA,\by(t))-\hm^k(\bA,\by(t))\|_2}{\|\m(\bA,\by(t))\|_2}=0 \, .
+    \end{align}
+    Moreover
+    \begin{align}
+\label{eq:z-converge}
+    &\lim_{k\to\infty}\sup_{t\in (0,\T)}\plim_{n\to\infty} \frac{\|\bz^{k+1}-\bz^k\|}{\|\bz^k\|}=0 \, .
+\end{align}
+\end{proposition}
+%
+\begin{remark}
+A somewhat similar result has recently been proved by Chen and Tang~\cite{chen2021convergence} where the external field vector $\by(t)$ is replaced by a multiple of the all-ones vector $h \mathbf{1}$, for any pair $(\beta,h)$ for which a certain condition of uniform concentration of the overlap between two independent draws from the measure $\mu_{\bA,h\mathbf{1}}$ holds. In our setting, we are concerned with a different family of external fields, namely the ones generated by the stochastic localization process~\eqref{eq:GeneralSDE}. The argument, which proceeds via the planted model, does not require the uniform concentration condition.   
+\end{remark}
+%
+\begin{proof}
+Throughout this proof we write $\by$ instead of $\by(t)$ for ease of notation. 
+To show Eq.~\eqref{eq:m-converge}, observe that the bias-variance decomposition yields
+(recalling the definition $\MSE_{\AMP}(\;\cdot\;)$ in Eq.~\eqref{eq:MSE_AMP})
+\begin{align*}
+    \MSE_{\AMP}(k;\beta,t)
+    &=
+    \plim_{n\to\infty}\left\{
+    \frac{1}{n}
+    \E
+    \Big[
+    \big\|\hm^k(\bA,\by)-\m(\bA,\by)\big\|_2^2\Big]+
+    \frac{1}{n}
+    \E
+    \Big[\big\|\bx- \m(\bA,\by)\big\|_2^2
+    \Big]\right\}.
+\end{align*}
+Using Lemma \ref{lem:MSE-k} for the left-hand side and
+Proposition~\ref{prop:bayes-opt-MMSE} for the second step the second term on the right-hand side, 
+we get
+%
+\begin{equation}\label{eq:limgamma}
+    \plim_{n\to\infty}
+    \frac{1}{n}
+    \E\left[
+    \big\|\hm^k(\bA,\by)-\m(\bA,\by) \big\|_2^2
+    \right] = \frac{\gamma_*(\beta,t)-\gamma_{k+1}(\beta,t)}{\beta^2} \, .
+\end{equation}
+%
+Claim \eqref{eq:m-converge} now follows by combining Eq.~\eqref{eq:limgamma} 
+with  Eqs.~\eqref{eq:uniform-gamma-limit} and \eqref{eq:gamma*-near0}
+of Lemma \ref{lem:properties}.
+
+Finally, Eq.~\eqref{eq:z-converge}
+is an immediate consequence of Proposition~\ref{prop:state_evolution}
+and Proposition \ref{prop:bayes-opt-SE}. Indeed, by  Proposition~\ref{prop:state_evolution},
+we have
+\begin{align}
+    \plim_{n\to\infty} \frac{1}{n}\big\|\bz^k\big\|_2^2 
+    &=  \E\big[(\gamma_k X + G_k+ Y)^2\big] =  (\gamma_k+t)^2 + \gamma_k+t \, ,\\
+      \plim_{n\to\infty} \frac{1}{n}\big\|\bz^{k+1}-\bz^k\big\|_2^2 
+    &=  \E\big[\big((\gamma_{k+1}-\gamma_k) X +G_{k+1}-G_k)^2\big]\\
+    & =  (\gamma_{k+1}-\gamma_k)^2 + (\Sigma_{k+1,k+1}-2\Sigma_{k,k+1}+\Sigma_{k,k}) \\
+    & =  (\gamma_{k+1}-\gamma_k)^2 + (\gamma_{k+1}-\gamma_k)\, ,
+\end{align}
+%
+where in the last step we used  Proposition \ref{prop:bayes-opt-SE}.
+We therefore obtained
+we have
+\begin{align}
+    \plim_{n\to\infty} \frac{\|\bz^{k+1}-\bz^k\big\|_2^2}{\|\bz^k\|_2^2} =
+     \frac{(\gamma_{k+1}-\gamma_k)^2 + (\gamma_{k+1}-\gamma_k)}{(\gamma_k+t)^2 + \gamma_k+t}\, .
+     \end{align}	
+%
+Hence Eq.~\eqref{eq:z-converge} also follows from Eq.~\eqref{eq:uniform-gamma-limit}.
+\end{proof}
+
+We conclude this subsection with a lemma controlling the regularity of the 
+posterior  path $t\mapsto \m(\bA,\by(t))$, which will be useful later.
+%
+\begin{lemma}
+\label{lem:uniform-path}
+Fix $\beta<1$ and $0\leq t_1<t_2\leq \T$. Then 
+\begin{align}
+    \plim_{n\to\infty}\sup_{t\in [t_1,t_2]} \frac{1}{n} \big\|\m(\bA,\by(t))-\m(\bA,\by(t_1))\big\|_2^2&= 
+    \plim_{n\to\infty} \frac{1}{n} \big\|\m(\bA,\by(t_2))-\m(\bA,\by(t_1)) \big\|_2^2\\
+    &=\frac{\gamma_*(\beta,t_2)-\gamma_*(\beta,t_1)}{\beta^2} \, .\label{eq:uniform-path}
+    %
+\end{align}
+\end{lemma}
+%%
+%
+\begin{proof}
+We will exploit the fact that $(\m(\bA,\by(t)))_{t\ge 0}$ is a martingale,
+as a consequence of Lemma~\ref{prop:stochloc1} (with $\varphi:\mathbb R^n\to\mathbb R^n$ given by
+ $\varphi(\bx)=\bx$).
+ 
+Using Proposition \ref{prop:bayes-opt-MMSE}, we obtain, for any $t_1<t_2$
+%
+\begin{align*}
+%
+    \lim_{n\to\infty} 
+     \frac{1}{n}\E\big[\big\|\m(\bA,\by(t_2))-\m(\bA,\by(t_1))\big\|_2^2 \big]
+    &=  \plim_{n\to\infty} 
+     \frac{1}{n}\Big\{\E\big[\big\|\bx-\m(\bA,\by(t_1))\big\|_2^2 \big]
+     -\E\big[\big\|\bx-\m(\bA,\by(t_1))\big\|_2^2 \big]\Big\}\\
+     & = 
+    \frac{\gamma_*(\beta,t_2)-\gamma_*(\beta,t_1)}
+    {\beta^2} \, ,
+\end{align*}
+%
+where the first equality uses the fact that $\E\{\m(\bA,\by(t_2))|\bA,\by(t_1)\}=
+\m(\bA,\by(t_1))$. By Lemma \ref{prop:amp-posterior-mean}, we have, with high probability,
+$\|\m(\bA,\by(t_i))-\hm^k(\bA,\by(t))\|_2^2/n\le \eps_k$, for some deterministic constants
+$\eps_k$ so that $\eps_k\to 0$ as $k\to\infty$. As a consequence
+%
+\begin{align}
+%
+    \plim_{n\to\infty} 
+     \frac{1}{n}\big\|\m(\bA,\by(t_2))-\m(\bA,\by(t_1))\big\|_2^2
+    &=  \frac{\gamma_*(\beta,t_2)-\gamma_*(\beta,t_1)}
+    {\beta^2}\, .\label{eq:MM-gamma}
+%
+\end{align}
+    
+Now, since $t\to \m_{\bA,\by(t)}$ is a bounded martingale, it follows that,
+for any fixed constant $c$, the process 
+\begin{equation}
+ Y_{n,t} := \max(M_{n,t} - c,0)=(M_{n,t}-c)_+ \, , ~~~\mbox{where}~~~ M_{n,t} := 
+ \frac{1}{\sqrt{n}} \big\|\m(\bA,\by(t))-\m(\bA,\by(t_1))\big\|_2 \, ,
+\end{equation}
+is a positive bounded submartingale for $t\ge t_1$.
+ Therefore by Doob's maximal inequality~\cite{durrett2019probability},
+\begin{equation}
+    \P\Big(\sup_{t\in [t_1,t_2]}Y_{n,t} \geq a \Big)
+    \leq 
+    \frac{1}{a} \E\big[Y_{n,t_2} \big] \le \frac{1}{a} \E\big[Y_{n,t_2}^2 \big]^{1/2} \, ,
+\end{equation}
+for any $a>0$. We choose $c =  \sqrt{\gamma_*(\beta,t_2)-\gamma_*(\beta,t_1)}/\beta$. 
+By \eqref{eq:MM-gamma}, we have
+\[
+    \plim_{n\to\infty} M_{n,t_2}^2 = \frac{\gamma_*(t_2)-\gamma_*(t_1)}{\beta^2} =c^2\, ,
+\]
+and therefore, since $M_{n,t}$ is bounded, for any fixed $a>0$
+\begin{align*}
+\lim_{n\to\infty}\P\Big(\sup_{t\in [t_1,t_2]}M_{n,t} \geq c + a \Big) &\le 
+\lim_{n\to\infty}\P\Big(\sup_{t\in [t_1,t_2]}Y_{n,t} \geq a \Big) \\
+&\le \frac{1}{a}\lim_{n\to\infty}\E\big[(M_{n,t_2}-c)_+^2 \big]^{1/2} = 0\, .
+\end{align*}
+Together with Eq.~\eqref{eq:MM-gamma}, this yields 
+\[
+    \plim_{n\to\infty}\sup_{t\in [t_1,t_2]}M_{n,t}^2=\frac{\gamma_*(t_2)-\gamma_*(t_1)}{\beta^2} \, ,
+\]
+which coincides with the claim \eqref{eq:uniform-path}.
+\end{proof}

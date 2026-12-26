@@ -1,0 +1,203 @@
+\documentclass[english]{article}
+
+\usepackage{geometry}
+\geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,graphicx,bm,dsfont}
+\usepackage{epsfig, fontawesome}
+\usepackage[authoryear]{natbib} 
+\usepackage{psfrag}
+\usepackage{enumerate} \usepackage{setspace}
+\usepackage{float} 
+\usepackage{color}
+\usepackage{array}
+\usepackage{microtype, wasysym, comment,mathtools}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+\usepackage{enumitem,multirow}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}%
+%\usepackage{algorithm}% http://ctan.org/pkg/algorithms
+%\usepackage{algorithmic}% http://ctan.org/pkg/algorithmicx
+% \newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{graphicx} %use graph format
+\usepackage{epstopdf}
+\usepackage[ruled,vlined]{algorithm2e}
+%\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\definecolor{yuting}{RGB}{255,69,0}
+\definecolor{gen}{RGB}{199,21,133} 
+\definecolor{yxc}{RGB}{21,199,133} 
+\definecolor{yc}{RGB}{21,0,255} 
+\newcommand{\gen}[1]{\textcolor{gen}{[Gen: #1]}}
+\newcommand{\yuting}[1]{\textcolor{yuting}{[Yuting: #1]}}
+\newcommand{\yxc}[1]{\textcolor{yxc}{[Yuxin: #1]}}
+\newcommand{\yc}[1]{\textcolor{yc}{[YC: #1]}}
+\newenvironment{blues}{\par\color{blue}}{\par}
+\DeclareMathOperator{\ind}{\mathds{1}}
+\renewcommand{\a}{\alpha}
+\newcommand{\p}{\phi(\alpha)}
+\renewcommand{\t}{\bs{\theta}}
+\newcommand{\ts}{\taustart}
+\newcommand{\normal}{\mathcal{N}}
+\newcommand{\lzero}[1]{\|#1\|_0}
+\newcommand{\tint}{\widehat{\bs{\theta}}^{\mathsf{Int}}}
+\newcommand{\epsilonstar}{\epsilon^\star}
+\newcommand{\second}{\prime\prime}
+\newcommand{\third}{\prime\prime\prime}
+\newcommand{\vstar}{v^\star}
+\newcommand{\lt}{\left}
+\newcommand{\rt}{\right}
+\newcommand{\dx}{\mathrm{d} x}
+\newcommand{\dy}{\mathrm{d} y}
+\newcommand{\net}[1]{\mathcal{N}_{#1}}
+\newcommand{\linf}[1]{\left\|#1 \right\|_{\infty}}
+\newcommand{\one}{\bm 1}
+\newcommand{\zero}{\textbf{0}}
+\newcommand{\e}{{\bm e}}
+\newcommand{\Var}{\mathsf{Var}}
+\newcommand{\cX}{\overline{X}}
+\newcommand{\mymid}{\,|\,}
+\newcommand{\myE}{\mathbb{E}}
+\newcommand{\vhat}{\widehat{v}}
+\newcommand{\Xbayes}{\widehat{X}^{\textrm{bayes}}}
+\newcommand{\power}{s}
+\newcommand{\vseed}{\widetilde{v}}
+\newcommand{\hatxi}{\widehat{\xi}}
+\newcommand{\hatzeta}{\widehat{\zeta}}
+\newcommand{\hatalpha}{\widehat{\alpha}}
+\newcommand{\hatgamma}{\widehat{\gamma}}
+\newcommand{\hatbeta}{\widehat{\beta}}
+\newcommand{\hattheta}{\widehat{\theta}}
+\newcommand{\hats}{\widehat{s}}
+\newcommand{\hatx}{\widehat{x}}
+\newcommand{\haty}{\widehat{y}}
+\newcommand{\hatv}{\widehat{v}}
+\newcommand{\overalpha}{\overline{\alpha}}
+\newcommand{\overgamma}{\overline{\gamma}}
+\newcommand{\overW}{\overline{W}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\thetatilde}{\widetilde{\theta}}
+\newcommand{\lone}[1]{\|#1\|_1}
+\newcommand{\kl}{\mathsf{KL}}
+\newcommand{\Pdata}{p_{\mathsf{data}}}
+\newcommand{\diff}{\mathrm{d}}
+
+\newcommand{\score}{\mathsf{score}}
+\newcommand{\Jacobi}{\mathsf{Jacobi}}
+
+\newtheorem{assumption}{\textbf{Assumption}}
+\newtheorem{definition}{\textbf{Definition}}
+\newtheorem{claim}{\textbf{Claim}}
+\newtheorem{remark}{\textbf{Remark}}
+
+\input{AMS_commands}
+\input{STAT_macros}
+
+% \usepackage[inline]{showlabels}
+\allowdisplaybreaks
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \setlength{\topmargin}{-0.6 in}
+% \setlength{\textwidth}{6.5 in}
+% \setlength{\textheight}{8.5 in}
+% \setlength{\headsep}{0.75 in}
+% % \setlength{\parskip}{0.05 in}
+%\newcommand{\goto}{\rightarrow}
+%\newcommand{\bs}{\boldsymbol}
+%\newcommand{\cov}{\boldsymbol{\Sigma}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \begin{document}	
+%%%%%%% TITLE PAGE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\title{Towards Faster Non-Asymptotic Convergence for \\ Diffusion-Based Generative Models}
+
+\author{Gen Li\thanks{Department of Statistics, The Chinese University
+of Hong Kong, Hong Kong.} \and  Yuting Wei\thanks{Department of Statistics and Data Science, Wharton School, University
+of Pennsylvania, Philadelphia, PA 19104, USA.} 
+\and Yuxin Chen\footnotemark[2] \thanks{Department of Electrical and Systems Engineering, University
+of Pennsylvania, Philadelphia, PA 19104, USA.} 
+\and Yuejie Chi\thanks{Department of Electrical and Computer Engineering, Carnegie Mellon University, Pittsburgh, PA 15213, USA.} }
+
+%\date{}
+\date{June 2023;~ Revised: February 2024}
+% \date{\today}
+
+\maketitle
+
+\medskip
+
+\input{abstract}
+
+\noindent \textbf{Keywords:} diffusion models, score-based generative modeling, non-asymptotic theory, probability flow ODE, reverse SDE, denoising diffusion probabilistic model 
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+
+\input{intro.tex}
+
+\input{preliminaries.tex} 
+
+%\input{probability-flow-ode.tex}
+\input{main_results.tex}
+
+\input{related_work.tex} 
+
+\input{analysis.tex}
+
+\input{proof-theorem-ode}
+
+\input{proof-theorem-sde}
+
+\input{discussion.tex}
+
+\section*{Acknowledgements}
+
+Y.~Wei is supported in part by the the NSF grants DMS-2147546/2015447, CAREER award DMS-2143215, CCF-2106778, and the Google Research Scholar Award. Y.~Chen is supported in part by the Alfred P.~Sloan Research Fellowship, the Google Research Scholar Award, the AFOSR grant FA9550-22-1-0198, 
+the ONR grant N00014-22-1-2354,  and the NSF grants CCF-2221009 and CCF-1907661. Y.~Chi are supported in part by the grants ONR N00014-19-1-2404, NSF CCF-2106778, DMS-2134080 and CNS-2148212.
+
+\appendix
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{appendix_preliminary.tex}
+
+\input{ode-lemmas}
+
+\input{proof-lemmas-sde.tex}
+
+
+
+\input{proof-theorem-ode-fast}
+
+
+
+%\input{ode-lemmas-fast}
+
+
+\input{proof-lemma-ode-fast}
+
+
+
+\input{proof-theorem-sde-fast}
+
+\input{proof-lemmas-sde-fast.tex}
+
+
+
+%\input{proof-lemma-sde}
+
+
+
+
+\bibliographystyle{apalike}
+% \bibliographystyle{plain}
+\bibliography{reference-diffusion}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
+
+\end{document}

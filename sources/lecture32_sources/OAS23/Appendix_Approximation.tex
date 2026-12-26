@@ -1,0 +1,1518 @@
+\section{Approximation of the score function}\label{section:Appendix-Approximation}
+
+In this section, we analyze approximation error for the (ideal) score matching loss minimization.
+We construct a neural network that approximates $\nabla \log p_t(x)$ and bound the approximation error at each time $t$.
+Throughout this section, we take a sufficiently large $N$ as a parameter that determines the size of the neural network, and $\underline{T}={\rm poly}(N^{-1})$ and $\overline{T}=\Ord(\log N)$.
+
+\subsection{Approximation of $m_t$ and $\sigma_t$}
+We begin with construction of sub-networks that approximate $m_t$ and $\sigma_t$.
+In addition to the true data distribution $p_0(x)$, the score $\nabla \log p_t(x)$ also depends on $m_t$ and $\sigma_t$.
+Indeed, in our construction, each diffused B-spline basis is approximated as a rational function of $x$, $m_t$ and $\sigma_t$.
+Here, $m_t$ and $\sigma_t$ are as important as $x$, because we use exponentiation of $m_t$ and $\sigma_t$,  %(up to the order of $\Ord(\log \eps^{-1})$, see \cref{subsection:Preparation-Exponential})
+as well as that of $x$, while exact values of $m_t$ and $\sigma_t$ are unavailable.
+In other words, because approximation errors of $m_t$ and $\sigma_t$ are amplified via such exponentiation, approximating $m_t$ and $\sigma_t$ with high accuracy is necessary for obtaining tight bounds.
+Therefore, in this subsection, we construct sub-networks for efficient approximation of $m_t$ and $\sigma_t$.
+The following is the formal version of \cref{lemma:SigmaM}.
+\begin{lemma}\label{Lemma:MandSigma}
+    Let $0<\eps<\frac12$.
+    Then, there exists a neural network $\NetworkMA(t)\in \Phi(L,W,B,S)$ that approximates $m_t$ for all $t \geq 0$, within the additive error of $\epsM$, where
+        $L = \Ord(\log^2 \eps^{-1}), \|W\|_\infty =\Ord(\log \eps^{-1}),S = \Ord(\log^2 \eps^{-1})$, and $B = \exp(\Ord(\log^2 \eps^{-1}))$.
+
+    Also, there exists a neural network $\NetworkSigmaA(t)\in \Phi(L,W,B,S)$ that approximates $\sigma_t$ for all $t \geq \eps$, within the additive error of $\epsM$, where
+       $L\leq \Ord(\log^2 \epsD^{-1}), \|W\|_{\infty} = \Ord(\log^3 \epsD^{-1}), S = \Ord(\log^4 \epsD^{-1})$, and $B = \exp(\Ord(\log^2 \eps^{-1}))$.
+\end{lemma}
+\begin{proof}
+    First we consider $m_t = \exp(-\int_0^t \beta_s \ds)$.
+    %., and approximation of $\sigma_t^2 = 1- \exp(-2\int_0^t \beta_s \ds)$ follows in the same way.
+    Since $\beta \geq \betalow$, $\int_0^t \beta_s \ds \geq \log 4\eps^{-1}$ for all $t \geq A: = \log 4\eps^{-1}/\betalow$.
+    We limit ourselves within $[0, A]$.
+    Then, from \cref{assumption:SmoothBeta}, we can expand $\beta_s$ as $\beta_s = \sum_{i=0}^{k-1} \frac{\beta^{(i)}}{i!}s^i + \frac{\beta^{(k)}}{k!}(\theta s)^k$ with $|\beta^{(i)}|\leq 1$ and $0<\theta<1$, and therefore we obtain that
+    \begin{align}
+        \left|\int_0^t \beta_s \ds - \int_0^t \sum_{i=1}^{k-1}\frac{\beta^{(i)}}{i!}s^i \ds\right|
+        \leq  \frac{|\beta^{(k)}|A^{k+1}}{(k+1)!} \leq \frac{A^{k+1}}{(k+1)!}.
+    \end{align}
+    We take $k = \max\{2eA,\lceil\log_2 4\eps^{-1}\rceil\} - 1$ so that we have $\frac{A^{k+1}}{(k+1)!}\leq \left(\frac{eA}{k+1}\right)^{k+1} \leq \frac{\eps}{4}$.
+    $\int_0^t \sum_{i=1}^{k-1}\frac{\beta^{(i)}}{i!}s^i = \sum_{i=1}^{k-1}\frac{\beta^{(i)}}{(i+1)!}t^{i+1} $ can be realized with an additive error up to $\frac{\eps}{4}$ by the neural network with $L = \Ord(A^2 + \log^2 \eps^{-1}) =\Ord(\log^2 \eps^{-1}), \|W\|_\infty =\Ord(A+\log \eps^{-1})=\Ord(\log \eps^{-1}),S = \Ord(A^2 + \log^2 \eps^{-1})=\Ord(\log^2 \eps^{-1}), B = \exp(\log^2 \Ord(A + \log \eps^{-1}))=\Ord(\log^2 \eps^{-1})$, using \cref{Lemma:BaseNN02,Lemma:ParallelNetwork}.
+    From the definition of $A$, we can easily check that $e^{-A}\leq \frac{\eps}{4}$ holds.
+    We clip the input with $[0,A]$ to obtain the neural network $\phi_1$, which approximates $\int_0^t \beta_s \ds$ with an additive error of $\frac{\eps}{4} + \frac{\eps}{4} = \frac{\eps}{2}$ for $x\in [0,A]$, and satisfies $|\phi_1(x)| = |\phi_1(A)|$ for all $x\geq A$.
+
+    Then we apply \cref{Lemma:TaylorExp2} with $\eps = \frac{\eps}{4}$.
+    Then we obtain the neural network $\NetworkMA$ of the desired size, which approximates $m_t = \exp(-\int_0^t \beta_s \ds)$ with an additive error of $\frac{\eps}{2} + \frac{\eps}{4} = \frac{3\eps}{4}$ for $x\in [0,A]$ and $|\NetworkMA(x) - e^{-x}| \leq |\NetworkMA(x) - \NetworkMA(A)| + |\NetworkMA(A) - e^{-A}| + |e^{-A}- e^{-x}| \leq 0 + \frac{3\eps}{4}+ \frac{\eps}{4} = \eps$ for $x\geq A$.
+
+    Similarly, we can approximate $\sigma^2 = 1 - \exp(-2\int_0^t \beta_s \ds)$ with an additive error of $\Ord(\eps^{1.5})$ using a neural network with $L = \Ord(\log^2 \eps^{-1}), \|W\|_\infty =\Ord(\log \eps^{-1}),S = \Ord(\log^2 \eps^{-1}), B = \exp(\Ord(\log^2 \eps^{-1}))$.
+    Since $t \geq \eps$, we have $\sigma^2_t = 1- \exp(-2\int_0^t \beta_s \ds) \geq c \eps$ for some constant $c$ depending on $\betalow$. 
+    Then, we apply \cref{Lemma:ApproxRoot} with $\eps =  c \eps$ and finally obtain a neural network $\NetworkSigmaA(t)$ that approximates $\sigma_t$ with an additive error of $c\eps+\frac{\eps^{1.5}}{\sqrt{c\eps}} = \Ord(\eps)$, with $L= \Ord(\log^2 \epsD^{-1}), \|W\|_{\infty} = \Ord(\log^3 \epsD^{-1}), S = \Ord(\log^4 \epsD^{-1})$, and $B = \exp(\Ord(\log^2 \eps^{-1}))$.
+    Adjusting hidden constants can make the approximation error smaller than $\eps$, and concludes the proof.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Smoothnessはいらない!!!!!!!! %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% We also show that when $\nabla p_0(x)$ is bounded, 
+% then $\nabla \log p_t(x)$ is bounded by $\tilde{\Ord}(1)$ in the region $[-1+\tilde{O}(\sqrt{t}), 1-\tilde{O}(\sqrt{t})]$.
+% \begin{lemma}[Boundedness of score function when $p_0(x)$ is Lipschitz]\label{Lemma:NablaPBound}
+%    If $\|\nabla p_0(x)\|$ is bounded by some constant $C$ in $(-1,1)^d$, then there exists a constant $\ConstDifBoundL$,  depending on $C_f$ and $d$, with which we have that
+%     \begin{align}
+%         \| \nabla\log p_t(x) \|
+%          \leq \frac{\ConstDifBoundL}{m_t} +\ConstDifBoundL \frac{\exp\left(-\frac{(m_t-\|x\|)_+^2}{2\sigma_t^2}\right)}{\sigma_t},
+%     \end{align}
+% \end{lemma}
+% \begin{proof}
+%     Note that
+%     \begin{align}
+%         p_t(x) & = 
+%         \int \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma^2}\right) \dy
+%        \\ & =  \frac{1}{m^d}\int_{\prod_{i=1}^d[-m+x_i, m+x_i]} \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f((x-y)/m)\exp\left(-\frac{\|y\|^2}{2\sigma^2}\right) \dy
+%         .
+%     \end{align}
+%     We consider differentiation by $x_1$.
+%     Then, we have that
+%     \begin{align}
+%       & \pd_{x_1} p_t(x) 
+%       \\=  &   \frac{1}{m^{d+1}}\int_{\prod_{i=1}^d[-m+x_i, m+x_i]} \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}\pd_{y_1}f((x-y)/m)\exp\left(-\frac{\|y\|^2}{2\sigma^2}\right) \dy
+%         \\ &  + \frac{\exp\left(-\frac{(x_1-m)^2}{2\sigma^2}\right)}{m^d\sigma}\int_{\prod_{i=2}^d[-1/m+x_i, 1/m+x_i]}
+%         \frac{f(1,(x_2-y_2)/m, \cdots, (x_d-y_d)/m)}{\sigma^{d-1}(2\pi)^\frac{d-1}{2}}\exp\left(-\frac{\sum_{i'=2}^d y_{i'}^2}{2\sigma^2}\right) \prod_{i=2}^d\dy_i
+%                 \\ & - \frac{\exp\left(-\frac{(x_1+m)^2}{2\sigma^2}\right)}{m^d\sigma}\int_{\prod_{i=2}^d[-1/m+x_i, 1/m+x_i]}
+%         \frac{f(-1,(x_2-y_2)/m, \cdots, (x_d-y_d)/m)}{\sigma^{d-1}(2\pi)^\frac{d-1}{2}}\exp\left(-\frac{\sum_{i'=2}^d y_{i'}^2}{2\sigma^2}\right) \prod_{i=2}^d\dy_i
+%         \\ = & \frac{1}{m} \underbrace{ \int_{[-1, 1]^d} \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}\pd_{y_1}f(y)\exp\left(-\frac{\|x-my\|^2}{2\sigma^2}\right) \dy    }_{\rm (a)}
+%         \\ & +  \frac{\exp\left(-\frac{(x_1-m)^2}{2\sigma^2}\right)}{\sigma}\underbrace{ \int_{\prod_{i=2}^d[-1, 1]}
+%         \frac{1}{\sigma^{d-1}(2\pi)^\frac{d}{2}}f(1,y_2, \cdots, y_d)\exp\left(-\frac{\sum_{i'=2}^d(x_{i'}-my_{i'})^2}{2\sigma^2}\right) \prod_{i=2}^d\dy_i    }_{\rm (b)}
+%       \\ & - \frac{\exp\left(-\frac{(x_1+m)^2}{2\sigma^2}\right)}{\sigma} \underbrace{\int_{\prod_{i=2}^d[-1, 1]}
+%         \frac{1}{\sigma^{d-1}(2\pi)^\frac{d}{2}}f(-1,y_2, \cdots, y_d)\exp\left(-\frac{\sum_{i'=2}^d(x_{i'}-my_{i'})^2}{2\sigma^2}\right) \prod_{i=2}^d\dy_i }_{\rm (c)}
+%         .
+%     \end{align}
+%     Because $f(y)$ and $\pd_{y_1}f(y)$ is bounded with $C_f$ and $C$, respectively, (a), (b), and (c) is bounded by a constant, say $C_1$, depednding on $C_f$, $C$, and $d$.
+%     % When $-m + \sigma \sqrt{2\log \eps^{-1}}\leq x \leq m - \sigma \sqrt{2\log \eps^{-1}}$, 
+%     Therefore, 
+%     \begin{align}\label{eq:LemmaNablaPBound-1}
+%         \| \nabla\log p_t(x) \|
+%         =\frac{ \|\nabla p_t(x)\|}{p_t(x)}
+%     &   \leq \frac{C_1\ConstDifBoundK}{m} + C_1\ConstDifBoundK \frac{\exp\left(-\frac{(x_1-m)^2}{2\sigma^2}\right)}{\sigma} + C_1\ConstDifBoundK \frac{\exp\left(-\frac{(x_1-m)^2}{2\sigma^2}\right)}{\sigma},
+%     \end{align}
+%     where we used \cref{Lemma:LowerandUpperBounds} for lower bounding $p_t(x)$.
+%     Finally, notice that  $\exp\left(-\frac{(x_1-m)^2}{2\sigma^2}\right), \exp\left(-\frac{(x_1+m)^2}{2\sigma^2}\right) \leq \exp\left(-\frac{(m-\|x\|)_+^2}{2\sigma^2}\right)$ holds. Therefore, we obtain the desired bound by setting $\ConstDifBoundL = 2C_1\ConstDifBoundK$.
+% \end{proof}
+
+
+
+% \begin{lemma}\label{Lemma:Decay1}
+%     Let $0<\eps<\frac12$ and $t>0$.
+%     There exists a constant $\ConstDifBoundG$ depending on $d$ and $\ConstDensityBoundE$, we have
+%     \begin{align}
+%     &  \int_{\|x\|_\infty \geq m_t + \sigma_t\ConstDifBoundG\sqrt{\log \eps^{-1}}}  p_t(x)\|\nabla \log p_t(x) \|^2 \dx \leq \eps\cdot \frac{\log m_t^{-1} }{\sigma_t^2m_t},
+%   \\ &   \int_{\|x\|_\infty \geq m_t + \sigma_t\ConstDifBoundG\sqrt{\log \eps^{-1}}}  p_t(x)\dx \leq \eps\cdot \frac{\log m_t^{-1}}{m_t}.
+%     \end{align}
+
+%     Moreover, for $x$ such that $\|x\|_\infty \leq m_t + \sigma_t\ConstDifBoundG\sqrt{\log \eps^{-1}}$, we have
+%     \begin{align}
+%       \|\nabla \log p_t(x) \| \leq  \frac{\ConstDifBoundI \log^\frac12 (m_t\eps )^{-1}}{\sigma_t},
+%     \end{align}
+%     where $\ConstDifBoundI $ is a constant depending on $d$ and $\ConstDensityBoundE$.
+% \end{lemma}
+% \begin{proof}
+%     For $r\geq 0$, let $A^r:=\{x\in\R^d | \|x\|_\infty =  m_t + r/\sigma_t\}$.
+%     Let $x\in [-m_t,m_t]^d$, and then $r$ is uniquely determined such that $x\in A^r$.
+%     Choose $i^* $ from $ \{1,2,\cdots,d\}$ such that $|x_{i^*}| = m_t + r/\sigma_t$ holds.
+%     Then, we have the upper bound of $p_t(x)$ as
+%     \begin{align}
+%          p_t(x) &= 
+%         \int \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma_t^2}\right) \dy
+%         \\ & 
+%          \leq \ConstDensityBoundE \prod_{i=1}^d  \int_{y_i \in [-1,1]} \frac{1}{\sigma(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_i-m y_i)^2}{2\sigma_t^2}\right) \dy
+%            \\ & 
+%          = \ConstDensityBoundE \int_{y_{i^*} \in [-1,1]} \frac{1}{\sigma(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_{i^*}-m y_{i^*})^2}{2\sigma_t^2}\right) \dy
+%          \\ &
+%          \leq \frac{\ConstDensityBoundE}{m_t} \int_{a=z/\sqrt{2}}^\infty \frac{1}{\sqrt{\pi}}\exp\left(-a^2\right) \dy
+%            \\ &
+%          \leq \frac{\ConstDensityBoundE}{2m_t} e^{-z^2/2},
+%     \end{align}
+%     where we used $\int_z^\infty e^{-a^2} \mathrm{d}a \leq e^{-z^2} $ \citep{chang2011chernoff} for the last inequality.
+
+%     On the other hand, 
+%     \begin{align}
+%          p_t(x) &= 
+%         \int \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma_t^2}\right) \dy
+%         \\ & 
+%          \geq \ConstDensityBoundE^{-1} \prod_{i=1}^d  \int_{y_i \in [-1,1]} \frac{1}{\sigma(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_i-m y_i)^2}{2\sigma_t^2}\right) \dy
+%            \\ & 
+%          = \ConstDensityBoundE \left(\int_{y_{i^*} \in [-1,1]} \frac{1}{\sigma(2\pi)^\frac{1}{2}}\exp\left(-\frac{(x_{i^*}-m y_{i^*})^2}{2\sigma_t^2}\right) \dy\right)^d
+%          \\ &
+%          \geq \frac{\ConstDensityBoundE}{m_t^d} \left(\int_{a=z/\sqrt{2}}^{z/\sqrt{2}+\sqrt{2}m_t/\sigma_t} \frac{1}{\sqrt{\pi}}\exp\left(-a^2\right) \dy\right)^d
+%            \\ &
+%             \geq
+%            \begin{cases}
+% & \frac{\ConstDensityBoundE}{2m_t^d} \left(\frac12 e^{-z^2/2} - e^{-(z/\sqrt{2}+\sqrt{2}m_t/\sigma_t)^2}\right)^d \geq\frac{C_1'}{m_t^d}\exp\left(-dz^2/2\right)\quad (\text{when }m_t/\sigma_t = \Omega(1))
+% \\ &\frac{C_1' }{m_t^{d-1} \sigma_t} \exp\left(-dz^2\right) \quad (\text{when }m_t/\sigma_t = \Ord(1))
+%            \end{cases}
+% \\ &  = C_1\exp\left(-dz^2\right)
+% \label{eq:LemmaDecay1-1}
+%     \end{align}
+%     for some constant $C_1'$ and $C_1$.
+
+%     Now, we use $C_1\exp\left(-dz^2\right) \leq p_t(x) \leq \frac{\ConstDensityBoundE}{2m_t} e^{-z^2/2}$ to bound $p_t(x)\|\nabla \log p_t(x)\|^2$.
+%     We apply \cref{Lemma:Smooth1} with $\eps = C_1 m_t^d e^{-dz^2}$ to obtain that
+%     \begin{align}
+%         \|\nabla \log p_t(x) \| \leq \frac{z C_2 \log^\frac12 m_t^{-1}}{\sigma_t}
+%     \end{align}
+%     for some constant $C_2$ depending on $d$ and $C_f$.
+%     Thus,
+%     \begin{align}
+%         \int_{\|x\|_\infty \geq m_t + \sigma_tC\sqrt{\log \eps^{-1}}}  p_t(x)\|\nabla \log p_t(x) \|^2 \dx 
+%         & \leq
+%         \int_{z=C\sqrt{\log \eps^{-1}}}^\infty \frac{\ConstDensityBoundE}{2m_t} e^{-z^2/2} \frac{z^2 C_2^2 \log m_t^{-1}}{\sigma_t^2}(d-1)(2m_t+2z)^{d-1} \mathrm{d}z
+%         \\ & \leq
+%         \frac{C_3' \log m_t^{-1}}{\sigma_t^2m_t}  \int_{z=C\sqrt{\log \eps^{-1}}}^\infty  z^{d+1}e^{-z^2/2} \mathrm{d}z
+%         \\ & \leq
+%         \frac{C_3 \log m_t^{-1}}{\sigma_t^2m_t} z^{d+1}e^{-C^2\log \eps^{-1}/2} \label{eq:LemmaSmooth2-1}
+%     \end{align}
+%     for some constant $C_3$.
+%     Therefore, by taking $\ConstDifBoundG$ sufficiently large, \eqref{eq:LemmaSmooth2-1} is bounded by $\frac{\log m_t^{-1} }{\sigma_t^2m_t} \times \eps$ and we have the first inequality of the assertion.
+%     For the second, we just replace $\left(\frac{z C_2 \log^\frac12 m_t^{-1}}{\sigma_t}\right)^2$ by $1$ to obtain the desired bound.
+
+%     Finally, we consider the case when $\|x\|_\infty \leq m_t + \sigma_t\ConstDifBoundG\sqrt{\log \eps^{-1}}$ holds.
+%     According to \eqref{eq:LemmaDecay1-1}, 
+%     $p_t(x) \geq C_1 \exp (-\ConstDifBoundG^2 d \log \eps^{-1})$.
+%     Therefore, we apply \cref{Lemma:Smooth1} with $\eps = C_1 \exp (-\ConstDifBoundG^2 d \log \eps^{-1}) \cdot m_t^d$ to get
+%     \begin{align}
+%         \|\nabla \log p_t(x) \| \leq \frac{\ConstDifBoundI  \log^\frac12 (m_t\eps )^{-1}}{\sigma_t},
+%     \end{align}
+%     where $\ConstDifBoundI $ is a constant depending on $d$ and $C_f$.
+% \end{proof}
+
+% \begin{lemma}
+%     Let $D\subset \R^d$ be some bounded region with $\mu(D)<\infty$ for the Lebesgue measure, and $0<\eps<\frac12$.
+%     Then, we have that
+%     \begin{align}
+%         &\int_{x\in D} p_t(x) \mathbbm{1}[p_t(x) \leq \eps]\| \nabla \log p_t(x)\|^2 \dx \leq \eps \cdot \frac{C \mu(D)\log m_t^{-1} }{\sigma_t^2} ,
+%         \\ & \int_{x\in D} p_t(x) \mathbbm{1}[p_t(x) \leq \eps] \dx \leq \eps \cdot \frac{C \mu(D)\log m_t^{-1} }{\sigma_t^2} ,
+%     \end{align}
+%     for some constant $\ConstDifBoundH$ depending on $d$ and $C_f$.
+% \end{lemma}
+% \begin{proof}
+%     Let us divide $D$ into $D_1, D_2,\cdots$ as follows:
+%     \begin{align}
+%         D_i := \{x\in D | \eps 2^{-i+1} \leq p_t(x) \leq \eps 2^{-i}\}.
+%     \end{align}
+%     According to \cref{Lemma:Smooth1}, $\| \nabla \log p_t(x)\|$ is bounded in $D_i$ with $\frac{\ConstDifBoundC i\log^\frac12 m_t^{-1}}{\sigma_t}$ with some constant $\ConstDifBoundC$ depending on $d$ and $C_f$.
+%     Thus, 
+%        \begin{align}
+%         \int_{x\in D} p_t(x) \mathbbm{1}[p_t(x) \leq \eps]\| \nabla \log p_t(x)\|^2 \dx 
+%    & \leq 
+%         \sum_{i=1}^\infty  \int_{x\in D_i }  p_t(x)  \| \nabla \log p_t(x)\|^2 \dx 
+%   \\ & \leq \sum_{i=1}^\infty \mu(D_i)\eps 2^{-i+1} \cdot \frac{\ConstDifBoundC^2 i^2 \log m_t^{-1}}{\sigma_t^2}
+%    \\ &\leq \eps \cdot \frac{C_2\mu(D) \log m_t^{-1}}{\sigma_t^2} 
+%     \end{align} 
+%     for some constant $C_2$ depending on $d$ and $C_f$.
+%     Therefore, we have the first part of this lemma.
+%     The latter part can be derived in the same way.
+% \end{proof}
+
+% Finally, we lower bound the density $p_t(x)$ in $[-m_t,m_t]^d$.
+% \begin{lemma}
+%     When $x\in [-m_t,m_t]^d$, we can lower bound $p_t(x)$ as
+%     \begin{align}
+%         p_t(x) \geq C_f^{-1}\exp(-d^2)=:\ConstDifBoundJ.
+%     \end{align}
+% \end{lemma}
+% \begin{proof}
+%     We have
+%     \begin{align}
+%         p_t(x) & \geq   
+%         \int \frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma^2}\right) \dy
+%         \\ & \geq
+%         \frac{1}{(2\pi)^\frac{d}{2}} \int f(x/m-\sigma y)\exp\left(-\frac{\|y\|^2}{2}\right) \dy
+%         \quad (\text{by letting $(x-my)/\sigma \mapsto my$}).
+%         \label{eq:LemmaApproxScoreA-1}
+%     \end{align}
+%     Since $x\in [-m,m]^d$, we have $x/m\in [-1,1]^d$.
+%     Thus, $|\{y\in [-1,1]^d|x/m-\sigma y \in [-1,1]\}|\geq 1$.
+%     Moreover, $\exp\left(-\frac{\|y\|^2}{2}\right) \geq \eps(-d^2)$ in $y\in [-1,1]^d$.
+%     Therefore, the integral \eqref{eq:LemmaApproxScoreA-1} is lower bounded by $C_f^{-1}\exp(-d^2)$.
+% \end{proof}
+
+
+\subsection{Approximation via the diffused B-spline basis}\label{subsection:Approximation-BSpline}
+
+This subsection introduces the approximation via the \textit{diffused B-spline basis} and the \textit{tensor-product diffused B-spline basis}, which enable us to approximate the score $\nabla \log p_t(x)$ in the space of $\R^d \times [\underline{T},\overline{T}]$.
+Although we consider the function approximation in a $(d+1)$-dimensional space, the obtained rate (\cref{theorem:Approximation}) is the typical one for a $d$-dimensional space.
+This is because our basis decomposition can reflect the structure of $p_0$ for $t>0$.
+% with the same size of the bases as that of the B-spline bases required for approximation of $p_0(x)$.
+Before beginning the formal proof, we provide extended proof outline about the approximation via the diffusion B-spline basis and tensor-product diffused B-spline basis, which is more detailed than that in \cref{section:Approximation}.
+
+Remind that the cardinal B-spline basis of order $l$ can be written as
+\begin{align}
+    \mathcal{N}_m(x) = \frac{1}{l!} \mathbbm{1}[0\leq x \leq l+1]\sum_{l'=0}^{l}(-1)^j {}_{l+1} \mathrm{C}_{l'} (x-l')_+^l 
+\end{align}
+(see Eq. (4.28) of \citet{mhaskar1992approximation} for example) and the function in the Besov space can be approximated by a sum of $M_{k,j}^d(x)$
+\begin{align}
+    M_{k,j}^d(x) = \prod_{i=1}^d \mathcal{N}_m(2^{k_i}x_i - j_i)
+\end{align}
+where $k \in \Z_+^d$ and $j\in \Z^d$.
+
+Therefore, the denominator and numerator of the score
+\begin{align}\nabla \log p_t(x) = \frac{\nabla p_t(x)}{p_t(x)} =-\frac{1}{\sigma_t}\cdot  \frac{ \int \frac{x-m_t y}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}{\int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy}
+\end{align}
+are decomposed into the sum of
+\begin{align}\label{eq:Diffused-B-splineBasis-1}
+  E_{k,j}^{(1)}(x,t) :=  \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+\end{align}
+and
+\begin{align}\label{eq:Diffused-B-splineBasis-2}
+  E_{k,j}^{(2)}(x,t) := \int \frac{x-m_t y}{\sigma^{d+1}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy,
+\end{align}
+respectively.
+This corresponds to what we called the tensor-product diffused B-spline basis in \cref{section:Approximation}.
+Here $E_{k,j}^{(1)}(x,t)$ is the same as $E_{k,j}(x,t)$ in \cref{section:Approximation}, except for the term of $\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]$.
+Note that $\ConstDifBoundO$ be a scaler value adjusted later.
+We then approximate each of the denominator and numerator of $\nabla \log p_t(x)$ combining sub-networks that approximates each $E_{k,j}^{(1)}(x,t)$ or $E_{k,j}^{(2)}(x,t)$. 
+
+Here we briefly remark why $\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]$ appears. 
+Let us assume $\ConstDifBoundO=1$ and approximate $p_t(x)$ based on basis decomposition of $p_0(x)$, although later we need to consider other situations.
+If we use basis decomposition as $p_0(x) \approx f_N(x) = \sum M_{k,j}^d(x)$, existing results such as \cref{Lemma:SuzukiBesov} only assure that the approximation is valid within $[-1,1]^d$ and do not guarantee anything outside the region.
+This might harm the approximation accuracy when we integrate the approximation of $p_t(x)$ over all $\R^d$.
+Therefore, we need to force $f_N(x)=0$ if $\|x\|_\infty>1$ by the indicator function.
+
+From now, we realize the (modified) tensor-product diffused B-spline basis with neural networks.
+We take $E_{k,j}^{(1)}$ as an example, and the procedures for $E_{k,j}^{(2)}$ is essentially the same.
+Remind that in \cref{section:Approximation} we decomposed $E_{k,j}$ into the product of the diffused B-spline basis:
+\begin{align}
+  \mathcal{D}_{k,j}(x_i,t)= \int\frac{\mathcal{N}(2^{k}x_i-j_i)}{\sigma_t\sqrt{2\pi}}\exp\left(-\frac{(x_i-m_ty_i)^2}{2\sigma_t^2}\right)\dx_i.
+\end{align}
+Although the way we proceed is essentially the same as that in \cref{section:Approximation},
+here, more formally, we first truncate the integral intervals.
+We clip the integral interval as
+\begin{align}
+    E_{k,j}^{(1)}(x,t) & \fallingdotseq \int_{y\in A^{x,t}} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+    \\ & = \prod_{i=1}^d \left(\sum_{l'=0}^{l+1}\frac{(-1)^{l'}{}_{l+1} \mathrm{C}_{l'}}{l!} \int_{y_i \in a^x_{i}} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}}\mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k_i}y_i-j_i \leq l+1]\right. \\ &  \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\times (2^{k}y_i-l'-j_i)_+^l  \exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right)\dy_i \biggr) 
+    ,\label{eq:B3FirstDiscussion-1}
+\end{align}
+where $A^{x,t} = \prod_{i=1}^d a^{x,t}_{i} $ with $ a^{x,t}_{i} =  [\frac{x_{i}}{m_t} - \frac{\sigma_t\ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}, \frac{x_{i}}{m_t} + \frac{\sigma_t\ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}]$, $\ConstDifBoundP = \Ord(1)$, and $0<\epsK<1$.
+This clipping causes the error at most $\Ord(\eps)$ %$\frac{\epsK\left((l+1)^{l+1}2^{l+1}\right)^d}{m^d}$
+ according to \cref{Lemma:ClipInt} and the observation $\mathbbm{1}[\|y\|_\infty \leq \ConstDifBoundO]M_{k,j}^d(y) \leq \left((l+1)^{l+1}2^{l+1}\right)^d$.
+In summary, owing to the fact that $M_{k,j}^d(x)$ is a product of univariate functions of $x_i\ (i=1,2,\cdots,d)$, the integral over $\R^d$ is now decomposed into the integral with respect to only one variable over the bounded region, which is a truncated version of the diffused B-spline basis $ \mathcal{D}_{k,j}$ introduced in \cref{section:Approximation}.
+
+We now begin the formal proof with the following lemma.
+We approximate 
+\begin{align}\label{eq:jlowjhighbound-3}
+    \int_{y_i \in a^{x,t}_{i}} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}}\mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1](2^{k_i}y_i-l'-j_i)_+^l\exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right)\dy_i
+\end{align}
+(remind \eqref{eq:B3FirstDiscussion-1}).
+Note that
+$\mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1]\equiv 0$ or $=\mathbbm{1}[a\leq 2^{k}y_i\leq b]$ holds with $a,b$ satisfying 
+\begin{align}
+    -C2^{k}-l\leq \min_i j_i \leq j_i \leq a<b\leq j_i + l+1\leq \max_i j_i + l+1 \leq C2^{k} + l+1,
+    \label{eq:jlowjhighbound}
+\end{align}
+if we assume ${\rm supp}(p_0)=[-C,C]^d$ (see \cref{Lemma:SuzukiBesov}).
+Based on \eqref{eq:jlowjhighbound}, \eqref{eq:jlowjhighbound-3} (if $\mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1](2^{k}y_i-l'-j_i)_+^l\not\equiv 0$) can alternatively written as
+\begin{align}\label{eq:jlowjhighbound-2}
+&\int_{y_i \in a^{x,t}_{i}} \frac{1}{\sigma_t(2\pi)^\frac{1}{2}} \mathbbm{1}[\jlow\leq 2^k y\leq \jhigh](2^ky_i-j')^l\exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right)\dy_i
+   , \\
+    &\text{with }\jlow,\jhigh,j'\in \R,%\quad \jlow  \leq \jhigh\leq \jlow+l+1,
+    \quad  \jhigh-l-1\leq j'\leq \jlow\leq\jhigh,\quad  -C2^{k}-l\leq j',\jlow,\jhigh\leq C2^{k}+l+1.
+\end{align}
+In the following lemma, we consider the approximation of \eqref{eq:jlowjhighbound-2}.
+We omit the subscript $i$ for the coordinates, for simple presentation.
+Also, $j'$ in \eqref{eq:jlowjhighbound-2} is denoted by $j$, because $j\in \R^d$ will not be used in the following lemma.
+% % Note that we do not approximate $s^\circ (x,t)$ for all $\R^d\times [\tStartA, \tEndB]$, due to the following two reasons.
+% % First, it is difficult to approximate $x^\circ(x,t) = \frac{\nabla p_t(x)}{p_t(x)}$ when $p_t(x)$ is very small, because we approximate the numerator and denominator separately. 
+% % Such region corresponds to just outside of $[-m_t,m_t]$.
+% % To avoid this issue, we impose \cref{Assumption:Marginal} and $f^\circ(x)$ is assumed to be more smooth for the edge of $[-1,1]^d$ of width $\Ord(\sigma_t) = \Ord(\sqrt{t})$.
+% % Thus, 
+
+% % This approximation is used for the time interval $[\tStartA, \tEndB]$, but we divide this into $[\tStartA, 2\tSmooth]$, $ [\tSmooth, 2\tEnd]$, and $[\tEnd, \tEndB]$ and use different neural networks
+% % However, we adopt two-step approximation. 
+% % We construct two networks, each of which is valid for $t\in [\tStartA, 2\tSmooth]$ and $t\in [\tSmooth, \tEnd]$.
+% % In order to bound the approximation error in terms of KL divergence, this is not necessary.
+% % However, as we will see later, this strategy plays crucial role when we bound the estimation error in terms of the Wasserstein distance.
+
+% % The score function $s^\circ (x,t)$ is infinitely differentiable for all $t>0$, and specifically, its $k$th derivative is bounded by a constant that depends on $t$ for any $k$ as we see in the following.
+% % At first, when $t$ is quite small, the constant is so large that we cannot approximate $s^\circ (x,t)$ using 
+% % the approximation via basis decomposition should be adopted.
+
+% We begin with approximating diffusion process for each of the B-spline basis.
+% More specifically, we first consider the diffusion process of the more basic component, that is, multiplication of some index function and multiplicative function in $\R$.
+
+\begin{lemma}[Approximation of the diffused B-spline basis]\label{Lemma:DiffusionBasis1}
+    Let $j,k,l \in \Z, \jlow,\jhigh\in \R$ satisfy 
+    %$-C2^{k}-l\leq j,\jhigh\leq C2^{k}+l+1$, $j\leq \jlow \leq \jhigh \leq j+l+1$,
+    $ \jhigh-l-1\leq j\leq \jlow\leq\jhigh,\ -C2^{k}-l\leq j,\jlow,\jhigh\leq C2^{k}+l+1$, 
+    and $k,l\geq 0$.
+    Assume that %$\sigmalow \leq \sigma, \sigma' \leq 1$, $\mlow \leq m, m' \leq 1$, 
+    $|\sigma'-\sigma_t|,|m'-m_t|\leq \epsSensitivity$, and take $\epsA$ from $0<\epsA<\frac12$ and $C>0$ arbitrarily.
+    Then, there exists a neural network $\NetworkSplineA^{j,\jhigh,\jlow,k}\in \Phi(L,W,S,B)$
+         with 
+    % \begin{align}
+    %       &  L = \Ord (\log^4\epsA^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ k),
+    %     \\& W = \Ord (\log^6 \epsA^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+    %   \\ & S = \Ord (\log^8\epsA^{-1}+ \log^4\sigmalow^{-1}+ \log^4 \mlow^{-1}+ k), 
+    %   \\ & B = \exp(\Ord(\log^2\epsA^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1} + k)).
+    % \end{align}
+    % \begin{align}
+    %       &  L = \Ord (\log^4\epsA^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log^2C+ k),
+    %     \\& W = \Ord (\log^6 \epsA^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+    %   \\ & S = \Ord (\log^8\epsA^{-1}+ \log^4\sigmalow^{-1}+ \log^4 \mlow^{-1}+ \log^2C+ k), 
+    %   \\ & B = \exp(\Ord(\log^2\epsA^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1} + \log C + k)).
+    % \end{align}
+    \begin{align}
+         L &= \Ord (\log^4 \epsA^{-1}+ \log^2 C+k),
+        \\\|W\|_\infty &= \Ord (\log^6 \epsA^{-1} ),
+      \\  S& = \Ord (\log^8 \epsA^{-1}+ \log^2 C+k), 
+      \\  B &= \Ord(C^l2^{kl}) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}.
+    \end{align}
+    such that
+    \begin{align}
+   & \left|
+    \NetworkSplineA^{j,\jhigh,\jlow,k}(x,\sigma',m') - 
+        \int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy 
+        \right|
+       \\& \leq %\Ord(\epsA) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsA^{-1}+\log C + k))
+       % \Ord(\epsA\log^{-1}\epsA) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\underline{T}^{-4l}+ C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1})
+          \tilde{\Ord}(\epsA) +
+     \epsSensitivity C^{4l} 2^{k(4l+1)}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+        .
+    \end{align}
+    % $\Ord(\epsA) + 2^{(k+1)l}\epsSensitivity(\epsI^{-l-2} + \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1})$
+    holds for all $x$ in $-C\leq x\leq C$ and for all $t\geq \eps$.
+
+    Also, with the same conditions, there exists a neural network $ \NetworkSplineB^{j,\jhigh,\jlow,k}\in \Phi(L,W,S,B)$
+         with the same bounds on $L,\|W\|_\infty, S,B$ as above
+    such that
+    \begin{align}
+   & \left|
+    \NetworkSplineB^{j,\jhigh,\jlow,k}(x,\sigma',m') - 
+        \int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{[x-m_ty]_i}{\sqrt{2\pi}\sigma_t^2}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy 
+        \right|
+       \\& \leq %\Ord(\epsA) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsA^{-1} +\log C+ k))
+       % \Ord(\epsA\log^{-1}\epsA) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\underline{T}^{-4l} + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1})
+          \tilde{\Ord}(\epsA) +
+     \epsSensitivity C^{4l} 2^{k(4l+1)}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+        .
+    \end{align}
+    holds for all $x$ in $-C\leq x\leq C$ and for all $t\geq \eps$.
+
+    Furthermore, we can take these networks so that
+    $\|\NetworkSplineA^{j,\jhigh,\jlow,k}\|_\infty,\ \| \NetworkSplineB^{j,\jhigh,\jlow,k}\|_\infty = \Ord(1)$ hold.
+    % we can take the networks such that $\NetworkSplineA^{j,\jhigh,\jlow',k}(x,\sigma',m')=\NetworkSplineB^{j,\jhigh,\jlow,k}(x,\sigma',m')=0$ if $\ConstDifBoundP\log^\frac12\epsA^{-1}\leq \frac{x-m2^{-k}\jhigh  }{\sigma}$ or $-\ConstDifBoundP\log^\frac12\epsA^{-1}\geq \frac{x-m2^{-k}\jlow  }{\sigma}$ holds, and that they satisfy
+     % $\|\NetworkSplineA^{j,\jhigh,\jlow,k}\|_\infty,\| \NetworkSplineB^{j,\jhigh,\jlow,k}\|_\infty = \Ord(1)$.
+\end{lemma}
+\begin{proof}
+    Here we only consider $\NetworkSplineA^{j,\jhigh,\jlow,k}$, because the assertion for $\NetworkSplineB^{j,\jhigh,\jlow,k}$ essentially follows the argument for $\NetworkSplineA^{j,\jhigh,\jlow,k}$.
+    % by simply changing $l'+2s+1$ to $l'+2s+2$  in \eqref{eq:LemmaBasis01-01} and following the subsequent argument.
+    
+    First, we approximate the exponential function within the closed interval, using polynomials of degree at most $\Ord (\log \epsA^{-1})$.
+    Note that $\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l$ is bounded by $(l+1)^l$, from the assumption of $\jhigh-l-1\leq j\leq \jlow\leq\jhigh$.
+    Therefore, according to \cref{Lemma:TaylorExp}, there exists $S = \Ord(\log \epsA^{-1})$ and we have that
+    \begin{align} \label{eq:LemmaBasis01-10}
+        \left|\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right) -   
+        \sum_{s=0}^{S-1} \frac{(-1)^s}{s!}\frac{(x-m_ty)^{2s}}{2^s \sigma_t^{2s}} \right|
+        \leq 
+        \epsA^2
+    \end{align}
+    for all $y\in [-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsA^{-1}}+x, \frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsA^{-1}}+x]$. %, where $t=\max\{4e\ConstDifBoundE^2\log \epsA^{-1},\lceil \log_2 \epsA^{-1} \rceil\}$.
+    Then, we have that
+    \begin{align}
+    &    \left|
+ \int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy
+ \right.
+ \\ &\quad \left.-
+  \int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\left(\sum_{s=0}^{S-1} \frac{(-1)^s}{s!}\frac{(x-m_ty)^{2s}}{2^s \sigma_t^{2s}} \right)\dy
+        \right|
+     \\ &   \leq
+    \max\left\{\frac{2\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}} , (l+1) \right\}
+       \cdot \frac{1}{\sqrt{2\pi}\sigma_t^2}(l+1)^l \cdot \eps
+       \lesssim \eps\log^\frac12 \eps^{-1}.
+    \end{align}
+    Here, $\frac{2\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}$ comes from the length of the integral interval and $l+1$ comes from the interval where $\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh]=1$ holds.
+
+    
+    % For $ \int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{[x-m_ty]_i}{\sqrt{2\pi}\sigma_t^2}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy $, replacing the exponential function by polynomials 
+    % using \eqref{eq:LemmaBasis01-10}
+    % %within %$[-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsA^{-1}}+\frac{x}{m_t}, \frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log  \epsA^{-1}}+\frac{x}{m_t}]$
+    % causes the error at most $\Ord\left(\eps \cdot \min\left\{\frac{1}{m_t}\sqrt{\log  \epsA^{-1}},\frac{1}{\sigma_t^2}\right\} \right)= \tilde{\Ord}(\eps)$. 
+    % (The first bound comes from (the length of integral interval)$\times$(the bound on the integrand over the integral interval). The second bound comes from the observation that the integrand is non-zero for $y$ with $\jlow \leq 2^k y \leq \jhigh$ and we can limit the integral interval within the length of $\Ord(1)$ accordingly.)
+    % % $\frac{\ConstDifBoundE^2(l+1)^l}{m\sqrt{2\pi}}\epsA\log \epsA^{-1}$.
+    
+    Now all we need is to approximate the integral of polynomials over the closed interval:
+    \begin{align}
+    &
+        \sum_{s=0}^{S-1}\int_{-\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}
+        \frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l \cdot \frac{(-1)^s}{s!}\frac{(x-m_ty)^{2s}}{2^s \sigma_t^{2s}}\dy
+    \\ & =
+        \sum_{s=0}^{S-1}
+        \sum_{l'=0}^l
+        \frac{-(-1)^{s+l}}{\sqrt{2\pi}m_t^{l+1} s! 2^s }
+        \left[
+        {}_{l} \mathrm{C}_{l'} (2^k \sigma_t)^{l'} (jm_t-2^k x)^{l-l'} 
+        \int_{-\ConstDifBoundP\sqrt{\log \epsA^{-1}}}^{\ConstDifBoundP\sqrt{\log \epsA^{-1}}}
+         \mathbbm{1}\left[\frac{x-m_t2^{-k}\jhigh }{\sigma_t} \leq y \leq\frac{x-m_t2^{-k}\jlow }{\sigma_t} \right] y^{l'+2s} \dy
+        \right]
+    \\ & 
+        \hspace{130mm} \left(\text{by resetting }y\leftarrow\frac{x-m_ty}{\sigma_t} \right)
+    \\ & =
+    \sum_{s=0}^{S-1}
+        \sum_{l'=0}^l
+        \frac{-(-1)^{s+l}{}_{l} \mathrm{C}_{l'} 2^{kl'} \sigma^{l'} (jm_t-2^k x)^{l-l'}}{\sqrt{2\pi}m_t^{l+1} s! 2^s (l'+2s+1)} 
+        \Biggl[
+        \left(\min\left\{\ConstDifBoundP\sqrt{\log  \epsA^{-1}},\max\left\{\frac{x-m_t2^{-k}\jlow }{\sigma_t} , - \ConstDifBoundP\sqrt{\log  \epsA^{-1}}\right\}\right\}\right)^{l'+2s+1}
+        \\ & \hspace{55mm}
+        -
+        \left(\min\left\{\ConstDifBoundP\sqrt{\log  \epsA^{-1}},\max\left\{\frac{x-m_t2^{-k}\jhigh }{\sigma_t} , - \ConstDifBoundP\sqrt{\log  \epsA^{-1}}\right\}\right\}\right)^{l'+2s+1} 
+        \Biggr]    \label{eq:LemmaBasis01-01}
+        .
+    \end{align}   
+
+    We decompose \eqref{eq:LemmaBasis01-01} into the following sub-modules for convenience.
+    We let
+    \begin{align}
+        f_1^{l',s}(x, \sigma,m) &= (\min\{\ConstDifBoundP\log^\frac12(\epsA^{-1}),\max\{\frac{x-m2^{-k}\jlow  }{\sigma} , - \ConstDifBoundP\log^\frac12(\epsA^{-1})\}\})^{l'+2s+1} ,
+    \\    f_2^{l',s}(x,\sigma,m) &= (\min\{\ConstDifBoundP\log^\frac12(\epsA^{-1}),\max\{\frac{x-m2^{-k}\jhigh }{\sigma} , - \ConstDifBoundP\log^\frac12(\epsA^{-1})\}\})^{l'+2s+1} ,
+    \\ f_3^{l',s}(x, \sigma,m) & = f_1^{l',s}(x, \sigma,m) - f_2^{l',s}(x, \sigma,m)
+    \\f_4^{l'}(x,m) & = (jm-2^k x)^{l-l'},
+    \\ f_5^{l'}(\sigma) &= \sigma^{l'},
+    \\ f_6(m) &= m^{-(l+1)},
+   \\ f_7^{l',s}(x, \sigma,m) & =        % \frac{-(-1)^{s+l}{}_{l} \mathrm{C}_{l'} 2^{kl'} }{\sqrt{2\pi} s! 2^s (l'+2s+2)} 
+   f_3^{l',s}(x, \sigma,m)f_4^{l'}(x,m)f_5^{l'}(\sigma)f_6(m)
+    .
+    \end{align}
+    They also depends on $j,\jlow ,\jhigh,k$, and $l$, but we omit the dependency on these variables for simple presentation.
+    We take some $\epsI>0$, which is adjusted at the final part of the proof.
+
+    We first consider approximation of $f_1^{l',s}(x, \sigma,m)$.
+    We realize this as 
+    \begin{align}
+       & f_1^{l',s}(x, \sigma,m) \fallingdotseq \phi_1^{l',s}(x, \sigma,m) \\& := \NetworkMultiB(\cdot; l'+2s+1)\circ \NetworkClipA(\cdot ;- \ConstDifBoundP\log^\frac12  (\epsA^{-1}), - \ConstDifBoundP\log^\frac12  (\epsA^{-1})) \circ (\NetworkMultiB(x-m2^{-k}\jlow ,\NetworkInvA(\sigma)))
+        .
+    \end{align}
+    by setting $\epsD = \min\{\sigma_{\eps},\epsI\}$ in \cref{Corollary:ApproxInv} for $\NetworkInvA$, $\epsB =\epsI, \ConstMultA = \max\{2C+l+1, \sigma_{\eps}^{-1}\}\geq \max\{|x|+m2^{-k}\jlow, \sigma_{\eps}^{-1}\}$ in \cref{Lemma:BaseNN02} for the first  $\NetworkMultiB$, $a =  -\ConstDifBoundP\log^\frac12  (\epsA^{-1}), b= \ConstDifBoundP\log^\frac12  (\epsA^{-1})$ in \cref{Lemma:ClippingFunc} for $\NetworkClipA$, and $\epsB = \epsI, \ConstMultA = \ConstDifBoundP\log^\frac12  (2\epsA^{-1})$ in \cref{Lemma:BaseNN02} for the second $\NetworkMultiB$.
+    Note that $\sigma_{\eps}\simeq \sqrt{\eps}$.
+    Then, using  \cref{Lemma:BaseNN02,Lemma:ConcateNetwork,Lemma:ClippingFunc,Lemma:ApproxInv} the size of the network is at most
+    \begin{align}
+    \begin{array}{l}
+        L = \Ord (\log^2\epsI^{-1}+ \log^2 \epsA^{-1}+ \log^2 C),
+        \\\|W\|_\infty = \Ord (\log^3 \epsI^{-1} + \log^3 \epsA^{-1} ),
+      \\  S = \Ord (\log^4\epsI^{-1}+  \log^4 \epsA^{-1}+ \log^2 C), 
+      \\  B = \Ord(\epsI^{-2}+ C^2) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}.
+      \end{array}
+      \label{eq:LemmaBasis01-02}
+    \end{align}
+    Approximation error between $f_1^{l',s}(x, \sigma_t,m_t) $ and $ \phi_1^{l',s}(x, \sigma',m')$ is bounded by
+    \begin{align}
+    &
+       % \epsI + \max\{4e\ConstDifBoundP^2\log \epsA^{-1},\lceil \log_2 \epsA^{-1} \rceil\} (\ConstDifBoundP\log^\frac12  \epsA^{-1})^{\Ord(\log \epsA^{-1})}
+       \epsI + \Ord(\log \epsA^{-1})(\ConstDifBoundP\log^\frac12  \epsA^{-1})^{\Ord(\log \epsA^{-1})}
+      \cdot (\epsI + \max\{C+l+2, \sigma_\eps^{-1}\}^2\cdot(\epsI + \epsSensitivity(\epsI^{-2}+\epsA^{-2})))
+       \\ & =(\epsI+ \epsSensitivity ) \left(\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} +C^2\right)
+       .
+    \end{align}
+    $f_2^{l',s}(x, \sigma_t,m_t)$ is also approximated in the same way, and therefore aggregating $f_1^{l',s}(x, \sigma_t,m_t)$ and $f_2^{l',s}(x, \sigma_t,m_t)$ (by using \cref{Lemma:ParallelNetwork}) yields that $f_3^{l',s}(x, \sigma_t,m_t)$ is approximated by $\phi_3^{l',s}(x,\sigma',m')$ with the error up to an additive error of 
+    $(\epsI+ \epsSensitivity ) \left(\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} +C^2\right)$
+    %$(\epsI\sigmalow^{-2} + \epsSensitivity(\epsI^{-2} + C^2)) \log^{\Ord(\log \epsA^{-1})} \epsA^{-1} $ 
+     using a neural network with the same size as that of \eqref{eq:LemmaBasis01-02}.
+
+    Next, we consider $f_4^{l'}(x,m_t)$.
+    Since $2^k x = \Ord(C 2^k)$ and $|jm_t-jm'|\leq \Ord(C2^k\epsSensitivity) $, we approximate $f_4^{l'}(x,m_t)$ with a neural network $\phi_4^{l'}(x,m') \in \Phi(L,W,S,B)$, where $L,\|W\|_\infty, S,B$ are evaluated by \cref{Lemma:BaseNN02,Lemma:ConcateNetwork} (setting $\epsB =\epsI, \ConstMultA = \Ord(C 2^k)$) as
+    \begin{align}
+      L = \Ord (\log \epsI^{-1}+ k\log C)
+      ,\quad W = \Ord (1)
+     ,\quad S = \Ord (\log\epsI^{-1} + k\log C), 
+     \quad B = \Ord( C^l 2^{kl})
+      .
+      \end{align}
+      Approximation error between $f_4^{l'}(x,m_t)$ and $\phi_4^{l'}(x,m')$ is bounded as 
+     $
+          \epsI + \Ord( C^{l} 2^{kl}) \epsSensitivity
+      $, 
+      using \cref{Lemma:BaseNN02}.
+      
+      The arguments for $f_5^{l'}(\sigma)$ and $f_6(m)$ are just setting appropriate parameters in \cref{Lemma:BaseNN02} and \cref{Corollary:ApproxInv}, respectively.
+      For $f_5^{l'}(\sigma_t)$, there exists a neural network $\phi^{l'}_5(\sigma')$ with $L = \Ord(\log \epsI^{-1}), \|W\|_\infty = 48l , S = \Ord(\log \epsI^{-1} ), B=1$ and the approximation error between $f_5^{l'}(\sigma)$ and $\phi_5^{l'}(\sigma')$ is bounded by $\epsI + l\epsSensitivity$, by setting $d=l'(\leq l), \epsB = \epsI$ in \cref{Lemma:BaseNN02}.
+        For $f_6(m_t)$, there exists a neural network $\phi_6(m')$ with $L = \Ord(\log^2 \epsI^{-1} + \log^2 m_\eps^{-1}), \|W\|_\infty = \Ord(\log^3 \epsI^{-1} + \log^3 m_\eps^{-1}), S = \Ord(\log^4 \epsI^{-1} + \log^4 m_\eps^{-1}), B=\Ord(\epsI^{-l-1} + \mlow^{-l-1})$ and the approximation error between $f_6(m_t)$ and $\phi_6(m')$ is bounded by $\epsI + (l+1)\epsI^{-l-2}\epsSensitivity + (l+1)m_\eps^{-l-2}\epsSensitivity$, by setting $d=l+1, \epsB = \min\{\epsI,m_\eps\}$ in \cref{Corollary:ApproxInv}.
+        Note that $m_\eps \gtrsim 1$.
+
+    Therefore, \cref{Lemma:BaseNN02} with $\epsB=\epsI$ yields that
+      there exists a neural network $\phi_7^{l',s}(x,m,\sigma)$ such that 
+      \begin{align}
+        L &= \Ord (\log^2\epsI^{-1}+ \log^2 \epsA^{-1}+ \log^2 C+k),
+        \\\|W\|_\infty &= \Ord (\log^3 \epsI^{-1} + \log^3 \epsA^{-1} ),
+      \\  S& = \Ord (\log^4\epsI^{-1}+  \log^4 \epsA^{-1}+ \log^2 C+k), 
+      \\  B &= \Ord(\epsI^{-2}+ C^2) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}+ C^l2^{kl}.
+      % \\
+      % L &= \Ord (\log^2\epsI^{-1}+ \log^2\sigmalow^{-1} + \log^2 \epsA^{-1}+ \log^2 \mlow^{-1} + \log C+k),
+      %   \\ \|W\|_\infty &= \Ord (\log^3 \sigmalow^{-1} + \log^3 \epsI^{-1} + \log \epsA^{-1}+ \log^3 \mlow^{-1}),
+      % \\ S &= \Ord (\log^4\epsI^{-1}+ \log^4\sigmalow^{-1} + \log^3 \epsA^{-1} + \log^4 \mlow^{-1}+ \log C+k), 
+      % \\  B& = \Ord(\epsI^{-l-1}+\mlow^{-4l-4}+\sigmalow^{-3}+C^2) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}+C^l2^{kl}
+      \end{align}
+      where approximation error between $f_7^{l',s}(x,m_t,\sigma_t)$ and $\phi_7^{l',s}(x,m',\sigma')$ is bounded as
+      \begin{align}
+          \left|f_7^{l',s}(x, \sigma,m) - \phi_7^{l',s}(x,m',\sigma')\right|
+          \leq
+          (\epsI + \epsSensitivity(\epsI^{-l-2}+C^{4l} 2^{4kl}))\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+          % (\epsI\sigmalow^{-2} + \epsSensitivity(\epsI^{-l-2} + \mlow^{-4l}  + C^{4l} 2^{4kl})) \log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+          .
+      \end{align}
+
+    Finally, we sum up $\phi_7^{l',s}(x,m',\sigma')$ multiplied $\frac{-(-1)^{s+l}{}_{l} \mathrm{C}_{l'} 2^{kl'}}{\sqrt{2\pi}s! 2^s (l'+2s+2)}$ over $(l',s)$, according to \eqref{eq:LemmaBasis01-01} and using \cref{Lemma:ParallelNetwork}.
+    Here, the coefficient is bounded by $2^{(k+1)l}$ and the total number of possible combinations $(l',s)$ is bounded by $\Ord(lS) = \Ord(\log\epsA^{-1})$.
+    % Therefore, we have a neural network with
+    %   \begin{align}
+    % &  L = \Ord_l (\log^2\epsI^{-1}+ \log^2\sigmalow^{-1} + \log^2 \epsA^{-1}+ \log^2 \mlow^{-1}+ k),
+    %     \\& W = \Ord_l (\log^3 \sigmalow^{-1} + \log^3 \epsI^{-1} + \log \epsA^{-1}+ \log^3 \mlow^{-1}),
+    %   \\ & S = \Ord_l (\log^4\epsI^{-1}+ \log^4\sigmalow^{-1} + \log^3 \epsA^{-1} + \log^4 \mlow^{-1}+ k), 
+    %   \\ & B = \Ord(\epsI^{-l-1}+\mlow^{-4l-4}+\sigmalow^{-3}) + \log^{\Ord_l(\log \epsA^{-1})}  \epsA^{-1}+2^{\Ord_l(k)}
+    %   \end{align}
+    Then,
+    approximation error for \eqref{eq:LemmaBasis01-01} is bounded as
+    \begin{align}
+     % &     (\epsI\sigmalow^{-1} + \epsSensitivity(\epsI^{-1} + \mlow^{-3l-3}  + C^l 2^{kl})) \log^{\Ord(\log \epsA^{-1})} \epsA^{-1}
+          %   \\&  = \epsI\sigmalow^{-1}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+          % +
+          % \epsI\exp(\Ord(\log \mlow^{-1} + \log \epsI^{-1}+ \log C + k ))\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+     % \epsI\sigmalow^{-2}2^{(k+1)l} \log^{\Ord(\log \epsA^{-1})} \epsA^{-1}+ \epsSensitivity2^{(k+1)l}(\epsI^{-l-2} + \mlow^{-4l}  + C^{4l} 2^{4kl}) \log^{\Ord(\log \epsA^{-1})} \epsA^{-1}
+     2^{(k+1)l}(\epsI + \epsSensitivity(\epsI^{-l-2}+C^{4l} 2^{4kl}))\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+    .
+    \end{align}
+    In order to bound the terms related to $\epsI$ by $\Ord(\epsA)$, we take $\epsI = \Ord(2^{-(k+1)l}\log^{-\Ord(\log \epsA^{-1})} \epsA^{-1} )$.
+    Then, the total approximation error is bounded by 
+    % $\Ord(\epsA) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsA^{-1}+\log C + k))$
+    $\tilde{\Ord}(\epsA) +
+    %+ \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\sigmalow^{-2(l+2)} + \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1})
+     \epsSensitivity C^{4l} 2^{k(4l+1)}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+    $
+    and this is achieved by a neural network with 
+    \begin{align}
+      %       L &= \Ord (\log^4\epsA^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log C+ k),
+      %   \\ \|W\|_\infty &= \Ord (\log^6 \epsA^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+      % \\  S &= \Ord (\log^8\epsA^{-1}+ \log^4\sigmalow^{-1}+ \log^4 \mlow^{-1}+ \log^2 C+ k^2), 
+      % \\  B &= \exp(\Ord(\log^2\epsA^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1} + \log C + k)).
+         L &= \Ord (\log^4 \epsA^{-1}+ \log^2 C+k),
+        \\\|W\|_\infty &= \Ord (\log^6 \epsA^{-1} ),
+      \\  S& = \Ord (\log^8 \epsA^{-1}+ \log^2 C+k), 
+      \\  B &= \Ord(C^l2^{kl}) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}.
+    \end{align}
+
+
+    Finally, because 
+    \begin{align}
+&\left|\int_{-\frac{\sigma_t \ConstDifBoundE}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m}}^{\frac{\sigma_t \ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}+\frac{x}{m_t}}\frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy\right|
+\\ &\leq 
+       \int\frac{1}{\sqrt{2\pi}\sigma_t}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](l+1)^l\exp\left(-\frac{(x-m_ty)^2}{2\sigma_t^2}\right)\dy
+       \lesssim C_f,
+    \end{align}
+    we can clip $\NetworkSplineA^{j,\jhigh,\jlow,k}$ so that it is bounded by $\Ord(1)$.
+    % Note that $\phi_3^{l',s}(x,\sigma,m)=0$ holds if $\ConstDifBoundP\log^\frac12\epsA^{-1}\leq \frac{x-m_t2^{-k}\jhigh  }{\sigma_t}$ or $-\ConstDifBoundP\log^\frac12\epsA^{-1}\geq \frac{x-m_t2^{-k}\jlow  }{\sigma_t}$ holds.
+    % Therefore, according to \cref{Lemma:BaseNN02}, $\phi_7^{l',s}(x,m',\sigma')$ also satisfies this property, and so $\NetworkSplineA$ does.
+    % Also, because $    \int_{-\frac{\sigma \ConstDifBoundE}{m}\sqrt{\log \epsK^{-1}}+\frac{x}{m}}^{\frac{\sigma \ConstDifBoundP}{m}\sqrt{\log \epsK^{-1}}+\frac{x}{m}}\frac{1}{\sqrt{2\pi}\sigma}\mathbbm{1}[\jlow \leq 2^k y \leq \jhigh](2^k y-j)^l\exp\left(-\frac{(x-my)^2}{2\sigma^2}\right)\dy $ can bounded by $\Ord(C_f)$, we can clip $\NetworkSplineA$ so that it is bounded by $\Ord(1)$.
+\end{proof}
+   % Furthermore, we have $\NetworkSplineA^{j,j',k}(x,\sigma',m')=\NetworkSplineB^{j,j',k}(x,\sigma',m')=0$ if $\ConstDifBoundE\log^\frac12\epsA^{-1}\leq \frac{x-m2^{-k}\jhigh  }{\sigma}$ or $-\ConstDifBoundE\log^\frac12\epsA^{-1}\geq \frac{x-m2^{-k}\jlow  }{\sigma}$ holds.
+
+   We now approximate the (modified) tensor product diffused B-spline basis.
+   The following is the formal version of \cref{lemma:DiffusedBesov-Main}.
+   Without the term of $\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]$, the statement matches that of \cref{lemma:DiffusedBesov-Main}.
+   This network $\NetworkSplineC$ corresponds to $\phi_{\rm TDB}$ in \cref{lemma:DiffusedBesov-Main}.
+\begin{lemma}[Approximation of the tensor-product diffused B-spline bases]\label{Lemma:DiffusionBasis2}
+    Let $k\in \Z_+, j\in \Z^d, l\in \Z_+$ with %$k_i\leq \kmax\ (i=1,2,\cdots,d)$     and
+  $-C2^{k}-l\leq j_i\leq C2^{k}\ (i=1,2,\cdots,d)$, $\epsJ\ (0<\epsJ<\frac12)$ and $C>0$.
+    There exists a neural network $\NetworkSplineC(x,t)\in \Phi(L,W,S,B)$ with 
+    % \begin{align}
+    %  &  L = \Ord (\log^4\epsJ^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log^2C+ k),
+    %     \\& W = \Ord (\log^6 \epsJ^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+    %   \\ & S = \Ord (\log^8\epsJ^{-1}+ \log^4\sigmalow^{-1}+ \log^2C+ \log^4 \mlow^{-1}+ k), 
+    %   \\ & B = \exp(\Ord(\log^2\epsJ^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1}+ \log C + k))
+    % \end{align}
+          \begin{align}
+      %       L &= \Ord (\log^4\epsA^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log C+ k),
+      %   \\ \| W\|_\infty &= \Ord (\log^6 \epsA^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+      % \\  S& = \Ord (\log^8\epsA^{-1}+ \log^4\sigmalow^{-1}+ \log^4 \mlow^{-1}+ \log^2 C+ k^2), 
+      % \\ B &= \exp(\Ord(\log^2\epsA^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1} + \log C + k)),
+           L &= \Ord (\log^4 \epsA^{-1}+ \log^2 C+k^2),
+        \\\|W\|_\infty &= \Ord (\log^6 \epsA^{-1} + \log^3 C+k^3),
+      \\  S& = \Ord (\log^8 \epsA^{-1}+ \log^4 C+k^4), 
+      \\  B &= \exp\left(\log^4 \epsA^{-1}+\log C + k\right),
+    \end{align}
+  such that
+    \begin{align}
+   & \left|
+    \NetworkSplineC^{k,j}(x,t) - 
+    \int_{\R^d} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \right|
+          \leq \eps %\Ord(\epsJ) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsJ^{-1}+ \log C + k))
+       % \tilde{\Ord}(\epsA) +
+     % \epsSensitivity C^{4l} 2^{k(4l+1)}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+       % \Ord(\epsA\log^{-1}\epsA) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\sigmalow^{-2(l+2)} + \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1}
+    \end{align}
+    holds for all $x\in [-C,C]^d$. % and $i=1,2,\cdots,d$.
+
+    Also, with the same conditions, there exists a neural network $\NetworkSplineD\in \Phi(L,W,S,B)$
+    with the same bounds on $L,\|W\|_\infty, S,B$ as above
+    such that
+    \begin{align}
+   & \left\|
+    \NetworkSplineD^{k,j}(x,\sigma',m') - 
+       \int_{\R^d} \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+        \right\|\leq \eps
+       % \\& %\Ord(\epsJ) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsJ^{-1}+ \log C + k))
+           % \leq \Ord(\epsA\log^{-1}\epsA) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\sigmalow^{-2(l+2)}+ \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1}
+        .
+    \end{align}
+    holds for all $x\in [-C,C]^d$.
+
+    Furthermore, we can choose these networks so that
+    $\|\NetworkSplineC^{k,j}\|_\infty,\ \|\NetworkSplineD^{k,j}\|_\infty = \Ord(1)$ hold. 
+    %$\NetworkSplineC^{k,j}(x,\sigma',m')=0$ and $\NetworkSplineD^{k,j}(x,\sigma',m')=0$ hold if $\|x\|_\infty \geq m'(2-\epsO)+\sigma'\ConstDifBoundE\log^\frac12 \eps^{-1}$.
+\end{lemma}
+\begin{proof}
+    Here we only prove the first part, because the second part follows in the same way.
+    We assume $|\sigma'-\sigma_t|,|m'-m_t|\leq \epsSensitivity$.
+
+  %   Recall that
+  %   $M_{k,j}^d (y) = \prod_{i=1}^d \left(\frac{1}{l!}\sum_{j_{i}'=0}^{l}(-1)^{j_{i'}'}{}_{l+1}\mathrm{C}_{j_{i'}'}\mathbbm{1}[j_{i'}+j_{i'}'\leq 2^{k_{i'}}y_{i'} \leq j_{i'}+l+1] (2^{k_{i'}}y_{i'} - j_{i'} - j_{i'}')^l\right)$.
+  %   Thus, $\left(\prod_{i'=1}^d\mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN]\right)M_{k,j}^d(y)$ is bounded with $\left(\frac{(l+1)^{l}}{l!}\right)^d$.
+  %   Therefore, according to \cref{Lemma:ClipInt}, for any $0<\epsK<\frac12$, we have that
+  %   \begin{align}
+  %     & \left|
+  %       \int_{\R^d} \frac{[x-my]_i \left(\prod_{i'=1}^d\mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN]\right)M_{k,j}^d (y) }{\sigma^{d+1}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|my-x\|^2}{2\sigma^2}\right)dy
+  %   \right. \\ & \left. -
+  %       \int_{A^x} \frac{ [x-my]_i\left(\prod_{i'=1}^d\mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN]\right)M_{k,j}^d (y) }{\sigma^{d+1}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|my-x\|^2}{2\sigma^2}\right)dy
+  %       \right| \leq \frac{\epsK\left(\frac{(l+1)^{l}}{l!}\right)^d}{m^d}
+  %       ,\label{eq:LemmaDiffusionBasis-2}
+  %   \end{align}
+  %   where $A^x = \prod_{i'=1}^d a^x_{i'} $ with $ a^x_{i'} =  [\frac{x_{i'}}{m} - \frac{\sigma\ConstDifBoundE}{m}\sqrt{\log \epsK^{-1}}, \frac{x_{i'}}{m} + \frac{\sigma\ConstDifBoundE}{m\sigma}\sqrt{\log \epsK^{-1}}]$ and $\ConstDifBoundE = \Ord_d(1)$.
+
+  %   Next, the following expansion holds:
+  % \begin{align}\label{eq:LemmaDiffusionBasis-3}
+  %   &\left(\prod_{i'=1}^d\mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN]\right)M_{k,j}^d (y)
+  %   \\&=\prod_{i'=1}^d \left(\frac{1}{l!}\sum_{j_{i'}'=0}^{l}(-1)^{j_{i'}'}{}_{l+1}\mathrm{C}_{j_{i'}'}\mathbbm{1}[j_{i'}+j_{i'}'\leq 2^{k_{i'}}y_{i'} \leq j_{i'}+l+1] \mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN](2^{k_{i'}}x - j_{i'} - j_{i'}')^l\right)
+  %   \end{align}
+  From the discussion \eqref{eq:B3FirstDiscussion-1}, we approximate 
+\begin{align} 
+    & \prod_{i=1}^d \left(\sum_{l'=0}^{l+1}\frac{(-1)^{l'}{}_{l+1} \mathrm{C}_{l'}}{l!} \int_{y_i \in a^x_{i}} \frac{1}{\sigma(2\pi)^\frac{1}{2}}\mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1]\right. \\ &  \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\times (2^{k_i}y_i-l'-j_i)_+^l \exp\left(-\frac{(x_i-m y_i)^2}{2\sigma^2}\right)  \dy_i\biggr)
+    ,\label{eq:B3FirstDiscussion-1-revisit}
+\end{align}
+which
+is equal to $D_{k,j}^d(x)$ within an additive error of $\Ord(\eps)$, so we approximate \eqref{eq:B3FirstDiscussion-1-revisit}.
+Here $ a^x_{i} =  [\frac{x_{i}}{m_t} - \frac{\sigma_t\ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}, \frac{x_{i}}{m_t} + \frac{\sigma_t\ConstDifBoundP}{m_t}\sqrt{\log \epsK^{-1}}]$.
+
+We let $f_{i}(y_{i};j_{i},k,l'):= \mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1](2^{k}y_i-l'-j_i)_+^l \exp\left(-\frac{(x_i-m_t y_i)^2}{2\sigma_t^2}\right)  \dy_i$.
+First, $\sum_{l'=0}^{l+1}\frac{(-1)^{l'}{}_{l+1}\mathrm{C}_{l'}}{l!}  f_{i}(y_{i};j_{i},k,l')$ is approximated by $\sum_{l'=0}^{l+1}\frac{(-1)^{l'}{}_{l+1}\mathrm{C}_{l'}}{l!}  \NetworkSplineA^{j_i-l',\jhigh_{l'},\jlow_{l'},k}(y_i,\sigma',m') $ (see \cref{Lemma:ParallelNetwork} for aggregation of the networks).
+Here, $\jhigh_{l'}$ and $\jlow_{l'}$ are defined so that $\mathbbm{1}[\jlow_{l'} \leq 2^k y \leq \jhigh_{l'}] = \mathbbm{1}[|y_i|\leq \ConstDifBoundO]\mathbbm{1}[0\leq 2^{k}y_i-j_i \leq l+1]$ holds.
+
+Now we multiply $\sum_{l'=0}^{l+1}\frac{(-1)^{l'}{}_{l+1}\mathrm{C}_{l'}}{l!}  \NetworkSplineA^{j_i,\jhigh_{l'},\jlow_{l'},k}(y_i,\sigma',m') $ over $i=1,2,\cdots,d$ using $\NetworkMultiB$ to obtain the desired network $\NetworkSplineC^{k,j}$. According to \cref{Lemma:DiffusionBasis1} with $\epsA = \epsK$ and \cref{Lemma:BaseNN02} with $\epsB = \epsK$ and $\ConstMultA = \Ord(1)$ (because $\|\NetworkSplineA^{j_i,\jhigh_{l'},\jlow_{l'},k}\|_\infty = \Ord(1)$), there exists a neural network $\phi_1(x,m',\sigma')\in \Phi(L,W,S,B)$ with 
+      \begin{align}
+         L &= \Ord (\log^4 \epsA^{-1}+ \log^2 C+k),
+        \\\|W\|_\infty &= \Ord (\log^6 \epsA^{-1} ),
+      \\  S& = \Ord (\log^8 \epsA^{-1}+ \log^2 C+k), 
+      \\  B &= \Ord(C^l2^{kl}) + \log^{\Ord(\log \epsA^{-1})}  \epsA^{-1}
+      %       L& = \Ord (\log^4\epsA^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log C+ k),
+      %   \\ \| W\|_\infty &= \Ord (\log^6 \epsA^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+      % \\  S &= \Ord (\log^8\epsA^{-1}+ \log^4\sigmalow^{-1}+ \log^4 \mlow^{-1}+ \log^2 C+ k^2), 
+      % \\  B &= \exp(\Ord(\log^2\epsA^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1} + \log C + k))
+    \end{align}
+    and we can bound the approximation error between $\phi_1(x,m',\sigma')$ and \eqref{eq:B3FirstDiscussion-1-revisit} with
+    \begin{align}
+     % \Ord(\epsA\log^{-1}\epsA) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\sigmalow^{-2(l+2)} + \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \epsA^{-1})} \epsA^{-1})
+     \tilde{\Ord}(\epsA) +
+     \epsSensitivity C^{4l} 2^{k(4l+1)}\log^{\Ord(\log \epsA^{-1})} \epsA^{-1} 
+        .\label{eq:FinalErrorbefore-1}
+    \end{align}
+    
+    Now, we consider $ \NetworkSplineC=\phi_1(x,\NetworkMA(t),\NetworkSigmaA(t))$.
+    We apply \cref{Lemma:MandSigma} with $ \eps = C^{-4l} 2^{-k(4l+1)}\log^{-\Ord(\log \epsA^{-1})} \epsA^{-1}$, so that $     \epsSensitivity$ gets small enough and \eqref{eq:FinalErrorbefore-1} is bounded by $   \tilde{\Ord}(\epsA)$.
+    Then, the size of $\NetworkSplineC$ is bounded by
+   \begin{align}
+         L &= \Ord (\log^4 \epsA^{-1}+ \log^2 C+k^2),
+        \\\|W\|_\infty &= \Ord (\log^6 \epsA^{-1} + \log^3 C+k^3),
+      \\  S& = \Ord (\log^8 \epsA^{-1}+ \log^4 C+k^4), 
+      \\  B &= \exp\left(\log^4 \epsA^{-1}+\log C + k\right) .
+    \end{align}
+    Now, adjusting $\eps$ to replace $\tilde{\Ord}(\epsA)$ by $\eps$ yields the first assertion.
+
+
+   We can make $\|\NetworkSplineC^{k,j}\|_\infty$ hold, because $\int_{\R^d} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\mathbbm{1}[\|y\|_\infty\leq \ConstDifBoundO]M_{k,j}^d(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy=\Ord(1)$.
+   % Finally, because $\mathbbm{1}[\jlow_{l'} \leq 2^k y \leq \jhigh_{l'}] = \mathbbm{1}[|y_i|\leq 2-\epsO]\mathbbm{1}[0\leq 2^{k_i}y_i-j_i \leq l+1] $ holds, we have $2^k\jhigh_{l'} \leq 2-\epsO$ and $2^k\jlow_{l'} \geq -2+\epsO$.
+   % Therefore, according to \cref{Lemma:DiffusionBasis1}, $\NetworkSplineA^{j_i,\jhigh_{l'},\jlow_{l'},k_i}(y_i,\sigma',m') =0$  whenever $|y_i - m'(2-\epsO)| \geq \sigma'\ConstDifBoundE\log^\frac12 \eps^{-1}$.
+   % Together with \cref{Lemma:BaseNN02}, the resulting network $\NetworkSplineC^{k,j}(x,\sigma',m')$ is equal to $0$ if $\|y\|_\infty \geq m'(2-\epsO)+\sigma'\ConstDifBoundE\log^\frac12 \eps^{-1}$.
+
+    % Note that each $\mathbbm{1}[j_{i'}+j_{i'}'\leq 2^{k_{i'}}y_{i'} \leq j_{i'}+l+1] \mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN] =: f_{i'}(y_{i'};j_{i'},j_{i'}',k_{i'},\epsN)$ is alternatively written as $\equiv 0$ or $\mathbbm{1}[a\leq 2^{k_{i'}}y_{i'} \leq b]$, with some $a=a(y_{i'};j_{i'},j_{i'}',k_{i'},\epsN), b=b(y_{i'};j_{i'},k_{i'},\epsN)$ satisfying $j_{i'}+j_{i'}'\leq a \leq b \leq j_{i'}+l+1$.
+    % Thus, letting $j = a(y_{i'};j_{i'},j_{i'}',k_{i'},\epsN)$ in \cref{Lemma:DiffusionBasis1}, we have
+    % Therefore, in the following, (a) and (b) is approximated by the sums of neural network $\NetworkSplineB$ and $\NetworkSplineA$, respectively (see \cref{Lemma:DiffusionBasis1}).
+    % \begin{align}
+    %   &   \int_{A^x} \prod_{i=1}^d\frac{[x-my]_i \left(\prod_{i'=1}^d\mathbbm{1}[-2+\epsN\leq y_{i'} \leq 2-\epsN]\right)M_{k,j}^d (y) }{\sigma^{d+1}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|my-x\|^2}{2\sigma^2}\right)dy
+    %   \label{eq:LemmaDiffusionBasis-1}
+    %       \\ & = \prod_{i'\ne i} \Biggl(\underbrace{\sum_{j_{i'}'=0}^{l}\frac{(-1)^{j_{i'}'}{}_{l+1}\mathrm{C}_{j_{i'}'}}{l!}\int_{a^x_{i'}}
+    %       \frac{ f_{i'}(y_{i'};j_{i'},j_{i'}',k_{i'},\epsN)(2^{k_{i'}}y_{i'} - j_{i'} - j_{i'}')^l }{\sigma(2\pi)^\frac{1}{2}}\exp\left(-\frac{(my_{i'}-x_{i'})^2}{2\sigma^2}\right)\dy_{i'}}_{(a)}\Biggr)
+    %      \\ &\quad    \times
+    %       \Biggl(\underbrace{\sum_{j_{i}'=0}^{l}\frac{(-1)^{j_{i}'}{}_{l+1}\mathrm{C}_{j_{i}'}}{l!}\int_{a^x_{i}}
+    %     \frac{ (x_i-my_i)f_{i}(y_{i};j_{i},j_{i}',k_{i},\epsN) (2^{k_{i}}y_{i} - j_{i} - j_{i}')^l }{\sigma^2(2\pi)^\frac{1}{2}}\exp\left(-\frac{(my_{i}-x_{i})^2}{2\sigma^2}\right)\dy_i}_{(b)}\Biggr) .
+    % \end{align}
+    % We then approximate the whole part \eqref{eq:LemmaDiffusionBasis-1} as
+    % \begin{align}
+    %    \\ &\NetworkMultiB\Biggl(\sum_{j_1'=0}^{l}\frac{(-1)^{j_1'}{}_{l+1}\mathrm{C}_{j_1'}}{l!}\NetworkSplineA^{j_1,j_1 + j_1',k_1}(x_1),\cdots \\ &, \quad\quad\quad\quad\quad\quad\quad\quad\quad\sum_{j_i'=0}^{l}\frac{(-1)^{j_i'}{}_{l+1}\mathrm{C}_{j_i'}}{l!}\NetworkSplineB^{j_i,j_i + j_i',k_i}(x_i),\cdots,\sum_{j_d'=0}^{l}\frac{(-1)^{j_d'}{}_{l+1}\mathrm{C}_{j_d'}}{l!}\NetworkSplineA^{j_d,j_d + j_d',k_d}(x_d)\Biggr).
+    % \end{align}
+    % Note that (a) and (b) are bounded by a constant $\Ord(1)$.
+    % Thus, according to \cref{Lemma:DiffusionBasis1} with $\epsA = \epsK$ and \cref{Lemma:BaseNN02} with $\epsB = \epsK$ and $\ConstMultA = \Ord(1)$, there exists a neural network $\NetworkSplineC(x)\in \Phi(L,W,S,B)$ with 
+    % \begin{align}
+    %  &  L = \Ord (\log^4\epsK^{-1}+ \log^2\sigmalow^{-1} + \log^2 \mlow^{-1}+ \log^2C+ k),
+    %     \\& W = \Ord (\log^6 \epsK^{-1}+\log^3 \sigmalow^{-1} + \log^3 \mlow^{-1}),
+    %   \\ & S = \Ord (\log^8\epsK^{-1}+ \log^4\sigmalow^{-1}+ \log^2C+ \log^4 \mlow^{-1}+ k), 
+    %   \\ & B = \exp(\Ord(\log^2\epsK^{-1} + \log \sigmalow^{-1} + \log \mlow^{-1}+ \log C + k))
+    % \end{align}
+    % and we can bound the approximation error for \eqref{eq:LemmaDiffusionBasis-1} with
+    % \begin{align}
+    %     \Ord(\epsJ) + \epsSensitivity\exp(\Ord(\log \mlow^{-1} + \log^2 \epsK^{-1}+ \log C + k))
+    %     .
+    % \end{align}
+    % Finally we reset $\epsK$ so that RHS of \eqref{eq:LemmaDiffusionBasis-2} is $\Ord(\epsK)$ and the first assertion follows.
+
+    % The second assertion is verified in the same way.
+\end{proof}
+
+\subsection{Approximation error bound: based on $p_0$}
+
+Now we put it all together and derive \cref{theorem:Approximation}.
+Throughout this and the next subsections, we take $N\gg 1$, $T_1=\underline{T}=\mathrm{poly}(N^{-1})$ and $T_5=\overline{T} = \Ord(\log N)$.
+% However, as long as $\underline{T}={\rm poly}(N)$ and $\overline{T} = \Ord(\log N)$, the following still holds by just adjusting constants hidden in the $\Ord$ notation.
+Moreover, we let $T_2=N^{-(2-\delta)/d}$, $T_3 = 2T_2$, $T_4 = 3T_2$.
+This subsection considers the approximation for $t\in [T_1, T_4]$.
+
+
+
+%     Because $\sigma_t^{-1} = \Ord(\sqrt{T_1}) = \Ord(N^{-(s+1)/d})$ and $m_t^{-1} = \exp(\Ord(\log N))$
+%      for $t\in [T_1,T_5]$, \eqref{eq:B4FirstDiscussion-1} is bounded by $\lesssim N^{-(3s+7)/d}\log^{(d+1)/2}N + N^{-2(2s+4)/d}\|\hat{s}(\cdot,t)\|_\infty^2 \log^{d/2}N\lesssim N^{-3(s+2)/d} + N^{-2(2s+3)/d}\|\hat{s}(\cdot,t)\|_\infty^2$.
+
+% Let us then consider $s^\circ (x,t)$ in $x\in [-m_t - \sigma_t\sqrt{2\log \epsP^{-1}}, m_t + \sigma_t\sqrt{2\log \epsP^{-1}}]^d$.
+% Then, according to  \eqref{eq:LemmaSmooth1-2} in \cref{Lemma:Smooth1}, $s^\circ (x,t)$ can be taken so that it satisfies
+% \begin{align}
+%     \|s^\circ (\cdot ,t)\|_\infty \leq
+%      \frac{\ConstDifBoundC}{\sigma_t} \sqrt{\frac{(\|x\|_\infty - m_t)_+^2}{2\sigma_t^2}+\log m_t^{-1}+1}
+%      \lesssim \frac{\sqrt{\log N}}{\sigma_t}
+%     % \frac{\ConstDifBoundC}{\sigma_t} \left(2d^2\log \epsP^{-1}\log m_t^{-1}\right)^{1/2}
+%     % \lesssim \sigma_t^{-1} \log N  \lesssim N^{(s+2)/d}\log N  \lesssim N^{(s+3)/d}.
+% \end{align}
+% Therefore, we take $\|s^\circ (\cdot ,t)\|_\infty\lesssim \frac{\sqrt{\log N}}{\sigma_t} \lesssim N^{(s+2)/d}$ (just using clipping (\cref{Lemma:ClippingFunc})), so that \eqref{eq:B4FirstDiscussion-1} is bounded by $\lesssim N^{-2(s+1)/d}$.
+
+% In the following, we consider approximation of $s^\circ(x,t)$ within $[-m_t - \sigma_t\sqrt{2\log \epsP^{-1}}, m_t + \sigma_t\sqrt{2\log \epsP^{-1}}]^d$, where $s^\circ(x,t)$ is bounded with $\lesssim \sigma_t^{-1}\sqrt{\log N }$.
+% Therefore we clip $\hat{s}(x,t)$ so that $\|\hat{s}(x,t)\|\lesssim \sigma_t^{-1}\log N $ holds.
+
+% Also, we ignore the place where $p_t(x)\leq N^{-2(s+2)/d}$.
+% We can bound the error caused by this using \cref{Lemma:Decay1}, as
+% \begin{align}
+%   &   \int_{\|x\|_\infty \leq m_t + \sigma_t\sqrt{2\log \epsP^{-1}}} \mathbbm{1}[p_t(x)\leq N^{-2(s+2)/d}]p_t(x)\|\hat{s}(x,t) - s^\circ(x,t)\|^2 \dx
+%      \\ & \lesssim N^{-2(s+2)/d} \cdot \frac{\log N}{\sigma_t^2} (2m_t + 2\sigma_t\sqrt{2\log \epsP^{-1}})^d
+%      %+ N^{-(2s+3)/d} \cdot \frac{\log^\frac12 N}{\sigma_t^2}
+%      \lesssim \frac{N^{-2(s+1)/d}}{\sigma_t^2}.
+%        \label{eq:B4FirstDiscussion-2}
+% \end{align}
+
+% From now, we bound the approximation error in the area that satisfies $\|x\|_\infty \leq m_t + \sigma_t\sqrt{2\log \epsP^{-1}}$ and $p_t(x)\geq N^{-2(s+2)/d}$.
+
+We begin with the following lemma, which gives the basis decompositon of the Besov functions.
+\begin{lemma}[Basis decomposition]\label{Lemma:BesovConstruction}
+    % Let $C_1$ be a constant independent of $N$, adjusted later.
+    Under $N \gg 1$, Assumptions \ref{assumption:InBesov}, \ref{assumption:SmoothBeta}, \ref{assumption:BoundarySmoothness} with $a_0=N^{-(1-\delta)/d}$,
+    there exists $f_N$ that satisfies
+    \begin{align}
+      &  \|p_0-f_N\|_{L^2([-1,1]^d)} \lesssim N^{-s/d}
+       , \\ & \|p_0-f_N\|_{L^2([-1,1]^d \setminus [-1+N^{-(1-\delta)/d}, 1-N^{-(1-\delta)/d}]^d)} \lesssim N^{-(3s+2)/d},
+    \end{align}
+    and $f_N(x)=0$ for all $x$ with $\|x\|_\infty\geq 1$, and has the following form:
+    \begin{align}
+        f_N(x) = \sum_{i=1}^{N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1] M_{k,j_i}^d(x)+\sum_{i=N+1}^{3N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] M_{k,j_i}^d(x)
+        ,\label{eq:BesovConstruction}
+    \end{align}
+    where $-2^{(k)_m}-l \leq (j_i)_m \leq 2^{(k)_m}\ (i=1,2,\cdots,N,\ m=1,2,\cdots,d)$, $|k| \leq K^* = (\Ord(1)+\log N) \nu^{-1} + \Ord(d^{-1}\log N)$ for $\delta = d(1/p - 1/r)_+$ and $\nu = (2s-\delta)/(2\delta)$.
+    Moreover, $|\alpha_{i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)_+}$.
+\end{lemma}
+\begin{proof}
+    Because $p_0 \in \mathcal{C}^{3s+2}([-1,1]^d \setminus [-1+N^{-(1-\delta)/d}, 1-N^{-(1-\delta)/d}]^d)$, according to \cref{Lemma:SuzukiBesov}, we have $f_1$ such that
+    \begin{align}
+    \|p_0-f_1\|_{L^2([-1,1]^d \setminus [-1+N^{-(1-\delta)/d}, 1-N^{-(1-\delta)/d}]^d)} \lesssim N^{-(3s+2)/d}.
+    \end{align}
+    and has the following form:
+    \begin{align}
+        f_1(x) = \sum_{i=1}^N \alpha_{i} M_{k,j_i}^d(x),
+    \end{align}
+        where $-2^{(k)_m}-l \leq (j_i)_m \leq 2^{(k)_m}\ (i=1,2,\cdots,N,\ m=1,2,\cdots,d)$, $|k| \leq K^* = (\Ord(1)+\log N) \nu^{-1} + \Ord(d^{-1}\log N)$ for $\delta = d(1/p - 1/r)_+$ and $\nu = (2s-\delta)/(2\delta)$.
+    Moreover, $|\alpha_{1,i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - 2s)_+}$.
+
+    Next let us approximate $f$ in $[-1,1]^d$. Because $\|p_0\|_{B^s_{p,q}} \lesssim 1$, we have $f_2$ such that
+     \begin{align}
+    \|p_0-f_2\|_{L^2([-1,1]^d )} \lesssim N^{-s/d}.
+    \end{align}
+    and has the following form:
+    \begin{align}
+        f_2(x) = \sum_{i=N+1}^{2N} \alpha_{i} M_{k,j_i}^d(x),
+    \end{align}
+        where $-2^{(k)_j}-l \leq (j_i)_j \leq 2^{(k)_j}\ (i=1,2,\cdots,N,\ j=1,2,\cdots,d)$, $|k| \leq K^* = (\Ord(1)+\log N) \nu^{-1} + \Ord(d^{-1}\log N)$ for $\delta = d(1/p - 1/r)_+$ and $\nu = (s-\delta)/(2\delta)$.
+    Moreover, $|\alpha_{2,i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)}$.
+
+    Therefore, 
+    \begin{align}
+      & \mathbbm{1}[\|x\|_\infty \leq 1] f_1(x) -\mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] f_1(x)+\mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] f_2 (x) \\ & = \sum_{i=1}^N \alpha_{i} M_{k_i,j_i}^d(x) -
+      \sum_{i=1}^{N} \alpha_i\mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] M_{k_i,j_i}^d(x)
+      + \sum_{i=N+1}^{2N}\alpha_i \mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] M_{k_i,j_i}^d(x)
+    \end{align}
+    holds and reindexing the bases gives the result.
+\end{proof}
+
+The following lemma gives neural network that approximates $\nabla \log p_t(x)$ in $[T_1, T_4]$.
+
+\begin{lemma}[Approximation of score function for $T_1\leq t\leq T_4$]\label{Lemma:ScoreFunc-1}
+    There exists a neural network $\NetworkScoreA\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}\label{eq;Appendix-Approx-1-goal}
+      % \int_{t=T_1}^{T_4} 
+      \int p_t(x)  \|\NetworkScoreA(x,t) - \nabla \log p_t(x)\|^2 \dx\dt \lesssim \frac{ N^{-2s/d} \log N }{\sigma_t^2}%\log^3 N .
+    \end{align}
+    Here, $L, \|W\|_\infty, S, B$ is evaluated as
+    \begin{align}
+        L = \Ord (\log^4 N),
+      \quad  \| W\|_\infty = \Ord (N\log^6 N),
+    \quad    S = \Ord (N\log^8N ), 
+    \quad  \text{and } B = \exp(\Ord(\log^4 N )).
+    \end{align}
+    % Moreover, we can take $\NetworkScoreA$ to satisfy
+    % \begin{align}
+    %     |\NetworkScoreA(x,t)| \leq \frac{\ConstScoreBoundA}{\sigma_t},
+    % \end{align}
+    % where $\ConstScoreBoundA=$ is a constant.
+\end{lemma}
+\begin{proof}
+Before we proceed to the main part of the proof, we limit the discussion into the bounded region. 
+According to \cref{Lemma:Decay1}, we have that
+ \begin{align}
+   \int_{\|x\|_\infty \geq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x)\|s(x,t) - \nabla \log p_t(x)\|^2 \dx
+  \lesssim \frac{\underline{T}}{N^{(2s+1)/d}}\left(1+\|s(\cdot,t)\|_\infty^2\right)
+  % \leq \frac{2\epsP\ConstDifBoundG}{m_t\sigma_t^2}\log^{(d-1)/2}\epsP^{-1}
+  %+\frac{3\betahigh^2\epsP\ConstDifBoundG}{m_t\sigma_t}\log^{d/2}\epsP^{-1}
+  % +\frac{2\epsP\ConstDifBoundG \|\hat{s}\|_\infty}{m_t\sigma_t}\log^{(d-2)/2}\epsP^{-1}.
+  \label{eq:B4FirstDiscussion-1},
+    \end{align}
+    with a sifficiently large hidden constant in $\Ord(1)$.
+    Because $\|\nabla \log p_t(x)\|$ is bounded with $\frac{\log^\frac12 N}{\sigma_t}$ in $\|x\|_\infty \geq m_t + \Ord(1)\sigma_t\sqrt{\log N}$ due to \cref{Lemma:Smooth1}, $s$ can be taken so that $\|s(\cdot,t)\|_\infty \lesssim \frac{\log^\frac12 N}{\sigma_t}$ and therefore \eqref{eq:B4FirstDiscussion-1} is bounded by $\frac{\underline{T}}{N^{(2s+1)}} \cdot \frac{\log N}{\underline{T}} = N^{-(2s+1)/d}\log N $, which is smaller than the upper bound of \eqref{eq;Appendix-Approx-1-goal}.
+Thus, we can focus on the approximation of the score $\nabla \log p_t(x)$ within $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$.
+    Moreover, we can also exclude the case where $p_t(x)\leq N^{-(2s+1)/d}$, because \cref{Lemma:Decay1} can bound the error
+    \begin{align}
+        \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x) \mathbbm{1}[p_t(x) \leq \eps]\| s(x,t) -\nabla \log p_t(x)\|^2 \dx& \lesssim \frac{\eps}{\sigma_t^2} \log^\frac{d+2}{2} (\eps^{-1}\underline{T}^{-1}) +\eps \| s(x,t)\|
+        \\ & \lesssim \frac{\eps}{\sigma_t^2}\log^\frac{d+2}{2} (\eps^{-1}\underline{T}^{-1}) + \frac{\eps}{\sigma_t^2}\log N,
+        \label{eq:B4FirstDiscussion-11}
+    \end{align}
+    and setting $\eps = N^{-(2s+1)/d}$ makes \eqref{eq:B4FirstDiscussion-11} smaller than the bound \eqref{eq;Appendix-Approx-1-goal}.
+    % Later, we take $\NetworkBesovA$ so that $\NetworkBesovA(x,t)\geq N^{-(2s+1)/d}$ holds by clipping (\cref{Lemma:ClippingFunc}).
+
+    Thus, in the following, we consider $x$ such that $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$ and $p_t(x)\geq N^{-(2s+1)/d}$ holds. In this case, we have $\|\nabla \log p_t(x)\|\lesssim \frac{\log^\frac12 N}{\sigma_t}$.
+
+    The construction is straightforward. Based on \eqref{eq:BesovConstruction} of \cref{Lemma:BesovConstruction}, 
+    we let
+    \begin{align}
+      p_t(x)&=   \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+         \fallingdotseq
+          \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+       \\&  = \sum_{i=1}^N \alpha_i E_{k_i,j_i}^{(1)}(x,t) =:\tilde{f}_1(x,t),
+       \\  f_1(x,t)&:=\tilde{f}_1(x,t)\lor N^{-(2s+1)/d},
+    \end{align}
+    and
+     \begin{align}
+      \sigma_t\nabla p_t(x)&= \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+         \fallingdotseq
+          \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+       \\ & = \sum_{i=1}^N \alpha_i E_{k_i,j_i}^{(2)}(x,t)=:f_2(x,t),
+       \\ f_3(x,t)&:=\frac{f_2(x,t)}{f_1(x,t)}\mathbbm{1}\left[\left\|\frac{f_2(x,t)}{f_1(x,t)}\right\|\lesssim \frac{\log^\frac12 N}{\sigma_t}\right]
+    \end{align} 
+    so that $\alpha_i$, $E_{k_i,j_i}^{(1)}(x,t)$ and $E_{k_i,j_i}^{(2)}(x,t)$ correspond to the basis decomposition in \cref{Lemma:BesovConstruction}.
+    %  $(j_i)_{i=1}^{n_k} \in J(k)=\{-2^{k+1}-l, -2^{k+1}-l+1,\cdots 2^{k+1}-1, 2^{k+1}\}$, $K=\Ord(d^{-1}\log N)$, $K^* = (\Ord(1)+\log N) \nu^{-1} + K, n_k = \Ord(N2^{-\nu(k-K)})\ (k=K+1,\cdots,K^*)$  for $\delta = d(1/p - 1/r)_+$ and $\nu = (s-\delta)/(2\delta)$.
+    % Moreover, $|\alpha_{k,j}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)}$.
+    Thus, $|\alpha_{i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)_+}$ and $|k_i| = \Ord(\log N)$.
+    We remark that $C_{\mathrm{b},1}$ is set to be $1$ or $1-N^{-(1-\delta)/d}$ in \eqref{eq:Diffused-B-splineBasis-1} and \eqref{eq:Diffused-B-splineBasis-2}.
+    We approximate $E_{k,j_i}^{(1)}$ and $E_{k,j_i}^{(2)}$ by $\NetworkSplineC^{k_i,j_i}$ and $\NetworkSplineD^{k_i,j_i}$ in \cref{Lemma:DiffusionBasis2}, by setting $\eps=\eps_1$ and $C=m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$ (because $\sigma_t \leq \sigma_{T_2}\lesssim \log^{-\frac{1}{2}} N$), where $\eps_1=\mathrm{poly}(N^{-1})$ is a scaler value adjusted below.
+    Then we sum up these sub-networks using \cref{Lemma:ParallelNetwork} and obtain  neural networks $\NetworkBesovA(x,t)$ and $\NetworkBesovB(x,t)$ that approximate $f_1(x,t)$ and $f_2(x,t)$, respectively.
+
+ Because we can decompose the error as
+    \begin{align}
+   &     \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x)\mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] \|s(x,t) - \nabla \log p_t(x)\|^2 \dx \label{eq:Appendix-Approx-3-target}
+  % \\ &  \lesssim 
+  %        \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] p_t(x)\|s(x,t) - \nabla \log p_t(x)\|^2 \dx
+  %       +   N^{-\frac{2s}{d}}\log N/\sigma_t^2 \quad (\text{by the first part of the proof})
+          \\ &   \lesssim
+           \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] p_t(x) \left\| \NetworkScoreA(x,t) -\frac{ f_3(x,t)}{\sigma_t}\right\|^2\dx \label{eq:Appendix-Approx-3-target-1}
+      \\ & \quad      +
+           \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] p_t(x) \left\| \frac{ f_3(x,t)}{\sigma_t }-\nabla \log p_t(x)\right\|^2\dx, \label{eq:Appendix-Approx-3-target-2}
+             % \\ &   \lesssim 
+             % N^{-\frac{2(s+1)}{d}}+N^{-\frac{2s}{d}}\log N/\sigma_t^2+N^{-\frac{2s}{d}}\log N/\sigma_t^2
+             % \lesssim +N^{-\frac{2s}{d}}\log N/\sigma_t^2,
+    \end{align}
+       we consider the approximation of $\frac{ f_3(x,t)}{\sigma_t}$ for the moment, instead of $\nabla\log p_t(x)=\frac{\nabla p_t(x,t)}{f_1(x,t)}$, and bound \eqref{eq:Appendix-Approx-3-target-1}.
+ From the construction of the networks, we have the following bounds:
+ \begin{align}
+     |f_1(x,t) - \NetworkBesovA(x,t)|& \lesssim N \cdot \max|\alpha_i|\cdot \eps_1,\label{eq:Appendix-Approx-3-4}
+  \\   \|f_2(x,t) - \NetworkBesovB(x,t)\|& \lesssim N \cdot \max|\alpha_i|\cdot \eps_1.\label{eq:Appendix-Approx-3-5}
+ \end{align}
+ for all $x$ with $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$.
+    Note that $\max|\alpha_i|$ is bounded by $N^{(\nu^{-1} + d^{-1})(d/p - s)_+}$. Thus, we take $\eps_1 \lesssim N^{-1} \cdot N^{-(\nu^{-1} + d^{-1})(d/p - s)_+}\cdot N^{-\frac{9s+3}{d}}$ so that \eqref{eq:Appendix-Approx-3-4} and \eqref{eq:Appendix-Approx-3-5} are bounded by $N^{-\frac{9s+3}{d}}$ in \cref{Lemma:BaseNN02}.
+
+        Then we define $\NetworkBesovC$ as
+    \begin{align}
+        [\NetworkBesovC(x,t)]_i:= \NetworkClipA(\NetworkMultiB(\NetworkInvA(\NetworkClipA(\NetworkBesovA(x,t);N^{-(2s+1)/d},\Ord(1)))), [\NetworkBesovB(x,t)]_i);-\Ord(\log^\frac12 N),\Ord(\log^\frac12 N)).
+    \end{align}
+    to approximate $\sigma_t \nabla \log p_t(x)$.
+    Here we used the boundedness of $p_t(x)$ with $[N^{-(2s+1)/d},\Ord(1)]$ to clip $\NetworkBesovA(x,t)$ and the boundedness of $\sigma_t\nabla\log p_t(x)$ with $[-\Ord(\log^\frac12 N), \Ord(\log^\frac12 N)]$ to clip the whole output.
+    % Because $\nabla \log p_t(x)$ is bounded with $\lesssim \sigma_t^{-1}\log N $, we take $C_1=\Ord(\log^\frac12 N)$ above.
+    For $\NetworkInvA$ we let $\eps=N^{-(3s+1)/d}$ in \cref{Lemma:ApproxInv} and for $\NetworkMultiB$ we let $\eps=N^{-s/d}$ and $C=N^{(2s+1)/d}$.
+    Then,
+    \begin{align}
+     & \|\NetworkBesovC(x,t)-f_3(x,t)\|= \left\| \NetworkBesovC(x,t) - \frac{f_2(x,t)}{f_1(x,t)}\mathbbm{1}\left[\left\|\frac{f_2(x,t)}{f_1(x,t)}\right\|\lesssim \frac{\log^\frac12 N}{\sigma_t}\right]\right\|
+     \\ &  \lesssim N^{-s/d} + N^{(2s+1)/d} \cdot (N^{-(3s+1)/d}+N^{2(3s+1)/d}|f_1(x,t) - \NetworkBesovA(x,t)|+\|f_2(x,t) - \NetworkBesovB(x,t)\|)
+    \\ & \label{eq:Appendix-Approx-3-6} \lesssim N^{-s/d} + N^{(8s+3)/d}|f_1(x,t) - \NetworkBesovA(x,t)| + N^{(2s+1)/d}\|f_2(x,t) - \NetworkBesovB(x,t)\|.
+    \end{align}
+    Applying \eqref{eq:Appendix-Approx-3-4}$\leq N^{-\frac{9s+3}{d}}$ and \eqref{eq:Appendix-Approx-3-5}$\leq N^{-\frac{9s+3}{d}}$ yields that \eqref{eq:Appendix-Approx-3-6}$\leq N^{-\frac{s}{d}}$.
+    
+    Finally, we let
+  \begin{align}
+        \NetworkScoreA(x,t) := \NetworkMultiB(\NetworkBesovC(x,t), \NetworkSigmaA(t)).
+    \end{align}
+    By setting $\eps=N^{-s/d}$ and $C\simeq \max\{\log^\frac12 N, \sigma_{\underline{T}}\}\lesssim \mathrm{poly}(N)$ in \cref{Lemma:BaseNN02} for $\NetworkMultiB$ and $\eps=N^{-s/d}/\mathrm{poly}(N)$ in \cref{Lemma:MandSigma} for $\NetworkSigmaA$.
+    Then,
+    \begin{align}
+        \left\| \NetworkScoreA(x,t) -\frac{ f_3(x,t)}{\sigma_t}\right\|
+        \lesssim N^{-s/d} +\mathrm{poly}(N) \cdot N^{-s/d}/\mathrm{poly}(N) \lesssim N^{-s/d},
+    \end{align}
+    which yields
+    \begin{align}
+        \eqref{eq:Appendix-Approx-3-target-1}=\int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] p_t(x) \left\| \NetworkScoreA(x,t) -\frac{ f_3(x,t)}{\sigma_t}\right\|^2\dx
+        \lesssim N^{-2s/d}.
+    \end{align}
+    The structure of $\NetworkBesovC$ and $ \NetworkScoreA$ are evaluated as
+       \begin{align}
+         L = \Ord (\log^4 N),
+       \ \|W\|_\infty = \Ord (N\log^6N),
+      \  S = \Ord (N\log^8 N), \text{ and }
+      \  B = \exp\left(\log^4 N\right) .
+    \end{align}
+    Here we used $|k_i| = \Ord(\log N)$ and $C=\Ord(1)$.
+    
+   % Because $  \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy$ and $ \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy$ are bounded with $\Ord(1)$, we can assume $\NetworkBesovA$ and $\NetworkBesovB$ are clipped with $\Ord(1)$.
+
+   
+
+    
+    % The sensitivity analysis by \cref{Lemma:ApproxInv} is too loose to consider the approximation bound here.
+    % We refine the bound using the boundedness of $\NetworkBesovA$, $\NetworkBesovB$, and $\NetworkBesovC$.
+    % We divide into the two cases.
+    We move to the error analysis between $\frac{ f_3(x,t)}{\sigma_t}$ and $\nabla\log p_t(x)$ to bound \eqref{eq:Appendix-Approx-3-target-2}.
+    % Because we consider the case where $\nabla \log p_t(x)$ and  $\NetworkBesovC$ are bounded by  $\sigma_t^{-1}\log^\frac12 N$,
+    % we can assume $\frac{f_2(x,t)}{\sigma_t f_1(x,t)}$ is also clipped with $\sigma_t^{-1}\log^\frac12 N$.
+    Remind that we consider $x$ such that $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$ and $p_t(x)\geq N^{-(2s+1)/d}$ holds. In this case, we have $\|\nabla \log p_t(x)\|\lesssim \frac{\log^\frac12 N}{\sigma_t}$.
+    % Also, we can assume that $f_1(x,t)$ is clipped with $ N^{-(2s+1)/d}$.
+    First, we consider the case $x\in [-m_t,m_t]^d$.
+    Since $p_t(x)$ is lower bounded by $C_{\mathrm{a}}^{-1}$ according to \cref{Lemma:LowerandUpperBounds}, as long as $|f_1(x,t) - p_t(x)| \leq C_{\mathrm{a}}^{-1}/2$, we can say that the approximation error is bounded by $\lesssim |f_1(x,t) - p_t(x)|+\|f_2(x,t) - \sigma_t \nabla p_t(x)\|$.
+    On the other hand, if $|f_1(x,t) - p_t(x)| \geq C_{\mathrm{a}}^{-1}/2$, we no longer have such bound, but this time we can use the fact that $\frac{f_2(x,t)}{f_1(x,t)}$ and $\sigma_t\frac{\sigma_t\nabla p_t(x)}{p_t(x)}$ is bounded by $\log^\frac12 N$.
+    Therefore, when $x\in [-m_t,m_t]^d$, we can bound the approximation error as
+    \begin{align}
+       \left\|  f_3(x,t)-\sigma_t\frac{\nabla p_t(x)}{p_t(x)}\right\|
+    \leq 
+      \left\|  \frac{f_2(x,t)}{f_1(x,t)}-\sigma_t\frac{\nabla p_t(x)}{p_t(x)}\right\|
+      \lesssim \log^\frac12 N (|f_1(x,t)-p_t(x)|+\|f_2(x,t)-\sigma_t \nabla p_t(x)\| ).
+    \end{align}
+    Next, we consider the case when $x\in [- m_t - \Ord(1)\sigma_t\sqrt{\log N}, m_t + \Ord(1)\sigma_t\sqrt{\log N}]^d \setminus [-m_t,m_t]^d$.
+    % In this case, let $C_1=\Ord(\log^\frac12 N)$ be the upper bound of $\sigma_t\nabla \log p_t(x)$.
+    Then,  we have that
+    \begin{align} \left\| f_3(x,t)-\sigma_t\frac{\nabla p_t(x)}{p_t(x)}\right\|
+    \leq 
+         \left\|  \frac{ f_2(x,t)}{ f_1(x,t)}-\sigma_t\frac{\nabla p_t(x)}{p_t(x)}\right\|
+         & \lesssim
+         \frac{\| f_2(x,t)- \sigma_t\nabla p_t(x)\|}{f_1(x,t)}
+         +
+         \|\sigma_t\nabla p_t(x)\|\left|\frac{1}{ f_1(x,t)}-\frac{1}{p_t(x)}\right|.
+         \label{eq:Appendix-Approx-2-1}
+    \end{align}
+    The first term is bounded by $N^{(2s+1)/d}\|f_2(x,t)(x,t) - \sigma_t\nabla p_t(x)\|$ because we focus on the case $p_t(x)\geq N^{-(2s+1)/d}$.
+    For the second term, because $\|\nabla \log p_t(x)\|=\left\|\sigma_t\frac{\nabla p_t(x)}{p_t(x)}\right\|\lesssim \frac{\log^\frac12}{\sigma_t}$, we have $\|\sigma_t\nabla p_t(x)\|\lesssim p_t(x)\log^\frac12 N$.
+    By using this, we can bound the second term as
+    \begin{align}
+        \|\sigma_t\nabla p_t(x)\|\left|\frac{1}{f_1(x,t)}-\frac{1}{p_t(x)}\right|
+       & \lesssim \log^\frac12 N p_t(x) \left|\frac{1}{f_1(x,t)}-\frac{1}{p_t(x)}\right|
+       \\ & \lesssim \log^\frac12 N  \frac{\left|p_t(x)-f_1(x,t)\right|}{f_1(x,t)}
+       \\ & \lesssim N^{\frac{2s+1}{d}}\log^\frac12 N \left|p_t(x)-f_1(x,t)\right|,
+    \end{align}
+    where we used $f_1(x,t)\geq N^{-(2s+1)/d}$.
+    Thus, for $x\in [- m_t - \Ord(1)\sigma_t\sqrt{\log N}, m_t + \Ord(1)\sigma_t\sqrt{\log N}]^d \setminus [-m_t,m_t]^d$ and $p_t(x)\geq N^{-\frac{2s+1}{d}}$, \eqref{eq:Appendix-Approx-2-1} is bounded by 
+     \begin{align}
+      \left\|  \NetworkBesovC(x,t)-\frac{\sigma_t\nabla p_t(x)}{p_t(x)}\right\|
+      \lesssim N^{\frac{2s+1}{d}}\log^\frac12 N %\log^\frac12 N
+      (|\NetworkBesovA(x,t)-p_t(x)|+\|\NetworkBesovB(x,t)-\sigma_t \nabla p_t(x)\| ).
+    \end{align}
+    Therefore, we have that
+    \begin{align}\label{eq:Appenxid-Approx-2-4}
+  &  \left\| \frac{f_2(x,t)}{\sigma_tf_1(x,t)}-\frac{\nabla p_t(x)}{p_t(x)}\right\|
+   \\ & 
+      % N^{(2s+5)/d}[\Ord(\eps_1\log^{-1}\eps_1) + \epsSensitivity2^{(k+1)l}(2^{(k+1)l(l+2)}\sigmalow^{-2(l+2)} + \mlow^{-4l}  + C^{4l} 2^{4kl})\log^{\Ord(\log \eps_1^{-1})} \eps_1^{-1}]/\sigma_t
+        \lesssim    \begin{cases}
+      \log^\frac12 N (|f_1(x,t)-p_t(x)|+\|f_2(x,t)-\sigma_t \nabla p_t(x)\|)/\sigma_t\quad (\|x\|_\infty \leq m_t)
+     \\ %\log^\frac12 N
+  N^{\frac{2s+1}{d}}\log^\frac12 N (|f_1(x,t)-p_t(x)|+\|f_2(x,t)-\sigma_t \nabla p_t(x)\|)/\sigma_t \quad  \\ \quad \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad  (x\in [- m_t - \Ord(1)\sigma_t\sqrt{\log N}, m_t + \Ord(1)\sigma_t\sqrt{\log N}]^d \setminus [-m_t,m_t]^d).
+        \end{cases} \label{eq:Appenxid-Approx-2-7}
+    \end{align}
+    % By setting $\eps_1\leq N^{-s/d}\underline{T}^{-1}\lesssim N^{-s/d}\sigma_{\underline{T}}^2$, $|\sigma_t-\NetworkSigmaA(t)|\log^\frac12 N$ in \eqref{eq:Appenxid-Approx-2-4} is bounded by $N^{-s/d}$.
+    
+    % By setting $\eps_1\leq \frac{N^{-\frac{4s+1}{d}}}{N\cdot  N^{(\nu^{-1} + d^{-1})(d/p - s)_+}}$, the approximation error of $|\NetworkBesovA(x,t)-f_1(x,t)|+\|\NetworkBesovB(x,t)-f_2(x,t)\|$ is bounded by $N \cdot \max |\alpha_i|\cdot \eps_i \leq N^{-\frac{4s+1}{d}}$.
+    % Thus, 
+    % \begin{align}\label{eq:Appenxid-Approx-2-3}
+    %     \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}
+    %       N^{\frac{2s+1}{d}}\log^\frac12 N (|\NetworkBesovA(x,t)-f_1(x,t)|^2+\|\NetworkBesovB(x,t)-f_2(x,t)\|^2)\dx \lesssim N^{-\frac{2s}{d}}.
+    % \end{align}
+    We consider the $L^2(p_t)$ loss of \eqref{eq:Appenxid-Approx-2-7}.
+    First, we consider the case of $\|x\|_\infty \leq m_t$.
+    \begin{align}
+      &   \int_{\|x\|_\infty\leq m_t } p_t(x) \left\| \frac{f_2(x,t)}{\sigma_tf_1(x,t)}-\frac{\nabla p_t(x)}{p_t(x)}\right\|^2\dx
+    \\  & \lesssim  \int_{\|x\|_\infty\leq m_t}(|f_1(x,t)-p_t(x)|^2+\|f_2(x,t)-\sigma_t \nabla p_t(x)\|^2)\log N/\sigma_t^2\dx \ (\text{we used\eqref{eq:Appenxid-Approx-2-7} and $p_t(x)=\Ord(1)$ by \cref{Lemma:LowerandUpperBounds}.})
+   \\   &  \lesssim 
+    \int_{\|x\|_\infty\leq m_t } \left(\left| \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy- \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy\right|^2\right.
+    \\ & \quad \left.+\left\| \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy- \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy\right\|^2\right)\log N/\sigma_t^2\dx 
+    \\ & \lesssim \log N/\sigma_t^2 \cdot \int_{\|x\|_\infty\leq m_t } \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx 
+      \end{align}
+      \begin{align} & \quad + \log N/\sigma_t^2 \cdot \int_{\|x\|_\infty\leq m_t } \int\frac{|x-m_ty|}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx
+  \\  & = \log N/\sigma_t^2 \cdot \int \int_{\|x\|_\infty\leq m_t } \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy
+   \\ & \quad + \log N/\sigma_t^2 \cdot \int\int_{\|x\|_\infty\leq m_t }  \frac{|x-m_ty|}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy
+   \\ & \lesssim  \log N/\sigma_t^2 \cdot \int |p_0(y)-f_N(y)|^2\dy + \log N/\sigma_t^2 \cdot \int |p_0(y)-f_N(y)|^2\dy
+   \lesssim \log N/\sigma_t^2 \cdot N^{-2s/d}.\label{eq:Appenxid-Approx-2-9}
+    \end{align}
+    For the third inequality, we used Jensen's inequality.
+    For the second last inequality, we used the construction of $f_N$ and \cref{Lemma:BesovConstruction}.
+
+    We then consider the case of $x\in [- m_t - \Ord(1)\sigma_t\sqrt{\log N}, m_t + \Ord(1)\sigma_t\sqrt{\log N}]^d \setminus [-m_t,m_t]^d$.
+    Most of the part is the same as previously.
+   {\small
+    \begin{align} 
+         &   \int_{m_t\leq \|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x) \mathbbm{1}[p_t(x)\geq N^{-\frac{2s+1}{d}}] \left\| \frac{f_2(x,t)}{\sigma_tf_1(x,t)}-\frac{\nabla p_t(x)}{p_t(x)}\right\|^2\dx
+    \\  & \lesssim  \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}(|f_1(x,t)-p_t(x)|^2+\|f_2(x,t)-\sigma_t \nabla p_t(x)\|^2)N^{\frac{4s+2}{d}} \log N/\sigma_t^2\dx
+   \\   &  \lesssim 
+\int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\left(\left| \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy- \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy\right|^2\right.
+    \\ & \quad \left.+\left\| \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy- \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy\right\|^2\right)N^{\frac{4s+2}{d}} \log N/\sigma_t^2\dx 
+    \\ & \lesssim N^{\frac{4s+2}{d}} \log N/\sigma_t^2 \cdot  \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx 
+   \\ & \quad + N^{\frac{4s+2}{d}} \log N/\sigma_t^2 \cdot  \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \int \frac{|x-m_ty|^2}{\sigma_t^{d+2}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx
+  \end{align}
+      \begin{align} 
+   &\hspace{-5mm} \lesssim\left[ \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\left[\int_{\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy+N^{-\frac{6s+2}{d}}\right]\dx\right. 
+     \\  &\left.\hspace{-5mm}+\int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \left[  \int_{\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}}\frac{|x-m_ty|^2}{\sigma_t^{d+2}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy+N^{-\frac{6s+2}{d}}\right]\dx \right]
+   \\ & \quad \cdot  N^{\frac{4s+2}{d}}  \log N/\sigma_t^2 \quad (\text{we used \cref{Lemma:ClipInt}.})
+    \\ & \hspace{-8mm}\lesssim N^{\frac{4s+2}{d}}\log N/\sigma_t^2\cdot \left[ \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\left[\int_{\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\right]\dx\right. 
+   \\   &\left.+\int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \left[  \int_{\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}}\frac{\log N}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\right]\dx +N^{-\frac{6s+2}{d}}\right]
+   \\ & \lesssim N^{\frac{4s+2}{d}}\log^2 N/\sigma_t^2 \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\int_{\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}}\frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy \\ & \quad +N^{-\frac{2s}{d}}\log N/\sigma_t^2\label{eq:Appenxid-Approx-2-8}
+  %  \\ & \lesssim  \log^2 N/\sigma_t^2 \cdot \int_{m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} |p_0(y)-f_N(y)|^2\dx 
+  % +N^{-\frac{2s}{d}}\log N/\sigma_t^2.
+    \end{align}}
+        For the third inequality, we used Jensen's inequality.
+        Here, we note that if $(x,y)$ satisfies $m_t\leq\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(1)$ and $\|\frac{x}{m_t}-y\|_\infty \leq \Ord(1)\sigma_t \sqrt{\log N}$, then we have that $1-\Ord(1)\sigma_t \sqrt{\log N}\leq \|y\|_\infty \leq 1+\Ord(1)\frac{\sigma_t}{m_t}\sqrt{\log N}$ and that $1-\Ord(1)\sqrt{t}\leq \|y\|_\infty \leq 1+\Ord(1)\sqrt{t}$.
+        Because we are considering the time $t\leq T_4 = 3N^{-\frac{2-\delta}/d}$, $\Ord(1)\sqrt{t}\lesssim N^{-\frac{1-\delta}{d}}$ holds for sufficiently large $N$.
+        Therefore, \eqref{eq:Appenxid-Approx-2-8} is further bounded by
+        \begin{align}
+          &  \eqref{eq:Appenxid-Approx-2-8}\\ &\lesssim 
+         N^{\frac{4s+2}{d}}\log^2 N/\sigma_t^2 \int_x\int_{1-N^{-\frac{1-\delta}{d}}\leq \|y\|_\infty \leq 1+N^{-\frac{1-\delta}/d}} \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy
+       \\ & \quad     +N^{-\frac{2s}{d}}\log N/\sigma_t^2
+           \\ & =
+             N^{\frac{4s+2}{d}}   \log^2 N/\sigma_t^2 \int_{1-N^{-\frac{1-\delta}{d}}\leq \|y\|_\infty \leq 1+N^{-\frac{1-\delta}/d}}\int_x \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx
+      \\ & \quad         +N^{-\frac{2s}{d}}\log N/\sigma_t^2
+       \\   &  \lesssim N^{\frac{4s+2}{d}}\log^2 N/\sigma_t^2\cdot N^{-\frac{6s+4}{d}} +N^{-\frac{2s}{d}}\log N/\sigma_t^2 \lesssim N^{-\frac{2s}{d}}\log N/\sigma_t^2,\label{eq:Appenxid-Approx-2-10}
+        \end{align}
+        where we used the construction of $f_N$ and \cref{Lemma:BesovConstruction} for the second last inequality.
+    Now we successfully bounded \eqref{eq:Appendix-Approx-3-target-2} and the conclusion follows.
+    \end{proof}
+
+\subsection{Approximation error bound: using the induced smoothness}
+We then consider the approximation for $t \gtrsim T_2= N^{-(2-\delta)/d}$.
+This can be proved by considering diffusion process starting at $t=t_*>0$.
+We begin with the following lemma.
+\begin{lemma}[Basis decomposition of $p_t$ at $t=t_*$]\label{Lemma:BesovConstruction-2}
+    %Let $t_*\leq 1$.
+    If $N,N'\gg 1$ and $N' \geq t_*^{-\frac{d}{2}}N^{\frac{\delta}{2}}$,
+    %  Let $N\gg 1$ and $N'\geq t_*^{-d/2}N^{\delta/2}$.
+    % Suppose $1\geq t_*\geq =N^{-(2-\delta)/d}$.
+    there exists $f_{N'}$ such that
+    \begin{align}
+      &  \|p_{t_*}-f_{N'}\|_{L^2(\R^d)} \lesssim N^{-(3s+5)/d},
+    \end{align}
+    $f_{N'}(x)=0$ for $x$ with $\|x\|_\infty \gtrsim \Ord(\sqrt{\log N})$, and has the following form:
+    \begin{align}
+        f_N(x) = \sum_{i=1}^{N'} \mathbbm{1}[\|x\|_\infty \lesssim \Ord(\sqrt{\log N})] M_{k_i,j_i}^d(x),
+    \end{align}
+    where $-\sqrt{\log N}2^{(k_i)_m}-l\lesssim (j_i)_l\lesssim \sqrt{\log N} 2^{(k_i)_l}\ (i=1,2,\cdots,N,\ m=1,2,\cdots,d)$, $\|k_i\|_\infty \leq K=\Ord(d^{-1}\log N)$ and $|\alpha_{i}| \lesssim N^{\frac{(3s+6)(2-\delta)}{\delta }}$.
+\end{lemma}
+
+\begin{proof}
+ Let $\alpha =\frac{2(3s+6)}{\delta} + 1$.
+ According to \cref{Lemma:Smooth1}, for any $x$, we have
+  \begin{align}
+        \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} p_{T_2}(x)\|
+        \leq 
+        \frac{C_{\mathrm{a}}}{\sigma_{t_*}^k}.
+        % \lesssim \frac{\log^{k+1} N }{\sigma_t^{k+1}}
+        % \lesssim N^{k(2-\delta)/2} \log^{k+1} N 
+    \end{align}
+    Because all derivatives up to order $\alpha$ is bounded by $\sigma_{t_*}^{-\alpha}\lesssim t_*^{-\frac{\alpha}{2}} \lor 1$, $\frac{ p_{t_*}(x)}{t_*^{-\frac{\alpha}{2}}\lor a}$ belongs to $W^\alpha_\infty$ and its norm in $W^\alpha_\infty$ is bounded by a constant depending on $\alpha$, and hence to $B_{\infty, \infty}^{\alpha}$.
+    Therefore, according to \cref{Lemma:SuzukiBesov}, there exists a basis decomposition with the order of the B-spline basis $l=\alpha +2$:
+     \begin{align}
+        f_{N'}(x) =( t_*^{-\frac{\alpha}{2}} \lor 1) \sum_{i=1}^N \alpha_{i} M_{k_i,j_i}^d (x).
+    \end{align}
+    such that 
+    \begin{align}
+      &  \|p_{t_*} - f_{N'}\|_{L^2([-\Ord(\sqrt{\log N}),\Ord(\sqrt{\log N})]^d)} \lesssim (\sqrt{\log N})^\alpha {N'}^{-\alpha/d} t_*^{-\frac{\alpha}{2}}
+       \\ & =(\sqrt{\log N})^\alpha N^{\alpha \delta /2d} =(\sqrt{\log N})^\alpha N^{-(3s+6)/d} \lesssim N^{-(3s+5)/d},
+    \end{align}
+    where $-\sqrt{\log N} 2^{(k_i)_m}-l\lesssim (j_i)_l\lesssim \sqrt{\log N} 2^{(k_i)_l}\ (i=1,2,\cdots,N,\ m=1,2,\cdots,d)$, $\|k_i\|_\infty \leq K=\Ord(d^{-1}\log N)$, and $|\alpha_{i}| \lesssim 1$.
+    Also, \cref{Lemma:Decay1} with $\eps = N^{-\frac{6s+10}{d}}$ and  $m_{t_*}+\Ord(1)\sigma_{t_*}\sqrt{\log N} \lesssim \sqrt{\log N}$ guarantees that $ \|p_{T_2} - f_N\|_{L^2(\R^d \subseteq [-\Ord(\sqrt{\log N}),\Ord(\sqrt{\log N})]^d)} \lesssim N^{-(3s+5)/d}$.
+    Therefore, by resetting $\alpha_i \leftarrow ( t_*^{-\frac{\alpha}{2}} \lor 1) \alpha_i$, the assertion holds. ($\alpha_i$ is then bounded by $T_2^{-\frac{\alpha}{2}}$.)
+\end{proof}
+\cref{Lemma:BesovConstruction-2} gives a concrete construction of the neural network for $T_3 \leq t \leq T_5$.
+\begin{lemma}[Approximation of score function for $T_3\leq t\leq T_5$; \cref{lemma:ApproximationSmoothArea}]\label{Lemma:ScoreFunc-2}
+  % Let  $N,N'\gg 1$,  %$t_*\leq 1$, 
+  %  $N' \geq t_*^{-\frac{d}{2}}N^\frac{\delta}{2}$, and $T_3 \lor 2t_*\leq t\leq T_5$.
+  % There exists a neural network $\NetworkScoreA\in \Phi(L,W,S,B)$ that satisfies
+  %   \begin{align}
+  %    \int_x p_t(x)  \|\NetworkScoreB(x,t) - s(x,t)\|^2 \dx\lesssim  N^{-2(s+1)/d}/\sigma_t^2
+  %    % \log N. %\lesssim N^{-(2s+3)/d}.
+  %   \end{align}
+  %   for $t_*\leq t \leq T_5$.
+  %   Here, $L, \|W\|_\infty, S, B$ are evaluated as
+  %   \begin{align}
+  %       L = \Ord (\log^4 N'),
+  %     \quad  \| W\|_\infty = \Ord (N'\log^6 N'),
+  %   \quad    S = \Ord (N'\log^8N' ), 
+  %   \quad  \text{and } B = \exp(\Ord(\log^4 N' )).
+  %   \end{align}
+   Let $N\gg 1$ and $N'\geq t_*^{-d/2}N^{\delta/2}$.
+    Suppose $t_*\geq N^{-(2-\delta)/d}$.
+    Then there exists a neural network $\NetworkScoreB\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}
+    \int_x p_{t}(x)  \|\NetworkScoreB(x,t) - s(x,t)\|^2 \dx \lesssim \frac{N^{-\frac{2(s+1)}{d}}}{\sigma_t^2}
+    \end{align}
+    for $t\in [2t_*,\overline{T}]$.
+    Specifically, $L = \Ord (\log^4 (N)),\| W\|_\infty = \Ord (N),S = \Ord (N')$, and $ B = \exp(\Ord(\log^4 N ))$.
+     Moreover, we can take $\NetworkScoreB$ satisfying $\|\NetworkScoreB\|_\infty = \Ord(\sigma_t^{-1}\log^\frac12 N)$.
+\end{lemma}
+\begin{proof}
+    The proof is essentially the same as that of \cref{Lemma:ScoreFunc-1}.
+    Here, the slight differences are that (i) $p_t$, $\NetworkBesovD$, and $f_1$ are lower bounded by $N^{-(2s+3)/d}$, not by $N^{-(2s+1)/d}$, that (ii) $L^2(p_t)$ error should be bounded by $\frac{N^{-\frac{2(s+1)}{d}}}{\sigma_t^2}$, not by $\frac{N^{-\frac{2s}{d}}}{\sigma_t^2}$, and that (iii) $p_{t_*}$ is supported on $\R^d$, not on $[-1,1]^d$.
+    Bounding the difference between 
+   Observe that $t_*\geq T_1=N^{-\frac{2-\delta}{d}}$ holds, which is necessary to apply the argument of \cref{Lemma:ScoreFunc-1}.
+
+    
+    Let us reset the time $t\leftarrow t-t_*$ in the following proof and consider the diffusion process from $p_0$ (in the new definition), for simplicity.
+    We have $t\geq t_*\gtrsim \mathrm{poly}(N^{-1})$ in the new definition.
+According to \cref{Lemma:Decay1}, we have that
+ \begin{align}
+   \int_{\|x\|_\infty \geq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x)\|s(x,t) - \nabla \log p_t(x)\|^2 \dx
+  \lesssim \frac{t_*}{N^{(2s+2)/d}}\left(1+\|s(\cdot,t)\|_\infty^2\right)
+  % \leq \frac{2\epsP\ConstDifBoundG}{m_t\sigma_t^2}\log^{(d-1)/2}\epsP^{-1}
+  %+\frac{3\betahigh^2\epsP\ConstDifBoundG}{m_t\sigma_t}\log^{d/2}\epsP^{-1}
+  % +\frac{2\epsP\ConstDifBoundG \|\hat{s}\|_\infty}{m_t\sigma_t}\log^{(d-2)/2}\epsP^{-1}.
+,\label{eq:Appendix-Approx-5-1-1}
+    \end{align}
+    with a sifficiently large hidden constant in $\Ord(1)$.
+    We limit the domain of $x$ into $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}=\Ord(\sqrt{\log N})$.
+    In this region, \cref{Lemma:Smooth1} yields $\|\nabla \log p_t(x)\|\lesssim \frac{\sqrt{\log N}}{\sigma_t}$, and therefore we can take $s$ such that $\|s(\cdot,t)\|_\infty\leq \frac{\sqrt{\log N}}{\sigma_t} \lesssim \frac{\sqrt{\log N}}{\sqrt{t_*} \land 1}$ holds.
+    Then, \eqref{eq:Appendix-Approx-5-1-1} is bounded by $N^{-2(s+1)/d}$.
+    Moreover, 
+\begin{align}
+        \int_{\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} p_t(x) \mathbbm{1}[p_t(x) \leq N^{-(2s+3)/d}]\| s(x,t) -\nabla \log p_t(x)\|^2 \dx& \lesssim \frac{\eps}{\sigma_t^2} \log^\frac{d+2}{2} (N) +\eps \| s(x,t)\|
+        \\ & \hspace{-80mm}\lesssim \left(\frac{N^{-(2s+3)/d}}{\sigma_t^2}\log^\frac{d+2}{2} (N) + \frac{N^{-(2s+3)/d}}{\sigma_t^2}\log N\right)\log^\frac{d}{2}N
+        \lesssim N^{-2(s+1)/d}.
+    \end{align}
+    This means that we only need to consider $x$ with $p_t(x) \geq N^{-(2s+3)/d}$.
+
+    Using the basis decomposition in the previous lemma, we let
+      \begin{align}
+      p_t(x)&=   \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+         \fallingdotseq
+          \int \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+       \\&  = \sum_{i=1}^{N'} \alpha_i E_{k_i,j_i}^{(1)}(x,t) =:\tilde{f}_1(x,t),
+       \\  f_1(x,t)&:=\tilde{f}_1(x,t)\lor N^{-(2s+3)/d},
+    \end{align}
+    and
+     \begin{align}
+      \sigma_t\nabla p_t(x)&= \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}p_0(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+         \fallingdotseq
+          \int \frac{x-m_ty}{\sigma_t^{d+1}(2\pi)^\frac{d}{2}}f_N(y)\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right) \dy
+       \\ & = \sum_{i=1}^{N'} \alpha_i E_{k_i,j_i}^{(2)}(x,t)=:f_2(x,t),
+       \\ f_3(x,t)&:=\frac{f_2(x,t)}{f_1(x,t)}\mathbbm{1}\left[\left\|\frac{f_2(x,t)}{f_1(x,t)}\right\|\lesssim \frac{\log^\frac12 N}{\sigma_t}\right]
+    \end{align} 
+    (exactly the same definitions as that in \cref{Lemma:ScoreFunc-1}, except for $f_1(x,t):=\tilde{f}_1(x,t)\lor N^{-(2s+3)/d}$).
+   %  Then we construct $\NetworkBesovD(x,t)$ and $\NetworkBesovE(x,t)$ as previously to approximate $f_1$ and $f_2$, and define
+   %  \begin{align}
+   % [\NetworkBesovF(x,t)]_i:= \NetworkClipA(\NetworkMultiB(\NetworkInvA(\NetworkClipA(\NetworkBesovD(x,t);N^{-(2s+1)/d},\Ord(1)))), [\NetworkBesovE(x,t)]_i);-\Ord(\log^\frac12 N),\Ord(\log^\frac12 N)).
+   %  \end{align}
+   %  and 
+   %  \begin{align}
+   %      \NetworkScoreB(x,t) := \NetworkMultiB(\NetworkBesovF(x,t), \NetworkSigmaA(t)).
+   %  \end{align}
+   %  And then we construct
+   Then we approximate each $ \alpha_i E_{k_i,j_i}^{(1)}(x,t)$ and $\alpha_i E_{k_i,j_i}^{(2)}(x,t)$ using \cref{Lemma:DiffusionBasis2} with $\eps \lesssim {N'}^{-1} \cdot N^{\frac{(3s+6)(2-\delta)}{\delta }}\cdot N^{-\frac{9s+10}{d}}$ and $C=m_t+\Ord(1)\sigma_t\sqrt{\log N}=\Ord(\sqrt{\log N})$ and aggregate them by \cref{Lemma:ParallelNetwork} to obtain $\NetworkBesovD(x,t)$ and $\NetworkBesovE(x,t)$, that approximate $f_1$ and $f_2$, respectively, and satisfy
+  \begin{align}
+      |f_1(x,t) - \NetworkBesovD(x,t)| \lesssim N^{-\frac{9s+3}{d}}, \quad \|f_2(x,t) - \NetworkBesovE(x,t)\| \lesssim N^{-\frac{9s+10}{d}}.
+  \end{align}
+  for all $x$ with $\|x\|_\infty = \Ord(\sqrt{\log N}).$
+Now, we define $\NetworkBesovC$ as
+    \begin{align}
+        [\NetworkBesovF(x,t)]_i:= \NetworkClipA(\NetworkMultiB(\NetworkInvA(\NetworkClipA(\NetworkBesovD(x,t);N^{-(2s+3)/d},\Ord(1)))), [\NetworkBesovE(x,t)]_i);-\Ord(\log^\frac12 N),\Ord(\log^\frac12 N)),
+    \end{align}
+    where we let $\eps=N^{-(3s+4)/d}$ in \cref{Lemma:ApproxInv} for $\NetworkInvA$ and we let $\eps=N^{-(s+1)/d}$ and $C=N^{(2s+3)/d}$ for $\NetworkMultiB$ in \cref{Lemma:BaseNN02}.
+      Finally, we let
+  \begin{align}
+        \NetworkScoreB(x,t) := \NetworkMultiB(\NetworkBesovF(x,t), \NetworkSigmaA(t)).
+    \end{align}
+    where $\eps=N^{-(s+1)/d}$ and $C\simeq \max\{\log^\frac12 N, \sigma_{\underline{T}}\}\lesssim \mathrm{poly}(N)$ in \cref{Lemma:BaseNN02} for $\NetworkMultiB$ and $\eps=N^{-(s+1)/d}/\mathrm{poly}(N)$ in \cref{Lemma:MandSigma} for $\NetworkSigmaA$.
+    In summary, we can check that
+    \begin{align}
+       \left\| \NetworkScoreB(x,t) - \frac{f_3(x,t)}{\sigma_t}\right\| \lesssim N^{-(s+1)/d}
+    \end{align}
+    holds for all $x$ with $\|x\|_\infty \lesssim \sqrt{\log N}$ and therefore
+    \begin{align}\label{eq:Appendix-Approx-5-1}
+      \int_{\|x\|_\infty \lesssim \sqrt{\log N}} p_t(x)\left\| \NetworkScoreB(x,t) - \frac{f_3(x,t)}{\sigma_t}\right\|^2 \lesssim N^{-(s+1)/d}.
+    \end{align}
+    Moreover, the size of $\NetworkScoreB$ is bounded by
+    \begin{align}\label{eq:Appendix-Approx-5-3}
+         L = \Ord (\log^4 N),
+       \ \|W\|_\infty = \Ord (N'\log^6N) \lesssim \Ord(N),
+      \  S = \Ord (N'\log^8 N), \text{ and }
+      \  B = \exp\left(\log^4 N\right) .
+    \end{align}
+    
+     Now, we consider the difference between $f_3(x,t)/\sigma_t$ and $\nabla \log p_t(x)$.
+    Its $L^2$ error in $\|x\|_\infty \leq m_t + \Ord(1)\sigma_t\sqrt{\log N}$ is bounded as previously, and we finally get
+    \begin{align}
+         &   \int_{ \|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \mathbbm{1}[p_t(x)\geq N^{-\frac{2s+3}{d}} ]p_t(x) \left\| \frac{f_3(x,t)}{\sigma_t}-\frac{\nabla p_t(x)}{p_t(x)}\right\|^2\dx
+    \\  & \lesssim  N^{\frac{4s+6}{d}} \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}(|f_1(x,t)-p_t(x)|^2+\|f_2(x,t)-\sigma_t \nabla p_t(x)\|^2)\log N/\sigma_t^2\dx
+    \\ & \lesssim N^{\frac{4s+6}{d}}   \log N/\sigma_t^2  \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \left|\int_y \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)(p_0(y)-f_N(y))\dy\right|^2\dx
+    \\ & \quad + N^{\frac{4s+6}{d}} \log N/\sigma_t^2  \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \left|\int_y \frac{x-m_ty}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)(p_0(y)-f_N(y))\dy\right|^2\dx
+      \\ & \lesssim N^{\frac{4s+6}{d}}   \log N/\sigma_t^2  \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}}\int_y \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx
+    \\ & \quad + N^{\frac{4s+6}{d}} \log N/\sigma_t^2  \int_{\|x\|_\infty\leq m_t + \Ord(1)\sigma_t\sqrt{\log N}} \int_y \frac{|x-m_ty|}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dy\dx
+ \\ & \lesssim N^{\frac{4s+6}{d}}   \log N/\sigma_t^2 \int_y\int_x \frac{1}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy
+    \\ & \quad + N^{\frac{4s+6}{d}} \log N/\sigma_t^2 \int_y\int_x \frac{|x-m_ty|}{\sigma_t^{d}(2\pi)^\frac{d}{2}}\exp\left(-\frac{\|x-m_t y\|^2}{2\sigma_t^2}\right)|p_0(y)-f_N(y)|^2\dx\dy
+    \\ & \lesssim N^{\frac{4s+6}{d}}  \log N/\sigma_t^2\int_y |p_0(y)-f_N(y)|^2\dy
+    \lesssim N^{\frac{4s+6}{d}}  \log N/\sigma_t^2 \cdot N^{-\frac{6s+10}{d}} \lesssim N^{-\frac{2(s+1)}{d}} /\sigma_t^2.
+    \label{eq:Appendix-Approx-5-2}
+    \end{align}
+    Here we used the result of the previous lemma for the last inequality.
+    Eqs. \eqref{eq:Appendix-Approx-5-1} and \eqref{eq:Appendix-Approx-5-3}, \eqref{eq:Appendix-Approx-5-2} yield the conclusion.
+    % Now we reset the time $t+T_2$ as $t$.
+    % We integrate \eqref{eq:errorbound-1} over all $[T_3,T_5]$ to obtain that 
+    %   \begin{align}
+    %   \int_{t=T_2}^{T_5}  \int_xp_t(x) \left\|  \NetworkScoreA(x,t)-s^\circ(x,t)\right\|^2 \dx
+    %     \lesssim N^{-(2s+3)/d}\log N %\lesssim N^{-(2s+3)/d}
+    %     .
+    % \end{align}
+
+    
+  %   First, for any fixed $\tSmooth \leq t\leq \tEnd$, we construct a neural network $\phi_t(x)$ that approximates $s^\circ(x,t)$.
+  %   According to \cref{Lemma:Smooth1}, for any fixed $k$, we have that
+  %   \begin{align}
+  %       \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \nabla s^\circ (x,t)\|
+  %       \leq 
+  %       \frac{\ConstDifBoundC\log^{(k+1)/2} (m_t^d \epsC/2)^{-1}}{\sigma_t^{k+1}}
+  %       \leq  \frac{\ConstDifBoundC\log^{(k+1)/2} (m_t^d \epsC/2)^{-1}}{(\tSmooth)^{(k+1)/2}} =: C_1
+  %       ,
+  %   \end{align}
+  %   for all $p_t(x)$ such that $p_t(x) \geq \frac{\epsC}{2}$.
+  %   Note that there exists a constant $C_2$ such that, for all $t\geq 0$, if $p_t(x)\geq \frac{\eps}{2}$ then $x\in [-C_2\log^\frac12 \eps^{-1},C_2\log^\frac12 \eps^{-1}]^d$ holds.
+  %   Then, instead of $s^\circ (x,t)$, we approximate $s^\circ (x/(C_2\log^\frac12 \eps^{-1}),t)/(C_1 \cdot (C_2\log^\frac12 \eps^{-1})^k)$. 
+  %   This is a function whose derivatives are uniformly bounded with $1$, up to the $k$th derivative.
+  %   Accordingly, \cref{Lemma:YarotskySobolev} is applicable to this $s^\circ (x,t)$.
+  %   Therefore, there exists a neural network $\phi_1(x)$ that approximates $s^\circ (x/(C_2\log^\frac12 \eps^{-1}),t)/(C_1 \cdot (C_2\log^\frac12 \eps^{-1})^k)$ up to an additive error of $\Ord({N'}^{-k/d})$ for all inputs in $[-1,1]^d$, 
+  %  with $L = \Ord(\log {N'}), \|W\|_\infty = \Ord({N'}\log {N'}), S=\Ord({N'}\log^2 {N'})$, and $B = {N'}^{\Ord(1)}$.
+  %  By letting $\phi_t(x) = C_1 (C_2\log^\frac12 \eps^{-1})^k\phi_1(x/(C_2\log^\frac12 \eps^{-1}))$, we obtain a neural network $\phi_t(x)$ such that if $p_t(x)\geq \frac{\eps}{2}$ then
+  %  \begin{align}
+  %      \|
+  %      \phi_t(x) - s^\circ (x,t)
+  %      \| \lesssim {N'}^{-k/d} (\tSmooth)^{-(k+1)/2}(\log^\frac{2k+1}{2} \eps^{-1} + \log^\frac{k+1}{2} m_t^{-1})
+  %      ,
+  %  \end{align}
+  %  and the parameters of the architecture are bounded as $L = \Ord(\log {N'}), \|W\|_\infty = \Ord({N'}\log {N'}), S=\Ord({N'}\log^2 {N'})$, and $B =\max\{{N'}^{\Ord(1)}, \tilde{\Ord}((\tSmooth)^{-(k+1)/2})\}$.
+%
+  %  Let $\eps_1>0$ be a scaler value adjusted later.
+  %  Since \cref{Lemma:Smooth2} says $s^\circ (x,t)$ is $C \log (\eps m_t)^{-1}/(\tSmooth)^\frac32$-Lipchitz continuous for some constant $C=C(d)$, we prepare $\phi_t$ for $t_1=\tSmooth, t_2=\tSmooth + 1\cdot \frac{\eps_1}{C \log (\eps m_t)^{-1}/(\tSmooth)^\frac32}, t_3 =\tSmooth + 2\cdot \frac{\eps_1}{C \log (\eps m_t)^{-1}/(\tSmooth)^\frac32}, \cdots$, until $t_{i_*} \geq \tEnd$. Thus, $i_*$ is evaluated as $i_* = \Ord((\tEnd-\tSmooth)\log (\eps m_t)^{-1}/((\tSmooth)^\frac32\eps_1))$ and for any $t\in [\tSmooth,\tEnd]$ the nearest $t_i$ satisfies $\|\phi_{t_i}(x) - s^\circ(x,t)\| \leq \eps_1$.
+  %  Thus, we apply \cref{Lemma:SwitchingFunc} to obtain a neural network $\phi_2$ that approximates $s^\circ(x,t)$ for all $t\in [\tSmooth,\tEnd]$ and 
+  %     \begin{align}
+  % &  L = \Ord(\log {N'} +  \log \eps^{-1} +  \log (\tSmooth)^{-1} + \log\log \eps^{-1} + \log\log m_t^{-1}) , \\ &
+  %     \|W\|_\infty \leq \Ord(i_* {N'}\log {N'}),\\&
+  %        S  \leq \Ord(i_* {N'}\log^2 {N'}+  \log \eps^{-1}+  \log (\tSmooth)^{-1} + \log\log \eps^{-1} + \log\log m_t^{-1}),\\ & \text{and }
+  %        B  \leq \max\{{N'}^{\Ord(1)}, \tilde{\Ord}((\tSmooth)^{-3(k+1)/2}), \tilde{\Ord}(\eps_1^{-3}(\tSmooth)^{-9/2})\}.
+  %   \end{align}
+%
+  %   Now we finally adjust parameters. Let $i_* N' = N$. Take $\tSmooth = \eps_1 = $
+%
+\end{proof}
+
+Combining \cref{Lemma:ScoreFunc-1,Lemma:ScoreFunc-2}, where we use \cref{Lemma:ScoreFunc-1} for $T_1 \leq t \leq T_4$ and \cref{Lemma:ScoreFunc-2} for $T_3\leq t \leq T_5$, we immediately obtain \cref{theorem:Approximation}.
+\begin{proof}[Proof of \cref{theorem:Approximation}]
+Note that we can set $N'=N$ and $t_* = N^{-(2-\delta)/d}$ in \cref{Lemma:ScoreFunc-2}.
+According to \cref{Lemma:ScoreFunc-1,Lemma:ScoreFunc-2}, we have two neural networks $\NetworkScoreA(x,t)$ and $\NetworkScoreB(x,t)$, that approximate the score function in $[T_1,T_4]$ and $[T_3,T_5]$.
+Therefore, letting $\overline{t}_1 =T_4$ and $\underline{t}_2=T_3$ in \cref{Lemma:SwitchingFunc}, 
+    $\NetworkScoreC(x,t)=\NetworkSwitchA(t;\underline{t}_2,\overline{t}_1)\NetworkScoreA(x,t) + \NetworkSwitchB(t;\underline{t}_2,\overline{t}_1)\NetworkScoreB(x,t)$
+    approximates the approximation error in $L^2(p_t)$ with an additive error of $\frac{N^{-2s/d}\log N}{\sigma_t^2}$.
+    Realization of the multiplications ($\NetworkSwitchA\NetworkScoreA$ and $\NetworkSwitchB\NetworkScoreB$ and aggregation $\NetworkSwitchA\NetworkScoreA+\NetworkSwitchB\NetworkScoreB$ is trivial.
+    Finally, according to \cref{Lemma:ScoreFunc-1,Lemma:ScoreFunc-2}, the size of the network is bounded by 
+    \begin{align}
+        L = \Ord (\log^4 (N)),\| W\|_\infty = \Ord (N\log^6 N),S = \Ord (N\log^8 N),\quad \text{ and }  B = \exp(\Ord(\log^4 N )),
+    \end{align}
+which concludes the proof.
+   %  Finally, we slightly modify the definition of $N$.
+   %  At this time we have that
+   %   \begin{align}
+   %    % \int_{t=T_1}^{T_4} 
+   %    \int_x p_t(x)  \|\NetworkScoreA(x,t) - s(x,t)\|^2 \dx\dt \lesssim \frac{ N^{-2s/d} \log N }{\sigma_t^2},%\log^3 N .
+   %  \end{align}
+   % with $L = \Ord (\log^4 N),\| W\|_\infty = \Ord (N\log^6 N),  S = \Ord (N\log^8N )$, and $B = \exp(\Ord(\log^4 N ))$.
+   %  We set $N\log^8N$ to be $N$ in the new definition.
+   %  Then, we have that
+   %     \begin{align}
+   %    % \int_{t=T_1}^{T_4} 
+   %    \int_x p_t(x)  \|\NetworkScoreA(x,t) - s(x,t)\|^2 \dx\dt \lesssim \frac{ N^{-2s/d} \log^\frac{d+16s}{d} N }{\sigma_t^2},%\log^3 N .
+   %  \end{align}
+   %   with $L = \Ord (\log^4 N),\| W\|_\infty = \Ord (N),  S = \Ord (N)$, and $B = \exp(\Ord(\log^4 N ))$.
+\end{proof}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% In order to convert the approximation error to the estimation error, we integrate the bound of \cref{theorem:Approximation} over $t\in [\underline{T},\overline{T}]=[T_1, T_5]$ to obtain the following theorem.
+We also prepare an integral form of the approximation theorems.
+\begin{theorem}[Approximation theorem]\label{Lemma:Approximation-Appendix}
+Suppose Assumptions \ref{assumption:InBesov}, \ref{assumption:SmoothBeta}, \ref{assumption:BoundarySmoothness} with $a_0=N^{-(1-\delta)/d}$, $N \gg 1$, $\underline{T}=\mathrm{poly}(N^{-1})$, and $\overline{T}\simeq \log N$.
+%     there exists $f_N$ such that
+%     \begin{align}
+%       &  \|f-f_N\|_{L^2([-1,1]^d)} \lesssim N^{-s/d}
+%        , \\ & \|f-f_N\|_{L^2([-1,1]^d \setminus [-1+N^{-(1-\delta)/d}, 1-N^{-(1-\delta)/d}]^d)} \lesssim N^{-(3s+7)/d},
+%     \end{align}
+%     $f_N(x)=0$ for all $x$ with $\|x\|_\infty\geq 1$, and has the following form:
+%     \begin{align}
+%         f_N(x) = \sum_{i=1}^{N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1] M_{k_i,j_i}^d(x)+\sum_{i=N+1}^{3N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] M_{k_i,j_i}^d(x)
+%         ,\label{eq:BesovConstruction}
+%     \end{align}
+%     where $-2^{(k_i)_m}-l \leq (j_i)_m \leq 2^{(k_i)_m}\ (i=1,2,\cdots,N,\ m=1,2,\cdots,d)$, $\|k\|_\infty \leq K^* = (\Ord(1)+\log N) \nu^{-1} + \Ord(d^{-1}\log N)$ for $\delta = d(1/p - 1/r)_+$ and $\nu = (2s-\delta)/(2\delta)$.
+%     Moreover, $|\alpha_{i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)}$.
+ Then there exists a neural network $\NetworkScoreC\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}
+      \int_{t=\underline{T}}^{\overline{T}} \int_x p_t(x)  \|\NetworkScoreC(x,t) - \nabla \log p_t(x)\|^2 \dx\dt \lesssim  N^{-2s/d} \log N (\log (\overline{T}/\underline{T}) + (\overline{T}-\underline{T})). %\lesssim N^{-2s/d}\log^3 N.
+    \end{align}
+    Here, $L, \|W\|_\infty, S, B$ is evaluated as
+    \begin{align}
+        L = \Ord (\log^4 N),
+      \quad  \| W\|_\infty = \Ord (N),
+    \quad    S = \Ord (N), 
+    \quad  \text{and } B = \exp(\Ord(\log^4 N )).
+    \end{align}
+
+    Moreover, suppose $N'\geq t_*^{-d/2}N^{\delta/2}$, $t_*\geq N^{-(2-\delta)/d}$, and $\underline{T}\geq 2t_*$, 
+    then there exists a neural network $\NetworkScoreC\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}
+    \int_{t=\underline{T}}^{\overline{T}} \int_x p_t(x)  \|\NetworkScoreC(x,t) - \nabla \log p_t(x)\|^2 \dx\dt  \lesssim N^{-\frac{2(s+1)}{d}}(\log (\overline{T}/\underline{T}) + (\overline{T}-\underline{T})).
+    \end{align}
+    Specifically, $L = \Ord (\log^4 (N)),\| W\|_\infty = \Ord (N),S = \Ord (N')$, and $ B = \exp(\Ord(\log^4 N ))$.
+\end{theorem}
+\begin{proof}
+    We only show the first part; the second part comes from \cref{Lemma:ScoreFunc-2} in the same way.
+    According to \cref{theorem:Approximation}, there exists a network $\NetworkScoreC$ with the desired size that satisfies
+     \begin{align}
+    \int_x p_t(x)  \|\NetworkScoreC(x,t) - s(x,t)\|^2 \dx \lesssim \frac{N^{-\frac{2s}{d}}\log(N)}{\sigma_t^2}.
+    \end{align}
+    Note that $\sigma_t \gtrsim t \land 1$.
+    Therefore, 
+    \begin{align}
+        \int_{t=\underline{T}}^{\overline{T}}\frac{N^{-\frac{2s}{d}}\log(N)}{\sigma_t^2}\dt
+        \lesssim 
+         \int_{t=\underline{T}}^{\overline{T}}N^{-\frac{2s}{d}}\log(N) (1\lor 1/t)\dt
+         \leq N^{-\frac{2s}{d}}\log(N)(\log (\overline{T}/\underline{T}) + (\overline{T}-\underline{T})), 
+    \end{align}
+    which gives the first part of the theorem.
+\end{proof}
+% \begin{proof}
+% According to \cref{Lemma:ScoreFunc-1,Lemma:ScoreFunc-2}, we have two neural networks $\NetworkScoreA(x,t)$ and $\NetworkScoreB(x,t)$, that approximate the score function in $[T_1,T_4]$ and $[T_3,T_5]$.
+% Therefore, letting $\overline{t}_1 =T_4$ and $\underline{t}_2=T_3$ in \cref{Lemma:SwitchingFunc}, 
+%     $\NetworkSwitchA(t;\underline{t}_2,\overline{t}_1)\NetworkScoreA(x,t) + \NetworkSwitchB(t;\underline{t}_2,\overline{t}_1)\NetworkScoreB(x,t)$
+%     approximates $s^\circ(x,t)$ with an additive error of $N^{-2s/d}\log^3 N$.
+%     Here, multiplication is realized by \cref{Lemma:BaseNN02} with $C=\Ord(\sigma_t^{-1})\lesssim T_1^{-1/2}$ and $\eps=N^{-2s/d}$.
+%     Note that $\NetworkSwitchA, \NetworkSwitchB\in [0,1]$, this multiplication does not amplify the approximation error of $\NetworkScoreA$ and $\NetworkScoreB$.
+%     Finally, the size of the network is evaluated by \cref{Lemma:ScoreFunc-1,Lemma:ScoreFunc-2,Lemma:BaseNN02} and \cref{Remark:AggregateNetwork}.
+% \end{proof}
+
+
+% \begin{lemma}
+%     For $k\in \Z_+$, there exists a constant $\ConstDifBoundB$ depending only on $k,K$ and $d$ such that
+%     if $p_t(x) \geq \frac{\epsC}{m_t^d}$, then
+%     \begin{align}
+%         \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \pd_{\sigma_t}^K \nabla \log p_t(x)\|
+%         \leq 
+%       \frac{\ConstDifBoundB\log^{(k+2K)/2} \epsC^{-1}}{\sigma_t^{k+K+1}} %\lor \ConstDifBoundB
+%     \end{align}
+%     holds for $0<\epsC<\frac12$.
+% \end{lemma}
+% \begin{proof}
+% In the following proof we abbreviate $\sigma_t$ and $m_t$ as $\sigma$ and $m$, respectively, and reserve $t$ as a parameter representing orders of differentiation except for when writing $p_t(x)$.
+%     Using induction (that is essentially the same as that in the previous lemma), we can see that the following holds for $k\in \Z_+$ and $K\in \Z_+$:
+%     \begin{align}
+%         \pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \pd_{\sigma}^K \nabla \log p_t(x)
+%         =
+%         \frac{1}{\sigma} \cdot \frac{\sum_{(s,t, u, v)\in B^4_{i_1,i_2,\cdots,i_k, K}} c^{4}_{s,t, u, v} g_1^{(s,u)}(x) \prod_{l=1}^{k+K} g_2^{(t^l, v^l)}(x)}{g_2^{k+K+1}(x)}
+%         ,
+%     \end{align}
+%     where $B^4_{i_1,i_2,\cdots,i_k, K}$ is the following set
+%     \begin{align}
+%        & B^4_{i_1,i_2,\cdots,i_k, K} \\ &= \left\{
+%             (s,t=(t^l)_{l=1}^{k+K}, u, v = (v^l)_{l=1}^{k+K}) \left|\
+%             \begin{array}{l}
+%             s \in \Z_+^d, t^l \in \Z_+^d (l=1,2,\cdots k), u\in \Z_+, v^l \in \Z_+\ (l=1,2,\cdots k), \\
+%             \sum_{i=1}^d s_i + \sum_{l=1}^{k}\sum_{j=1}^d t^l_i = \sum_{k'=1}^k \mathbbm{1}[i_{k'} = i]
+%             \ (i=1,2,\cdots,d),
+%             \\
+%              u + \sum_{l=1}^{k}v^l  =K.
+%             \end{array}
+%             \right.
+%         \right\},
+%     \end{align}
+%     and $\{c^4_{s,t, u, v}\}_{s,t, u, v}$ are constants whose absolute values are bounded by the constant only depending on $k$ and $K$.
+%     We let this constant multiplied by $|B^4_{i_1,i_2,\cdots,i_k, K}|$ as $\ConstDifBoundD$.
+%     Then, we have that
+%     \begin{align}\label{eq:LemmaSmoothness-7}
+%         \|\pd_{x_{i_1}}\pd_{x_{i_2}}\cdots \pd_{x_{i_k}} \pd_{\sigma}^K \nabla \log p_t(x)\|
+%         \leq 
+%         \frac{\ConstDifBoundD}{\sigma}
+%         \max_{(s,t,u,v)\in B^4_{i_1,i_2,\cdots,i_k,K}}\max_{i=1,2,\cdots,d}
+%         \left|\frac{[g_1^{(s,u)}(x)]_i}{g_2(x)}\right| \prod_{l=1}^{k+K}\left| \frac{g_2^{(t^l,v^l)}(x)}{g_2(x)}\right|
+%         .
+%     \end{align}
+
+%     Now, $\left|\frac{g_1^{(s,u)}(x)}{g_2(x)}\right|$ and $\left| \frac{g_2^{(s,u)}(x)}{g_2(x)}\right|$ should be bounded within a certain region as in the previous lemma.
+%     For this purpose, we need to decompose $g_1^{(s,u)}(x)$ and $g_2^{(s,u)}(x)$ into sums of integrals of $\sigma^{-u'}\prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'} \exp(-\|x-my\|^2/\sigma^2)$ (here $s'$ is a $d$-dimensional vectors of non-negative integers and $u'$ is a non-negative integer).
+%     we can see that $g_1^{(s,u)}(x)$ and $g_2^{(s,u)}(x)$ can be written as
+%     \begin{align}\label{eq:LemmaSmoothness-8}
+%         % \pd_{x_1}^{s_1} \pd_{x_2}^{s_2} \cdots \pd_{x_d}^{s_d}
+%         g_1^{(s,u)}(x) = \sum_{(s',u')\in B^5_{s,u}}\frac{c^5_{s',u'}}{\sigma^{\sum_{i=1}^d s_i+u}} \int \prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'}\frac{x-m y}{\sigma^{d+1}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma^2}\right) \dy
+%     \end{align}
+%     and
+%     \begin{align}\label{eq:LemmaSmoothness-9}
+%         % \pd_{x_1}^{s_1} \pd_{x_2}^{s_2} \cdots \pd_{x_d}^{s_d}
+%         g_2^{(s,u)}(x) = \sum_{(s',u')\in B^6_{s,u}}\frac{c^6_{s',u'}}{\sigma^{\sum_{i=1}^d s_i+u}} \int \prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'}\frac{1}{\sigma^{d}(2\pi)^\frac{d}{2}}f(y)\exp\left(-\frac{\|x-m y\|^2}{2\sigma^2}\right) \dy
+%         ,
+%     \end{align}
+%     where $B^5_{s,u}=B^6_{s,u}=\{s'\in \Z_+^d|\sum_{i=1}^d s_i'\leq  \sum_{i=1}^d s_i + 2u\}$.
+%     Here, the important thing is that $\sigma$ that are not set with $x_i -m y_i$ appear only to the $\sum_{i=1}^d s_i+u$th power.
+%     This can be derived by induction on $u$:
+%     From the definitions of $g_1^{(s,0)}(x)$ and $g_2^{(s,0)}(x)$, we can see it holds with $u=0$, and the inductive part can be verified because of 
+%     \begin{align}
+%    & \pd_{\sigma} \sigma^{-u'}\prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'} \exp(-\|x-my)\|^2/\sigma^2) \\ &= -(u+\sum_{i=1}^ds_i')\sigma^{-u'-1}\prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'} \exp(-\|x-my)\|^2/\sigma^2)
+%    \\&\quad -3\sigma^{-u'-1}(\sum_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^2)\left(\prod_{i=1}^d \left(\frac{x_i-my_i}{\sigma}\right)^{s_i'}\right) \exp(-\|x-my)\|^2/\sigma^2)
+%    .
+%     \end{align}
+
+%     Anyway, the decomposition \eqref{eq:LemmaSmoothness-8} and \eqref{eq:LemmaSmoothness-9} allows us to bound $\left|\frac{g_1^{(s,u)}(x)}{g_2(x)}\right|$ and $\left| \frac{g_2^{(s,u)}(x)}{g_2(x)}\right|$ in the region where $g_2(x) \geq \frac{\epsC}{2m^d}$ as previously, and the assertion follows.
+%     % We modify $\ConstDifBoundD$ so that $\ConstDifBoundD$ can also bound $\max_{(s,t,u,v)\in B^4_{i_1,i_2,\cdots,i_k,K}}|B^5_{s,u}|\max_{(s',u')\in B^5_{s,u}}|c^5_{s',u'}|$, $\max_{(s,t,u,v)\in B^4_{i_1,i_2,\cdots,i_k,K}}\max_{l}|B^6_{t^l,v^l}|\max_{s',u'\in B^6_{t^l,v^l}}|c^6_{s',u'}|$, and $\max_{s_i\leq k+2K}\int |x_i|^{s_1}\exp(-x_i^2/2)\dx_i$.
+%     % Also, we need to slightly modify 
+
+%     % Since $\nabla \log p_t(x) = - \frac{1}{\sigma} \cdot \frac{g_1(x)}{g_2(x)}$, 
+%     % \begin{align}
+%     %      \pd_{\sigma} \nabla \log p_t(x)
+%     %      =
+%     %      \frac{1}{\sigma^2} \cdot \frac{g_1(x)}{g_2(x)}
+%     %      +
+%     %      \frac{1}{\sigma} \cdot \frac{\pd_{\sigma} g_1(x)}{g_2(x)}
+%     %      -
+%     %      \frac{1}{\sigma} \cdot \frac{g_1(x) \pd_{\sigma} g_2(x)}{g_2^2(x)}
+%     %      .
+%     % \end{align}
+%     % First, according to \eqref{eq:LemmaSmoothness-5}, $\left|\frac{[g_1(x)]_i}{g_2(x)}\right|\ (i=1,2,\cdots,d)$ is bounded by $2 \ConstDifBoundA \sqrt{4\ConstExpClipC\log \epsC^{-1}}  +2\ConstDifBoundA m$, and therefore the first term is bounded by $\frac{2 \ConstDifBoundA \sqrt{4\ConstExpClipC\log \epsC^{-1}}  +2\ConstDifBoundA m}{\sigma^2}$.
+   
+% \end{proof}
+

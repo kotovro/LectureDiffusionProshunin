@@ -1,0 +1,313 @@
+
+\section{Useful facts}
+In this section, we collect some facts and technical lemmas used throughout the paper.
+\subsection{Facts about probability distributions}
+\label{s:facts}
+Given a probability measure $P$ on $\R^d$ with density $p$, we say that a Poincar\'e inequality (PI) holds with constant $\CP$ if for any probability measure $q$,
+\begin{align}
+\chi^2(q||p)&\leq \CP \sE_p\pf{q}{p}:= \CP\int_{\R^d}\ve{\nb\fc{q(x)}{p(x)}}^2p(x) dx.\tag{PI}
+\end{align}
+Alternatively, for any $C^1$ function $f$,
+\begin{align*}
+    \Var_p(f) &\le \CP \int_{\R^d} \ve{\nb f}^2 p(x)\dx.
+\end{align*}
+%\hlnote{Alternative form with $\Var$}
+We say that a log-Sobolev inequality (LSI) holds with constant $\CLS$ if for any probability measure $q$,
+\begin{align}
+    \KL(q||p) \leq %\fc\lambda2 J_\mu(\nu) :&= 
+    \fc{\CLS}2\int_{\R^d}\ve{\nb\ln\fc{q(x)}{p(x)}}^2\blu{q}(x)dx.\tag{LSI}
+\end{align}
+We call the Poincar\'e constant and log-Sobolev constant the smallest $\CP$, $\CLS$ for which the inequalities hold for all $q$. If $p$ satisfies a log-Sobolev inequality with constant, then $p$ satisfies a Poincar\'e inequality with the same constant; hence the Poincar\'e constant is at most the log-Sobolev constant, $\CP\le \CLS$. If $p\propto e^{-V}$ is $\al$-strongly log-concave, that is, $V\succeq \al I_d$, then $p$ satisfies a log-Sobolev inequality with constant $1/\al$. 
+
+We collect some properties of distributions satisfying LSI or PI.
+%\hlnote{Consequences for convergence}
+
+% \begin{lem}\label{l:chi2}
+% Suppose that 
+% \[
+% \E_{x\sim p} \ve{f(x)-g(x)}_2^2 \le \ep^2
+% \]
+% and that for all $x$, $\ve{f(x)-g(x)} \le M$. Let $q$ be such that $\chi^2(q||p)<\iy$. Then
+% \[
+% \E_{x\sim q} \ve{f(x)-g(x)}_2^2 \le \chi^2(q||p)^{1/2}M\ep + \ep^2.
+% \]
+% \end{lem}
+% \begin{proof}
+% By Cauchy-Schwarz,
+% \begin{align*}
+%     \E_{x\sim q} 
+%     \ba{\ve{f(x) - g(x)}^2}
+%     & = 
+%     \E_{x\sim p} 
+%     \ba{\pa{\dd{q}{p}-1} \ve{f(x) - g(x)}^2} + \E_{x\sim p} \ba{\ve{f(x) - g(x)}^2} \\
+%     &\le    
+%     \E_{x\sim p} 
+%     \ba{\pa{\dd{q}{p}-1}^2}^{1/2}\cdot 
+%     \E_{x\sim p} 
+%     \ba{\ve{f(x)-g(x)}^4}^{1/2}
+%     +\ep^2 \\
+%     &\le  \chi^2(q || p)^{1/2}  
+%     M\ep
+%     + \ep^2.
+% \end{align*}
+% \end{proof}
+
+\begin{lem}[Herbst, Sub-exponential and sub-gaussian concentration given log-Sobolev inequality, {\cite[Pr. 5.4.1]{bakry2013analysis}}]
+\label{l:herbst}
+Suppose that $\mu$ satisfies a log-Sobolev inequality with constant $\CLS$. Let $f$ be a 1-Lipschitz function.
+Then
+\begin{enumerate}
+\item
+(Sub-exponential concentration) For any $t\in \R$, 
+\[
+\E_\mu e^{tf} \le e^{t\E_\mu f + \fc{\CLS t^2}2}.
+\]
+\item
+(Sub-gaussian concentration) For any $t\in \left[0,\rc{\CLS}\right)$, 
+\[
+\E_\mu e^{\fc{tf^2}2} \le
+\rc{\sqrt{1-\CLS t}}\exp\ba{\fc{t}{2(1-\CLS t)} (\E_\mu f)^2}.
+\]
+\end{enumerate}
+\end{lem}
+
+\begin{lem}[Gaussian measure concentration for LSI, {\cite[\S5.4.2]{bakry2013analysis}}]
+\label{l:gmc-lsi}
+Suppose that $\mu$ satisfies a log-Sobolev inequality with constant $\CLS$. Let $f$ be a $L$-Lipschitz function. Then
+\[
+\mu\pa{\ab{f - \E_\mu f} \ge r} \le 2e^{-\fc{r^2}{2\CLS L^2}}.
+\]
+\end{lem}
+
+% \begin{lem}[Distance between mean and mode]
+% \label{l:mean-mode}
+% Suppose that $p\propto e^{-f}$ satisfies a log-Sobolev inequality with constant $\CLS$ and $f$ is $L$-smooth. Let $x^*\in \amin f$ be a mode of the distribution. Then
+% \[
+% \ve{\E x - x^*} \le 2\sqrt{
+% \CLS \pa{\log \pf{\sqrt{2\pi d}}{e} + d\pa{1+\rc 2 \log \pf{\CLS}L}}
+% }= \wt O(\sqrt{\CLS d}).
+% \]
+% \end{lem}
+
+\begin{lem}[{\cite[Lemma G.10]{ge2018beyond}}]\label{lem:mode-mean}%\label{l:E-nbf}
+\label{l:mean-mode}
+Let $V:\R^d\to \R$ be a $\al$-strongly convex and $\be$-smooth function and let $P$ be a probability measure with density function $p(x)\propto e^{-V(x)}$. Let $x^*=\amin_x V(x)$ and $\ol x = \E_P x$. Then 
+\begin{align}
+\ve{x^*-\ol x} &\le \sfc{d}{\al}\pa{\sqrt{\ln \pf{\be}{\al}}+5}.
+\end{align}
+\end{lem}
+
+% \begin{lem}
+% %\fixme{split up}
+% \label{l:E-nbf}
+% There is a constant $C$ such that the following hold.
+% Let $V:\R^d\to \R$ be a $\al$-strongly convex and $\be$-smooth function and let $P$ be a probability measure with density function $p(x)\propto e^{-V(x)}$. Let $x^*=\amin_x V(x)$. Then
+% \[
+% \E_p [\ve{x-x^*}^2] \le
+%  \fc d\al \pa{2\ln \pf{\be}{\al} + 51}.
+% %C\CLS d (1+\ln (\CLS \smf)).
+% \]
+% % \begin{enumerate}
+% %     \item 
+% %     Suppose that $p\propto e^{-f}$ satisfies a log-Sobolev inequality with constant $\CLS$ and $f$ is $\smf$-smooth. Then
+% % \[
+% % \E[\ve{\nb f}] \le \sqrt{\smf d}.
+% % \]
+% % \item 
+% % Let $x^*\in \amin f$. Then
+% % \[
+% % \E [\ve{x-x^*}^2] \le C\CLS d (1+\ln (\CLS \smf)).
+% % \]
+% % \item 
+% % If $\min f=0$, then 
+% % \[
+% % \E f \le C\be_f\CLS d (1+\ln (\CLS \smf)).
+% % \]
+% % \end{enumerate}
+% \end{lem}
+% \begin{proof}
+% Note that Poincar\'e constant $\CP$ of $p$ is at most $1/\al$. By the Poincar\'e inequality applied to $\E_p \ve{x-\E_p x}^2 = \sumo id \Var_{p}(x_i)$ and Lemma~\ref{lem:mode-mean}, 
+% \begin{align*}
+%     \E_p \ve{x-x^*}^2
+% &\le \E_p \ve{x-\E_p x}^2 + \ve{\E_p x - x^*}^2\\
+% & \le \CP d + \fc d\al\pa{\sqrt{\ln \pf{\be}{\al}}+5}^2\\
+% %&\le L\pa{\pa{\E_p \ve{x-\E_p x}^2}^{1/2} + \wt O(\sqrt{\CLS d})}& \text{Lemma~\ref{l:mean-mode}}\\
+% %&\le L(\sqrt{\CP d} + \wt O(\sqrt{\CLS d})) = \wt O(L \sqrt{\CLS d})& \text{Poincar\'e inequality}.
+% &\le \fc d\al + \fc d\al \pa{2\ln \pf{\be}{\al} + 50}
+% = \fc d\al \pa{2\ln \pf{\be}{\al} + 51}
+% \end{align*}
+% \end{proof}
+%\hlnote{I don't think there should be a $\ln$ but I don't know how to prove it without a $\ln$.}
+
+\begin{thm}[{ \cite[Theorem 5.1]{brascamp2002extensions}, \cite{harge2004convex}}]\label{thm:harge}
+\label{t:bl}
+Suppose the $d$-dimensional gaussian $N(0,\Si)$ has density $\ga$. Let $p=h\cdot \ga$ be a probability density.
+\begin{enumerate}
+    \item If $h$ is log-concave, and $g$ is convex, then 
+    \begin{align*}
+\int_{\R^d} g(x-\E_p x)p(x)\dx &\le \int_{\R^d} g(x)\ga(x)\dx.
+\end{align*}
+    \item If $h$ is log-convex,\footnote{Note that the sign is flipped in the theorem statement in \cite{brascamp2002extensions}.} and $g(x) = \an{x,y}^\al$ for some $y\in \R^d$, $\al>0$, then 
+    \begin{align*}
+\int_{\R^d} g(x-\E_p x)p(x)\dx &\ge \int_{\R^d} g(x)\ga(x)\dx.
+\end{align*}
+\end{enumerate}
+\end{thm}
+
+\begin{lem}\label{l:lc}
+Let $P$ be a probability measure on $\R^d$ with density function $p$ 
+such that $\ln p$ is $C^1$ and $L$-smooth and $P$ satisfies a Poincar\'e inequality with constant $\CP$. Then $L\CP\ge 1$.
+%satisfying Assumption~\ref{a:p}(\ref{a:p-smooth}, \ref{a:p-lsi}). Then 
+\end{lem}
+\begin{proof}
+By the Poincar\'e inequality and %Harg\'e's Theorem, 
+%the Brascamp-Lieb moment inequality~\cite[Theorem 5.1]{brascamp2002extensions}\footnote{Note that the sign is flipped in the theorem statement in the log-convex case.},
+Lemma~\ref{t:bl}(2), 
+since $p$ is equal to the density of $N(0,\rc L I_d)$ multiplied by a log-convex function, 
+\begin{align*}
+    \CP &\ge \E_P(x_1 - \E_P x_1)^2 \ge \E_{N(0,\rc{L}I_d)} x_1^2 = \rc{L}. \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Lemmas on SMLD and DDPM}
+
+We give bounds on several quantities associated with the SMLD and DDPM processes at time $t$: the log-Sobolev constants (Lemma~\ref{l:lsi-noise}), the second moment (Lemma~\ref{2ed_moment}), and the warm start parameter (Lemma~\ref{l:warm}).
+
+First, we note that for SMLD and DDPM, the conditional distribution of $\wt x_t$ given $\wt x_0$ is
+\begin{align*}
+\text{SMLD:} &&\quad 
+    \wt x_t|\wt x_0 &\sim N\pa{x(0), \int_0^t g(s)^2 \,ds \cdot I_d} \\
+\text{DDPM:}&& \quad
+    \wt x_t|\wt x_0 &\sim N\pa{x(0)e^{-\rc 2 \int_0^t g(s)^2\,ds}, (1-e^{-\int_0^t g(s)^2\,ds})I_d}.
+\end{align*}
+Hence
+\begin{align}
+\label{e:p-SMLD}
+    \wt p^{\textup{SMLD}}_t &= p_0 * N\pa{0,\int_0^t g(s)^2 \,ds \cdot I_d}\\
+\label{e:p-DDPM}
+    \wt p^{\textup{DDPM}}_t  &=
+    M_{e^{-\rc 2 \int_0^t g(s)^2\,ds}\#}
+    p_0 * N(0,(1-e^{-\int_0^t g(s)^2\,ds})I_d)
+\end{align}
+where $M_c$ is multiplication by $c$.
+
+\begin{lem}[\cite{chafai2004entropies}]
+\label{l:lsi-conv}
+Let $p,p'$ be two probability densities on $\R^d$. 
+%If $p$ and $p'$ satisfy log-Sobolev inequalities with constants $\CLS$ and $\CLS'$, then $p*p'$ satisfies a log-Sobolev inequality with constant $\CLS+\CLS'$.
+If $p$ and $p'$ satisfy log-Sobolev inequalities with constants $\CLS$ and $\CLS'$, then $p*p'$ satisfies a log-Sobolev inequality with constant $\CLS+\CLS'$.
+\end{lem}
+\begin{lem}[Log-Sobolev constant for SMLD and DDPM]\label{l:lsi-noise}
+Let $\wt p^{\textup{SMLD}}_t$ and $\wt p^{\textup{DDPM}}_t$ denote the distribution of the SMLD/DDPM processes at time $t$, when started at $p_0$. Let $\CLS$ be the log-Sobolev constant of $p_0$. Then 
+\begin{align*}
+    \CLS(\wt p^{\textup{SMLD}}_t) &\le \CLS + \int_0^t g(s)^2 \,ds \\
+    \CLS(\wt p^{\textup{DDPM}}_t) &\le (\CLS-1) e^{- \int_0^t g(s)^2 \,ds} + 1 \le \max\{\CLS,1\}.
+\end{align*}
+\end{lem}
+Note that the analogous statement for the Poincar\'e constant $\CP$ holds for Lemma~\ref{l:lsi-conv} and~\ref{l:lsi-noise}.
+\begin{proof} 
+Note that if $\mu$ has log-Sobolev constant $\CLS$ and $T$ is a smooth $L$-Lipschitz map, then $T_\# \mu$ has log-Sobolev constant $\le L^2\CLS$. Applying Lemma~\ref{l:lsi-conv} to~\eqref{e:p-SMLD} and~\eqref{e:p-DDPM} then finishes the proof.
+\end{proof}
+
+\begin{lem}[Second moment for SMLD and DDPM]\label{2ed_moment}
+Suppose that $\Tilde{p}_0$ has finite second moment, then for $t\in[0,T]$:
+\begin{align*}
+    & \E_{\Tilde{p}_t}\ba{\ve{x}^2} = \E_{\Tilde{p}_0}\ba{\ve{x}^2} + d\beta(t) &&\textit{in SMLD,}\\
+    & \E_{\Tilde{p}_t}\ba{\ve{x}^2} = e^{-\beta(t)}\E_{\Tilde{p}_0}\ba{\ve{x}^2} + d(1-e^{-\beta(t)})\le \max\bc{\E_{\Tilde{p}_0}\ba{\ve{x}^2}, d} &&\textit{in DDPM,}
+\end{align*}
+where $\beta(t) = \int_0^t g(s)^2ds$.
+\end{lem}
+\begin{proof}
+Recall that in SMLD, $\Tilde{x}_t\sim N(\Tilde{x}_0, \beta(t) \cdot I_d)$. Let $y\sim N(0, \beta(t) \cdot I_d)$ be independent of $\Tilde{x}_0$. Then
+\begin{align*}
+    \E_{\Tilde{p}_t}\ba{\ve{x}^2} & = \E\ba{\ve{\Tilde{x}_0+y}^2} = \E\ba{\ve{\Tilde{x}_0}^2} + \E\ba{\ve{y}^2} = \E\ba{\ve{\Tilde{x}_0}^2} + d\beta(t).
+\end{align*}
+In DDMP, $\Tilde{x}_t\sim N(e^{-\fc12\beta(t)}\Tilde{x}_0, (1-e^{-\beta(t)})\cdot I_d)$. Choose $y\sim N(0, (1-e^{-\beta(t)})\cdot I_d)$ independent of $\Tilde{x}_0$, then
+\begin{align*}
+    \E_{\Tilde{p}_t}\ba{\ve{x}^2} & = \E\ba{\ve{e^{-\fc12\beta(t)}\Tilde{x}_0+y}^2} = \E\ba{\ve{e^{-\fc12\beta(t)}\Tilde{x}_0}^2} + \E\ba{\ve{y}^2}\\
+    &= e^{-\beta(t)}\E\ba{\ve{\Tilde{x}_0}^2} + d(1-e^{-\beta(t)}). \qedhere
+\end{align*}
+
+\end{proof}
+
+%\fixme{write with $\ph$}
+\begin{lem}[Warm start for SMLD and DDPM]
+\label{l:warm}
+Suppose that $p$ %satisfies Assumption~\ref{a:p}(\ref{a:p-smooth}) and %(\ref{a:p-mean}).
+has log-Sobolev constant at most $\CLS$ and 
+$\ve{\E_{y\sim p} y}\le M_1$. 
+Let $\ph_{\si^2}$ denote the density of $N(0,\si^2I_d)$. 
+Then for any $\si^2$, 
+\[
+\chi^2(\ph_{\si^2}|| p*\ph_{\si^2})\le 4\exp\pa{\fc{d(2M_1 + 8\CLS)}{\si^2}}
+%\exp\pa{\fc{M_1 + 4\CLS d}{\si^2}}.
+\]
+Hence, letting $\si_{\textup{SMLD}}^2 =
+\int_0^t g(s)^2\,ds
+%\si^2(t)-\si^2(0)
+$ and $\si_{\textup{DDPM}}^2 = 1-e^{-\int_0^t g(s)^2\,ds}$,
+\begin{align*}
+    \chi^2(\ph_{\si_{\textup{SMLD}}^2}||\wt p_t^{\textup{SMLD}})
+    &\le 4\exp\pf{d(2M_1 + 8\CLS)}{\si_{\textup{SMLD}}^2} \\
+    \chi^2(\ph_{\si_{\textup{DDPM}}^2}||\wt p_t^{\textup{DDPM}})
+    &\le 4\exp\pf{d\pa{2e^{-\rc 2 \int_0^t g(s)^2\,ds}M_1+8e^{- \int_0^t g(s)^2\,ds}\CLS }}{\si_{\textup{DDPM}}^2} .
+\end{align*}
+\end{lem}
+\begin{proof}
+Let $R_x=(M_1 + 2\sqrt{\CLS})\ve{x}$. For a fixed $x$, note that $\E_{y\sim p}\an{y,x} \le \ve{\E_{y\sim p} y}\ve{x}\le M_1\ve{x}$ by assumption. %Assumption~\ref{a:p}(\ref{a:p-mean}). 
+Then by Lemma~\ref{l:gmc-lsi},
+\begin{align*}
+    \Pj(\an{y,x} \ge R_x) &\le \Pj(|\an{y,x}-\E_{y\sim p}\an{y,x}|\ge 2\sqrt{\CLS}\ve{x})
+    \le 2e^{-\fc{\pa{2\sqrt{\CLS}\ve{x}}^2}{2\CLS \ve{x}^2}} \le 2e^{-2}\le \rc 2.  
+\end{align*}
+Hence
+\begin{align*}
+    (p*\ph_{\si^2})(x) 
+    &= \prc{2\pi \si^2}^{d/2}\int_{\R^d}e^{-\fc{\ve{x+y}^2}{2\si^2}} p(y)\,dy\\
+    &\ge \prc{2\pi \si^2}^{d/2}e^{-\fc{\ve{x}^2}{2\si^2}}\int_{\R^d} e^{-\fc{\an{x,y}}{\si^2}} p(y)\,dy\\
+    &\ge 
+    \prc{2\pi \si^2}^{d/2}e^{-\fc{\ve{x}^2}{2\si^2}} \int_{\an{y,x}\le R_x} e^{-\fc{\an{x,y}}{\si^2}} p(y)\,dy\\
+    &\ge 
+    \prc{2\pi \si^2}^{d/2}e^{-\fc{\ve{x}^2}{2\si^2}} \int_{\an{y,x}\le R_x} e^{-(M_1\ve{x} + 2 \sqrt{\CLS}\ve{x})/\si^2} p(y)\,dy\\
+    &\ge \prc{2\pi \si^2}^{d/2}e^{-\fc{\ve{x}^2}{2\si^2}}
+    e^{-\fc{\ve{x}^2}{8\si^2d} - \fc{2M_1^2d}{\si^2}-\fc{\ve{x}^2}{8\si^2d} - \fc{8\CLS d}{\si^2}}
+    \int_{\an{y,x}\le R_x}  p(y)\,dy\\
+&\ge    \prc{2\pi \si^2}^{d/2}e^{-\fc{\ve{x}^2}{2\si^2\pa{1-\rc{2d}}^{-1}}} e^{-\fc{d(8\CLS + 2M_1^2)}{\si^2}}\cdot \rc 2\\
+    & \ge 
+    \rc 2
+    e^{-\fc{d(8\CLS + 2M_1^2)}{\si^2}}
+    \pa{1-\rc{2d}}^{d/2}
+    \ph_{\fc{\si^2}{1-\rc{2d}}}.
+\end{align*}
+Using the fact that $\chi^2(N(0,\Si_2)||N(0,\Si_1)) = \fc{|\Si_1|^{1/2}}{|\Si_2|} |(2\Si_2^{-1}-\Si_1^{-1})|^{-\rc 2}-1$, we have
+\begin{align*}
+    \chi^2(\ph_{\si^2}|| p*\ph_{\si^2}) + 1
+    &\le 
+    2\cdot e^{\fc{d(8\CLS + 2M_1^2)}{\si^2}}\pa{1-\rc{2d}}^{-\fc d2}
+    \ba{\chi^2\pa{\ph_{\si^2}||\ph_{\fc{\si^2}{1-\rc{2d}}}}+1} \\
+    &= 2\cdot e^{\fc{d(8\CLS + 2M_1^2)}{\si^2}}\pa{1-\rc{2d}}^{-\fc d2} \pa{1-\rc{2d}}^{-\fc d2} \pa{2-\pa{1-\rc{2d}}}^{-\fc d2}\\
+    &\le 2\cdot e^{\fc{d(8\CLS + 2M_1^2)}{\si^2}}\pa{1-\rc{2d}}^{-d}
+    \le 4e^{\fc{d(8\CLS + 2M_1^2)}{\si^2}}
+\end{align*}
+The corollary inequalities then follow from~\eqref{e:p-SMLD} and~\eqref{e:p-DDPM}, where for DDPM, we use the fact that  $M_{e^{-\rc 2 \int_0^t g(s)^2\,ds}\#}
+    p_0$ has mean $e^{-\rc 2 \int_0^t g(s)^2\,ds}\cdot \E_p x$ and log-Sobolev constant $(e^{-\rc 2 \int_0^t g(s)^2\,ds})^2\CLS$.
+\end{proof}
+
+
+
+% \subsection{Other inequalities}
+
+% \begin{lem}\label{l:tlogt}
+% If $a<e^{-1}$ and $t  < \fc{a}{2\ln \prc a}$, then $t\ln \prc t<a$.
+% \end{lem}
+% \begin{proof}
+% Note that for $a<e^{-1}$, $\fc{a}{2\ln \prc a}<e^{-1}$, and $t\ln \prc t$ is increasing on $t\le e^{-1}$. 
+% Substituting gives
+% \begin{align*}
+%  t\ln \prc t
+%  \le  \left.t\ln \prc t\right|_{t=\fc{a}{2\ln \prc a}}
+%  & = \fc{a}{2\ln \prc a} \pa{\ln \pa{2\ln \prc a} + \ln \prc a}\\
+%  &= \fc a 2 + \fc{a}{2\ln \prc a} \ln \pa{2\ln \prc a}.
+% \end{align*}
+% It suffices to show that $\fc{\ln \pa{2\ln \prc a}}{\ln \prc a}< \rc 2$. Let $x=\ln \prc a$; note $x>1$. We need to show $\pf{\ln(2x)}{x}<\rc 2$. Now $\frac{d}{dx}\pf{\ln(2x)}{x} = \rc{2x^2}-\fc{\ln 2x}{x^2}<0$ for $x>1$, so $\fc{\ln(2x)}{x}< \left.\fc{\ln(2x)}{x}\right|_{x=1} < \rc 2$, as desired.
+% \end{proof}

@@ -1,0 +1,176 @@
+
+\section{Technical lemmas}
+
+In this section, we gather a couple of useful technical lemmas.
+
+\begin{lemma} \label{lemma:step-size}When $T$ is sufficiently large,
+for $1\leq t\leq T$, we have
+
+\[
+\alpha_{t}\geq1-\frac{c_{1}\log T}{T}\geq\frac{1}{2}.
+\]
+For $2\leq t\leq T$, we have 
+\begin{align*}
+\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}} & \leq\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\leq\frac{8c_{1}\log T}{T}.
+\end{align*}
+In addition, we have 
+\[
+\overline{\alpha}_{T}\leq T^{-c_{1}/2}.
+\]
+
+\end{lemma}\begin{proof} See \citet[Appendix A.2]{li2023towards}.\end{proof}
+
+\begin{lemma}\label{lemma:concentration}For $Z\sim\mathcal{N}(0,1)$
+and any $t\geq1$, we know that 
+\[
+\mathbb{P}\left(\left|Z\right|\geq t\right)\leq e^{-t^{2}/2},\qquad\forall\,t\geq1.
+\]
+In addition, for a chi-square random variable $Y\sim\chi^{2}(d)$,
+we have 
+\[
+\mathbb{P}(\sqrt{Y}\geq\sqrt{d}+t)\leq e^{-t^{2}/2},\qquad\forall\,t\geq1.
+\]
+\end{lemma}\begin{proof}See \citet[Proposition 2.1.2]{vershynin2018high}
+and \citet[Section 4.1]{laurent2000adaptive}.\end{proof}
+
+\begin{lemma}\label{lemma:initialization-error}Suppose that Assumption~\ref{assumption:moment}
+holds, and that $T$ and $c_{2}$ are sufficiently large. Then we
+have 
+\[
+\mathsf{TV}\big(p_{X_{T}}\Vert p_{Y_{T}}\big)\leq T^{-99}.
+\]
+\end{lemma}
+
+\begin{proof}
+
+Define a random variable $X_{0}^{-}\coloneqq X_{0}\ind\{\Vert X_{0}\Vert_{2}\leq T^{c_{M}+100}\}$
+by truncating $X_{0}$. Let 
+\[
+X_{T}^{-}=\sqrt{\overline{\alpha}_{T}}X_{0}^{-}+\sqrt{1-\overline{\alpha}_{T}}Z,
+\]
+where $Z\sim\mathcal{N}(0,I_{d})$ is independent of $X_{0}^{-}$.
+Notice that $X_{0}^{-}$ has bounded support, which allows us to invoke
+\cite[Lemma 3]{li2023towards} to achieve 
+\begin{equation}
+\mathsf{TV}(p_{\overline{X}_{T}},p_{Y_{T}})=O(T^{-100}),\label{eq:TV-T-1}
+\end{equation}
+provided that $c_{2}$ and $T$ are sufficiently large. In addition,
+we have 
+\begin{align}
+\mathsf{TV}(p_{\overline{X}_{T}},p_{X_{T}}) & =\frac{1}{2}\int\vert p_{\overline{X}_{T}}(x)-p_{X_{T}}(x)\vert\mathrm{d}x\nonumber \\
+ & =\frac{1}{2}\int_{x}\Big|\int_{x_{0}}\big(p_{\overline{X}_{0}}(x_{0})-p_{X_{0}}(x_{0})\big)\big(2\pi(1-\overline{\alpha}_{T})\big)^{-d/2}\exp\Big(-\frac{\Vert x-\sqrt{\overline{\alpha}_{T}}x_{0}\Vert_{2}^{2}}{2(1-\overline{\alpha}_{T})}\Big)\mathrm{d}x_{0}\Big|\mathrm{d}x\nonumber \\
+ & \leq\frac{1}{2}\int_{x}\int_{x_{0}}\big|p_{\overline{X}_{0}}(x_{0})-p_{X_{0}}(x_{0})\big|\big(2\pi(1-\overline{\alpha}_{T})\big)^{-d/2}\exp\Big(-\frac{\Vert x-\sqrt{\overline{\alpha}_{T}}x_{0}\Vert_{2}^{2}}{2(1-\overline{\alpha}_{T})}\Big)\mathrm{d}x_{0}\mathrm{d}x\nonumber \\
+ & \overset{\text{(i)}}{=}\frac{1}{2}\int_{x_{0}}\big|p_{\overline{X}_{0}}(x_{0})-p_{X_{0}}(x_{0})\big|\mathrm{d}x_{0}=\mathsf{TV}(p_{\overline{X}_{0}},p_{X_{0}})=\mathbb{P}\big(\Vert X_{0}\Vert_{2}>T^{c_{M}+100}\big)\nonumber \\
+ & \overset{\text{(ii)}}{\leq}\frac{\mathbb{E}[\Vert X_{0}\Vert_{2}]}{T^{c_{M}+100}}=T^{-100}.\label{eq:TV-T-2}
+\end{align}
+Here step (i) invokes Tonelli's theorem, while step (ii) follows from
+Markov's inequality. Taking (\ref{eq:TV-T-1}) and (\ref{eq:TV-T-2})
+collectively yields the desired result, provided that $T$ is sufficiently
+large.
+
+\end{proof}
+
+\begin{lemma} \label{lemma:jacob-sum}Suppose that Assumption~\ref{assumption:moment}
+holds, and that $T\gg d\log T$. Then we have 
+\begin{equation}
+\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\mathsf{Tr}\big(\mathbb{E}\big[\big(\Sigma_{\overline{\alpha}_{t}}(X_{t})\big)^{2}\big]\big)\leq C_{J}d\log T\label{eq:jacob-sum}
+\end{equation}
+for some universal constant $C_{J}>0$. Here the matrix function $\Sigma_{\overline{\alpha}_{t}}(\cdot)$
+is defined as 
+\begin{equation}
+\Sigma_{\overline{\alpha}_{t}}(x)\coloneqq\mathsf{Cov}\big(Z\mymid\sqrt{\overline{\alpha}_{t}}X_{0}+\sqrt{1-\overline{\alpha}_{t}}Z=x\big),\label{eq:cov-defn}
+\end{equation}
+where $Z\sim\mathcal{N}(0,I_{d})$ is independent of $X_{0}$. \end{lemma}
+\begin{proof} The result \eqref{eq:jacob-sum} was established in
+\citet[Lemma 2]{li2024sharp} under the stronger assumption that 
+\begin{equation}
+\mathbb{P}(\|X_{0}\|_{2}<T^{c_{R}})=1\label{eq:bounded-support}
+\end{equation}
+for some universal constant $c_{R}>0$. The assumption \eqref{eq:bounded-support}
+is used to prove part (a) of their Lemma~2, which states that for
+any $\overline{\alpha}',\overline{\alpha}\in[\overline{\alpha}_{t},\overline{\alpha}_{t-1}]$
+with $1\le t\le T$, one has 
+\begin{align*}
+\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}'}\big(\sqrt{\overline{\alpha}'}X_{0}+\sqrt{1-\overline{\alpha}'}Z\big)\Big)^{2}\Big] & \preceq c_{1}'\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}}\big(\sqrt{\overline{\alpha}}X_{0}+\sqrt{1-\overline{\alpha}}Z\big)\Big)^{2}\Big]+c_{1}'\exp(-c_{2}'d\log T)I_{d}.
+\end{align*}
+for some universal constants $c_{1}',c_{2}'>0$. Through a similar
+truncation argument as in the proof of Lemma~\ref{lemma:initialization-error},
+we can show that 
+\begin{align*}
+\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}'}\big(\sqrt{\overline{\alpha}'}X_{0}+\sqrt{1-\overline{\alpha}'}Z\big)\Big)^{2}\Big] & \preceq c_{1}'\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}}\big(\sqrt{\overline{\alpha}}X_{0}+\sqrt{1-\overline{\alpha}}Z\big)\Big)^{2}\Big]+c_{1}'T^{-100}I_{d}.
+\end{align*}
+Armed with this result, we can use the same analysis for proving part
+(b) of \citet[Lemma 2]{li2024sharp} to establish \eqref{eq:jacob-sum}
+under our Assumption~\ref{assumption:moment}. The details are omitted
+here for simplicity.
+
+\end{proof}
+
+\begin{lemma} \label{lemma:jacob-sum-low-d}Let $k$ be the intrinsic
+dimension (cf.~Definition~\ref{defn:intrinsic}) of the support
+of $p_{\mathsf{data}}$, and suppose that $T\gg k\log T$. Then we
+have 
+\begin{equation}
+\sum_{t=2}^{T}\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t}}\mathsf{Tr}\big(\mathbb{E}\big[\big(\Sigma_{\overline{\alpha}_{t}}(X_{t})\big)^{2}\big]\big)\leq C_{J}k\log T\label{eq:jacob-sum-low-d}
+\end{equation}
+for some universal constant $C_{J}>0$. Here the matrix function $\Sigma_{\overline{\alpha}_{t}}(\cdot)$
+is defined in (\ref{eq:cov-defn}). \end{lemma}
+
+\begin{proof}
+
+This lemma can be proved by modifying the first part of the proof
+of \citet[Lemma 2]{li2024sharp}, and we describe these modification
+as follows. For any $\overline{\alpha},\overline{\alpha}'\in(0,1)$,
+define
+\[
+X_{\overline{\alpha}}=\sqrt{\overline{\alpha}}X_{0}+\sqrt{1-\overline{\alpha}}Z\qquad\text{and}\qquad X_{\overline{\alpha}'}=\sqrt{\overline{\alpha}'}X_{0}+\sqrt{1-\overline{\alpha}'}Z,
+\]
+where $X_{0}\sim p_{\mathsf{data}}$ and $Z\sim\mathcal{N}(0,I_{d})$
+are independently random variables. \citet[Lemma~2, Part~(a)]{li2024sharp}
+demonstrated that as long as $T\gg d\log T$, for any 
+\[
+\frac{|\overline{\alpha}'-\overline{\alpha}|}{\overline{\alpha}(1-\overline{\alpha})}=O\Big(\frac{1}{d\log T}\Big)
+\]
+ and any pair $(x,x')$ where $x$ is in a certain typical set (see
+Equation (79) therein) and $x=\sqrt{\overline{\alpha}/\overline{\alpha}'}x'$,
+it holds that $p_{X_{\overline{\alpha}'}}(x')\asymp p_{X_{\overline{\alpha}}}(x)$;
+see Equation (81) therein. However here we only assume that $T\gg k\log T$,
+and we want such a result to hold for any
+\begin{equation}
+\frac{|\overline{\alpha}'-\overline{\alpha}|}{\overline{\alpha}(1-\overline{\alpha})}=O\Big(\frac{1}{k\log T}\Big)\label{eq:alpha-bar-alpha-bar-prime-relation}
+\end{equation}
+in order to improve the dimension factor $d$ in \citet[Lemma~2, Part~(b)]{li2024sharp}
+to the intrinsic dimension $k$. To this end, we instead consider
+any pair $(x,x')$ where 
+\begin{equation}
+x=h(x')\coloneqq\sqrt{\overline{\alpha}/\overline{\alpha}'}x'+\big(\sqrt{\overline{\alpha}/\overline{\alpha}'}(1-\overline{\alpha}')-\sqrt{(1-\overline{\alpha})(1-\overline{\alpha}')}\big)s_{\overline{\alpha}'}^{\star}(x'),\label{eq:x-x'-relation}
+\end{equation}
+Here $s_{\overline{\alpha}'}^{\star}(\cdot)$ is the score function
+of $X_{\overline{\alpha}'}$, namely
+\[
+s_{\overline{\alpha}'}^{\star}(x')=-\frac{1}{1-\overline{\alpha}_{t}}\int p_{X_{0}|X_{\overline{\alpha}'}}(x_{0}\mymid x')\big(x'-\sqrt{\overline{\alpha}_{t}}x_{0}\big)\mathrm{d}x_{0}.
+\]
+Let $\mathcal{E}_{\overline{\alpha},1}$ be the typical set of $X_{\overline{\alpha}}$
+defined as replacing the $\overline{\alpha}_{t}$ in (\ref{eq:E-t-1-low-d})
+with $\overline{\alpha}$. Following similar analysis as in Lemmas~\ref{lemma:det-low-d}~and~\ref{lemma:u-x-low-d},
+we can show that
+\[
+p_{X_{\overline{\alpha}'}}(x')\mathrm{d}x'\asymp p_{X_{\overline{\alpha}}}(x)\mathrm{d}x,\quad\text{i.e.,}\quad p_{X_{\overline{\alpha}'}}(x')\asymp p_{X_{\overline{\alpha}}}(x)|\det J_{h}(x')|,
+\]
+holds for any $x\in\mathcal{E}_{\overline{\alpha}}$, where $J_{h}$
+is the Jacobian matrix of $h$ (see (\ref{eq:x-x'-relation})). Equipped
+with this relation, we can follow the steps in the proof of \citet[Lemma 2, Part (a)]{li2024sharp}
+to show that
+\[
+p_{X_{0}|X_{\overline{\alpha}'}}(x_{0}\mymid x')\asymp p_{X_{0}|X_{\overline{\alpha}}}(x_{0}\mymid x),
+\]
+which corresponds to Equation (82) therein, and this further leads
+to 
+\begin{align*}
+\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}'}\big(\sqrt{\overline{\alpha}'}X_{0}+\sqrt{1-\overline{\alpha}'}Z\big)\Big)^{2}\Big] & \preceq C_{3}^{\prime2}\mathbb{E}\Big[\Big(\Sigma_{\overline{\alpha}}\big(\sqrt{\overline{\alpha}}X_{0}+\sqrt{1-\overline{\alpha}}Z\big)\Big)^{2}\Big]+C_{8}^{\prime}\exp(-C_{9}^{\prime}k\log T)I_{d}
+\end{align*}
+holds for all $\overline{\alpha},\overline{\alpha}'\in(0,1)$ satisfying
+(\ref{eq:alpha-bar-alpha-bar-prime-relation}). Using the above result,
+we can follow the same proof as in \citet[Lemma 2, Part (b)]{li2024sharp}
+to establish the desired result. The detailed proof is omitted here
+for brevity. \end{proof}

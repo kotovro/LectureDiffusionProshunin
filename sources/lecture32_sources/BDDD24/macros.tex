@@ -1,0 +1,102 @@
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{bbm}
+\usepackage{amssymb}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{example}{Example}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\spn}{span}
+\DeclareMathOperator*{\Tr}{Tr}
+\DeclareMathOperator*{\var}{Var}
+\DeclareMathOperator*{\cov}{Cov}
+\DeclareMathOperator*{\myexp}{exp}
+\DeclareMathOperator*{\supp}{supp}
+
+\newcommand{\bb}[1]{\mathbb{#1}}
+\renewcommand{\cal}[1]{\mathcal{#1}}
+\newcommand{\mb}[1]{\mathbf{#1}}
+
+\renewcommand{\a}{\mb{a}}
+\newcommand{\A}{\cal{A}}
+\newcommand{\B}{\cal{B}}
+\newcommand{\C}{\cal{C}}
+\newcommand{\D}{\cal{D}}
+\newcommand{\E}[2][]{\bb{E}_{#1} \left[ #2 \right]}
+\newcommand{\F}{\cal{F}}
+\newcommand{\G}{\cal{G}}
+\renewcommand{\H}{\cal{H}}
+\newcommand{\I}{\cal{I}}
+\newcommand{\J}{\cal{J}}
+\newcommand{\K}{\cal{K}}
+\renewcommand{\L}{\cal{L}}
+\newcommand{\M}{\cal{M}}
+\renewcommand{\P}{\bb{P}}
+\newcommand{\N}{\cal{N}}
+\newcommand{\Q}{\bb{Q}}
+\newcommand{\R}{\bb{R}}
+\newcommand{\w}{\mb{w}}
+\newcommand{\X}{\cal{X}}
+\newcommand{\x}{\mb{x}}
+\newcommand{\Y}{\cal{Y}}
+\newcommand{\y}{\mb{y}}
+\newcommand{\z}{\mb{z}}
+\newcommand{\Z}{\bb{Z}}
+\newcommand{\xiobs}{\boldsymbol{\xi}}
+
+\renewcommand{\d}{\mathrm{d}}
+\renewcommand{\i}{\mathbf{i}}
+\renewcommand{\j}{\mathbf{j}}
+\renewcommand{\k}{\mathbf{k}}
+\newcommand{\data}{\textup{data}}
+
+
+\newcommand{\vphi}{\varphi}
+\newcommand{\KL}[2]{\textup{KL}(#1 || #2)}
+\newcommand{\TV}[2]{\textup{TV}(#1, #2)}
+\renewcommand{\labelitemii}{$\circ$}
+\newcommand{\linspan}[1]{\spn \langle #1 \rangle}
+\newcommand{\const}{\textit{const.}}
+\newcommand{\gauss}[2]{\cal{N}(#1, #2)}
+\newcommand{\GP}[2]{\cal{GP}\left(#1, #2\right)}
+\renewcommand{\exp}[1]{\myexp \left\{ #1 \right\}}
+\newcommand{\del}{\partial}
+\newcommand{\grad}{\nabla}
+\renewcommand{\div}{\nabla \cdot}
+\newcommand{\ind}{\mathbbm{1}}
+
+\newcommand{\lr}[1]{\left(#1\right)}
+\newcommand{\lrb}[1]{\left[#1\right]}
+\newcommand{\lrcb}[1]{\left\{#1\right\}}
+\newcommand{\lrabs}[1]{\left|#1\right|}
+\newcommand{\lrnorm}[1]{\left\|#1\right\|}
+
+
+\usepackage{framed}
+\usepackage{xcolor}
+
+\renewenvironment{leftbar}[2][\hsize]
+{
+    \def\FrameCommand
+    {
+        {\color{#2}\vrule width 3pt}
+        \hspace{0pt}
+    }
+    \MakeFramed{\hsize#1\advance\hsize-\width\FrameRestore}
+}
+{\endMakeFramed}
+
+% \newenvironment{todo}{\begin{leftbar}{red!80!black} \fbox{\color{red!80!black}{\bf To do:}} }{ \end{leftbar}}
+\newenvironment{comment}{\begin{leftbar}{cyan} \fbox{\color{cyan}{\bf Comment:}} }{ \end{leftbar}}
+\newenvironment{question}{\begin{leftbar}{orange!50!yellow} \fbox{\color{orange!80!yellow}{\bf Question:}} }{ \end{leftbar}}
+
+\newcommand{\valentin}[1]{\textcolor{red}{Valentin: #1}}

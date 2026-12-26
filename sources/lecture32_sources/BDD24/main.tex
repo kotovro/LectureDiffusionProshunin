@@ -1,0 +1,62 @@
+\documentclass[10pt]{article}
+% \usepackage{tmlr}
+
+% If accepted, instead use the following line for the camera-ready submission:
+\usepackage[accepted]{tmlr}
+% To de-anonymize and remove mentions to TMLR (for example for posting to preprint servers), instead use the following:
+% \usepackage[preprint]{tmlr}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsthm}
+\usepackage{thmtools,thm-restate}
+
+\input{macros}
+\newtheorem*{assumptionalt}{Assumption 4'}
+
+\title{Error Bounds for Flow Matching Methods}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the tmlr package is used without the [accepted] or [preprint] options.
+% Non-anonymous submissions will be rejected without review.
+
+\author{\name Joe Benton \email benton@stats.ox.ac.uk \\
+      \addr Department of Statistics\\
+      University of Oxford
+      \AND
+      \name George Deligiannidis \email deligian@stats.ox.ac.uk \\
+      \addr Department of Statistics\\
+      University of Oxford
+      \AND
+      \name Arnaud Doucet \email doucet@stats.ox.ac.uk \\
+      \addr Department of Statistics\\
+      University of Oxford
+      }
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\def\month{02}  % Insert correct month for camera-ready version
+\def\year{2024} % Insert correct year for camera-ready version
+\def\openreview{\url{https://openreview.net/forum?id=uqQPyWFDhY}} % Insert correct link to OpenReview for camera-ready version
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Score-based generative models are a popular class of generative modelling techniques relying on stochastic differential equations (SDEs). From their inception, it was realized that it was also possible to perform generation using ordinary differential equations (ODEs) rather than SDEs. This led to the introduction of the probability flow ODE approach and denoising diffusion implicit models. Flow matching methods have recently further extended these ODE-based approaches and approximate a flow between two arbitrary probability distributions. Previous work derived bounds on the approximation error of diffusion models under the stochastic sampling regime, given assumptions on the $L^2$ loss. We present error bounds for the flow matching procedure using fully deterministic sampling, assuming an $L^2$ bound on the approximation error and a certain regularity condition on the data distributions.
+\end{abstract}
+
+\input{content}
+
+\bibliography{bibliography}
+\bibliographystyle{tmlr}
+
+\newpage
+
+\appendix
+
+\input{appendix}
+
+\end{document}

@@ -1,0 +1,126 @@
+Let $\onu$ be the uniform distribution over $\{-1,+1\}^n$ and consider the joint distribution of pairs $(\bx,\bA) \in   \{-1,+1\}^n \times \R^{n \times n}_{\ssym} $,
+\begin{equation}
+ \mu_{\pl}(\rmd \bx, \rmd \bA) = \frac{1}{Z_{\pl}}\, \exp\Big\{-\frac{n}{4} \Big\|\bA - \frac{\beta \bx\bx^\top}{n} \Big\|_{F}^2 \, \Big\}  \, \onu(\rmd \bx) \, \rmd \bA \, ,
+\end{equation}
+where $\rmd \bA$ is the Lebesgue measure over  the space of symmetric matrices $\R^{n \times n}_{\ssym} $, and the normalizing constant
+\begin{align}\label{eq:Zpl}
+    Z_{\pl} := \int\! \exp\Big\{-\frac{n}{4}\Big\|\bA-\frac{\beta \bx\bx^{\top}}{n}\Big\|_F^2\Big\}\, \rmd \bA 
+\end{align}
+is independent of $\bx \in \{-1,+1\}^n$. 
+It is easy to see by construction that the marginal distribution of $\bx$ under 
+$\mu_{\pl}$ is $\onu$, and the conditional law $\mu_{\pl}( \, \cdot \, | \bx)$ is a rank-one spiked GOE model
+ with spike $\beta \bx \bx^\top/n$. Namely, under $\mu_{\pl}( \, \cdot \, | \bx)$,
+ we have
+ %
+ \begin{align}
+ \bA = \frac{\beta}{n} \bx \bx^\top+\bW\, ,\;
+ \;\; \bW\sim\GOE(n)\, .
+ \end{align}
+ %
+  On the other hand, $\mu_{\pl}( \, \cdot \, | \bA)$ is the SK measure $\mu_{\bA}$.  
+
+% Now we consider  of the sampling procedure: instead of first sampling $\bA$ from 
+% $\mu^{\sGOE} = \GOE(n)$ then $\bx \sim \mu_{\bA} = \mu( \, \cdot \, | \bA)$, we sample 
+% $\bx$ from its marginal $\onu$ and then take $\bA \sim \mu(\, \cdot \, | \bx)$. In doing so,
+ %observe however that t
+  The marginal of $\bA$ under $\mu_{\pl}$ is not the $\GOE(n)$ 
+  distribution $\mu_{\sGOE}$ but takes the form
+ \begin{align}
+ \mu_{\pl}(\rmd \bA) &= \frac{1}{Z_{\pl}} \, e^{-\frac{n}{4}\|\bA\|_{F}^2} \, Z_{\sSK}(\bA)\, \rmd \bA \\
+ &= \mu_{\sGOE}(\rmd \bA)\, Z_{\sSK}(\bA)  \, ,
+ \end{align}
+where $Z_{\sSK}(\bA)$ is the (rescaled) partition function of the SK measure
+ \begin{equation}
+Z_{\sSK}(\bA) = \, 2^{-n} \hspace{-.3cm} \sum_{\bx \in \{-1,+1\}^n} \exp\Big\{\frac{\beta}{2}  \langle \bx, \bA \bx \rangle - \frac{\beta^2 n}{4}\Big\} \, .
+ \end{equation}
+%
+By a classical result of~\cite{aizenman1987some}\footnote{As stated in \cite{aizenman1987some}, the variance of $W$ is different because an SK model with zero diagonal entries is considered, which suggests $\sigma^2=\frac{1}{4} (-\log(1-\beta^2) - \beta^2)$. It is easy to see that including the diagonal entries increases the variance up to the stated value of $\sigma^2$ in the statement of Theorem~\ref{thm:ALR}, since these diagonal entries affect all points in $\{-1,+1\}^n$ equally. In any case, the numerical value of $\sigma^2$ is immaterial for our purposes.}, $Z_{\sSK}(\bA)$ has log-normal fluctuations for all $\beta<1$:
+\begin{theorem}[\cite{aizenman1987some}]\label{thm:ALR}
+Let $\beta<1$, $\bA \sim \mu_{\sGOE}$ and $\sigma^2 = \frac{-\log(1-\beta^2)}{4}$. Then
+\begin{equation}
+Z_{\sSK}(\bA) \xrightarrow[n \to \infty]{\rmd} \exp (W) \, ,
+\end{equation}
+where $W\sim \normal \big(- \sigma^2, 2\sigma^2\big)$.
+\end{theorem}
+ Therefore, by Le Cam's first lemma~\cite[Lemma 6.4]{van1998asymptotic}, $ \mu_{\pl}(\de\bA)$ and 
+ $ \mu_{\sGOE}(\de\bA)$ are mutually contiguous for all $\beta<1$.     
+For the purpose of our analysis we will need a stronger result about the joint distributions of 
+$(\bA, \by)$ under our ``random'' model and a planted model which we now introduce.  
+
+Recall that $\m(\bA,\by)$ denotes the mean of the Gibbs measure $\mu_{\bA,\by}$ in
+Eq.~\eqref{eq:sktilted}.
+For a fixed $T \ge 0$, we define two Borel distributions $\P$ and $\Q$ on 
+$(\bA,\by)\in \R^{n \times n}_{\ssym} \times C([0,T], \R^n)$ as follows:
+\begin{align}   
+\Q ~~&:~~
+\begin{dcases}
+\bA &\sim~~ \mu_{\sGOE} \, , \\
+\by(t) &=~~ \int_{0}^t \m(\bA,\by(s)) \, \rmd s + \bB(t) \, , ~~~ t \in [0,T] \, ,
+\end{dcases}
+\hspace{.5cm} &\text{(random)}\label{eq:Q}
+\\
+~
+\P ~~&:~~
+\begin{dcases}
+\bx_0 &\sim~~ \onu \, , \\
+\bA &\sim~~ \mu_{\pl}( \,\cdot\, |\, \bx_0) \, ,\\%~~\frac{\beta}{\sqrt{n}} \m \m^\top + \bW \, \\
+\by(t) &=~~ t \bx_0 + \bB(t) \, , ~~~ t \in [0,T] \, \,
+\end{dcases}
+\hspace{.5cm} &\text{(planted)}\label{eq:P}
+\end{align}
+where $(\bB(t))_{t \ge 0}$ is a standard Brownian motion in $\R^n$ independent of everything else.
+Note the SDE defining the process $\by = (\by(t))_{t\in [0,T]}$ in 
+Eq.~\eqref{eq:Q} is a restatement of the stochastic localization equation~\eqref{eq:GeneralSDE} 
+applied to the SK measure $\mu_{\bA}$. 
+%
+\begin{proposition}\label{prop:contig}
+For all $T \ge 0$ and $\beta \ge 0$,  $\P$ absolutely continuous with respect to $\Q$ and for all $(\bA,\by) \in  \R^{n \times n}_{\ssym}  \times  C([0,T], \R^n)$, 
+\[ \frac{\rmd \P}{\rmd \Q}(\bA, \by) = Z_{\sSK}(\bA) \, .\] 
+Therefore, for all $\beta<1$, $\P$ and $\Q$ are mutually contiguous. 
+(Namely, for a sequence of events $\cE_n$, $\lim_{n\to\infty}\P(\cE_n)=0$ if and only if
+$\lim_{n\to\infty}\Q(\cE_n)=0$.)
+\end{proposition}
+%
+\begin{proof}
+Fix $\bx_0 \in \R^n$. We first calculate the density of the process $\by(t) = t\bx_0 + \bB(t)$ with respect to Brownian motion. Let $\W$ be the Wiener measure on $C([0,T], \R^n)$. We obtain by Girsanov's theorem that
+\begin{equation} \label{eq:density_girsanov}
+\frac{ \rmd \P( \,\cdot\, | \bx_0)}{ \rmd \W}(\by) = e^{ \langle \bx_0 , \by(T)\rangle - T\|\bx_0\|^2/2} \, .
+\end{equation}
+%
+Notice that the above density only depends on the endpoint $\by(T)$ of the process $\by$. From this,
+ we obtain an explicit formula for the density of $\P$ with respect to $(\rmd \bA) \times  \W$:
+\begin{equation} 
+\P(\rmd\bA, \rmd\by) = \frac{1}{Z_{\pl}} \Big(\int \exp\Big\{-\frac{n}{4} \Big\|\bA - \frac{\beta \bx_0\bx_0^\top}{n}\Big\|_F^2  + \langle \bx_0 , \by(T)\rangle - \frac{T}{2}\|\bx_0\|^2\Big\} \onu(\rmd \bx_0) \Big)\, \rmd \bA \, \W(\rmd \by) \, ,
+\end{equation} 
+where $Z_{\pl} = \int e^{-n\|\bA\|_F^2/4}\rmd \bA$ is given in Eq.~\eqref{eq:Zpl}.
+
+Next we derive a similar formula for $\Q$. Fix a matrix $\bA \in \R^{n \times n}_{\ssym}$ and let $\by$ be the solution to the SDE in~\eqref{eq:Q}. 
+Let $(\bar{\bB}(t))_{t \ge 0}$ be another standard Brownian motion in $\R^n$, 
+and consider the process $\bar{\by} = (\bar{\by}(t))_{t \in [0,T]}$ defined by 
+\begin{equation}\label{eq:ybar}
+\bar{\by}(t) = t \bx +  \bar{\bB}(t) ~~~~ \mbox{where}~~ \bx \sim \mu_{\bA} \mbox{ independently of }\bar{\bB}\, . 
+\end{equation} 
+%
+Then, there exists another Brownian motion $(\bW(t))_{t\ge 0}$ adapted to
+ the filtration $(\F_t = \sigma(\bar{\by}(s) : s\le t))_{t \in [0,T]}$ such that
+  $\rmd \bar{\by}(t) = \m_{\bA,\bar{\by}(t)} \rmd t + \rmd \bW(t)$ for all $t \in [0,T]$.
+  This is stated as Theorem 7.12 of~\cite{liptser1977statistics}, and can be proved directly applying
+  Levy's characterization of Brownian motion to the process
+  $\bar{\by}(t) -\int_0^t \m(\bA,\bar{\by}(s)) \rmd s$. 
+  
+   Therefore, the processes $\bar{\by}$ and $\by$ share the same law conditional on $\bA$.
+    Since we computed the law of $\bar{\by}$ in~\eqref{eq:density_girsanov}, we obtain 
+\begin{equation} 
+\Q(\rmd\bA, \rmd\by) = \frac{1}{Z_{\pl}} \Big(\int \exp\Big\{-\frac{n}{4} \big\|\bA\big\|_F^2 + \langle \bx , \by(T)\rangle - \frac{T}{2}\|\bx\|^2\Big\} \mu_{\bA}(\rmd \bx) \Big) \, \rmd \bA \, \W(\rmd \by) \, ,
+\end{equation}
+where $Z_{\pl}$ is as above.
+Since $\mu_{\bA}(\rmd \bx) = Z_{\sSK}(\bA)^{-1} e^{\beta\langle \bx, \bA \bx \rangle/2 -\beta^2n/4} \onu(\rmd\bx)$, we obtain after simplification 
+\begin{align} 
+ \frac{\rmd \P}{\rmd \Q}(\bA, \by) = Z_{\sSK}(\bA) \, .
+\end{align} 
+Mutual contiguity follows from Theorem~\ref{thm:ALR} and Le Cam's first lemma.
+\end{proof}
+
+Therefore, for the remainder of the proof of Theorem \ref{thm:main},
+ we work under the ``planted'' distribution $\P$. All results proven under $\P$ transfer to $\Q$ by contiguity. 
+

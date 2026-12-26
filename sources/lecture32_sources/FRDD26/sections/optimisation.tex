@@ -1,0 +1,103 @@
+\section{Stochastic optimisation and implicit regularisation}
+
+In practice, the score function is typically chosen from a parametric hypothesis class \(\{s_\theta: \theta \in \R^n\}\) (e.g. a deep neural network where \(\theta\) represents the weights and biases) and the parameters are chosen by minimising the denoising score matching loss via stochastic optimisation \citep{Karras2024-cw}. In this section, we consider the score stability of this algorithm, focussing on stochastic gradient descent (SGD) with gradient clipping and weight decay.
+
+We consider the standard gradient estimator: given the mini-batch \((x'_i)_{i=1}^{N_B}\) of size \(N_B \ll N\) we define the random estimator,
+\begin{equation}\label{eq:stoch_grad}
+    G(\theta, (x'_i)_{i=1}^{N_B}) = \frac{1}{N_B P} \sum_{i=1}^{N_B} \sum_{j=1}^P w_{t_{i, j}} \nabla_\theta \|s_\theta(X_{i, j}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{i, j}| x)\|^2,
+\end{equation}
+where we define the random variables \(X_{i, j} = \mu_{t_{i, j}} x'_i + \sigma_{t_{i, j}} \xi_{i, j}\), \(t_{i, j} \sim w_t^{-1} \tw(dt), \xi_{i, j} \sim N(0, I_d)\). The additional variance introduced by the random variables \(\xi_{i, j}\) and \(t_{i, j}\) leads to a gradient estimator with significantly higher variance than in standard supervised learning. This presents several challenges during training, and various strategies have been proposed to mitigate this issue \citep{Karras2024-cw, Song2021-aj}. For example, the weighting function \(w: [0, T] \to \R_+\) can be tuned to reduce variance \citep{Karras2022-us} or the number of resamples \(P \in \N\) can be increased. We consider the following iterative scheme, defined for a given weight decay constant \(\lambda > 0\) and clipping value \(C > 0\):
+\begin{equation}\label{eq:sgd_iter}
+    \theta_{k+1} = (1 - \eta_k \lambda) \theta_k - \eta_k \, \clip_C(G_k(\theta_k, (x_i)_{i \in B_k})),
+\end{equation}
+where \(\eta_k > 0\) and \(B_k \subset [N]\) denotes the learning rate and mini-batch indices at each iteration \(k\) and we define the clipping operator \(\clip_C(v) = (1 \wedge (C\|v\|^{-1})) v\). Both gradient clipping and weight decay are widely used in diffusion model training and are typically motivated by their stabilising effect on optimisation, minimising the impact of the high variance of the gradient estimator \citep{Song2021-uf,Ho2020-pq}. Throughout this section, we take the mini-batch \(B_k\) to be i.i.d. and uniformly sampled from \([N]\) without replacement. For the sake of simplicity, we suppose that the iterative scheme is terminated after \(K \in \N\) iterations, where \(K\) is fixed and independent of the data.
+% In the remainder of this section, we analyse the score stability of the score matching algorithm of this optimization scheme and their implications for generalization.
+% Often, the neural network \(h_\theta\) is parametrised in the following way,
+% \begin{equation*}
+%     s_\theta(x, t) = \frac{x - \mu_t h_\theta(x, t)}{\sigma_t^2},
+% \end{equation*}
+% so that the following holds:
+% \begin{equation*}
+%     \|s_\theta(X_t, t) - \nabla \log p_{t|0}(X_t| X_0)\|^2 = \frac{\mu_t^2}{\sigma_t^4} \|h_\theta(X_t, t) - X_0\|^2,
+% \end{equation*}
+% and the task of learning the score function is transformed in to learning to \textit{denoise} the noisy sample \(X_t\). By appropriately choosing the weighting \(w_t\), we find that any parametrisation should apply to the results in the following sections.
+
+\subsection{Stability of SGD with weight decay and clipping}\label{sec:sgd_stability}
+
+In our analysis, we avoid restricting the score network to a specific parametric class and instead make structural assumptions based on its smoothness properties. We recall that a function is Lipschitz with constant \(L \geq 0\) if it is differentiable and its directional derivatives are uniformly bounded by \(L\).
+\begin{assumption}[Smoothness of the score network]\label{ass:smoothness_score}
+There exists \(L: \R^d \times (0, T] \to \R_+\) and \(M: \R^d \times (0, T] \to \R_+\) such that for almost all \(x \in \R^d, t \in (0, T]\), \(s_\theta(x, t)\) is Lipschitz and smooth (gradient-Lipschitz) in \(\theta \in \R^n\) with constants \(L(x, t)\) and \(M(x, t)\), respectively. Furthermore, there exists constants \(\overline{M}, \overline{L} \geq 0\) such that for any \(x \in \supp(\nud)\),
+\begin{equation*}
+    \int \E [ L(X_t, t)^2 | X_0 = x ] \, \tau(dt) \leq \overline{L}^2, \quad \int \E [ M(X_t, t)^2|X_0=x] \, \tau(dt) \leq \overline{M}^2 .
+\end{equation*}
+\end{assumption}
+The use of Lipschitz and smoothness assumptions is commonplace in the analysis of optimisation schemes \cite{Nesterov2018-yb,Hardt2016-ng}. However, the assumption differs from the usual in that we only require these properties to hold almost everywhere with respect to the input distribution and we allow the Lipschitz and smoothness constants to vary with the input, provided their square averages remain bounded. This relaxation enables us to accommodate for common models that would otherwise violate global smoothness assumptions such as ReLU networks.
+
+\begin{assumption}\label{ass:dsm_stability_prob}
+Suppose there exists \(B_\ell > 0\) such that for any \(\theta \in \R^n\), it holds that
+\begin{equation}\label{eq:dsm_stability_prob}
+    \hat{\ell}_\dsm(s_\theta; \{x\}, \delta_t) \leq B_\ell^2/\sigma_t^4, \qquad \text{ for each } x \in \operatorname{supp}(\nud), t \in \supp(\tw).
+\end{equation}
+\end{assumption}
+
+This property requires that the supported score functions are made of denoising functions that are concentrated on a compact set. To highlight that this can be achieved quite easily, we note that with the naive estimate \(s(x, t) = - x / \sigma_t^2\), \eqref{eq:dsm_stability_prob} is satisfied with \(B_\ell^2 = \E[\|X_0\|^2]\).
+
+In the following proposition we demonstrate score stability bounds in the case that the step size is decaying with a rate of \(1/k\).
+\copyenv{proposition}{prop:sgd_stability}{
+Consider the score matching algorithm \(A_\sm: S \mapsto s_{\theta_{K}}\) for some fixed \(K \in \N\) where \((\theta_k)_{k}\) as given in \eqref{eq:sgd_iter}. Suppose that assumptions \ref{ass:smoothness_score} and \ref{ass:dsm_stability_prob} hold and \(\eta_k \leq \bar{\eta} / k\) for all \(k < K\) for some \(\bar{\eta} \in (0, \lambda^{-1})\). Then, we obtain that \(A_\sm\) is score stable with constant,
+\begin{equation*}
+    \stab^2 \lesssim \bigg ( \frac{C}{\lambda} \vee R \bigg )^{1 + \frac{\bar{\eta}\upsilon}{\bar{\eta}\upsilon + 1}} \frac{\overline{L}^2}{(\bar{\eta}\upsilon) \vee 1} \bigg ( \frac{C}{\bar{\eta}} \bigg )^{\frac{1}{\bar{\eta}\upsilon + 1}} \frac{N_B K^{\frac{\bar{\eta}\upsilon}{\bar{\eta}\upsilon + 1}}}{N},
+\end{equation*}
+where \(R^2 = \E[\|\theta_0\|^2], \upsilon = (\overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2 - \lambda) \vee 0\) and \(C_\tau = \int \sigma_t^{-4} \tau(dt)\).
+}
+
+Since the score matching algorithm is random, to control the stability constant we construct a coupling of the random score functions \(A_\sm(S)\) and \(A_\sm(S^i)\), or equivalently, a coupling of the optimisation trajectories associated with training on \(S\) versus \(S^i\). The construction of this coupling is such that the trajectories are identical for a large portion of the train-time. The proof also heavily relies on the stochastic mini-batching, hence why we consider the setting of \(N_B \ll N\). The proof-technique is a modification of a methodology developed by \cite{Hardt2016-ng}. Several recent works have explored the influence of first-order optimisation methods on generalisation \citep{Neu2021-rh, Pensia2018-md, Hardt2016-ng, Clerico2022-ij, Dupuis2025-mq}.
+% Since the algorithm is similar to SGD, we could readily borrow from the existing literature on non-convex analyses of SGD. For example, \cite{Hardt2016-ng} (as well as others \citep{Klochkov2021-kj, ?}) rely on early stopping or quickly decaying learning rates to obtain UWAS bounds for SGD under smoothness and Lipschitz assumptions alone. 
+
+% Often, the score function is chosen from some parametrised class \(\{s_\theta: \theta \in \R^n\}\)—for example, a class of deep neural networks where \(\theta\) contains the weights and biases. The member of this class is often chosen through stochastic optimisation on the empirical denoising score matching objective in \eqref{eq:emp_dsm}. The gradient can be approximated by considering a minibatch of the dataset and then approximating the integral and expectation by a Monte Carlo estimate, leading to the stochastic approximation,
+% \begin{equation}\label{eq:stoch_grad}
+%     G(\theta, B) = \frac{1}{|B|} \sum_{i \in B} \sum_{j=1}^P w_{t_{(i, j)}} \nabla_\theta \|s_\theta(X_{(i, j)}, t_{(i, j)}) - \nabla \log p_{t_{(i, j)}|0}(X_{(i, j)}| x_i)\|^2.
+% \end{equation}
+% Here, \(B \subseteq [N]\) are the indices of the minibatch, \(w: [0, T] \to \R_+\) is a weighting that can be tuned to reduce gradient variance \citep{Karras2022-us}, and we define the random variables \(t_{(i, j)} \sim w_t^{-1} \tw(dt), X_{(i, j)} \sim p_{t_{(i, j)}|0}(\cdot|x_i)\). By increasing the number of resamples, \(P \in \N\), gradient variance can be reduced, though this is frequently taken to be as little as \(1\). Using this, traditional gradient optimisers can be used, such as SGD or Adam.
+
+\subsection{Utilising noise in the gradient estimator}\label{sec:noisy_opt}
+In the previous section, we established stability bounds for SGD with gradient clipping and weight decay under basic structural assumptions. The primary drawback of this bound is that it grows quickly with the number of iterations—a limitation that becomes more significant in the context of diffusion models, which typically require far more optimisation steps than the size of the dataset due to the high variance of the gradient estimator. In this section, we improve the dependence on the number of iterations by explicitly leveraging the noise in the gradient estimator. The idea that stochasticity in optimisation can act as a form of implicit regularisation has motivated the development of numerous learning algorithms in recent years \cite{Srivastava2014-eh, Bishop1995-ww, Sietsma1991-zo} and have inspired numerous theoretical directions of research \cite{Mou2018-bz, Pensia2018-md, NEURIPS2020_37693cfc, Farghly2021-xg}. Here, we investigate how the noise intrinsic to the gradient estimator for \(\hat{\ell}_\dsm\) can play a similar role in promoting generalisation in diffusion models.
+ 
+To incorporate the effects of the gradient noise, we consider a simplified model in which the noise from the stochastic gradient estimator is approximated with a second-order Gaussian approximation:
+\begin{gather}
+    \theta_{k+1} = (1 - \eta \lambda) \theta_p - \eta \E \Big [ \clip_C(G(\theta_k, B_k)) \Big | \theta_k, B_k, S \Big ] + \eta \Sigma(\theta_k, B_k)^{1/2} \xi_k,\label{eq:sgd_gaussian_approx}\\
+    \Sigma_S(\theta, B) = \operatorname{Cov} \Big ( \clip_C(G(\theta, B)) \Big | \theta, B, S \Big ),\nonumber
+\end{gather}
+where \(\xi_k \in \R^d\) is a standard Gaussian. This approximation can be justified by observing that the inner summation in \eqref{eq:stoch_grad} is over conditionally i.i.d. variables, once conditioned on \(\theta, B\) and \(S\). Therefore, the gradient estimator \(G\) becomes approximately Gaussian as \(P\) grows large.
+
+For this analysis, we assume the following lower bound on the gradient noise.
+\begin{assumption}\label{ass:covariance}
+There exists a positive semi-definite matrix \(\overline{\Sigma} \in \R^{n \times n}\) such that for any \(x \in \supp(\nu)\) and \(\theta \in \R^n\),
+\begin{equation*}
+    \operatorname{Cov}_{t \sim \tau, X_t|X_0} \big ( \clip_C(\nabla_\theta \|s_\theta(X_t, t) - x\|^2) \big | X_0 = x \big ) \succcurlyeq \overline{\Sigma}.
+\end{equation*}
+Furthermore, the eigenvalues of \(\overline{\Sigma}\), \((\lambda_i)_{i=1}^n\), possess the spectral gap \(\lambda_{\text{gap}} := \min_{\lambda_i \neq 0} \lambda_i > 0\).
+\end{assumption}
+We use the matrix \(\overline{\Sigma}\) to dictate the geometry on which we perform our analysis. In particular, we consider the weighted norm \(\|v\|_{\overline{\Sigma}^+} := v^T \overline{\Sigma}^+ v\) where \(\overline{\Sigma}^+\) is the pseudoinverse matrix.
+
+\begin{assumption}\label{ass:covariance_smoothness}
+For almost all \(x \in \R^d, t \in (0, T]\), \(s_\theta(x, t)\) is Lipschitz and smooth (gradient-Lipschitz) in \(\theta \in \R^n\) with respect to the seminorm \(\|\cdot\|_{\overline{\Sigma}^+}\) and with constants \(L(x, t)\) and \(M(x, t)\), respectively. Furthermore, there exists constants \(\overline{M}, \overline{L} \geq 0\) such that for any \(x \in \supp(\nud)\),
+\begin{equation*}
+    \int \E [ L(X_t, t)^4 | X_0 = x ] \, \tau(dt) \leq \overline{L}^4, \quad \int \E [ M(X_t, t)^4|X_0=x] \, \tau(dt) \leq \overline{M}^4 .
+\end{equation*}
+\end{assumption}
+By requiring that the Lipschitz and smoothness properties hold with respect to \(\|\cdot\|_{\overline{\Sigma}^+}\), we effectively require that the gradient estimator adds noise in all directions aside from those that do not change the function (e.g. along symmetries in parameter space).
+
+With this, we arrive at our time-convergent score stability bound for SGD.
+\copyenv{proposition}{prop:time_indep_bounds}{
+Consider the score matching algorithm \(A_\sm: S \mapsto s_{\theta_K}\) for some fixed \(K \in \N\) where \((\theta_k)_{k}\) as given in \eqref{eq:sgd_gaussian_approx}. Suppose that assumptions \ref{ass:dsm_stability_prob}, \ref{ass:covariance_smoothness} and \ref{ass:covariance} hold, then there exists some \(\bar{\eta} > 0\) such that, if \(\sup_p \eta_p \leq \bar{\eta}\), we obtain that \(A_\sm\) is score stable with constant
+\begin{equation*}
+    \stab^2 \lesssim \frac{\overline{L}^2 C^2 (P + n)}{\lambda_{\text{gap}} N} \min \bigg \{ \frac{\eta_{\min} \lambda_{\text{gap}} \lambda^2}{P N_B C} \sum_{k=0}^{K-1} \eta_k, \exp \bigg ( \tilde{c} \frac{P N_B C}{\eta_{\min} \lambda_{\text{gap}} \lambda^2} \bigg ) \bigg \}.,
+\end{equation*}
+where \(\tilde{c} \lesssim (\overline{M}_4 B_\ell C_\tau^{1/2} + \overline{L}_4^2) (P N_B \lambda_{\text{gap}})^{-1/2} \vee 1\), \(\eta_{\min} = \min_k \eta_k\).
+}
+
+
+In this bound, we recover the \(\frac{1}{\sqrt{N}}\) score stability bounds from Proposition \ref{prop:sgd_stability} while also introducing the property that the bound does not grow endlessly with the number of iterations. This property is obtained using the noise in the gradient estimator and is not possible without additional noise. Our proof methodology builds on techniques developed in the literature analysing stochastic gradient Langevin dynamics, a modification of SGD that applies isotropic Gaussian noise at each step. In particular, we draw on the reflection coupling method of \citet{Farghly2021-xg}, which constructs coupled trajectories of the optimisation iterated that contract in expectation under a suitably defined metric (using the technical results of \cite{Eberle2019-ai, Majka2020-lp}). In our setting, this contraction arises naturally from the noise inherent to the gradient estimator for the denoising score matching objective. As \(P\) increases or \(\eta\) decreases, the long-term stability bound increases exponentially fast as a result of the benefit of the noise weakening. Through this analysis, we identify the generalisation benefit of a property unique to diffusion models and how they interact with SGD.
+
+

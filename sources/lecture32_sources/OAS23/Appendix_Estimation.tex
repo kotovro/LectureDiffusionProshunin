@@ -1,0 +1,1076 @@
+\section{Estimation error analysis}\label{section:Estimation}
+The following Girsanov theorem is useful when converting the error of the score matching to the estimation error.
+\begin{proposition}[Girsanov's Theorem \citep{karatzas1991brownian}] \label{Proposition:Girsanov}
+    Let $p_0$ be any probability distribution, and let $Z=(Z_t)_{t\in [0,T]}, Z'=(Z_t')_{t\in [0,T]}$ be two different processes satisfying
+    \begin{align}
+       & \mathrm{d}Z_t = b(Z_t,t)\dt + \sigma(t)\mathrm{d}B_t, \quad Z_0 \sim p_0,
+        \\ &
+        \mathrm{d}Z_t' = b'(Z_t',t)\dt + \sigma(t)\mathrm{d}B_t, \quad Z_0' \sim p_0.
+    \end{align}
+    We define the distributions of $Z_t$ and $Z_t'$ as $p_t$ and $p_t'$, and the path measures of $Z$ and $Z'$ as $\mathbb{P}$ and $\mathbb{P}'$, respectively.
+
+    Suppose the following Novikov’s condition:
+    \begin{align}\label{eq:Appendix-Estimation-Girsanov-1}
+        \mathbb{E}_{\mathbb{P}}\left[\exp\left(\int_0^T \frac12 \int_x \sigma^{-2}(t)\|(b-b')(x,t)\|^2 \dx\dt \right)\right] < \infty.
+    \end{align}
+    Then, 
+    the Radon-Nikodym derivative of $\mathbb{P}$ with respect to $\mathbb{P}'$ is
+    \begin{align}
+        \frac{\mathrm{d}\mathbb{P}}{\mathrm{d}\mathbb{P}'}(Z)
+        =\exp\left\{- \frac12 \int_0^T \sigma(t)^{-2}\|(b-b')(Z_t,t)\|^2 \dt -  \int_0^T \sigma(t)^{-1}(b-b')(Z_t,t)\mathrm{d}B_t\right\}
+        ,
+    \end{align}
+    and therefore we have that
+    \begin{align}
+       \mathrm{ KL}(p_T|p_T') \leq    \mathrm{ KL}(\mathbb{P}|\mathbb{P}')= \int_0^T \frac12 \int_x p_t(x) \sigma(t)^{-2} \|(b-b')(x,t)\|^2 \dx\dt 
+        .
+    \end{align}
+    Moreover, \citet{chen2022sampling} showed that if $\int_x p_t(x) \sigma^{-2}(t) \|(b-b')(x,t)\|^2 \dx \leq C$ holds for some consant $C$ over all $t$, we have that
+    \begin{align}
+               \mathrm{ KL}(p_T|p_T') \leq \int_0^T \frac12 \int_x p_t(x) \sigma(t)^2 \|(b-b')(x,t)\|^2 \dx\dt ,
+    \end{align}
+    even if the Novikov’s condition \eqref{eq:Appendix-Estimation-Girsanov-1} is not satisfied.
+\end{proposition}
+\subsection{Estimation bounds in the $\rm TV$ distance}
+We show the upper and lower estimation rates in the total variation distance in this subsection.
+Let $\bar{Y}$ be $\hat{Y}$ with replacing $\hat{Y}_0 \sim \mathcal{N}(0,I_d)$ by $\bar{Y}_0 \sim p_t$.
+First notice that
+\begin{align}
+\mathbb{E}[{\rm TV(X_0, \hat{Y}_{\overline{T}-\underline{T}})}] & \lesssim \mathbb{E}[{\rm TV(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}})}] 
++\mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}})]
++
+   \mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) ]  
+\\ & \lesssim {\rm TV(X_0, X_{\underline{T}})} +
+  \mathbb{E}[{\rm TV}(X_{\overline{T}},\hat{Y}_0) ]
++ 
+   \mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) ] 
+\\ & = {\rm TV(X_0, X_{\underline{T}})}  +
+   \mathbb{E}[{\rm TV}(X_{\overline{T}},\mathcal{N}(0,I_d)) ]
+   +
+     \mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) ]
+   \label{eq:AppendixTVDecomposition}
+   % \\ & + \mathbb{E}_{x_i}\left[\int_{t=\underline{T}}^{\overline{T}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right].
+   % \label{eq:EstimationTV-1}
+\end{align}
+Here, $\mathbb{E}[{\rm TV(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}})}] ={\rm TV(X_0, X_{\underline{T}})} +
+  \mathbb{E}[{\rm TV}(X_{\overline{T}},\hat{Y}_0) ]$ follows from the correspondence between the forward and backward processes, and $\mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}})]\leq \mathbb{E}[{\rm TV}(X_{\overline{T}},\hat{Y}_0) ]$ follows from the definitions of $\hat{Y}$ and $\bar{Y}$ (the only difference is the initial distribution.).
+We then bound the three terms in \eqref{eq:AppendixTVDecomposition} in a row.
+We begin with the first term.
+\begin{theorem}\label{lemma:TotalVariation-Init}
+    % Suppose $\mathbb{E}[{\rm TV}(X_{\underline{T}}, \hat{Y}_{\overline{T}-\underline{T}})] \leq \eps=\tilde{\Ord}( n^{-s/(d+2s)})$.
+    We have that
+    \begin{align}
+        % \mathbb{E}[{\rm TV}(X_{0}, \hat{Y}_{\overline{T}-\underline{T}})]
+        {\rm TV(X_0, X_{\underline{T}})}\lesssim
+     \sqrt{\underline{T}}n^{\Ord(1)} \lesssim  n^{-s/(d+2s)} 
+    \end{align}
+    for $\underline{T}=n^{-\Ord(1)}$. 
+    % Therefore, if $\underline{T} = n^{-\Ord(1)}$ with a sufficiently large hidden constant in $\Ord$, we have that
+    % \begin{align}
+    %     \mathbb{E}_{x_i\sim p_t}[{\rm TV}(X_{0}, \hat{Y}_{\overline{T}-\underline{T}})]
+    %     \mathbb{E}_{x_i\sim p_t} \|p_t-q\|_{1}, \lesssim \eps.
+    % \end{align}
+\end{theorem}
+\begin{proof}
+    We need to evaluate $\|p_0-p_{\underline{T}}\|_{L_1}$.
+    Remember that $p_0$ is decomposed as
+     \begin{align}
+        f_N(x) = \sum_{i=1}^{N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1] M_{k_i,j_i}^d(x)%+\sum_{i=N+1}^{3N} \alpha_{i} \mathbbm{1}[\|x\|_\infty \leq 1-N^{-(1-\delta)/d}  ] M_{k_i,j_i}^d(x) 
+    \end{align}
+    in \cref{Lemma:SuzukiBesov}, where $\|k\|_\infty \leq K^* = (\Ord(1)+\log N) \nu^{-1} + \Ord(d^{-1}\log N)$ for $\delta = d(1/p - 1)_+$ and $\nu = (2s-\delta)/(2\delta)$, 
+    and $\|p_0-f_N\|_{L^1([-1,1]^d)} \lesssim N^{-s/d}\simeq n^{-s/(2s+d)}$ holds.
+    Because we take $N=n^{d/(2s+d)}=n^{\Ord(1)}$, we can say that
+    each $M_{k_i,j_i}^d(x)$ is $n^{\Ord(1)}$-Lipschitz.
+    Moreover,  $|\alpha_{i}| \lesssim N^{(\nu^{-1} + d^{-1})(d/p - s)} = n^{\Ord(1)}$.
+    Therefore, $f_N$ is $n^{\Ord(1)}$-Lipschitz.
+    
+    We decompose $p_0$ as $p_0 = f_N + (p_0-f_N)$ using the above $f_N$.
+    Then we have that
+    \begin{align}
+      &  \left| p_{\underline{T}}(x)
+        -
+      \int \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+        \right| \label{eq:Appendix-Estimation-2-1}
+    \\  &  =
+         \left| 
+      \int \frac{(p_0(y)-f_N(y))}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+        \right|
+        \\
+        &\leq  \int \frac{\left| p_0(y)-f_N(y)    \right|}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy.
+    \end{align}
+    Integrating this over all $x$ yields that
+    \begin{align}
+        \int  \left| p_{\underline{T}}(x)
+        -
+      \int \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+        \right| \dx 
+     &   \leq
+       \int \int \frac{\left| p_0(y)-f_N(y)    \right|}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy\dx
+       \\ & 
+       =  \int \left| p_0(y)-f_N(y)    \right| \int\frac{1}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dx \dy
+       \\ & \leq
+        \int \left| p_0(y)-f_N(y)  \right|\dy
+        =\|p_0-f_N\|_{L^1([-1,1]^d)}.
+    \end{align}
+    Thus, $\|p_0-p_{\underline{T}}\|_{L_1}$ is upper bounded by 
+    \begin{align}\label{eq:EstimationL1Oozappa-4}
+        \|p_0-f_N\|_{L^1([-1,1]^d)} + 
+     \underbrace{\int \left|  f_N(x)-  \int \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+        \right| \dx}_{\text{if $f_N$ is replaced by $p_0$, this is equal to $\|p_0-p_t\|_{L_1}$}} +  \underbrace{\|p_0-f_N\|_{L^1([-1,1]^d)}}_{\eqref{eq:Appendix-Estimation-2-1}}.
+    \end{align}
+    Because $\|p_0-f_N\|_{L^1([-1,1]^d)}$ is bounded by $n^{-s/(2s+d)}$, we focus on the second term.
+
+
+    
+    Note that at each $x$,
+    \begin{align}\label{eq:EstimationL1Oozappa-1}
+       \left|
+       \int \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+       -
+       \int_{A^x} \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+       \right|\lesssim n^{-s/(d+2s)},
+    \end{align}
+    where $A^x = \prod_{i=1}^d a^x_i $ with $ a^x_i =  [\frac{x_i}{m_{\underline{T}}} - \frac{\sigma_{\underline{T}}\Ord(1)}{m_{\underline{T}}}\sqrt{\log n}, \frac{x_i}{m_{\underline{T}}} + \frac{\sigma_{\underline{T}}\Ord(1)}{m_{\underline{T}}}\sqrt{\log n}]$, according to \cref{Lemma:ClipInt}.
+    Because $\sigma_{\underline{T}} = \Ord(\sqrt{\underline{T}})$ and $m_{\underline{T}}=\Ord(1)$ for sufficiently small ${\underline{T}}$, the value of $p_{\underline{T}}(x)$ is almost determined by the value from points that is only $\Ord(\sqrt{\underline{T}\log n})$ away from $x$.
+    Because of the Lipschitzness of $p_{0}$, for each $x\in [-m_{\underline{T}} - \Ord(\sqrt{\underline{T}\log n}),m_{\underline{T}}+\Ord(\sqrt{\underline{T}\log n})]^d$, % \supset [-1-\Ord(\sqrt{\underline{T}\log n}),1+\Ord(\sqrt{\underline{T}\log n})]^d$,
+    \begin{align}\label{eq:EstimationL1Oozappa-2}
+    \left|
+\int_{A^x} \frac{f_N(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+-
+\int_{A^x} \frac{f_N(x)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+    \right|
+        % \int_{A_x} \frac{p_0(y)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+        % \simeq \int_{A_x} \frac{p_0(x)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy \pm \Ord(\sqrt{\underline{T}\log n}) \cdot n^{\Ord(1)},
+        \leq n^{\Ord(1)} \cdot \sqrt{\underline{T}\log n}.
+    \end{align}
+    where we used the Lipshitzness of $f_N$.
+    By taking $\underline{T}$ polynomially small w.r.t. $n$, we have that $\eqref{eq:EstimationL1Oozappa-2}\lesssim n^{-s/(d+2s)}$.
+    Moreover, 
+    \begin{align}
+   & \left|
+    \int_{A^x} \frac{f_N(x)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+    - f_N(x)
+    \right|
+  \\ &  =
+    \left|
+\int_{A^x} \frac{f_N(x)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+-
+\int \frac{f_N(x)}{\sigma_{\underline{T}}^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_{\underline{T}}y\|^2}{2\sigma_{\underline{T}}^2}\right)\dy
+    \right| 
+      % &  \int_{A_x} \frac{p_0(x)}{\sigma_t^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_ty\|^2}{2\sigma_t^2}\right)\dy
+      %   \simeq 
+      %    \int \frac{p_0(x)}{\sigma_t^d(2\pi)^\frac{d}2} \exp\left(-\frac{\|x-m_ty\|^2}{2\sigma_t^2}\right)\dy
+      %   \\& \simeq 
+      %    p_0(x)\left(1 - \frac{1}{m_t^d}\right) = p_0(x) - \Ord({\underline{T}}),
+      \lesssim n^{-s/(d+2s)},
+      \label{eq:EstimationL1Oozappa-3}
+    \end{align}
+    again with \cref{Lemma:ClipInt}.
+    % because of $m_{\underline{T}}^d = (1-\Ord({\underline{T}}))^d = 1-\Ord({\underline{T}})$.
+    
+    % On the other hand, $\|p_0-f_N\|_1 \lesssim N^{-s/d} \simeq n^{-s/(d+2s)}$ holds.
+    Therefore, combining  
+    \eqref{eq:EstimationL1Oozappa-4}, \eqref{eq:EstimationL1Oozappa-1}, \eqref{eq:EstimationL1Oozappa-2}, and \eqref{eq:EstimationL1Oozappa-3},
+    we obtain that
+    \begin{align}
+        \|p_0-p_{\underline{T}}\|_{L_1} \lesssim \sqrt{\underline{T}}n^{\Ord(1)}  \lesssim n^{-s/(d+2s)} .
+    \end{align}
+    for $\underline{T}=n^{-\Ord(1)}$. %, which concludes the assertion.
+\end{proof}
+We next consider the second term.
+\begin{lemma}\label{lemma:TVBound-NoiseExp}
+    We can bound ${\rm TV}(X_{\overline{T}},\mathcal{N}(0,I_d)) $ as follows.
+    \begin{align}
+  {\rm TV}(X_{\overline{T}},\mathcal{N}(0,I_d))  \lesssim \exp(-\betalow \overline{T}).
+    \end{align}  
+\end{lemma}
+\begin{proof}
+    Exponential convergence of the Ornstein–Ulhenbeck process \citep{bakry2014analysis} yields that
+    \begin{align}
+    {\rm TV}(X_{\overline{T}},\mathcal{N}(0,I_d)) \lesssim \sqrt{{\rm KL}(p_{\overline{T}}\| \mathcal{N}(0,I_d)) } \leq \exp(-\betalow \overline{T}) \sqrt{{\rm KL}(p_0\| \mathcal{N}(0,I_d)) }\lesssim \exp(-\betalow \overline{T}) ,
+    \end{align}
+    because $C_f^{-1}\leq p_0\leq C_f$ holds and the density of $\mathcal{N}(0,I_d)$ is lower bounded by $\gtrsim 1$ in ${\rm supp}(p_0)=[-1,1]^d$, which means that $ {\rm KL}(p_0\| \mathcal{N}(0,I_d)) =\Ord(1)$.
+\end{proof}
+The third term $\mathbb{E}[{\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) ] $ in \eqref{eq:AppendixTVDecomposition} is bounded by Girsanov's theorem \cref{Proposition:Girsanov} and \eqref{eq:Main-Generalization} from \cref{section:Generalization}:
+\begin{align}
+  \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}  {\rm TV}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) & \lesssim 
+      \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}   \sqrt{\int_{t=\underline{T}}^{\overline{T}}p_t(x)\beta_t^{-2}\|\hat{s}(x,t)-\nabla \log p_t(x)\|^2\dx\dt}
+       \\ & \lesssim \sqrt{ \mathbb{E}_{\{x_{0,i}\}_{i=1}^n} \int_{t=\underline{T}}^{\overline{T}}p_t(x)\beta_t^{-2}\|\hat{s}(x,t)-\nabla \log p_t(x)\|^2\dx\dt}
+          \\ & \lesssim \sqrt{  n^{-\frac{2s}{d+2s}}\log^{18}n}
+          \\ & \lesssim  n^{-\frac{s}{d+2s}}\log^{9}n.
+\end{align}
+
+
+Therefore, all three terms in \eqref{eq:AppendixTVDecomposition} are bounded as above and \cref{theorem:GeneralizationL1} follows.
+We also show the lower bound as follows.
+\begin{proposition}\label{proposition:LowerL1}
+    Assume that $0<p,q\leq \infty$, $s>0$, and 
+    \begin{align}
+      s>\left\{d\left(\frac1p - \frac12\right), d\left(\frac1p -1\right), 0\right\}
+    \end{align}
+    holds. Then, we have that
+    \begin{align}
+        \inf_{\hat{\mu}} \sup_{p\in B_{p,q}^s([-1,1]^d)} \mathbb{E}[{\rm TV}(\hat{\mu},p)] \gtrsim n^{-s/(d+2s)},
+    \end{align}
+    where the expectation is with respect to the sample, and the infimum is taken over all estimators based on $n$ observations.
+\end{proposition}
+\begin{proof}
+    Theorem 10 of \citet{triebel2011entropy} showed that, for a bounded domain $\Omega \subset \R^d$,
+    \begin{align}\label{eq:TriebelCoveringNumber}
+        \log N (U(B_{p,q}^s(\Omega)), \|\cdot\|_r, \eps) \simeq \eps^{-d/s},
+    \end{align}
+    for $0<p,q\leq \infty, 1\leq r<\infty$, and $s>0$ that satisfy
+    \begin{align}
+        s > \max\left\{d\left(\frac1p - \frac1r\right), d\left(\frac1p -1\right), 0\right\}.
+    \end{align}
+    Although they considered all Besov functions that does not satisfy $\int f\mathrm{d}\mu = 1$, we can check by following their proof that bounding the functions does not harm the order of the entropy number. 
+    Now we use Theorem 4 of \citet{yang1999information}.
+    Note that the equivalence of the covering number and the entropy holds because $\|\cdot\|_r$ is a distance, and therefore \eqref{eq:TriebelCoveringNumber} is transferred to the entropy.
+    The condition 2 of the theorem is checked directly from \eqref{eq:TriebelCoveringNumber}.
+    Moreover, the condition 3 holds if we take $f_*(x) = 1/2^d\ (x\in [-1,1]^d), 0\ (\text{otherwise})$ for all $\alpha \in (0,1)$.
+    Finally, if $s>\left\{d(\frac1p - \frac12), d(\frac1p -1), 0\right\}$, $ \log N (U(B_{p,q}^s(\Omega)), \|\cdot\|_2, \eps)\simeq \log N (U(B_{p,q}^s(\Omega)), \|\cdot\|_1, \eps) $ holds.
+    Therefore, Theorem 4 (i) of \citet{yang1999information} is applied, and we get
+    \begin{align}
+        \min_{\hat{\mu}}\max_{p\in B_{p,q}^s}\mathbb{E}[\|\hat{\mu}-p\|_1] \simeq \eps_n,
+    \end{align}
+    where $\eps_n$ is chosen as $\log N (U(B_{p,q}^s(\Omega)), \|\cdot\|_r, \eps_n) = n\eps_n^2$ holds.
+    Together with \eqref{eq:TriebelCoveringNumber}, we obtain the assertion.
+\end{proof}
+
+\subsection{Estimation rate in the $W_1$ distance}\label{subsection:Appendix-Generalization-W1}
+Similarly to \eqref{eq:AppendixTVDecomposition}, we have the following decomposition:
+\begin{align}
+     \hspace{-1mm}\mathbb{E}[{W_1(X_0, \hat{Y}_{\overline{T}-\underline{T}})}] &\leq
+     \mathbb{E}[{W_1(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}})}] 
++\mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}})]
++
+   \mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}}) ]  
+   \\ &
+    \leq \mathbb{E}[{W_1(X_0, X_{\underline{T}})}] +
+   \mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}}) ] + 
+\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})].
+\label{eq:Appendix-Estimation-W1-1}
+\end{align}
+First, we bound the first term of \eqref{eq:Appendix-Estimation-W1-1}.
+\begin{lemma}\label{lemma:Appendix-Estimation-W1-1}
+    We can bound $W_1(X_0, X_{\underline{T}})$ as follows.
+    \begin{align}
+      W_1(X_0, X_{\underline{T}})\lesssim \sqrt{\underline{T}}%\leq 2\sqrt{2 d \betahigh  T_1} %\lesssim n^{-(s+1)/(d+2s)}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    Let $X \sim p_0$ and $Z \sim N(0,I_d)$. Then,
+    \begin{align}
+   W_1(X_0, X_{\underline{T}}) & \leq \mathbb{E}[\|X-m_{T_1}X + \sigma_{T_1}Z\|]
+       \leq (1-m_{\underline{T}}) \mathbb{E}[\|X\|] + \sigma_{\underline{T}}\mathbb{E}[\|Z\|]
+      \\ &  \leq (1-m_{\underline{T}}) \sqrt{d} + \sigma_{\underline{T}}\sqrt{d}
+        % \lessim \sigma_{\underline{T}}\sqrt{d} 
+        \lesssim \sqrt{\underline{T}}, 
+    \end{align}
+    which concludes the proof.
+\end{proof}
+Next, we bound the second term of \eqref{eq:Appendix-Estimation-W1-1}.
+\begin{lemma}\label{lemma:Appendix-Estimation-W1-2}
+    We can bound $\mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}}) ] $ as follows.
+    \begin{align}\label{eq:Appendix-Discretization-10}
+   \mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}}) ] \lesssim {\rm TV}(X_{\overline{T}},\hat{Y}_{0})
+  % W_1(\hat{Y}^{(k)}_{\overline{T}-\underline{T}}, \hat{Y}_{\overline{T}-\underline{T}}) 
+  \lesssim \exp(-\betalow\overline{T}).
+    \end{align}  
+\end{lemma}
+\begin{proof}
+    Exponential convergence of the Ornstein–Ulhenbeck process \citep{bakry2014analysis} yields that
+    \begin{align}
+       {\rm TV}(X_{\overline{T}},\hat{Y}_{0})= {\rm TV}(p_{\overline{T}}, \mathcal{N}(0,I_d)) \leq \sqrt{2{\rm KL}(p_{\overline{T}}\| \mathcal{N}(0,I_d)) } \leq 2\exp(-\overline{T}\betalow) \sqrt{{\rm KL}(p_0\| \mathcal{N}(0,I_d)) }\lesssim \exp(-\betalow\overline{T}) ,
+    \end{align}
+    because $C_f^{-1}\leq p_0\leq C_f$ holds and the density of $\mathcal{N}(0,I_d)$ is lower bounded by $\Ord(1)$ in ${\rm supp}(p_0)=[-1,1]^d$, which means $ {\rm KL}(p_0\| \mathcal{N}(0,I_d)) =\Ord(1)$.
+    In addition because $\|\hat{Y}^{(k)}_{\overline{T}-\underline{T}}\|_\infty, \|\hat{Y}_{\overline{T}-\underline{T}}\|_\infty \leq 2=\Ord(1)$, and because the only difference between $\hat{Y}^{(k)}$ and $\hat{Y}$ is the initial distribution, we have $  W_1(\hat{Y}^{(k)}_{\overline{T}-\underline{T}}, \hat{Y}_{\overline{T}-\underline{T}})\lesssim {\rm TV}(X_{\overline{T}},\hat{Y}_{0})= {\rm TV}(p_{\overline{T}}, \mathcal{N}(0,I_d))$.
+    Putting it all together, we obtain that
+    \begin{align}
+    W_1(\hat{Y}^{(k)}_{\overline{T}-\underline{T}}, \hat{Y}_{\overline{T}-\underline{T}})\lesssim {\rm TV}(X_{\overline{T}},\hat{Y}_{0})= {\rm TV}(p_{\overline{T}}, \mathcal{N}(0,I_d))\lesssim \exp(-\betalow \overline{T}),
+    \end{align}
+    which yields the assertion.
+\end{proof}
+Finally, we bound the third term of \eqref{eq:Appendix-Estimation-W1-1}.
+As we saw in \cref{subsection:Main-Estimation-W1}, 
+\begin{align}\label{eq:Appendix-Estimation-W1-sum}
+\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})]
+\leq 
+\sum_{i=1}^{K_*}\mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)})].
+\end{align}
+Remember the definition of a sequence of stochastic processes $\{(\hat{Y}_t^{(i)})_{t=0}^{\overline{T}-\underline{T}}\}_{i=0}^{K_*}.$
+First, $\bar{Y}^{(0)}=(\bar{Y}^{(0)}_t)_{t\in [0,\overline{T}]}=Y = (Y_t)_{t\in [0,\overline{T}]}$ is defined as a process such that 
+\begin{align}
+    \mathrm{d}Y_t = \beta_{\overline{T} - t} (Y_t + 2\nabla \log p_t(Y_t,\overline{T}-t)) \dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [0,\overline{T}]),\quad Y^{(0)}_0 \sim p_{\overline{T}}.
+\end{align}
+Then, $Y_{\overline{T}-t} \sim p_t$ holds for all $t\in [0,\overline{T}]$.
+Next, for $i=1,2,\cdots,K_*$, we let $\bar{Y}^{(i)} = (\bar{Y}^{(i)}_t)_{t\in [0,\overline{T}-\underline{T}]}$ to satisfy 
+\begin{align}\label{eq:Estimation-Backward-2}
+   \bar{Y}^{(i)}_0 \sim p_{\overline{T}},\quad
+   \mathrm{d}\bar{Y}^{(i)}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)}_t + 2\nabla\log p_t(\bar{Y}^{(i)}_t,\overline{T}-t) )\dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [0,\overline{T}-t_i])
+    ,
+    \\ \mathrm{d}\bar{Y}^{(i)}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)}_t + 2\hat{s}(\bar{Y}^{(i)}_t,\overline{T}-t)) \dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_i, \overline{T}-\underline{T}]).
+\end{align}
+Note that $t_0 = \underline{T}$, $t_1 = N^{-\frac{2-\delta}{d}}= n^{-\frac{2-\delta}{d+2s}},\ 1<\frac{t_{i+1}}{t_i} = \text{const.}\ \leq 2$, and $t_{K_*}=\overline{T}-\underline{T}$.
+Then, $\bar{Y}^{(K_*)}=\bar{Y}$ holds.
+Here $\bar{Y}^{(i)}_{\overline{T}-t} \sim p_t$ holds for all $t\in [0,\overline{T}-t_i]$, but after $t=\overline{T}-t_i$, the true score function is replaced by the estimated one.
+If $\|\bar{Y}^{(i)}_{\overline{T}-\underline{T}}\|_\infty> 2$ in the original definition, we reset $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ as $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}:=0$.
+
+Also, we introduce another stochastic process $ \bar{Y}^{(i)'}$.
+We define $d+1$-dimensional set $A\subseteq \R^{d+1}$ as
+\begin{align}
+    A=\left\{(x,t)\in \R^d \times \R \left|\ \|x\|_\infty\leq  m_{t}+C_{{\rm a},1}\sigma_{t}\sqrt{\log (n)}, \ \underline{T}\leq t \leq \overline{T}
+    \right.\right\}.
+\end{align}
+According to \cref{lemma:Appendix-HPB-1}, with probability at least $1-n^{-\Ord(1)}$, a path of the backward process $(Y_t)_{t=0}^{\overline{T}}$ satisfies $ (Y_t,\overline{T}-t) \in A$ for all $\underline{T}\leq t \leq \overline{T}$.
+Based on this, for $i=0,1,\cdots,K_*-1$, $ \bar{Y}^{(i)'}$ is defined as
+\begin{align}
+   \bar{Y}^{(i)'}_0 &\sim p_{\overline{T}},
+ \\  \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)'}_t + 2\nabla\log p_t(\bar{Y}^{(i)'}_t,\overline{T}-t) )\dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [0,\overline{T}-t_i])
+    ,
+       \\ \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} \left(\bar{Y}^{(i)'}_t + 2\mathbbm{1}[(\bar{Y}^{(i)'}_s,\overline{T}-s)\notin A\text{ for some } s\leq t]\nabla \log p_t(\bar{Y}^{(i)'}_t) \right.\\&\quad  + \left.2\mathbbm{1}[(\bar{Y}^{(i)'}_s,\overline{T}-s)\in A \text{ for all } s\leq t] \hat{s}(\bar{Y}^{(i)'}_t,\overline{T}-t)\right) \dt  + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_{i+1}, \overline{T}-t_{i}]),
+    \\ \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)'}_t + 2\hat{s}(\bar{Y}^{(i)'}_t,\overline{T}-t)) \dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_{i}, \overline{T}-\underline{T}]).
+\end{align}
+% We let $\bar{Y}^{(0)'}=\bar{Y}$.
+
+
+% To utilize this observation, let us consider a sequence of stochastic processes.
+% Let $(Y_t)_{[0,\overline{T}]}=(\bar{Y}_t^{(0)})_{[0,\overline{T}]}$, and for $i\geq 1$, let $(\bar{Y}^{(i)})_{[0,\overline{T}]}$ be a stochastic process which uses the true score during $[0,\overline{T}-t_i]$ and the estimated score $\hat{s}$ during $[\overline{T}-t_i,\overline{T}-\underline{T}]$, and $\bar{Y}^{(i)}_0\sim p_{\overline{T}}$.
+
+
+% The first term is bounded by $\sqrt{\underline{T}}$ due to \cref{eq:Appendix-Discretization-4} and the second term is bounded by $\exp(-\overline{T})$ due to \cref{eq:Appendix-Discretization-10}.
+% The last term $\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})]$ is upper bounded by
+% $
+%     \sum_{i=1}^{K_*}\mathbb{E}[W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)})].
+% $
+
+
+% $Y^{(1)}_0 \sim p_{T_4}$ and $\mathrm{d}Y^{(1)}_t = \beta_{T_5 - t} (Y^{(1)}_t + 2s^\circ(Y^{(1)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ for all $t\in [0,T_5]$
+
+% $Y^{(2)}_0 \sim p_{T_5}$, $\mathrm{d}Y^{(2)}_t = \beta_{T_5 - t} (Y^{(2)}_t + 2s^\circ(Y^{(2)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ for $t\in [0,T_5-T_3]$, and $\mathrm{d}Y^{(2)}_t = \beta_{T_5 - t} (Y^{(2)}_t + 2\hat{s}(Y^{(2)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ for $t\in [T_5-T_3, T_5-T_1]$. 
+
+% We also define $Y^{(i)}=(Y^{(i)}_t)_{t\in [0,T_5-T_1]}$ for $i=1,2,\cdots,k=\Ord(\log n)$ as
+% \begin{align}\label{eq:Estimation-Backward-2}
+%     \mathrm{d}Y^{(i)}_t = \beta_{T_5 - t} (Y^{(i)}_t + 2s^\circ(Y^{(i)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t\ (t\in [0,T_5-t_{i-1}]),&
+%     \\
+%     \mathrm{d}Y^{(i)}_t = \beta_{T_5 - t} (Y^{(i)}_t + 2\hat{s}(Y^{(i)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t\ (t\in [T_5-t_{i-1}, T_5-T_1])
+%     &, \quad Y^{(i)}_0 \sim p_{T_5}.
+% \end{align}
+% And we modify $\mathrm{d}Y^{(i)}_{T_5-T_1}:=0$ if $\|\mathrm{d}Y^{(i)}_{T_5-T_1}\|_\infty\geq 2$ in the original definition.
+
+% Finally, let us remind $\hat{Y}=(\hat{Y}_t)_{t\in [0,T_5-T_1]}$.
+% This process follows the score network for all $t\in [0,T_5-T_1]$, but sampled from $p_{T_5}$.
+% \begin{align}
+%     \mathrm{d}Y^{(3)}_t = \beta_{T_5 - t} (Y^{(3)}_t + 2\hat{s}(Y^{(3)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t\ (t\in [0,T_5-T_1]),\quad Y^{(3)}_0 \sim p_{T_5}.
+% \end{align}
+% And we modify $ \mathrm{d}Y^{(3)}_{T_5-T_1}:=0$ if $\|\mathrm{d}Y^{(3)}_{T_5-T_1}\|_\infty\geq 2$ in the original definition.
+% so that $Y^{(3)}_0 \sim p_{T_5}$, $\mathrm{d}Y^{(3)}_t = \beta_{T_5 - t} (Y^{(3)}_t + 2\hat{s}(Y^{(3)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ for all $t\in [0,T_5-T_1]$.
+% Finally, $\hat{Y}=(\hat{Y}_t)_{t\in [0,\overline{T}-\underline{T}]}$ is defined, which corresponds to the actual diffusion process.
+% \begin{align}
+%     \mathrm{d}\hat{Y}_t = \beta_{\overline{T} - t} (\hat{Y}_t + 2\hat{s}(\hat{Y}_t,\overline{T}-t) )\dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [0,\overline{T}-\underline{T}]),\quad \hat{Y}_0 \sim \mathcal{N}(0,I_d).
+% \end{align}
+% And we modify $\hat{Y}_{\overline{T}-\underline{T}}:=0$ if $\|\mathrm{d}\hat{Y}_{\overline{T}-\underline{T}}\|_\infty\geq 2$ in the original definition.
+% Finally, $Y^{(4)}=(Y^{(4)}_t)_{t\in [0,T_5-T_1]}$, which corresponds to the actual diffusion process, is defined as $Y^{(4)}_0 \sim N(0,I_d)$, $\mathrm{d}Y^{(4)}_t = \beta_{T_5 - t} (Y^{(4)}_t + 2\hat{s}(Y^{(4)}_t,T_5-t) \dt + \sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ for all $t\in [0,T_5-T_1]$.
+
+% We bound $%W_1(\hat{Y}^{(0)}_{\overline{T}}, \hat{Y}^{(0)}_{\overline{T}-\underline{T}})=
+% W_1(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}})=W_1(X_0,X_{\underline{T}}),
+% W_1(\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}, \hat{Y}^{(i)}_{\overline{T}-\underline{T}}) \ (i=1,2,\cdots,k)$, and $W_1(\hat{Y}^{(K_*)}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}}) \lesssim {\rm TV}(X_{\overline{T}},\hat{Y}_{0})$ in order.
+
+
+% \begin{lemma}\label{Lemma:W1Bound-Main}
+%     For $i=1,2,\cdots$, we have that
+%     \begin{align}
+%       &  W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)}) \\ & \lesssim \sqrt{t_i}\underbrace{\sqrt{\mathbb{E}_{x_i}\left[\int_{t=t_i}^{t_{i+1}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]}}_{\rm (a)}.
+%     \end{align}
+% \end{lemma}
+% As $t_i\to 0$, the contribution of the score matching error in $L^2(p_t)$ to $W_1$ is reduced in proportion to $\sqrt{t_i}$, while
+%  score matching gets more difficult and $\rm (a)$ blows up in proportion to $t_i^{-\frac12}$.
+% Therefore, surprisingly, they cancel each other out.
+% Finally, $W_1(X_0,\hat{Y}_{\overline{T}-\underline{T}})$ is upper bounded by
+% \begin{align}
+%      W_1(X_0,X_{\underline{T}})+\sum_{i=1}^{K_*}W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)})
+%      +{\rm TV}(X_{\overline{T}},\hat{Y}_{0}).
+% \end{align}
+%%%%%%% We can bound $W_1(Y_0,\hat{Y}_{\overline{T}-\underline{T}})$, and 
+% The sum is bounded by \cref{Lemma:W1Bound-Main} as
+% \begin{align}
+%     % \sum_{i=1}^{k}W_1(\hat{Y}_{\overline{T}-\underline{T}}^{(i-1)},\hat{Y}_{\overline{T}-\underline{T}}^{(i)})
+%     & 
+%     \sum_{i=1}^{k}\sqrt{t_i \left(n^{-\frac{2(s+1)}{d+2s}} + \frac{t_i^{-d/2}N^{\delta/2d}\log^{10} n }{n}\right)}
+%     \\ & \sum_{i=1}^{k} t_i^\frac12 n^{-\frac{(s+1)}{d+2s}} + \frac{t_i^{-d/4+1/2}N^{\delta/2d}\log^{5} n }{\sqrt{n}}
+%     \\ & \lesssim \sqrt{\overline{T}}n^{-\frac{(s+1)}{d+2s}}  + \frac{T_*^{-d/4+1/2}N^{\delta/2d}\log^{10} n }{\sqrt{n}}
+%     \\ & \lesssim n^{-\frac{(s+1-\delta)}{d+2s}}\log^{10} n
+% \end{align}
+\begin{lemma}\label{lemma:W1BoundCrucial}
+    Suppose that $\|\hat{s}(\cdot,t)\|_\infty\lesssim \frac{\log^\frac12 n}{\sqrt{t}\land 1}$ holds.
+    Then, the following holds for all $i=1,2,\cdots,K_*$:
+        \begin{align}\label{eq:W1BoundCrucial-1}
+        W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)}) \lesssim \sqrt{t_{i}\log n}%\underbrace{
+      \sqrt{\mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[\int_{t=t_{i-1}}^{t_{i}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]}+n^{-\frac{s+1}{d+2s}}.%}_{\rm (a)}.
+    \end{align}
+    Therefore, we have that
+    \begin{align}\label{eq:W1BoundCrucial-2}
+      \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}[  W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)}) ]\lesssim \sqrt{t_{i}\log n}%\underbrace{
+      \sqrt{\mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[\int_{t=t_{i-1}}^{t_{i}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]}+n^{-\frac{s+1}{d+2s}}.%}_{\rm (a)}.
+    \end{align}
+   %  \begin{align}
+   %   W_1(\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}, \hat{Y}^{(i)}_{\overline{T}-\underline{T}}) \lesssim  
+   %   C_s\sqrt{t_i}\log \underline{T}^{-1}\sqrt{\int_{t=t_{i-1}}^{t_{i}} \int_x  p_t(x) \beta_t^2\|(\hat{s}-s^\circ)(x,t)\|^2 \dx \dt} 
+   % +  n^{-\frac{(s+1)}{d+2s}}\log^2 n + \underline{T}\log^{(d-2)/2}\underline{T}^{-1}
+   %   % + T_1
+   %   .  %n^{-(s+1-\delta)/(d+2s)}\log^\frac32 n.
+   %  \end{align} 
+   %  Also, 
+   %    \begin{align}
+   %   W_1(\hat{Y}^{(0)}_{\overline{T}-\underline{T}}, \hat{Y}^{(1)}_{\overline{T}-\underline{T}}) \lesssim  
+   %   C_s\sqrt{\underline{T}}\log \underline{T}^{-1}\sqrt{\int_{t=\underline{T}}^{t_{1}} \int_x  p_t(x) \beta_t^2\|(\hat{s}-s^\circ)(x,t)\|^2 \dx \dt} 
+   % +  n^{-\frac{(s+1)}{d+2s}}\log^2 n + \underline{T}\log^{(d-2)/2}\underline{T}^{-1}
+   %   % + T_1
+   %   .  %n^{-(s+1-\delta)/(d+2s)}\log^\frac32 n.
+   %  \end{align} 
+\end{lemma}
+\begin{proof}
+% Until the final part of the proof, we ignore the modification for $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ with $\|\bar{Y}^{(i)}_{\overline{T}-\underline{T}}\|_\infty\geq 2$, and we consider the original path for that.
+
+    We construct the transportation map between $\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}}$ and $ \bar{Y}^{(i)}_{\overline{T}-\underline{T}}$.
+    Our approach focuses on each path.
+    
+    Because the Novikov's condition is not satisfied for $\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}}$ and $ \bar{Y}^{(i)}_{\overline{T}-\underline{T}}$, \cref{Proposition:Girsanov} cannot be used to consider the total variation distance between the two paths; \cref{Proposition:Girsanov} only gives ${\rm KL}(\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}},\bar{Y}^{(i)}_{\overline{T}-\underline{T}})$, not ${\rm KL}(\bar{Y}^{(i-1)},\bar{Y}^{(i)}$, and this bound is insufficient for our discussion.
+    Therefore, we first bound $\mathbb{E}[W_1(\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}},\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}})]$.
+    % As we mentioned just before this lemma, 
+    According to \cref{lemma:Appendix-HPB-1}, with probability at least $1-n^{-\Ord(1)}$, a path of the processes $(\bar{Y}^{(i-1)}_{t})_{t=0}^{\overline{T}}$ and $(\bar{Y}^{(i-1)'}_{t})_{t=0}^{\overline{T}}$
+    %$(\bar{Y}^{(i)}_{t})_{t=0}^{\overline{T}}$ and $(\bar{Y}^{(i)'}_{t})_{t=0}^{\overline{T}}$ 
+     satisfy $(\bar{Y}^{(i-1)}_{t},\overline{T}-t), (\bar{Y}^{(i-1)'}_{t},\overline{T}-t)\in A$ for all $0\leq t \leq \overline{T}-t_{i-1}$.
+    Thus, $\mathbb{E}[{\rm TV}(\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}},\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}})]$ is bounded by $n^{-\Ord(1)}$ (with a sufficiently large constant in $\Ord(1)$.).
+    This implies $\mathbb{E}[W_1(\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}},\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}})]\lesssim n^{-\Ord(1)}$, because $\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}},\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}= \Ord(1)\ (\text{a.s.})$. 
+
+    We now discuss $\mathbb{E}[W_1(\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}},\bar{Y}^{(i)}_{\overline{T}-\underline{T}} )].$
+    Let us write the path measures of $\bar{Y}^{(i-1)'}$ and $\bar{Y}^{(i)}$ be $\mathbb{P}$ and $\mathbb{P'}$, and take some path $p$ that is $y$ at $t=\overline{T}-\underline{T}$ and is $z$ at $t=\overline{T}-t_{i}$.
+    If $\mathrm{d}\mathbb{P}[p] > \mathrm{d}\mathbb{P}'[p]$, then we move the mass of $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}=y$  that amounts to $\mathrm{d}\mathbb{P}[p] - \mathrm{d}\mathbb{P}'[p]$, to $z$, along the path $p$ by reversing the time until $t=\overline{T}-t_{i}$.
+    Applying this to all paths $p$, then the total mass of $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$ that is moved is at most
+    \begin{align}
+       & \frac12 \mathrm{TV}((\bar{Y}^{(i-1)'}), (\bar{Y}^{(i)})) \leq \frac12\sqrt{\int_{t=t_{i-1}}^{t_{i}} \int_x  p_t(x) \beta_t^{-2}\|\hat{s}(x,t)-\nabla \log p_t(x)\|^2 \dx \dt} %+ \mathbb{E}[\mathbbm{1}[\|Y^{(1)}_{T_5-T_1}-Y^{(1)}_{T_5-T_3}\|\geq n^{-(1-\delta)/(d+2s)}]]
+      % \\ &  \lesssim  n^{-s/(d+2s)} \log^\frac32 n.
+      \label{eq:W1Bound-1-1}
+      .
+    \end{align}
+        according to \cref{Proposition:Girsanov}. 
+        Here we remark that the Novikov's condition certainly holds for this case.
+  
+  Until now, a part of the mass of $\hat{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$ is moved along each corresponding path,
+  but at this time no coupling measure has been constructed.
+  To realize the coupling measure, we consider the same process for $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$.
+  That is, for each path $p$ with $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}=y$ and $\bar{Y}^{(i)}_{\overline{T}-t_i}=z$, if $\mathrm{d}\mathbb{P}[p] < \mathrm{d}\mathbb{P}'[p]$, then we move the mass of $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}=y$, as much as $\mathrm{d}\mathbb{P}'[p] - \mathrm{d}\mathbb{P}[p]$, to $z$ along the path $p$.
+    The total mass of $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ affected is bounded by
+    $\frac12 \mathrm{TV}((\bar{Y}^{(i-1)'}), (\bar{Y}^{(i)'}))$, which is bounded by \eqref{eq:W1Bound-1-1}.
+
+    Now, we can see that, the same amount of mass is transported from both $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$ and $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ to $t=\overline{T}-t_i$.
+    Thus, at each $z$, we can arbitrarily associate the mass from $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$ to that from $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$.
+    Using this, as much as  $\frac12 \mathrm{TV}((\bar{Y}^{(i-1)'}), (\bar{Y}^{(i)'})) $ of the mass is transported from $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$  to $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$, by reversing the path to $t=\overline{T}-t_i$.
+    % We note that if  $ \hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}$  is modified to $0$ due to $\|\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}\|_\infty\geq 2$ in the original definition, we promise to consider the original path in the above discussion.
+    % Also, if $ \hat{Y}^{(i)}_{\overline{T}-\underline{T}}$  is modified to $0$, we consider the original path of it as well.
+
+    Now our interest is how far each transport is required to move on average.
+    First we consider when $t_i\lesssim 1$.
+    
+    First we bound $\|\bar{Y}^{(i)}_{\overline{T}-\underline{T}}-\bar{Y}^{(i)}_{\overline{T}-t_i}\|$.
+    According to \cref{lemma:Appendix-HPB-1}, we have $\|\int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}2\beta_{\overline{T}-t}\mathrm{d}B_t\|\lesssim \sqrt{t_i \log n}$ for all $t\in [\overline{T}-t_i,\overline{T}-\underline{T}]$, and $\bar{Y}^{(i)}_{\overline{T}-t_i} \lesssim m_{\overline{T}-t_i}+\sigma_{\overline{T}-t_i}\sqrt{\log n}\lesssim \sqrt{\log n}$  with probability $1-n^{-\Ord(1)}$.
+   We  consider the event conditioned on them.
+   Note that $\|s(x,t)\|\lesssim \frac{\sqrt{\log n}}{\sigma_t}\lesssim \frac{\sqrt{\log n}}{\sqrt{t}}$ holds.
+    Then we have that, for all $\overline{T}-t_i \leq t \leq \overline{T}-\underline{T}$,
+    \begin{align}
+   \|\bar{Y}^{(i)}_t-\bar{Y}^{(i)}_{\overline{T}-t_i}\|& = \left\|\int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\beta_{\overline{T} - s} (\bar{Y}^{(i)}_s + 2\nabla\log p_t(\bar{Y}^{(i)}_s,\overline{T}-s) )\dt + \int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\sqrt{2\beta_{\overline{T} - s}}\mathrm{d}B_s\right\|
+   \\ & \lesssim \betahigh \int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\|\bar{Y}^{(i)}_s\|\ds 
+   +2\betahigh\int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\frac{\sqrt{\log n}}{\sqrt{s}}\ds + \sqrt{t_i \log n}, 
+   \\ & \lesssim \betahigh \int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\|\bar{Y}^{(i)}_s\|\ds + \sqrt{t_i \log n} +\sqrt{t_i \log n}.
+     \\ & \lesssim \int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\|\bar{Y}^{(i)}_s-\bar{Y}^{(i)}_{\overline{T}-t_i}\|\ds
+     +\sqrt{t_i \log n}+t_i\|\bar{Y}^{(i)}_{\overline{T}-t_i}\|
+      \\ & \lesssim    \int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\|\bar{Y}^{(i)}_s-\bar{Y}^{(i)}_{\overline{T}-t_i}\|\ds
+     +\sqrt{t_i \log n}+t_i \sqrt{\log n}
+    \end{align}
+    Now we apply the Gronwall's inequality to obtain
+    \begin{align}
+         \|\bar{Y}^{(i)}_t-\bar{Y}^{(i)}_{\overline{T}-t_i}\| \lesssim e^{\betahigh t_i}\sqrt{t_i \log n}
+        \lesssim \sqrt{t_i \log n}.
+    \end{align}
+ for all $\overline{T}-t_i \leq t \leq \overline{T}-\underline{T}$.
+ Thus, with probability $1-n^{-\Ord(1)}$, $\|\bar{Y}^{(i)}_t-\bar{Y}^{(i)}_{\overline{T}-t_i}\|$ is bounded by $\sqrt{t_i \log n}$ up to a constant factor, over all $\overline{T}-t_i \leq t \leq \overline{T}-\underline{T}$.
+
+Next we bound $\|\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}-\bar{Y}^{(i-1)'}_{\overline{T}-t_i}\|$.
+This is decomposed into 
+\begin{align}
+    \|\bar{Y}^{(i-1)'}_{\overline{T}-t_i}-\bar{Y}^{(i-1)'}_{\overline{T}-t_{i-1}}\|+
+    \|\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}-\bar{Y}^{(i-1)'}_{\overline{T}-t_{i-1}}\|.
+\end{align}
+The first term is bounded by $\lesssim \sqrt{t_i \log n}$ with probability at least $1-n^{-\Ord(1)}$.
+This is because $\bar{Y}^{(i-1)'}_t \in A$ holds with probability $1-n^{-\Ord(1)}$ due to the first part of \cref{lemma:Appendix-HPB-1}, and for such paths the evolution of $\bar{Y}^{(i-1)'}_t$ is the same as that of $Y_t$, where  we apply the second part of \cref{lemma:Appendix-HPB-1}.
+The second term is bounded by $\sqrt{t_{i-1} \log n}$ with probability $1-n^{-\Ord(1)}$, following the discussion on $\|\bar{Y}^{(i)}_t-\bar{Y}^{(i)}_{\overline{T}-t_i}\|$.
+In summary, with probability $1-n^{-\Ord(1)}$ we can bound $\|\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}-\bar{Y}^{(i-1)'}_{\overline{T}-t_i}\|$ by $\sqrt{t_{i-1} \log n}(\leq \sqrt{t_{i} \log n})$ up to a constant factor.
+
+In summary, when $t_i\lesssim 1$, the transportation map moves at most $\Ord(\sqrt{t_{i} \log n})$ with probability $1-n^{-\Ord(1)}$.
+Because the supports of $\bar{Y}^{(i-1)'}_{\overline{T}-\underline{T}}$ and $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ are both bounded, for the mass moved more than $\sqrt{t_{i} \log n}$ affects the Wasserstein distance at most $n^{-\Ord(1)}$.
+Therefore, we obtain the desired bound \eqref{eq:W1BoundCrucial-1} for $t_i\lesssim 1$.
+
+For $t_i \gtrsim 1$, because the supports of $\bar{Y}^{(i-1)}_{\overline{T}-\underline{T}}$ and $\bar{Y}^{(i)}_{\overline{T}-\underline{T}}$ are both bounded, 
+\begin{align}
+     W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)}) \lesssim 
+     {\rm TV}(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)}) 
+     \lesssim 
+   \frac12\sqrt{\int_{t=t_{i-1}}^{t_{i}} \int_x  p_t(x) \beta_t^{-2}\|\hat{s}(x,t)-\nabla \log p_t(x)\|^2 \dx \dt}
+\end{align}
+ holds. Therefore we obtain \eqref{eq:W1BoundCrucial-1} as well.
+
+
+From \eqref{eq:W1BoundCrucial-1}, \eqref{eq:W1BoundCrucial-2} is easily obtained by jensen's inequality.
+    % According to \cref{Lemma:Decay1}, we can bound them with probability at least $1-\Ord(\underline{T_1})$ by $\Ord(\log^\frac12 \underline{T_1}^{-1})$.
+    
+    % Then we consider 
+    % $\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i-1)}_{\overline{T}-t_i}=(\hat{Y}^{(i-1)}_{\overline{T}-t_i}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})+(\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})$.
+    % Roughly speaking, $\|(\hat{Y}^{(i-1)}_{\overline{T}-t_i}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})\|$ is bounded by $\tilde{\Ord}(\sqrt{t_i})$ with high probability.
+    % Note that $\hat{Y}^{(i-1)}_{\overline{T}-t}=m_t\hat{Y}^{(i-1)}_{\overline{T}}+\sigma_t Z$ with $Z\sim \mathcal{N}(0,I_d)$, so
+    % $\hat{Y}^{(i-1)}_{\overline{T}-t_i}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}}$ is decomposed into the drift term and the diffusion term.
+    % The drift term is $(m_{\overline{T}-t_i}- m_{\overline{T}-t_{i-1}})\hat{Y}^{(i-1)}_{\overline{T}}$, which is bounded by $\Ord(t_i)\lesssim \Ord(\sqrt{t_i})$.
+    % We then consider the diffusion term. 
+    % According to \cref{Lemma:GaussianBound}, $\sigma_{t_i} Z$ and $\sigma_{t_{i-1}} Z'$ with $Z,Z'\sim \mathcal{N}(0,I_d)$ are bounded by $\Ord(\sqrt{t_i}\log^\frac12 \underline{T}^{-1})$, with probability at least $1-\underline{T}$.
+    % % For $C_1>0$, 
+    % %  \begin{align}
+    % %  &
+    % %     \mathbb{E}[\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_3}\|\mathbbm{1}[\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_3}\|\geq C_1\sqrt{T_3}]] \label{eq:W1Bound-1-2} \\ &
+    % %   =  \mathbb{E}[\|X_{0}-X_{T_3}\|\mathbbm{1}[\|X_{0}-X_{T_3}\|\geq C_1\sqrt{T_3}] ] 
+    % %     \\ &
+    % %     \leq 2\sqrt{d}\mathbb{E}[a_{T_3}\mathbbm{1}[a_{T_3}\geq C_1\sqrt{T_3}/d]]
+    % %   \\ &   \leq 2\sqrt{d} \int_{b=C_1\sqrt{T_3}/d}^\infty  \frac{b}{\sigma_{T_3}(2\pi)^\frac{1}{2}} \exp(-b^2/(2\sigma_{T_3}^2)) \mathrm{d}b
+    % %   \\ &  \leq \frac{2\sqrt{d}}{\sigma_{T_3}(2\pi)^\frac{1}{2}} \exp(-C_1^2T_3/(2d^2\sigma_{T_3}^2)),
+    % % \end{align} 
+    % % where $a_{T_3}$ is a random variable following $\mathcal{N}(0,\sigma_{T_3})$.
+    % % Therefore, together with $\sqrt{T_3}/\sigma_{T_3}=\Ord(1)$, we take $C_1=\Ord(\sqrt{\log T_1^{-1}})$ to obtain $\text{\eqref{eq:W1Bound-1-2}}\leq T_1$.
+    % % The similar result holds for $\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_1}\|$.
+    % Therefore, the probability where $(\hat{Y}^{(i-1)}_{\overline{T}-t_i}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})$ moves more than $\Ord(\sqrt{t_i\log^\frac12 \underline{T}^{-1}})$ is bounded by $\underline{T}$.
+    % Next we consider $(\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})$. 
+    % The effect of the drift term $\sup_{t\in [\overline{T}-t_{i-1},\overline{T}-\underline{T}]}\int_{\overline{T}-t_{i-1}}^{\overline{T}-\underline{T}}\sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t$ is bounded with $\Ord(\sqrt{t_i}\log^\frac12 \underline{T}^{-1})$ with probability at least $1-\Ord(\underline{T})$ according to \cref{Lemma:HittingTime}.
+    % Conditioning by this event, the drift term is bounded with $\Ord(\frac{C_s}{\sigma_{\overline{T}-t}})$ at each $t$.
+    % Therefore, the drift term causes the move at most
+    % \begin{align}
+    %     \int_{t=\overline{T}-t_{i-1}}^{\overline{T}-t}\frac{C_s}{\sigma_{\overline{T}-t}} \dt \lesssim C_s\sqrt{t_{i-1}}.
+    % \end{align}
+    % In summary, $\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i-1)}_{\overline{T}-t_i}$ is bounded by $\Ord(C_s\sqrt{t_i}\log \underline{T}^{-1})$ with probability at least $1-\Ord(\underline{T})$.
+
+    % Also, $\hat{Y}^{(i)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i)}_{\overline{T}-t_i}$ is bounded in the same way we used for $(\hat{Y}^{(i-1)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i-1)}_{\overline{T}-t_{i-1}})$.
+    % % Then we consider $\hat{Y}^{(i)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i)}_{\overline{T}-t_i}$.
+    % % We note that as for the drift term $\sup_{t\in [\overline{T}-t_i,\overline{T}-\underline{T}]}\int_{\overline{T}-t_i}^{\overline{T}-\underline{T}}\sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t$ is bounded with $\Ord(\sqrt{t_i}\log^\frac12 \underline{T}^{-1})$ with probability at least $1-\Ord(\underline{T})$ according to \cref{Lemma:HittingTime}.
+    % % Moreover, with probability at least $1-\underline{T}$, $\hat{Y}^{(i)}_{\overline{T}-t_i}$ is bounded by $\Ord(\overline{T}+\log^\frac12 \underline{T})$.
+    % % This is because
+    % % according to \cref{Lemma:GaussianBound}.
+    % % By conditioning with this event, if $Y^{(2)}_{T_5-T_1}$ is not modified to $0$, $\sup_{t\in [T_5-T_1,T_5-T_3]}\|Y^{(2)}_{t}\|$ should be $\Ord(1)$ and $\int_{T_5-T_3}^{T_5-T_1}\beta_{T_1-t}Y_t^{(2)}\dt$ should therefore be $\Ord(T_3)$.
+    % % Moreover, 
+    % % $\int_{T_5-T_3}^{T_5-T_1}\hat{s}(Y_t^{(2)},t)\dt \lesssim \int_{T_5-T_3}^{T_5-T_1} C_s/\sqrt{T_5-t}\dt = \Ord(\sqrt{T_3})$.
+    % Therefore, with probability at least $1-\Ord(\underline{T})$ the mass moves at most $\Ord(C_s\sqrt{t_i}\log \underline{T}^{-1})$.
+
+
+    % Finally we consider the effect of the modification moving $\hat{Y}^{(i)}_{\overline{T}-\underline{T}}$ with its $\inf$-norm more than $2$ to $0$.
+    % At $t=\overline{T}-2T_*$, according to \cref{Proposition:Girsanov}, we can bound that
+    % \begin{align}
+    %     {\rm TV}(Y_{\overline{T}-2T_*}, \hat{Y}^{(i)}_{\overline{T}-2T_*}) \lesssim \log \underline{T}^{-1}\sqrt{\int_{t=2T_*}^{t_{i}} \int_x  p_t(x) \beta_t^2\|(\hat{s}-s^\circ)(x,t)\|^2 \dx \dt} \lesssim n^{-\frac{(2s+2)}{d+2s}}\log^2 n.
+    % \end{align}
+    % Moreover, according to \cref{Lemma:Decay1}, $\int_{\|x\|_\infty \geq m_{2T_*}+\sigma_{2T_*}\sqrt{2\log \underline{T}^{-1}}}p_t(x)\dx \lesssim \underline{T}\log^{(d-2)/2}\underline{T}^{-1}$.
+    % Therefore, with probability at least $1-n^{-\frac{(s+1)}{d+2s}}\log^2 n - \underline{T}\log^{(d-2)/2}\underline{T}^{-1}$, $\|\hat{Y}^{(i)}_{\overline{T}-2T_*}\|\leq m_{2T_*}+\sigma_{2T_*}\sqrt{2\log \underline{T}^{-1}} \leq 1.5$ (when ${T_*}$ is sufficiently small).
+    % As we did previously, $\hat{Y}^{(i)}_{\overline{T}-\underline{T}}-\hat{Y}^{(i)}_{\overline{T}-2T_*}$ is bounded by $\Ord(C_s\sqrt{2T_*}\log \underline{T}^{-1})$ with probability at least $1-\Ord(\underline{T})$, and when ${T_*}$ is sufficiently small, $\Ord(C_s\sqrt{2T_*}\log \underline{T}^{-1})=o(1)$.
+    % Therefore, with probability at least $1-n^{-\frac{(s+1)}{d+2s}}\log^2 n - \underline{T}\log^{(d-2)/2}\underline{T}^{-1}$, $\|\hat{Y}^{(i)}_{\overline{T}-\underline{T}}\|_\infty\leq 2$ holds.
+    % In summary, after modification, the mass moved more than $\Ord(C_s\sqrt{t_i}\log \underline{T}^{-1})$ is bounded by
+    %  $1-n^{-\frac{(s+1)}{d+2s}}\log^2 n - \underline{T}\log^{(d-2)/2}\underline{T}^{-1}$, which yields the conclusion.
+    
+    % Note that $Y^{(1)}_t=m_tY^{(1)}_{0}+\sigma_t Z$ with $Z\sim \mathcal{N}(0,I_d)$, so
+    % $Y^{(1)}_{T_5-T_1}-Y^{(1)}_{T_5-T_3}$ is decomposed into the drift term and the diffusion term.
+    % The drift term is $(m_{T_5-T_1}- m_{T_5-T_3})Y^{(1)}_{T_5}$, which is bounded by $\Ord(T_3)\lesssim \Ord(\sqrt{T_3})$.
+    % We then consider the diffusion term. For $C_1>0$, 
+    %  \begin{align}
+    %  &
+    %     \mathbb{E}[\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_3}\|\mathbbm{1}[\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_3}\|\geq C_1\sqrt{T_3}]] \label{eq:W1Bound-1-2} \\ &
+    %   =  \mathbb{E}[\|X_{0}-X_{T_3}\|\mathbbm{1}[\|X_{0}-X_{T_3}\|\geq C_1\sqrt{T_3}] ] 
+    %     \\ &
+    %     \leq 2\sqrt{d}\mathbb{E}[a_{T_3}\mathbbm{1}[a_{T_3}\geq C_1\sqrt{T_3}/d]]
+    %   \\ &   \leq 2\sqrt{d} \int_{b=C_1\sqrt{T_3}/d}^\infty  \frac{b}{\sigma_{T_3}(2\pi)^\frac{1}{2}} \exp(-b^2/(2\sigma_{T_3}^2)) \mathrm{d}b
+    %   \\ &  \leq \frac{2\sqrt{d}}{\sigma_{T_3}(2\pi)^\frac{1}{2}} \exp(-C_1^2T_3/(2d^2\sigma_{T_3}^2)),
+    % \end{align} 
+    % where $a_{T_3}$ is a random variable following $\mathcal{N}(0,\sigma_{T_3})$.
+    % Therefore, together with $\sqrt{T_3}/\sigma_{T_3}=\Ord(1)$, we take $C_1=\Ord(\sqrt{\log T_1^{-1}})$ to obtain $\text{\eqref{eq:W1Bound-1-2}}\leq T_1$.
+    % The similar result holds for $\|Y^{(1)}_{T_5}-Y^{(1)}_{T_5-T_1}\|$.
+    % Therefore, the mass that moves more than $\Ord(\sqrt{T_3\log T_1^{-1}})$ affects the $W_1$ bound at most $\Ord(T_1)$, and thus is ignorable.
+    
+    % We then consider $Y^{(2)}_{T_5-T_1}-Y^{(2)}_{T_5-T_3}$.
+    % Because this has no corresponding forward process that can be explicitly written, we have to follow the backward process \eqref{eq:Estimation-Backward-2}, but $\beta_{T_5 - t} Y^{(2)}_t$ in RHS might be unbounded.
+    % We note that the drift term $\int_{T_5-T_3}^{T_5-T_1}\sqrt{2\beta_{T_5 - t}}\mathrm{d}B_t$ is uniformly bounded with $\Ord(\sqrt{T_3}\log T_1^{-1})$ with probability at least $1-\Ord(T_1)$ by the famous result on the hitting time.
+    % By conditioning with this event, if $Y^{(2)}_{T_5-T_1}$ is not modified to $0$, $\sup_{t\in [T_5-T_1,T_5-T_3]}\|Y^{(2)}_{t}\|$ should be $\Ord(1)$ and $\int_{T_5-T_3}^{T_5-T_1}\beta_{T_1-t}Y_t^{(2)}\dt$ should therefore be $\Ord(T_3)$.
+    % Moreover, 
+    % $\int_{T_5-T_3}^{T_5-T_1}\hat{s}(Y_t^{(2)},t)\dt \lesssim \int_{T_5-T_3}^{T_5-T_1} C_s/\sqrt{T_5-t}\dt = \Ord(\sqrt{T_3})$.
+    % Therefore, with probability at least $1-\Ord(T_1)$ the mass moves at most $\Ord(\sqrt{T_3}\log T_1^{-1})$.
+    % On the other hand, because $\|Y^{(2)}_{T_5-T_1}\|_\infty \leq 2$ holds after modification, the mass mover more than $\Ord(\sqrt{T_3}\log T_1^{-1})$ affects the $W_1$ distance at most $\Ord(T_1)\cdot \Ord(1) = \Ord(T_1)$.
+
+    % Therefore, the mass either moves at most $\Ord(\sqrt{T_3}\log T_1^{-1})$ or affects the $W_1$ distance at most $\Ord(T_1)$, which yields the assertion.
+\end{proof}
+
+% \begin{remark}
+% It should be noted that the modification for $Y^{(2)}_{T_5-T_1}$ at $t=T_5-T_1$ is only necessary when $\|Y^{(2)}_{T_5-T_3}\| \geq 1-n^{-(1-\delta)/(2s+d)}$, if $p_0$ is Lipchitz continuous.
+% It is easy to show that $\sup_{T_1\leq t\leq T_3}|\int_{[t,T_3} \beta_s \mathrm{d}B_s|$ is bounded by $\tilde{\Ord}(\sigma_{T_3}) = \tilde{\Ord}(n^{-(1-\delta/2)/(d+2s)}) $.
+% Also, the contribution of $\beta_s (X+\nabla \log p_t(x))$ is bounded by $\tilde{\Ord}(T_3)= \tilde{\Ord}(n^{-(2-\delta2)/(d+2s)}) $ if $\sup_{t\in [T_1,T_5]}\|Y^{(1)}_t\|_\infty\leq 1-\Ord(\sigma_{T_3})\leq 1-n^{-(1-\delta)/(d+2s)}/2$ holds because we can bound $p_t$ and therefore $s(x,t)$ by $\tilde{\Ord}(1)$ in $[-1+n^{-(1-\delta)/(d+2s)}/2,1-n^{-(1-\delta)/(d+2s)}/2]^d$ according to \cref{Lemma:NablaPBound}.
+% Therefore, considering that $n^{-(1-\delta)/(d+2s)}/2 \gtrsim \tilde{\Ord}(n^{-(1-\delta/2)/(d+2s)}) $, 
+% if $\|Y^{(2)}_{T_5-T_3}\| \geq 1-n^{-(1-\delta)/(2s+d)}$ holds then $\|Y^{(2)}_{T_5-T_3}-Y^{(2)}_{T_5-t}\|$ is bounded by $\tilde{\Ord}(n^{-(1-\delta/2)/(d+2s)})$.
+% \end{remark}
+
+
+% \begin{lemma}
+%         We can bound $W_1(Y^{(2)}_{T_5-T_1}, Y^{(3)}_{T_5-T_1})$ as follows.
+%     \begin{align}
+%        W_1(Y^{(2)}_{T_5-T_1}, Y^{(3)}_{T_5-T_1}) \lesssim
+%        \sqrt{\frac12\int_{t=T_3}^{T_5} \int_x  p_t(x) \beta_t^2\|(\hat{s}-s^\circ)(x,t)\|^2 \dx \dt}
+%        .
+%     \end{align}  
+% \end{lemma}
+% \begin{proof}
+%     By \cref{Proposition:Girsanov}, 
+%       \begin{align}
+%        % {\rm TV}((Y^{(2)})_{t\in [0,T_5-T_3]}, (Y^{(3)})_{t\in [0,T_5-T_3]})
+%        {\rm TV}(Y^{(2)}_{T_5-T_1}, Y^{(3)}_{T_5-T_1})
+%        \leq
+%        \sqrt{\int_{t=T_3}^{T_5} \int_x  p_t(x) \beta_t^2\|(\hat{s}-s^\circ)(x,t)\|^2 \dx \dt}
+%     \end{align}
+%     is obvious.
+%     Because $\|Y^{(2)}_{T_5-T_1}\|_\infty, \|Y^{(3)}_{T_5-T_1}\|_\infty \leq 2=\Ord(1)$, and $Y^{(2)}$ and $Y^{(3)}$ evolves in the same way over $[T_5-T_3,T_5-T_1]$, we have
+%     \begin{align}
+%     W_1(Y^{(2)}_{T_5-T_1}, Y^{(3)}_{T_5-T_1}) 
+%     \lesssim {\rm TV}(Y^{(2)}_{T_5-T_3}, Y^{(3)}_{T_5-T_3})
+%         % {\rm TV}((Y^{(2)})_{t\in [0,T_5-T_3]}, (Y^{(3)})_{t\in [0,T_5-T_3]})
+%         ,
+%     \end{align}
+%     which concludes the proof.
+% \end{proof}
+
+Also, we bound the generalization error of each network $s_i$.
+\begin{lemma}\label{lemma:Appendix-Estimation-Prepare-3}
+    For $1\leq i \leq K_*-1$, let $s_i$ be a network that is selected from $\Phi(L,W,S,B)$ with
+    \begin{align}
+        L=\Ord(\log^4 n), \ \|W\|_\infty = \Ord(n^{\frac{d}{d+2s}}), \ S=\Ord (t_i^{-d/2}n^{\frac{\delta d}{2(2s+d)}}), \ \text{ and }B=\exp(\Ord(\log^4 n)),
+    \end{align}
+    and $\|s_i(\cdot,t)\|_{L^\infty}\lesssim \frac{\log^\frac12 n}{\sigma_t}$.
+    % \cref{Theorem:Generalization}, \cref{Theorem:ExtendedSchmidt} yields that the following generalization error bound for $i\geq 1$:
+    Then, we have that
+\begin{align}
+    \mathbb{E}_{\{x_{0,j}\}_{i=j}^n}\left[\int_{t=t_i}^{t_{i+1}}\mathbb{E}_x\left[\|\hat{s}_i(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]
+   \lesssim n^{-\frac{2(s+1)}{d+2s}}\log n +\frac{t_i^{-d/2}n^{\frac{\delta d}{2(d+2s)}}\log^{10}n}{n}.
+\end{align}
+    Moreover, for $i=0$, let $s_0$ be a network that is selected from $\Phi(L,W,S,B)$ with
+    \begin{align}
+        L=\Ord(\log^4 n), \ \|W\|_\infty = \Ord(n^{\frac{d}{d+2s}}\log^6 n ), \ S=\Ord (n^{\frac{d}{2s+d}}\log^8 n), \ \text{ and }B=\exp(\Ord(\log^4 n)),
+    \end{align}
+    and $\|s_0(\cdot,t)\|_{L^\infty}\lesssim \frac{\log^\frac12 n}{\sigma_t}$.
+    Then, we have that
+\begin{align}
+    \mathbb{E}_{\{x_{0,j}\}_{i=j}^n}\left[\int_{t=t_i}^{t_{i+1}}\mathbb{E}_x\left[\|\hat{s}_0(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]
+   \lesssim n^{-\frac{2s}{d+2s}}\log^{18} n.
+\end{align}
+\end{lemma}
+\begin{proof}
+    First we consider the first part. We take $N=n^{d}{d+2s}$ and $t_*=t_i/2$ in \cref{lemma:ApproximationSmoothArea}. Note that $N$ and $t_*(\geq n^{\frac{2-\delta}{d+2s}})$ satisfies $t_*\geq N^{-(2-\delta)/d}$(, which is assumed in \cref{Lemma:Approximation-Appendix}).
+    Then, there exists a neural network $\phi\in \Phi(L,W,S,B)$ that satisfies
+    \begin{align}
+    \int_{t=t_i}^{t_{i+1}}\int_x p_{t}(x)  \|\phi(x,t) - s(x,t)\|^2 \dx \dt \lesssim N^{-\frac{2(s+1)}{d}}\log n = N^{-\frac{2(s+1)}{d+2s}}\log n.
+    \end{align}
+    Specifically, $L = \Ord (\log^4 (n)),\| W\|_\infty = \Ord (n^{\frac{d}{d+2s}}),S = \Ord (t_i^{-d/2}n^{\frac{\delta d}{2(d+2s)}})$, and $ B = \exp(\Ord(\log^4 n ))$.
+    Therefore, we apply \eqref{eq:TheoremExtendedSchmidt-1} by replacing $\underline{T}$ and $\overline{T}$ by $t_i$ and $t_{i+1}$, respectively, and with $\delta = n^{-\frac{2(s+1)}{d+2s}}$ to obtain the first assertion as
+    \begin{align}
+        \mathbb{E}_{\{x_{0,j}\}_{i=j}^n}\left[\int_{t=t_i}^{t_{i+1}}\mathbb{E}_x\left[\|\hat{s}_i(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]
+     &   \lesssim N^{-\frac{2(s+1)}{d}}\log n + \frac{C_\ell}{n}\log \mathcal{N} + \delta
+        \\ & \lesssim n^{-\frac{2(s+1)}{d+2s}}\log n + \frac{\log^2 n}{n}\left(t_i^{-d/2}n^{\frac{\delta d}{2(d+2s)}}\log^8\right)+ n^{-\frac{2(s+1)}{d+2s}}
+\\ & \lesssim n^{-\frac{2(s+1)}{d+2s}}\log n +\frac{t_i^{-d/2}n^{\frac{\delta d}{2(d+2s)}}\log^{10}n}{n}.
+    \end{align}
+    % We note that, unlike \cref{lemma:Appendix-Generalization-Prepare-1}, $C_\ell=\Ord(\log^2)$ can be replaced by $\Ord(\log n)$.
+    % This is because %$\ell(x) = \int_{t=\tA}^{\tB} \int_x\|s(x,t) - \nabla \log p_t(y|x)\|_2^2 p_t(y|x) \dy \dt \lesssim \log n =:C_s$, by using 
+    % % $\|s_i(\cdot,t)\|_{L^\infty}\lesssim \frac{\log^\frac12 n}{\sigma_t}$ and
+    % $\frac{t_{i+1}}{t_i}\leq 2$ holds, while $\overline{T}$
+
+    For the second part, we simply follow the discussion that derived \eqref{eq:Main-Generalization}, by replacing $\overline{T}$ by $t_1(\overline{T})$, which does not increase the generalization error.
+\end{proof}
+
+
+\begin{proof}[Proof of  \cref{theorem:GeneralizationW1}]
+We use the sequence of networks presented in \cref{lemma:Appendix-Estimation-Prepare-3}.
+Specifically, we consider the following process.
+\begin{align}\label{eq:Estimation-Backward-2}
+   \hat{Y}^{(i)}_0 \sim \mathcal{N}(0,I),\quad
+\mathrm{d}\hat{Y}^{(i)}_t& = \beta_{\overline{T} - t} (\hat{Y}^{(i)}_t + 2\hat{s}(\hat{Y}^{(i)}_t,\overline{T}-t)) \dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_i, \overline{T}-t_{i+1}], i=0,1,\cdots,K_*),
+\end{align}
+and we modify $\hat{Y}^{(i)}_{\overline{T}-\underline{T}}$ to $0$ if $\|\hat{Y}^{(i)}_{\overline{T}-\underline{T}}\|_\infty >2$.
+
+Finally, we sum up the errors for the above process.
+% Finally, $W_1(X_0,\hat{Y}_{\overline{T}-\underline{T}})$ is upper bounded by
+Eq. \eqref{eq:Appendix-Estimation-W1-sum} is further bounded by
+\begin{align}
+ & \mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})]
+\\ &\leq 
+\sum_{i=1}^{K_*}\mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}}^{(i-1)},\bar{Y}_{\overline{T}-\underline{T}}^{(i)})].\\
+    & 
+   \lesssim \sum_{i=1}^{K_*}\left[\sqrt{t_{i-1}\log n}%\underbrace{
+      \sqrt{\mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[\int_{t=t_{i}}^{t_{i}}\mathbb{E}_x\left[\|\hat{s}(x,t)\hspace{-1mm}-\hspace{-1mm}\nabla \log p_t(x)\|^2\dt\right]\right]}+n^{-\frac{s+1}{d+2s}}\right]
+      \quad (\text{by \cref{lemma:W1BoundCrucial}})
+    \\ & \lesssim \sum_{i=2}^{K_*}\left[\sqrt{t_{i}\log n} \left(n^{-\frac{(s+1)}{d+2s}} \sqrt{\log n}+ \frac{t_i^{-d/4}n^{\frac{\delta d}{4(d+2s)}}\log^{5}n}{\sqrt{n}}\right)+n^{-\frac{(s+1)}{d+2s}}\right] \\ & \quad + \sqrt{t_{1}\log n}\left[n^{-\frac{s}{d+2s}}\log^{9} n+n^{-\frac{s}{d+2s}}\right] \quad (\text{by \cref{lemma:Appendix-Estimation-Prepare-3}})
+    \\ & \lesssim  \left[\sqrt{t_1}n^{-\frac{s}{d+2s}}+\sqrt{t_1}\frac{t_1^{-d/4}n^{\frac{\delta d}{4(d+2s)}}}{\sqrt{n}}\right] \cdot \tilde{\Ord}(1)
+    \\ & \quad (\text{because $K_*=\Ord(\log n)$ and $t_1\leq \cdots t_{K_*}=\Ord(\log N)$ with $1<t_{i+1}/t_i=\text{const.}\leq 2\ (i\geq 1)$.})
+    \\ & =
+    \left[(n^{-\frac{2-\delta}{d+2s}})^{\frac12}n^{-\frac{s}{d+2s}}+(n^{-\frac{2-\delta}{d+2s}})^{\frac12}\frac{(n^{-\frac{2-\delta}{d+2s}})^{-d/4}n^{\frac{\delta d}{4(d+2s)}}}{\sqrt{n}} \right] \cdot \tilde{\Ord}(1)
+    \\ & \lesssim n^{-\frac{(s+1-\delta)}{d+2s}}.\label{eq:Appendix-Estimation-W1-103}%(\text{by taking $\underline{T}\lesssim n^{-\frac{s+1}{d+2s}}$}).
+\end{align}
+Therefore, by taking $\underline{T}\lesssim n^{-\frac{2(s+1)}{d+2s}}$ and $\overline{T}=\frac{(s+1)\log n}{\betalow (d+2s)}$, we obtain that
+\begin{align}
+    W_1(X_0,\hat{Y}_{\overline{T}-\underline{T}}) &\leq \mathbb{E}[{W_1(X_0, X_{\underline{T}})}] +
+   \mathbb{E}[W_1(\bar{Y}_{\overline{T}-\underline{T}},\hat{Y}_{\overline{T}-\underline{T}}) ] + 
+\mathbb{E}[{W_1}(\bar{Y}_{\overline{T}-\underline{T}},Y_{\overline{T}-\underline{T}})] \\ &\lesssim \sqrt{\underline{T}}+\exp(-\betalow\overline{T})+n^{-\frac{(s+1-\delta)}{d+2s}}\quad (\text{by \cref{lemma:Appendix-Estimation-W1-1,lemma:Appendix-Estimation-W1-2} and \eqref{eq:Appendix-Estimation-W1-103}})
+\\ & \lesssim n^{-\frac{(s+1-\delta)}{d+2s}}+n^{-\frac{(s+1-\delta)}{d+2s}}+n^{-\frac{(s+1-\delta)}{d+2s}} \lesssim n^{-\frac{(s+1-\delta)}{d+2s}}
+,
+\quad 
+\end{align}
+which concludes the proof for \cref{theorem:GeneralizationW1}.
+\end{proof}
+\subsection{Discussion on the discretization error}\label{subsection:Appendix-Discretization}
+As in \cref{subsection:Discretization}, 
+$t_0=\underline{T}<t_1<\cdots<t_{K_*}=\overline{T}$ be the time steps with $t_{k+1}-t_k\equiv \eta\ll 1$.
+% let $K$ be the number of discretization steps and 
+% $\eta$ be the step size with $K=\frac{\overline{T}-\underline{T}}{\eta}$.
+Consider the following process $(Y^{\rm d}_t)_{t=0}^{\eta K}=(Y^{\rm d}_t)_{t=0}^{\overline{T}-\underline{T}}$ with $Y^{\rm d}_0 \sim\mathcal{N}(0,I_d)$:
+    \begin{align}\label{eq:Appendix-Discretization-1}
+    \mathrm{d}Y^{\rm d}_{t}= \beta_t (Y^{\rm d}_{t} + 2\hat{s}(Y^{\rm d}_{\overline{T}-t_i},\overline{T}-t_i))\dt+\sqrt{2\beta_{\overline{T}-t}}\mathrm{d}B_t
+  \quad (t\in [\overline{T}-t_i,\ \overline{T}-t_{i-1}]).
+    \end{align}
+Here $\hat{s}$ is the score network obtained by the score matching:
+\begin{align}\label{eq:Appendix-Discretization-4}
+   \hat{s}\in  {\rm argmin}\ \frac1n \sum_{i=1}^n \sum_{k=1}^{K}\eta\mathbb{E}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k}|x_{0,i})\|^2].
+\end{align}
+Here, each expectation is taken with respect to $x_{\overline{T}-t_k}\sim p_{\overline{T}-t_k}(x_{\overline{T}-t_k}|x_{0,i})$.
+\begin{theorem}
+     Let $\underline{T}=n^{-\Ord(1)}$, $\overline{T} = \frac{s\log n}{2s+d}$, and $\eta = {\rm poly}(n^{-1})$.
+     Then,
+    %Then, \eqref{eq:EstimationTV-1} is evaluated as
+\begin{align}
+    \mathbb{E}[{\rm TV}(X_0, \bar{Y}_{\overline{T}-\underline{T}})] \lesssim n^{-\frac{2s}{d+2s}}\log^{18} n +\eta^2 \underline{T}^{-3}\log^3 n 
+     +\eta \underline{T}^{-1}\log^3 n+\eta \log^4 n.
+\end{align}
+\end{theorem}
+\begin{proof}
+    % Because \eqref{eq:Appendix-Discretization-1} means that $\hat{s}(\bar{Y}_{\eta k},t)$ is not determined by $\bar{Y}_{t}$, we explicitly write the dependency on the path $\omega$ as $\bar{Y}_{t}(\omega)$.
+    We first show that the minimizer $\hat{s}$ over $\Phi'$ (given in \cref{section:Generalization}) of
+    \begin{align}
+      % \frac1n \sum_{i=1}^n \sum_{k=0}^{K-1}\underset{x_{\overline{T}-t_k}\sim p_{\overline{T}-t_k}(x_{\overline{T}-t_k}|x_{0,i})}{\mathbb{E}}[\|s(x_{\overline{T}-t_k},{\overline{T}-t_k}) - \nabla \log p_{\overline{T}-t_k}(x_{\overline{T}-t_k}|x_{0,i})\|^2].
+      \hat{s}\in  {\rm argmin}\ \frac1n \sum_{i=1}^n\sum_{k=}^{K}\eta\mathbb{E}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k}|x_{0,i})\|^2].
+    \end{align}
+    satisfies
+    \begin{align}\label{eq:Appendix-Discretization-6}
+   \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \sum_{k=1}^{K}\eta
+       \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]
+    \right]
+    \lesssim n^{-2s/(2s+d)}\log^{18} n.
+    \end{align} 
+    We take $N=n^{\frac{d}{d+2s}}$
+    According to \cref{theorem:Approximation}, for $N\gg 1$, there exists a neural network $\NetworkScoreC$ with $L = \Ord (\log^4 N),\| W\|_\infty = \Ord (N\log^6N),S = \Ord (N\log^8N), $ and $B = \exp(\Ord(\log^4 N ))$ that satisfies
+    \begin{align}\label{eq:Appendix-Discrete-1}
+    \int_x p_t(x)  \|\NetworkScoreC(x,t) - s(x,t)\|^2 \dx \lesssim \frac{N^{-\frac{2s}{d}}\log(N)}{\sigma_t^2}.
+    \end{align} % and $\sigma_t =\sqrt{1-\exp(-2\int_0^t\beta_s\mathrm{d}s)}$.
+      for all  $t\in [\underline{T},\overline{T}]$.
+    By summing up this for all $t=t_k$, we have that
+      \begin{align}\label{eq:Appendix-Discrete-2}
+     &  \sum_{k=1}^{K}\eta
+       \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\NetworkScoreC(x_{t_k},t_k)-\nabla \log p_{\eta k}(X_{t_k})\|^2]
+       \lesssim \sum_{k=1}^{K}\eta\frac{N^{-\frac{2s}{d}}\log(N)}{1\land t_k}
+    \\ &   \leq  N^{-\frac{2s}{d}}\log(N)\left(\eta K+\eta\sum_{k=1}^K\frac{1}{t_k}\right)
+       \lesssim  N^{-\frac{2s}{d}}\log(N)(\overline{T}+\log (\overline{T}/\underline{T})) \lesssim  N^{-\frac{2s}{d}}\log^2(N).
+    \end{align}
+    
+    In order to convert this into the generalization bound, we need to evaluate the following two things.
+    First, $\hat{s}$ can be taken so that
+    \begin{align}
+        \sup_x\|\NetworkScoreC(x,t) \| \dx \lesssim \frac{\log^\frac12(N)}{\sigma_t},
+    \end{align}
+    and therefore we clip $s$ as in \cref{section:Generalization}. Because such $s$ satisfies 
+    \begin{align}
+        \int_x p_t(x)  \|\NetworkScoreC(x,t) - \nabla \log p_t(x)\|^2 \dx \lesssim \frac{\log(N)}{\sigma_t^2},
+    \end{align}
+    we have that
+    \begin{align}
+     & \sum_{k=1}^{K}\eta
+      \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\NetworkScoreC(x_{t_k},t_k)-\nabla \log p_{t_k}(x_{t_k})\|^2]
+      \leq C_{\ell} =\Ord( \log^2(n))
+    \end{align}
+    (follow the argument for \cref{lemma:Appendix-Generalization-Prepare-1} and how we derived \eqref{eq:Appendix-Discrete-2} from \eqref{eq:Appendix-Discrete-1}).
+    Second, the covering number of the network class of $\ell(x)=\sum_{k=1}^{K}\eta\mathbb{E}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k}|x)\|^2]$ over all $s$ with $\delta = n^{-\frac{2s}{d+2s}}$ is bounded by $n^{\frac{d}{d+2s}}\log^{16} n$, by following \cref{subsection:Appendix-CoveringNumber}. Thus, \cref{Theorem:ExtendedSchmidt} can be modified to this setting and we obtain that
+    \begin{align}\label{eq:Appendix-Discretization-106}
+   \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \sum_{k=1}^{K}\eta
+       \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]
+    \right]
+    \lesssim n^{-s/(2s+d)}\log^2 n.
+    \end{align} 
+    holds. Therefore, following the discussion in \cref{section:Generalization}, we have that
+    \begin{align}
+       & 
+   \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \sum_{k=1}^{K}\eta_k
+       \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]
+    \right]
+   \\ \lesssim & \sum_{k=1}^{K}\eta
+       \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\NetworkScoreC(x_{t_k},t_k)-\nabla \log p_{\eta k}(X_{t_k})\|^2]
+       + \frac{C_\ell}{n}\log \mathcal{N} + \delta
+    \\ \lesssim & n^{\frac{d}{d+2s}} \log^2 n  +\frac{\log^2 n}{n}\cdot n^{\frac{d}{d+2s}}\log^{18} n + n^{-\frac{2s}{d+2s}} \lesssim n^{-\frac{2s}{d+2s}}\log^{18} n,
+    \end{align}
+    which proves \eqref{eq:Appendix-Discretization-6}.
+      
+    % This is obtained by following the previous proofs for continuous time, while replacing $\int_{t=0}^{\overline{T}-\underline{T}}\frac{1}{\sigma_{\overline{T}-\underline{T}}^2}\dt$ by $\sum_{k=0}^{K-1}\frac{1}{\sigma_{\overline{T}\eta k}^2}$.
+    % Because we can check that $\sum_{k=0}^{K-1}\frac{1}{\sigma_{\overline{T}\eta k}^2}\lesssim \int_{t=0}^{\overline{T}-\underline{T}}\frac{1}{\sigma_{\overline{T}-\underline{T}}^2}\dt$ holds when $\eta \leq \underline{T}$, it suffices to take $\eta \leq \underline{T}$ to achieve \eqref{eq:Appendix-Discretization-6}.
+    
+    % Remembering \cref{section:Generalization}, 
+
+
+% \begin{align}
+%    \bar{Y}^{(i)'}_0 \sim p_{\overline{T}},\quad
+%    \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)'}_t + 2\nabla\log p_t(\bar{Y}^{(i)'}_t,\overline{T}-t) )\dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [0,\overline{T}-t_i])
+%     ,
+%        \\ \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)'}_t + 2\mathbbm{1}[(\bar{Y}^{(i)'}_t,\overline{T}-t)\in A]\nabla \log p_t(Y_t) + 2\mathbbm{1}[(\bar{Y}^{(i)'}_t,\overline{T}-t)\notin A] \hat{s}(\bar{Y}^{(i)'}_t,\overline{T}-t)) \dt \\ & \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_{i+1}, \overline{T}-t_{i}]),
+%     \\ \mathrm{d}\bar{Y}^{(i)'}_t& = \beta_{\overline{T} - t} (\bar{Y}^{(i)'}_t + 2\hat{s}(\bar{Y}^{(i)'}_t,\overline{T}-t)) \dt + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_{i}, \overline{T}-\underline{T}]).
+% \end{align}
+
+    From now, we bound $\mathrm{TV}(Y_{0}, Y_{\overline{T}-\underline{T}}^{\mathrm{d}})$.
+    We introduce the following processes.
+    $\bar{Y}^{\mathrm{d}}=(\bar{Y}^{\mathrm{d}}_t)_{t=0}^{\overline{T}-\underline{T}}$ is defined in the same way as $Y^{\mathrm{d}}$, except for the initial distribution of $  \bar{Y}_0^{\mathrm{d}} \sim p_{\overline{T}}$.
+    At $t=\overline{T}-\underline{T}$, if the $\int$-norm is more than $2$, then we reset it to $0$.
+    $\bar{Y}=(\bar{Y}_t)_{t=0}^{\overline{T}-\underline{T}}$ is defined as $  \bar{Y}_0 \sim p_{\overline{T}}$, and
+\begin{align}
+  \bar{Y}_0 &\sim p_{\overline{T}},
+ \\  \mathrm{d}\bar{Y}_t& = \beta_{\overline{T} - t} \left(Y_t + 2\mathbbm{1}[(\bar{Y}_s,\overline{T}-s)\notin A \text{ for some } s\leq t]\nabla \log p_t(\bar{Y}_t) \right.\\&\quad  + \left.2\mathbbm{1}[(Y_s,\overline{T}-s)\in A\text{ for all } s\leq t] \hat{s}(\bar{Y}_{\overline{T}-t_k},\overline{T}-t_k)\right) \dt  + \sqrt{2\beta_{\overline{T} - t}}\mathrm{d}B_t\ (t\in [\overline{T}-t_i,\ \overline{T}-t_{i-1}]).
+\end{align}
+At $t=\overline{T}-\underline{T}$, if the $\infty$-norm is more than $2$, then we reset it to $0$.
+Here,  $A\subseteq \R^{d+1}$ is defined as
+\begin{align}
+    A=\left\{(x,t)\in \R^d \times \R \left|\ \|x\|_\infty\leq  m_{t}+C_{{\rm a}}\sigma_{t}\sqrt{\log (n)}, \ \underline{T}\leq t \leq \overline{T}
+    \right.\right\}.
+\end{align}
+Then, we have that
+\begin{align}
+    \mathrm{TV}(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}}^{\mathrm{d}})
+   & \leq
+    \mathrm{TV}(Y_{\overline{T}}, Y_{\overline{T}-\underline{T}}) + \mathrm{TV}(Y_{0}, \bar{Y}_{\overline{T}-\underline{T}})
+    +\mathrm{TV}(\bar{Y}_{\overline{T}-\underline{T}},\bar{Y}_{\overline{T}-\underline{T}}^{\mathrm{d}})
+    +\mathrm{TV}(\bar{Y}_{\overline{T}-\underline{T}}^{\mathrm{d}},\bar{Y}^{\mathrm{d}})\\
+    &\leq
+ \mathrm{TV}(X_{0}, X_{\underline{T}}) + \mathrm{TV}(Y_{0}, \bar{Y}_{\overline{T}-\underline{T}})
+    +\mathrm{TV}(\bar{Y}_{\overline{T}-\underline{T}},\bar{Y}_{\overline{T}-\underline{T}}^{\mathrm{d}})
+    +\mathrm{TV}(X_{\overline{T}},\mathcal{N}(0,I_d)).
+\end{align}
+The first term is bounded by $n^{-\frac{2s}{d+2s}}$, by setting $\underline{T}=n^{-\Ord(1)}$ in \cref{lemma:TotalVariation-Init}.
+The second term is bounded by $n^{-\frac{2s}{d+2s}}$, by taking $C_{{\rm a}}$ sufficient large, according to \cref{lemma:Appendix-HPB-1}.
+The forth term is bounded by $\exp(-\betalow \overline{T})$ by \cref{lemma:TVBound-NoiseExp}, and thus setting $\underline{T}=\Ord(\log n)$ yields $\exp(-\betalow \overline{T}) \lesssim  n^{-\frac{2s}{d+2s}}$.
+
+Now, we bound the third term. \cref{Proposition:Girsanov} yields that
+\begin{align}
+   & \mathrm{TV}(\bar{Y}_{\overline{T}-\underline{T}},\bar{Y}_{\overline{T}-\underline{T}}^{\mathrm{d}})
+  \\ &  \lesssim
+    \sum_{k=1}^{K}\int_{t=\overline{T}-t_{k}}^{\overline{T}-t_{k-1}}
+      \mathbb{E}_{\bar{Y}}[\mathbbm{1}[(\bar{Y}_s,\overline{T}-s)\in A \text{ for all } s\leq t]\|\hat{s}(\bar{Y}_{\overline{T}-t_k},\overline{T}-{t_k}) - \nabla \log p_{t}(\bar{Y}_{t})\|^2] \dt
+      \\ & \leq
+       \sum_{k=1}^{K}\int_{t=\overline{T}-t_{k}}^{\overline{T}-t_{k-1}}
+     \mathbb{E}_{\bar{Y}}[\mathbbm{1}[(\bar{Y}_t,\overline{T}-t)\in A, (\bar{Y}_{\overline{T}-t_k},t_k)\in A]\|\hat{s}(\bar{Y}_{\overline{T}-t_k},\overline{T}-{t_k}) - \nabla \log p_{t}(\bar{Y}_{t})\|^2] \dt 
+     \\ & \leq 
+       \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}
+     \mathbb{E}_{X}[\mathbbm{1}[(X_t,t)\in A, (X_{t_k},t_k)\in A]\|\hat{s}(X_{t_k},{t_k}) - \nabla \log p_{t}(X_t)\|^2] \dt 
+       \\ & \lesssim\label{eq:Appendix-Discretization-201}
+       \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}
+     \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2] \dt 
+        \\ & \quad +\label{eq:Appendix-Discretization-202}
+       \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}
+     \mathbb{E}_{X}[\mathbbm{1}[(X_t,t)\in A, (X_{t_k},t_k)\in A]\|\nabla \log p_{t}(X_t) - \nabla \log p_{t_k}(X_t)\|^2] \dt 
+           \\ & \quad +\label{eq:Appendix-Discretization-203}
+       \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}
+     \mathbb{E}_{X}[\mathbbm{1}[(X_t,t)\in A, (X_{t_k},t_k)\in A]\|\nabla \log p_{t_k}(X_t) - \nabla \log p_{t_k}(X_{t_k})\|^2] \dt 
+\end{align}
+First, we consider \eqref{eq:Appendix-Discretization-202}. Because $(X_t,t)\in A$, $(\|X_t\|_\infty-m_{t})_+ \lesssim \sigma_{t}\sqrt{\log (n)}$. Over all $t\leq s\leq t_k$, $|\pd_s \sigma_s |\lesssim \frac{1}{\sqrt{t}}$, $|\pd_s m_s |\lesssim 1$, and
+\begin{align}
+    \|\pd_s \nabla \log p_s(x)\|\lesssim\frac{|\pd_s \sigma_s |+ |\pd_s m_s |}{\sigma_s^{3}}\left(\frac{(\|x\|_\infty - m_s)_+^2}{\sigma_s^2}\lor 1\right)^\frac32
+ \lesssim\frac{|\pd_{t} \sigma_{t_k} |+ |\pd_{t} m_{t_k} |}{\sigma_{t_k}^{3}}\left(\frac{(\|x\|_\infty - m_{t_k})_+^2}{\sigma_{t_k}^2}\lor 1\right)^\frac32,
+\end{align}
+according to \cref{Lemma:Smooth1}.
+% (note that $(m_{t}-m_{s})/\sigma_t \lesssim 1$).
+Therefore, \eqref{eq:Appendix-Discretization-202} is bounded by
+$ \sum_{k=1}^{K}\eta(\eta( t_k^{-2}\lor 1)\log^\frac32 n)^2 = \eta^2 (t_k^{-4}\lor 1)\log^3 n$.
+
+Next, for \eqref{eq:Appendix-Discretization-203}, we first note that $\|X_t\|_\infty-m_{t_k},\|X_{t_k}\|_\infty-m_{t_k} \lesssim \sigma_{t_k}\sqrt{\log (n)}=\tilde{\Ord}(1)$.
+Therefore, according to \cref{Lemma:Smooth1}, $ \|\pd_{x_i} \nabla \log p_{t_k}(x)\|$ is bounded by $\frac{1}{\sigma_{t_k}^2}\left(\frac{(\|X_{t_{k}}\|_\infty - m_{t_k})_+^2}{\sigma_{t_k}^2}\lor 1\right)\lesssim t_k^{-1}\log n$.
+With probability at least $1-n^{-\Ord(1)}$, $\|X_t-X_{t_k}\|_\infty\lesssim \sqrt{\eta \log n}$, according to \cref{Lemma:HittingTime}.
+Therefore, 
+\begin{align}
+    \eqref{eq:Appendix-Discretization-203}\lesssim \sum_{k=1}^{K}\eta(\sqrt{\eta \log n}\cdot (t_k^{-1}\lor 1)\log n)^2  +n^{-\Ord(1)} \cdot \tilde{\Ord}(1)\lesssim \sum_{k=1}^{K}\eta^2 (t_k^{-2}\lor 1) \log^3 n.
+\end{align}
+
+Finally, for \eqref{eq:Appendix-Discretization-203}, we apply \eqref{eq:Appendix-Discretization-6}.
+Now, all three terms of \eqref{eq:Appendix-Discretization-201}, \eqref{eq:Appendix-Discretization-202}, and \eqref{eq:Appendix-Discretization-203} are bounded and we obtain that
+\begin{align}
+     \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[\mathrm{TV}(\bar{Y}_{\overline{T}-\underline{T}},\bar{Y}_{\overline{T}-\underline{T}}^{\mathrm{d}})\right] &\lesssim n^{-\frac{2s}{d+2s}}\log^{18} n + \sum_{k=1}^{K}(\eta^3 (t_k^{-4}\lor 1)\log^3 n + \eta^2 (t_k^{-2}\lor 1) \log^3 n)
+     \\ & \lesssim
+     n^{-\frac{2s}{d+2s}}\log^{18} n + \eta^2 \underline{T}^{-3}\log^3 n 
+     +\eta \underline{T}^{-1}\log^3 n +\eta \overline{T}\log^3 n
+     \\ & \lesssim
+     n^{-\frac{2s}{d+2s}}\log^{18} n +\eta^2 \underline{T}^{-3}\log^3 n 
+     +\eta \underline{T}^{-1}\log^3 n+\eta \log^4 n.
+\end{align}
+Therefore, by setting $\eta = \underline{T}^{-1.5}n^{-\frac{s}{d+2s}}$ yields the assersion.
+
+%     \begin{align}
+%      & \left| \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \sum_{k=1}^{K}\eta_k
+%        \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]
+%     \right]\right.\\ & \quad -\left. \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}
+%        \mathbb{E}_{x_{t}\sim p_{t}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t}(x_{t})\|^2]\dt
+%     \right]\right|
+%     \\ & \leq
+% \sum_{k=1}^{K}\int_{t=t_{k-1}}^{t_{k}}\left[
+%        \mathbb{E}_{\{x_{0,i}\}_{i=1}^n}\left[ \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]-\mathbb{E}_{x_{t}\sim p_{t}}[\|\hat{s}(x_{t_k},{t_k}) - \nabla \log p_{t}(x_{t})\|^2]\right]  \right]\dt
+%     \end{align}
+    % Specifically, we bound
+    % \begin{align}\label{eq:Appendix-Discretization-3}
+    %     \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]-\mathbb{E}_{x_{t}\sim p_{t}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t}(x_{t})\|^2]\quad (t\in [t_{k-1},t_{k}])
+    % \end{align}
+    % uniformly over all $s$ in the hypothesis.
+ %    \begin{align}
+ %   & \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]
+ %   = \mathbb{E}_{(X_t)_{t=0}^{\overline{T}}}[\|s\nabla \log p_{t_k}(X_{t_k}) - \nabla \log p_{t_k}(X_{t_k})\|^2]
+ %   \\ & \leq
+ % 2\mathbb{E}[\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2] 
+ %     +
+ % 2\mathbb{E}[\|\hat{s}(Y_{\overline{T}-\eta k},\overline{T}-\eta k)-\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})\|^2] .
+ %    \end{align}
+%     We decompose \eqref{eq:Appendix-Discretization-3} into
+%     \begin{align}
+%        &  \mathbb{E}_{x_{t_k}\sim p_{t_k}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t_k}(x_{t_k})\|^2]-\mathbb{E}_{x_{t}\sim p_{t}}[\|s(x_{t_k},{t_k}) - \nabla \log p_{t}(x_{t})\|^2]
+%         \\ &
+%        \leq \mathbb{E}_{(X_t)_{t=0}^{\overline{T}}}[\|s(X_{t_k},{t_k}) - \nabla \log p_{t_k}(X_{t_k})\|^2-\|s(X_{t_k},{t_k})- \nabla \log p_{t}(X_{t})\|^2]
+%         \\ & \leq
+% \mathbb{E}_{(X_t)_{t=0}^{\overline{T}}}\left[\|2s(X_{t_k},{t_k}) - \nabla \log p_{t_k}(X_{t_k})-\nabla \log p_{t}(X_{t})\|\|\nabla \log p_{t_k}(X_{t_k})-\nabla \log p_{t}(X_{t})\|\right]
+%         \\ & \lesssim
+% \mathbb{E}_{(X_t)_{t=0}^{\overline{T}}}\left[\left[\frac{\log^\frac12 n}{\sigma_{t_{k-1}}}+\frac{1}{\sigma_{t_{k-1}}} \left(\frac{(\|X_{t}\|_\infty - m_t)_+}{\sigma_{t_{k-1}}}\lor 1\right)+\frac{1}{\sigma_{t_{k-1}}} \left(\frac{(\|X_{t_{k-1}}\|_\infty - m_t)_+}{\sigma_{t_{k-1}}}\lor 1\right)\right]\right.
+% \\ &\quad \cdot \left.
+% \left[\frac{|\pd_t \sigma_t |+ |\pd_t m_t |}{\sigma_t^{3}}\left(\frac{(\|X_{t_{k-1}}\|_\infty - m_t)_+^2}{\sigma_t^2}\lor 1\right)^\frac32+\frac{1}{\sigma_t^2} \left(\frac{(\|X_{t_{k-1}}\|_\infty - m_t)_+^2}{\sigma_t^2}\lor 1\right)\right]\right]
+% \ (\text{by \cref{Lemma:Smooth1}.})
+% \\ & \lesssim
+    %     .
+    % \end{align}
+    
+   %  According to \cref{lemma:Appendix-HPB-1}, $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$ holds with probability $1-n^{-\Ord(1)}$ for all $t\ (\underline{T}\leq t\leq \overline{T})$.
+   %  If $Y_{\overline{T}-t}$ satisfies this, \cref{Lemma:Decay1} yields that
+   %  \begin{align}\label{eq:Appendix-Discretization-2}
+   %      \|\nabla \log p_t(Y_{\overline{T}-t})\|\leq \frac{C_{\rm a}}{\sigma_t}\sqrt{\log n}.
+   %  \end{align}
+   %  We bound the error when $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$ (we call this event as $\mathcal{E}_1$) or $\|(Y_{\overline{T}-\eta k})\|_\infty\leq m_{\eta k} + C_{\rm a}\sigma_{\eta k}\sqrt{\log n}$ ($\mathcal{E}_2$) does not hold:
+   % \begin{align}
+   %     \mathbb{E}[\mathbbm{1}[\bar{\mathcal{E}}_1\lor \bar{\mathcal{E}}_2]\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2]
+   %   &  \leq
+   %     2\mathbb{E}[\mathbbm{1}[\bar{\mathcal{E}}_1]\|\nabla \log p_t(Y_{\overline{T}-t})\|^2]
+   %     +
+   %  2\mathbb{E}[\mathbbm{1}[\bar{\mathcal{E}}_2]\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})\|^2]
+   %  \\ 
+   %   +  2\mathbb{E}[\mathbbm{1}[&\mathcal{E}_1\land \bar{\mathcal{E}}_2]\|\nabla \log p_t(Y_{\overline{T}-t})\|^2]
+   %     +
+   %  2\mathbb{E}[\mathbbm{1}[\mathcal{E}_2\land \bar{\mathcal{E}}_1]\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})\|^2].
+   %  \end{align}
+   %  The first two terms are bounded by $n^{-\Ord(1)}$ according to \cref{Lemma:Decay1}.
+   %  On the other hand, the last two terms are, because $\nabla \log p_{t}(Y_{\overline{T}-t})$ and $\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})$ are bounded by $\frac{C_{\rm a}}{\sigma_t}\sqrt{\log n}$ (see \eqref{eq:Appendix-Discretization-2}) and $\mathbb{P}[\mathcal{E}_1\land \bar{\mathcal{E}}_2],\mathbb{P}[\mathcal{E}_2\land \bar{\mathcal{E}}_1]\leq n^{-\Ord(1)}$, bounded by $n^{-\Ord(1)}$.
+    
+   %  Thus we focus on the case where $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$ and $\|(Y_{\overline{T}-\eta k})\|_\infty\leq m_{\eta k} + C_{\rm a}\sigma_{\eta k}\sqrt{\log n}$ hold.
+   %  Here we exclude one more exception. Using \cref{lemma:Appendix-HPB-1}, $\|Y_{\overline{T}-t}-Y_{\overline{T}-\eta k}\|\leq C_{\rm a}\sqrt{\eta \log n}$ holds with probability $1-n^{-\Ord(1)}$.
+   %  Because the score is upper bounded by $\frac{C_{\rm a}}{\sigma_t}\sqrt{\log n}$, the error caused by the other case is bounded by $n^{-\Ord(1)}$.
+   %  Therefore, now we bound $\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2$ under  $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$, $\|(Y_{\overline{T}-\eta k})\|_\infty\leq m_{\eta k} + C_{\rm a}\sigma_{\eta k}\sqrt{\log n}$, and $\|Y_{\overline{T}-t}-Y_{\overline{T}-\eta k}\|\leq C_{\rm a}\sqrt{\eta \log n}$.
+   %  Based on the Lipschitzness of the score shown in \cref{Lemma:Smooth1}, 
+   %  \begin{align}
+   %  &    \|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|
+   %   \\ &   \leq
+   %         \|\nabla \log p_{\eta k}(Y_{\overline{T}-t})-\nabla \log p_t(Y_{\overline{T}-t})\|
+   %         +
+   %           \|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_{\eta k}(Y_{\overline{T}-t})\|
+   %           \\ & \lesssim
+   %         \eta \cdot   \frac{1}{\sigma_t^3}\left[|\pd_t \sigma_t |+ |\pd_t m_t |\right]\log^\frac32 n
+   %           +
+   %            \frac{\log n}{\sigma_t^2} \|Y_{\overline{T}-t}-Y_{\overline{T}-\eta k}\|
+   %            \\ & \lesssim
+   %           \left(\eta t^{-2} + \sqrt{\eta}t^{-1}\right) \log^\frac32 n
+   %           .
+   %  \end{align}
+   % Now we obtain that
+   %      \begin{align}
+   %      \mathbb{E}[\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2] 
+   %      \lesssim  \left(\eta t^{-2} + \sqrt{\eta}t^{-1}\right) \log^\frac32 n+n^{-\Ord(1)},
+   % \end{align} 
+   % and therefore,
+   % \begin{align}
+   %    \sum_{k=1}^{K}\int_{t=\overline{T}-\eta (k+1)}^{\overline{T}-\eta k}   \mathbb{E}[\|\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2] \dt
+   %      \lesssim  \overline{T}\left(\eta t^{-2} + \sqrt{\eta}t^{-1}\right) \log^\frac32 n+n^{-\Ord(1)},
+   % \end{align}
+   % which gives the bound regarding the first term of \eqref{eq:Appendix-Discretization-3}.
+
+    
+   % \cref{Proposition:Girsanov} yields that 
+   %  \begin{align}\label{eq:Appendix-Discretization-5}
+   %  {\rm TV}(X_0, \bar{Y}_{\overline{T}-\underline{T}})
+   %  \leq 
+   %  \sum_{k=1}^{K}\int_{t=\overline{T}-\eta (k+1)}^{\overline{T}-\eta k}
+   %      \mathbb{E}[\|\hat{s}(Y_{\overline{T}-\eta k},\overline{T}-\eta k)-\nabla \log p_t(Y_{\overline{T}-t})\|^2] 
+   %  \dt
+   %  + {\rm TV}(X_0, X_{\underline{T}})
+   %  ,
+   %  \end{align} 
+   %  where $\mathbb{E}$ is taken with respect to the distribution of $(Y_t)_{t=0}^{\overline{T}-\underline{T}}$.
+   %  The last term is bounded by \cref{lemma:TotalVariation-Init}.
+   %  Thus we bound $
+   %      \mathbb{E}[\|\hat{s}(Y_{\overline{T}-\eta k},\overline{T}-\eta k)-\nabla \log p_t(Y_{\overline{T}-t})\|^2]  $.
+ 
+
+    % For the second term of \eqref{eq:Appendix-Discretization-3}, as long as we take $\eta = \Ord(\underline{T})$, we can show that the output of \eqref{eq:Appendix-Discretization-4} satisfies
+    % \begin{align}
+    %       \sum_{k=1}^{K}\int_{t=\overline{T}-\eta (k+1)}^{\overline{T}-\eta k}
+    %       \mathbb{E}[\|\hat{s}(Y_{\overline{T}-\eta k},\overline{T}-\eta k)-\nabla \log p_{\eta k}(Y_{\overline{T}-\eta k})\|^2]\dt
+    %       \lesssim
+    %        n^{-\frac{s}{d+2s}}\log^{\frac{11d+16s}{2d}}n.
+    % \end{align}
+
+
+    % Finally, \eqref{eq:Appendix-Discretization-5} is bounded by
+    % \begin{align}
+    % {\rm TV}(X_0, \bar{Y}_{\overline{T}-\underline{T}})
+    % \leq 
+    % \overline{T}\left(\eta t^{-2} + \sqrt{\eta}t^{-1}\right) \log^\frac32 n
+    % +
+    %   n^{-\frac{s}{d+2s}}\log^{\frac{11d+16s}{2d}}n
+    % .
+    % \end{align}
+    % By taking $\eta={\rm poly}(n^{-1})$, we obtain the assertion.
+%     Also, \cref{Lemma:Decay1} and the fact that $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$ holds with probability $1-n^{-\Ord(1)}$ give the following bound:
+%     \begin{align}
+%        &  \mathbb{E}[\mathbbm{1}[\max\{\|p_t(Y_{\overline{T}-\eta k})\|_\infty-m_{\eta k} - C_{\rm a}\sigma_{\eta k}\sqrt{\log n},\|p_t(Y_{\overline{T}-t})\|_\infty-m_t - C_{\rm a}\sigma_t\sqrt{\log n}\}>0]
+%          \\ & \quad \cdot \|\nabla \log p_t(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2] 
+%          \lesssim n^{-\Ord(1)}.
+%     \end{align}
+%     Now, we bound $\|\nabla \log p_t(Y_{\overline{T}-\eta k})-\nabla \log p_t(Y_{\overline{T}-t})\|^2$ under $\|Y_{\overline{T}-t}\|_\infty\leq m_t + C_{\rm a}\sigma_t\sqrt{\log n}$ and $p_t(Y_{\overline{T}-\eta k})\|_\infty\leq m_{\eta k} + C_{\rm a}\sigma_{\eta k}\sqrt{\log n}$.
+\end{proof}
+
+% $t\in [\eta k, \eta(k+1)]$.
+
+%         {Proposition:Girsanov}
+% Let $t$ satisfies $t\in [\eta k, \eta(k+1)]$.
+
+
+% With probability $1-\eps$ with $\eps>0$, according to \cref{Lemma:Smooth1}, $ \|X_{\overline{T}-\eta (k+1) }\|_\infty$ is bounded by $\tilde{\Ord}(m_{\overline{T}-\eta (k+1)}+\sigma_{\overline{T}-\eta (k+1)})$.
+% Then, we bound $\|X_{\overline{T}-t }\|_\infty$ for $t\in [\eta k, \eta(k+1)]$.
+% According to \cref{Lemma:HittingTime}, $\int_{\overline{T}-\eta (k+1)}^{\overline{T}-\eta k} \sqrt{2\beta_t} \mathrm{d}B_t$ is bounded by $\tilde{\Ord}(\sqrt{\eta})$ with probability $1-\eps$.
+% Then, with probability $1-2\eps$, the effect from the drift term $\int_{\overline{T}-\eta (k+1)}^{\overline{T}-\eta k} -\beta_t X_t\dt$ is also bounded by $\tilde{\Ord}(\eta)$.
+% Therefore, $\|X_{\overline{T}-t }\|_\infty $ is uniformly bounded by $\tilde{\Ord}(m_{\overline{T}-\eta (k+1)}+\sigma_{\overline{T}-\eta (k+1)}\sqrt{\eta}) \lesssim \tilde{\Ord}(m_{\overline{T}-t}+\sigma_{\overline{T}-t})$ with probability $1-2\eps$.
+% Thus, at least with probability $1-2\eps $, %=1-\tilde{\Ord}(\eps\eta^{-1})$,
+%  $\|Y_t\|_\infty=\tilde{\Ord}(m_{\overline{T}-t}+\sigma_{\overline{T}-t})$ holds for all $t\in [\eta k, \eta(k+1)]$.
+
+% For such paths, according to \cref{Lemma:Smooth1}, $\nabla \log p_t(x_t)$ is $\tilde{\Ord}(\sigma_t^{-3}(|\pd_t m_t|+|\pd_t \sigma_t|))$-Lipschitz.
+% This Lipschitz constant is bounded by $\tilde{\Ord}(\sigma_t^{-3}(|\pd_t m_t|+|\pd_t \sigma_t|)) \lesssim \Ord(t^{-2})$.
+% On the other hand, for the remaining paths of the mass $\tilde{\Ord}(\eps)$, \cref{Lemma:Smooth1} yields that the approximation error of the score at each $t$ is bounded at most $\tilde{\Ord}(\eps/\sigma_t^2)$ by separately considering the region with $\|x_t\|_{\infty}\leq m_t+\sigma_t\sqrt{2\log \eps^{-1}}$ and the other.
+% Therefore, the discretization error is bounded by 
+%     \begin{align}
+%        \mathbb{E}_{t\sim p_t}[\|\log p_t(x_{\overline{T}-\eta k})-\nabla \log p_t(x_{\overline{T}-t})\|^2]  \lesssim \underbrace{\eta \cdot \Ord(t^{-2})}_{\text{from the Lipschitz continuous region}} + \underbrace{\eps/\sigma_t^2}_{\text{from the other}}.
+%     \end{align}
+%     Now we set $\eps = \Ord(\eps_0\underline{T})$ and $\eta =\Ord(\eps_0 \underline{T}^2)$, so that the discretization error is smaller than $\eps_0$ for all $\underline{T}\leq t\leq \overline{T}$.

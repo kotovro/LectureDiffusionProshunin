@@ -1,0 +1,347 @@
+{
+  "ABV23": {
+    "status": "ok",
+    "file": "ABV23_2303.08797.pdf",
+    "bytes": 14140000,
+    "url": "https://arxiv.org/pdf/2303.08797.pdf",
+    "source": "arXiv"
+  },
+  "AGBRV24": {
+    "status": "ok",
+    "file": "AGBRV24_2310.03725.pdf",
+    "bytes": 28330545,
+    "url": "https://arxiv.org/pdf/2310.03725.pdf",
+    "source": "arXiv"
+  },
+  "AGS08": {
+    "status": "not_found",
+    "note": "Книга Birkhäuser/Springer 2008, платный доступ; свободного авторского PDF нет."
+  },
+  "And82": {
+    "status": "not_found",
+    "note": "Статья Elsevier, doi:10.1016/0304-4149(82)90051-5 (PII 0304414982900515), платный доступ; ScienceDirect скриптам отдаёт капчу. В репозитории ANU файл не приложен."
+  },
+  "AV23": {
+    "status": "ok",
+    "file": "AV23_2209.15571.pdf",
+    "bytes": 4965097,
+    "url": "https://arxiv.org/pdf/2209.15571.pdf",
+    "source": "arXiv"
+  },
+  "BBDM24": {
+    "status": "ok",
+    "file": "BBDM24_2402.18491.pdf",
+    "bytes": 7333527,
+    "url": "https://arxiv.org/pdf/2402.18491.pdf",
+    "source": "arXiv"
+  },
+  "BDD24": {
+    "status": "ok",
+    "file": "BDD24_2305.16860.pdf",
+    "bytes": 298267,
+    "url": "https://arxiv.org/pdf/2305.16860.pdf",
+    "source": "arXiv"
+  },
+  "BDDD24": {
+    "status": "ok",
+    "file": "BDDD24_2308.03686.pdf",
+    "bytes": 604709,
+    "url": "https://arxiv.org/pdf/2308.03686.pdf",
+    "source": "arXiv"
+  },
+  "BGL14": {
+    "status": "not_found",
+    "note": "Книга Springer 2014, платный доступ; свободного авторского PDF книги нет."
+  },
+  "BKRS15": {
+    "status": "not_found",
+    "note": "Книга AMS 2015, платный доступ; свободного авторского PDF книги нет."
+  },
+  "BLM13": {
+    "status": "not_found",
+    "note": "Книга OUP 2013; ссылка 'PDF' на сайте Boucheron ведёт на платный DOI издателя. Свободного PDF нет."
+  },
+  "BPMD25": {
+    "status": "ok",
+    "file": "BPMD25_2508.17689.pdf",
+    "bytes": 796504,
+    "url": "https://arxiv.org/pdf/2508.17689.pdf",
+    "source": "arXiv"
+  },
+  "CCGL23": {
+    "status": "ok",
+    "file": "CCGL23_2104.07708.pdf",
+    "bytes": 551192,
+    "url": "https://arxiv.org/pdf/2104.07708.pdf",
+    "source": "arXiv"
+  },
+  "CCH+23": {
+    "status": "ok",
+    "file": "CCH+23_2305.11798.pdf",
+    "bytes": 961744,
+    "url": "https://arxiv.org/pdf/2305.11798.pdf",
+    "source": "arXiv"
+  },
+  "CCL+23": {
+    "status": "ok",
+    "file": "CCL+23_2209.11215.pdf",
+    "bytes": 445635,
+    "url": "https://arxiv.org/pdf/2209.11215.pdf",
+    "source": "arXiv"
+  },
+  "CDG25": {
+    "status": "ok",
+    "file": "CDG25_2308.12240.pdf",
+    "bytes": 576843,
+    "url": "https://arxiv.org/pdf/2308.12240.pdf",
+    "source": "arXiv"
+  },
+  "CE22": {
+    "status": "ok",
+    "file": "CE22_2203.04163.pdf",
+    "bytes": 617203,
+    "url": "https://arxiv.org/pdf/2203.04163.pdf",
+    "source": "arXiv"
+  },
+  "CLL23": {
+    "status": "ok",
+    "file": "CLL23_2211.01916.pdf",
+    "bytes": 400585,
+    "url": "https://arxiv.org/pdf/2211.01916.pdf",
+    "source": "arXiv"
+  },
+  "Csi75": {
+    "status": "oa_link_only",
+    "url": "https://projecteuclid.org/journals/annals-of-probability/volume-3/issue-1/I-divergence-geometry-of-probability-distributions-and-minimization-problems/10.1214/aop/1176996454.pdf",
+    "note": "Открытый доступ у издателя (Project Euclid, IMS): https://projecteuclid.org/journals/annals-of-probability/volume-3/issue-1/I-divergence-geometry-of-probability-distributions-and-minimization-problems/10.1214/aop/1176996454.pdf — автоматически не скачивается: Incapsula отдаёт скриптам JS-капчу, в браузере открывается свободно."
+  },
+  "Cut13": {
+    "status": "ok",
+    "file": "Cut13_1306.0895.pdf",
+    "bytes": 1004298,
+    "url": "https://arxiv.org/pdf/1306.0895.pdf",
+    "source": "arXiv"
+  },
+  "DEKRZ26": {
+    "status": "ok",
+    "file": "DEKRZ26_2512.01820.pdf",
+    "bytes": 587735,
+    "url": "https://arxiv.org/pdf/2512.01820.pdf",
+    "source": "arXiv"
+  },
+  "DKMD24": {
+    "status": "ok",
+    "file": "DKMD24_2409.09347.pdf",
+    "bytes": 47221842,
+    "url": "https://arxiv.org/pdf/2409.09347.pdf",
+    "source": "arXiv"
+  },
+  "DTHD21": {
+    "status": "ok",
+    "file": "DTHD21_2106.01357.pdf",
+    "bytes": 7837737,
+    "url": "https://arxiv.org/pdf/2106.01357.pdf",
+    "source": "arXiv"
+  },
+  "EAM22": {
+    "status": "ok",
+    "file": "EAM22_2109.00709.pdf",
+    "bytes": 137936,
+    "url": "https://arxiv.org/pdf/2109.00709.pdf",
+    "source": "arXiv"
+  },
+  "EAMS22": {
+    "status": "ok",
+    "file": "EAMS22_2203.05093.pdf",
+    "bytes": 491826,
+    "url": "https://arxiv.org/pdf/2203.05093.pdf",
+    "source": "arXiv"
+  },
+  "Eld13": {
+    "status": "ok",
+    "file": "Eld13_1203.0893.pdf",
+    "bytes": 346852,
+    "url": "https://arxiv.org/pdf/1203.0893.pdf",
+    "source": "arXiv"
+  },
+  "FL89": {
+    "status": "not_found",
+    "note": "Статья Elsevier (Linear Algebra Appl. 114-115:717-735, 1989; PII 0024379589904904), платный доступ; ScienceDirect скриптам отдаёт капчу. Открытого PDF не нашлось."
+  },
+  "FPHDP25": {
+    "status": "ok",
+    "file": "FPHDP25_2510.02305.pdf",
+    "bytes": 2245580,
+    "url": "https://arxiv.org/pdf/2510.02305.pdf",
+    "source": "arXiv"
+  },
+  "FRDD26": {
+    "status": "ok",
+    "file": "FRDD26_2507.03756.pdf",
+    "bytes": 1157607,
+    "url": "https://arxiv.org/pdf/2507.03756.pdf",
+    "source": "arXiv"
+  },
+  "HJA20": {
+    "status": "ok",
+    "file": "HJA20_2006.11239.pdf",
+    "bytes": 10267274,
+    "url": "https://arxiv.org/pdf/2006.11239.pdf",
+    "source": "arXiv"
+  },
+  "HP86": {
+    "status": "oa_link_only",
+    "url": "https://projecteuclid.org/journals/annals-of-probability/volume-14/issue-4/Time-reversal-of-diffusions/10.1214/aop/1176992362.pdf",
+    "note": "Открытый доступ у издателя (Project Euclid, IMS): https://projecteuclid.org/journals/annals-of-probability/volume-14/issue-4/Time-reversal-of-diffusions/10.1214/aop/1176992362.pdf — автоматически не скачивается: Incapsula отдаёт скриптам JS-капчу, в браузере открывается свободно."
+  },
+  "Hyv05": {
+    "status": "ok",
+    "file": "Hyv05.pdf",
+    "bytes": 185183,
+    "url": "https://jmlr.csail.mit.edu/papers/volume6/hyvarinen05a/hyvarinen05a.pdf",
+    "source": "JMLR (издатель, открытый доступ)"
+  },
+  "KGSM24": {
+    "status": "ok",
+    "file": "KGSM24_2310.02557.pdf",
+    "bytes": 6999286,
+    "url": "https://arxiv.org/pdf/2310.02557.pdf",
+    "source": "arXiv"
+  },
+  "KS91": {
+    "status": "not_found",
+    "note": "Книга Springer 1991, платный доступ; свободного авторского PDF нет."
+  },
+  "LCBNL23": {
+    "status": "ok",
+    "file": "LCBNL23_2210.02747.pdf",
+    "bytes": 25147129,
+    "url": "https://arxiv.org/pdf/2210.02747.pdf",
+    "source": "arXiv"
+  },
+  "Leo12": {
+    "status": "ok",
+    "file": "Leo12_1101.3958.pdf",
+    "bytes": 367884,
+    "url": "https://arxiv.org/pdf/1101.3958.pdf",
+    "source": "arXiv"
+  },
+  "Leo12b": {
+    "status": "ok",
+    "file": "Leo12b_1011.2564.pdf",
+    "bytes": 503588,
+    "url": "https://arxiv.org/pdf/1011.2564.pdf",
+    "source": "arXiv"
+  },
+  "Leo14": {
+    "status": "ok",
+    "file": "Leo14_1308.0215.pdf",
+    "bytes": 563944,
+    "url": "https://arxiv.org/pdf/1308.0215.pdf",
+    "source": "arXiv"
+  },
+  "LGL23": {
+    "status": "ok",
+    "file": "LGL23_2209.03003.pdf",
+    "bytes": 18024983,
+    "url": "https://arxiv.org/pdf/2209.03003.pdf",
+    "source": "arXiv"
+  },
+  "LLT22": {
+    "status": "ok",
+    "file": "LLT22_2206.06227.pdf",
+    "bytes": 535268,
+    "url": "https://arxiv.org/pdf/2206.06227.pdf",
+    "source": "arXiv"
+  },
+  "LWCC24": {
+    "status": "ok",
+    "file": "LWCC24_2306.09251.pdf",
+    "bytes": 946339,
+    "url": "https://arxiv.org/pdf/2306.09251.pdf",
+    "source": "arXiv"
+  },
+  "LY24": {
+    "status": "ok",
+    "file": "LY24_2409.18959.pdf",
+    "bytes": 615799,
+    "url": "https://arxiv.org/pdf/2409.18959.pdf",
+    "source": "arXiv"
+  },
+  "Mon23": {
+    "status": "ok",
+    "file": "Mon23_2305.10690.pdf",
+    "bytes": 11994470,
+    "url": "https://arxiv.org/pdf/2305.10690.pdf",
+    "source": "arXiv"
+  },
+  "OAS23": {
+    "status": "ok",
+    "file": "OAS23_2303.01861.pdf",
+    "bytes": 920674,
+    "url": "https://arxiv.org/pdf/2303.01861.pdf",
+    "source": "arXiv"
+  },
+  "Oks03": {
+    "status": "not_found",
+    "note": "Книга Springer 2003, платный доступ; свободного авторского PDF нет."
+  },
+  "PAD25": {
+    "status": "ok",
+    "file": "PAD25_2410.09046.pdf",
+    "bytes": 888029,
+    "url": "https://arxiv.org/pdf/2410.09046.pdf",
+    "source": "arXiv"
+  },
+  "PC19": {
+    "status": "ok",
+    "file": "PC19_1803.00567.pdf",
+    "bytes": 42429657,
+    "url": "https://arxiv.org/pdf/1803.00567.pdf",
+    "source": "arXiv"
+  },
+  "Pid22": {
+    "status": "ok",
+    "file": "Pid22_2206.01018.pdf",
+    "bytes": 8534901,
+    "url": "https://arxiv.org/pdf/2206.01018.pdf",
+    "source": "arXiv"
+  },
+  "PW25": {
+    "status": "ok",
+    "file": "PW25_draft_author-copy.pdf",
+    "bytes": 5523972,
+    "url": "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf",
+    "source": "авторский драфт с личной страницы Y. Polyanskiy (MIT), для личного использования по разрешению авторов; не финальная печатная версия CUP 2025"
+  },
+  "Rus95": {
+    "status": "oa_link_only",
+    "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-23/issue-4/Convergence-of-the-iterative-proportional-fitting-procedure/10.1214/aos/1176324703.pdf",
+    "note": "Открытый доступ у издателя (Project Euclid, IMS): https://projecteuclid.org/journals/annals-of-statistics/volume-23/issue-4/Convergence-of-the-iterative-proportional-fitting-procedure/10.1214/aos/1176324703.pdf — автоматически не скачивается: Incapsula отдаёт скриптам JS-капчу, в браузере открывается свободно."
+  },
+  "SDCD23": {
+    "status": "ok",
+    "file": "SDCD23_2303.16852.pdf",
+    "bytes": 19927420,
+    "url": "https://arxiv.org/pdf/2303.16852.pdf",
+    "source": "arXiv"
+  },
+  "SSK+21": {
+    "status": "ok",
+    "file": "SSK+21_2011.13456.pdf",
+    "bytes": 26918820,
+    "url": "https://arxiv.org/pdf/2011.13456.pdf",
+    "source": "arXiv"
+  },
+  "Tsy09": {
+    "status": "not_found",
+    "note": "Книга Springer 2009, платный доступ; свободного авторского PDF нет."
+  },
+  "WWY24": {
+    "status": "ok",
+    "file": "WWY24_2402.07747.pdf",
+    "bytes": 415473,
+    "url": "https://arxiv.org/pdf/2402.07747.pdf",
+    "source": "arXiv"
+  }
+}

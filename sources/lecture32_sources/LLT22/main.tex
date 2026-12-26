@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+
+\input{macros}
+
+\input{packages}
+\input{theorems}
+
+\addbibresource{bib.bib}
+
+\usepackage{authblk}
+\title{Convergence for score-based generative modeling with polynomial complexity}
+\author[1]{Holden Lee}
+\author[2]{Jianfeng Lu}
+\author[2]{Yixin Tan}
+\affil[1]{Johns Hopkins University}
+\affil[2]{Duke University}
+\date{\today}
+
+\begin{document}
+\input{macros2}
+
+\maketitle
+
+\input{abstract}
+
+
+\input{introduction}
+
+%HL: moved to separate file and to appendix
+%\input{predictor}
+
+\input{results-corrector}
+\input{results-predictor}
+\input{sketch}
+\input{conclusion}
+\input{acknowledgement}
+
+\printbibliography
+
+\newpage
+\appendix
+
+\input{calcs}
+
+\input{corrector}
+\input{predictor}
+\input{counterex}
+\input{facts}
+
+%\section{Scratch}
+
+%\input{scratch}
+
+\end{document}

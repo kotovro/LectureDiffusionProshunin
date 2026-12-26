@@ -1,0 +1,371 @@
+\section{Introduction}
+
+Much recent progress in generative modelling has focused on learning a map from an easy-to-sample reference distribution $\pi_0$ to a target distribution $\pi_1$. Recent works have demonstrated how to learn such a map by defining a stochastic process transforming $\pi_0$ into $\pi_1$ and learning to approximate its marginal vector flow, a procedure known as flow matching \citep{lipman2023flow, liu2023flow, albergo2023building, albergo2023stochastic,heitz2023iterative}. Score-based generative models \citep{song2021score, song2019generative, ho2020denoising} can be viewed as a particular instance of flow matching where the interpolating paths are defined via Gaussian transition densities. However, the more general flow matching setting allows one to consider a broader class of interpolating paths, and leads to deterministic sampling schemes which are typically faster and require fewer steps \citep{song2021denoising, zhang2023fast}.
+
+Given the striking empirical successes of these models at generating high-quality audio and visual data \citep{dhariwal2021diffusion, popov2021grad, ramesh2022hierarchical, saharia2022photorealistic}, there has been significant interest in understanding their theoretical properties. Several works have sought convergence guarantees for score-based generative models with stochastic sampling \citep{block2022generative, debortoli2022convergence,lee2022convergence}, with recent work demonstrating that the approximation error of these methods decays polynomially in the relevant problem parameters under mild assumptions \citep{chen2023sampling, lee2023convergence, chen2023improved}. Other works have explored bounds in the more general flow matching setting \citep{albergo2023building, albergo2023stochastic}. However these works either still require some stochasticity in the sampling procedure or do not hold for data distributions without full support.
+
+In this work we present the first bounds on the error of the flow matching procedure that apply with fully deterministic sampling for data distributions without full support. Our results come in two parts: first, we control the error of the flow matching approximation under the 2-Wasserstein metric in terms of the $L^2$ training error and the Lipschitz constant of the approximate velocity field; second, we show that, under a smoothness assumption explained in Section \ref{sec:controllinglipschitzconstant}, the true velocity field is Lipschitz and we bound the associated Lipschitz constant. Combining the two results, we obtain a bound on the approximation error of flow matching which depends polynomially on the $L^2$ training error.
+
+\subsection{Related work}
+
+\paragraph{Flow methods:} Probability flow ODEs were originally introduced by \cite{song2021score} in the context of score-based generative modelling. They can be viewed as an instance of the normalizing flow framework \citep{rezende2015variational, chen2018neural}, but where the additional Gaussian diffusion structure allows for much faster training and sampling schemes, for example using denoising score matching \citep{vincent2011connection}, compared to previous methods \citep{grathwohl2019ffjord, rozen2021moser, benhamu2022matching}.
+
+Diffusion models are typically expensive to sample and several works have introduced simplified sampling or training procedures. \cite{song2021denoising} propose Denoising Diffusion Implicit Models (DDIM), a method using non-Markovian noising processes which allows for faster deterministic sampling. Alternatively, \citep{lipman2023flow, liu2023flow, albergo2023building} propose flow matching as a technique for simplifying the training procedure and allowing for deterministic sampling, while also incorporating a much wider class of possible noising processes. \cite{albergo2023stochastic} provide an in depth study of flow matching methods, including a discussion of the relative benefits of different interpolating paths and stochastic versus deterministic sampling methods.
+
+\paragraph{Error bounds:} Bounds on the approximation error of diffusion models with stochastic sampling procedures have been extensively studied. Initial results typically relied either on restrictive assumptions on the data distribution \citep{lee2022convergence, yang2022convergence} or produced non-quantitative or exponential bounds \citep{pidstrigach2022score, liu2022let, debortoli2021diffusion, debortoli2022convergence, block2022generative}. Recently, several works have derived polynomial convergence rates for diffusion models with stochastic sampling \citep{chen2023sampling, lee2023convergence, chen2023improved, li2023towards, benton2023linear, conforti2023score}.
+
+By comparison, the deterministic sampling regime is less well explored. On the one hand, \cite{albergo2023building} give a bound on the 2-Wasserstein distance between the endpoints of two flow ODEs which depends on the Lipschitz constants of the flows. However, their Lipschitz constant is uniform in time, whereas for most practical data distributions we expect the Lipschitz constant to explode as one approaches the data distribution; for example, this will happen for data supported on a submanifold. Additionally, \cite{chen2023restoration} derive a polynomial bound on the error of the discretised exact reverse probability flow ODE, though their work does not treat learned approximations to the flow. \cite{li2023towards} also provide bounds for fully deterministic probability flow sampling, but also require control of the difference between the derivatives of the true and approximate scores.
+
+On the other hand, most other works studying error bounds for flow methods require at least some stochasticity in the sampling scheme. \cite{albergo2023stochastic} provide bounds on the Kullback--Leibler (KL) error of flow matching, but introduce a small amount of random noise into their sampling procedure in order to smooth the reverse process. \cite{chen2023probability} derive polynomial error bounds for probability flow ODE with a learned approximation to the score function. However, they must interleave predictor steps of the reverse ODE with corrector steps to smooth the reverse process, meaning that their sampling procedure is also non-deterministic.
+
+In contrast, we provide bounds on the approximation error of a fully deterministic flow matching sampling scheme, and show how those bounds behave for typical data distributions (for example, those supported on a manifold). 
+
+\section{Background on flow matching methods}
+\label{sec:background}
+
+We give a brief overview of flow matching, as introduced by \cite{lipman2023flow, liu2023flow, albergo2023building,heitz2023iterative}. Given two probability distributions $\pi_0$, $\pi_1$ on $\R^d$, flow matching is a method for learning a deterministic coupling between $\pi_0$ and $\pi_1$. It works by finding a time-dependent vector field $v : \R^d \times [0,1] \rightarrow \R^d$ such that if $Z^\x = (Z^\x_t)_{t \in [0,1]}$ is a solution to the ODE
+\begin{equation}
+\label{eq:probflowODE}
+    \frac{\d Z^\x_t}{\d t} = v(Z^\x_t, t), \quad Z^\x_0 = \x
+\end{equation}
+for each $\x \in \R^d$ and if we define $Z = (Z_t)_{t \in [0,1]}$ by taking $\x \sim \pi_0$ and setting $Z_t = Z^\x_t$ for all $t \in [0,1]$, then $Z_1 \sim \pi_1$. When $Z$ solves (\ref{eq:probflowODE}) for a given function $v$, we say that $Z$ is a flow with velocity field $v$. If we have such a velocity field, then $(Z_0, Z_1)$ is a coupling of $(\pi_0, \pi_1)$. If we can sample efficiently from $\pi_0$ then we can generate approximate samples from the coupling by sampling $Z_0 \sim \pi_0$ and numerically integrating (\ref{eq:probflowODE}).  This setup can be seen as an instance of the continuous normalizing flow framework \citep{chen2018neural}.
+
+In order to find such a vector field $v$, flow matching starts by specifying a path $I(\x_0, \x_1, t)$ between every two points $\x_0$ and $\x_1$ in $\R^d$. We do this via an interpolant function $I : \R^d \times \R^d \times [0,1] \rightarrow \R^d$, which satisfies $I(\x_0, \x_1, 0) = \x_0$ and $I(\x_0, \x_1, 1) = \x_1$. In this work, we will restrict ourselves to the case of spatially linear interpolants, where $I(\x_0, \x_1, t) = \alpha_t \x_0 + \beta_t \x_1$ for functions $\alpha, \beta: [0,1] \rightarrow \R$ such that $\alpha_0 = \beta_1 = 1$ and $\alpha_1 = \beta_0 = 0$, but more general choices of interpolating paths are possible.
+
+We then define the stochastic interpolant between $\pi_0$ and $\pi_1$ to be the stochastic process $X = (X_t)_{t \in [0,1]}$ formed by sampling $X_0 \sim \pi_0$, $X_1 \sim \pi_1$ and $Z \sim \gauss{0}{I_d}$ independently and setting $X_t = I(X_0, X_1, t) + \gamma_t Z$ for each $t \in (0,1)$ where $\gamma : [0,1] \rightarrow [0,\infty)$ is a function such that $\gamma_0 = \gamma_1 = 0$ and which determines the amount of Gaussian smoothing applied at time $t$. The motivation for including $\gamma_t Z$ is to smooth the interpolant marginals, as was originally explained by \cite{albergo2023stochastic}. \cite{liu2023flow} and \cite{albergo2023building} omit $\gamma_t$, leading to deterministic paths between a given $X_0$ and $X_1$, while \cite{albergo2023stochastic} and \cite{lipman2023flow} work in the more general case.
+
+The process $X$ is constructed so that its marginals deform smoothly from $\pi_0$ to $\pi_1$. However, $X$ is not a suitable choice of flow between $\pi_0$ and $\pi_1$ since it is not causal -- it requires knowledge of $X_1$ to construct $X_t$. So, we seek a causal flow with the same marginals. The key insight is to define the expected velocity of $X$ by
+\begin{equation}
+\label{eq:expectedvelocity}
+    v^X(\x, t) = \E{\dot X_t \;|\; X_t = \x}, \quad \text{ for all } \x \in \supp(X_t),
+\end{equation}
+where $\dot X_t$ is the time derivative of $X_t$, and setting $v^X(\x, t) = 0$ for $\x \not \in \supp(X_t)$ for each $t \in [0,1]$. Then, the following result shows that $v^X(\x,t)$ generates a deterministic flow $Z$ between $\pi_0$ and $\pi_1$ with the same marginals as $X$ \citep{liu2023flow}.
+
+\begin{proposition}
+\label{prop:equallaw}
+Suppose that $X$ is path-wise continuously differentiable, the expected velocity field $v^X(\x, t)$ exists and is locally bounded, and there exists a unique solution $Z^\x$ to (\ref{eq:probflowODE}) with velocity field $v^X$ for each $\x \in \R^d$. If $Z$ is the flow with velocity field $v^X(\x, t)$ starting in $\pi_0$, then $\Law(X_t) = \Law(Z_t)$ for all $t \in [0,1]$.
+\end{proposition}
+
+Sufficient conditions for $X$ to be path-wise continuously differentiable and for $v^X(\x, t)$ to exist and be locally bounded are that $\alpha$, $\beta$, and $\gamma$ are continuously differentiable and that $\pi_0, \pi_1$ have bounded support. We will assume that these conditions hold from now on. We also assume that all our data distributions are absolutely continuous with respect to the Lebesgue measure.
+
+We can learn an approximation to $v^X$ by minimising the objective function
+\begin{equation*}
+    \L(v) = \int_0^1 \E{ w_t \lrnorm{v(X_t, t) - v^X(X_t, t)}^2}\d t,
+\end{equation*}
+over all $v \in \cal{V}$ where $\cal{V}$ is some class of functions, for some weighting function $w_t : [0,1] \rightarrow (0, \infty)$. (Typically, we will take $w_t = 1$ for all $t$.) As written, this objective is intractable, but we can show that
+\begin{equation}
+\label{eq:trainingobjective}
+    \L(v) = \int_0^1 \E{w_t\lrnorm{v(X_t, t) - \dot X_t}^2 } \d t + \textrm{constant},
+\end{equation}
+where the constant is independent of $v$ \citep{lipman2023flow}. This last integral can be empirically estimated in an unbiased fashion given access to samples $X_0 \sim \pi_0$, $X_1 \sim \pi_1$ and the functions $\alpha_t$, $\beta_t$, $\gamma_t$ and $w_t$. In practice, we often take $\cal{V}$ to be a class of functions parameterised by a neural network $v_\theta(\x, t)$ and minimise $\L(v_\theta)$ over the parameters $\theta$ using (\ref{eq:trainingobjective}) and stochastic gradient descent. Our hope is that if our approximation $v_\theta$ is sufficiently close to $v^X$, and $Y$ is the flow with velocity field $v_\theta$, then if we take $Y_0 \sim \pi_0$ the distribution of $Y_1$ is approximately $\pi_1$.
+
+Most frequently, flow matching is used as a generative modelling procedure. In order to model a distribution $\pi$ from which we have access to samples, we set $\pi_1 = \pi$ and take $\pi_0$ to be some reference distribution from which it is easy to sample, such as a standard Gaussian. Then, we use the flow matching procedure to learn an approximate flow $v_\theta(\x, t)$ between $\pi_0$ and $\pi_1$. We generate approximate samples from $\pi_1$ by sampling $Z_0 \sim \pi_0$ and integrating the flow equation (\ref{eq:probflowODE}) to find $Z_1$, which should be approximately distributed according to $\pi_1$.
+
+\section{Main results}
+\label{sec:mainresults}
+
+We now present the main results of the paper. First, we show under three assumptions listed below that we can control the approximation error of the flow matching procedure under the 2-Wasserstein distance in terms of the quality of our approximation $v_\theta$. We obtain bounds that depend crucially on the spatial Lipschitz constant of the approximate flow. Second, we show how to control this Lipschitz constant for the true flow $v^X$ under a smoothness assumption on the data distributions, which is explained in Section \ref{sec:controllinglipschitzconstant}. Combined with the first result, this will imply that for sufficiently regular $\pi_0$, $\pi_1$ there is a choice of $\cal{V}$ which contains the true flow such that, if we optimise $L(v)$ over all $v \in \cal{V}$, then we can bound the error of the flow matching procedure. Additionally, our bound will be polynomial in the $L^2$ approximation error. The results of this section will be proved under the following three assumptions.
+
+\begin{assumption}[Bound on $L^2$ approximation error]
+\label{ass:L2error}
+The true and approximate drifts $v^X(\x, t)$ and $v_\theta(\x, t)$ satisfy $\int_0^1 \E{\| v_\theta(X_t, t) - v^X(X_t, t) \|^2}\d t \leq \varepsilon^2$.
+\end{assumption}
+
+\begin{assumption}[Existence and uniqueness of smooth flows]
+\label{ass:smoothsolutions}
+For each $\x \in \R^d$ and $s \in [0,1]$ there exist unique flows $(Y^\x_{s,t})_{t \in [s,1]}$ and $(Z^\x_{s,t})_{t \in [s,1]}$ starting in $Y^\x_{s,s} = \x$ and $Z_{s,s}^\x = \x$ with velocity fields $v_\theta(\x,t)$ and $v^X(\x, t)$ respectively. Moreover, $Y^\x_{s,t}$ and $Z^\x_{s,t}$ are continuously differentiable in $\x$, $s$ and $t$.
+\end{assumption}
+
+\begin{assumption}[Regularity of approximate velocity field]
+\label{ass:smoothvelocity}
+The approximate flow $v_\theta(\x, t)$ is differentiable in both inputs. Also, for each $t \in (0,1)$ there is a constant $L_t$ such that $v_\theta(\x, t)$ is $L_t$-Lipschitz in $\x$.
+\end{assumption}
+
+Assumption \ref{ass:L2error} is the natural assumption on the training error given we are learning with the $L^2$ training loss in (\ref{eq:trainingobjective}). Assumption \ref{ass:smoothsolutions} is required since to perform flow matching we need to be able to solve the ODE (\ref{eq:probflowODE}). Without a smoothness assumption on $v_\theta(\x, t)$, it would be possible for the marginals $Y_t$ of the solution to (\ref{eq:probflowODE}) initialised in $Y_0 \sim \pi_0$ to quickly concentrate on subsets of $\R^d$ of arbitrarily small measure under the distribution of $X_t$. Then, there would be choices of $v_\theta(\x, t)$ which were very different from $v^X(\x, t)$ on these sets of small measure while being equal to $v^X(\x, t)$ everywhere else. For these $v_\theta(\x, t)$ the $L^2$ approximation error can be kept arbitrarily small while the error of the flow matching procedure is made large. We therefore require some smoothness assumption on $v_\theta(\x, t)$ -- we choose to make Assumption \ref{ass:smoothvelocity} since we can show that it holds for the true velocity field, as we do in Section \ref{sec:controllinglipschitzconstant}.
+
+\subsection{Controlling the Wasserstein difference between flows}
+\label{sec:wassersteinerror}
+
+Our first main result is the following, which bounds the error of the flow matching procedure in 2-Wasserstein distance in terms of the $L^2$ approximation error and the Lipschitz constant of the approximate flow.
+
+\begin{theorem}
+\label{thm:wassersteinbound}
+Suppose that $\pi_0$, $\pi_1$ are probability distributions on $\R^d$, that $Y$ is the flow starting in $\pi_0$ with velocity field $v_\theta$, and $\hat \pi_1$ is the law of $Y_1$. Then, under Assumptions \ref{ass:L2error}-\ref{ass:smoothvelocity}, we have
+\begin{equation*}
+    W_2(\hat \pi_1, \pi_1) \leq \varepsilon \myexp\Big\{\int_0^1 L_t \;\d t\Big\}.
+\end{equation*}
+\end{theorem}
+
+We see that the error depends linearly on the $L^2$ approximation error $\varepsilon$ and exponentially on the integral of the Lipschitz constant of the approximate flow $L_t$. Ostensibly, the exponential dependence on $\int_0^1 L_t \; \d t$ is undesirable, since $v_\theta$ may have a large spatial Lipschitz constant. However, we will show in Section \ref{sec:controllinglipschitzconstant} that the true velocity field is $L_t^\ast$-Lipschitz for a choice of $L_t^\ast$ such that $\int_0^1 L^\ast_t \; \d t$ depends logarithmically on the amount of Gaussian smoothing. Thus, we may optimise (\ref{eq:trainingobjective}) over a class of functions $\cal{V}$ which are all $L_t^\ast$-Lipschitz, knowing that this class contains the true velocity field, and that if $v_\theta$ lies in this class we get a bound on the approximation error which is polynomial in the $L^2$ approximation error, providing we make a suitable choice of $\alpha_t$, $\beta_t$ and $\gamma_t$.
+
+We remark that our Theorem \ref{thm:wassersteinbound} is similar in content to Proposition 3 in \cite{albergo2023building}. The crucial difference is that we work with a time-varying Lipschitz constant, which is required in practice since in many cases $L_t$ explodes as $t \rightarrow 0$ or $1$, as happens for example if $\pi_0$ or $\pi_1$ do not have full support.
+
+A key ingredient in the proof of Theorem \ref{thm:wassersteinbound} will be the Alekseev--Gr\"{o}bner formula, which provides a way to control the difference between the solutions to two different ODEs in terms of the difference between their drifts \citep{groebner1960die, alekseev1961estimate}.
+
+\begin{proposition}[Alekseev--Gr\"{o}bner]
+Let $\mu(\x, t): \R^d \times [0,T] \rightarrow \R^d$ be a function which is continuous in $t$ and continuously differentiable in $\x$. Let $X : \R^d \times [0,T]^2 \rightarrow \R^d$ be a continuous solution of the integral equation
+\begin{equation*}
+    X_{s,t}^\x = \x + \int_s^t \mu(r, X^\x_{s,r}) \;\d r,
+\end{equation*}
+and let $Y : [0,T] \rightarrow \R^d$ be another continuously differentiable process. Then
+\begin{equation*}
+    X_{0,T}^{Y_0} - Y_T = \int_0^T \lr{\nabla_\x X_{r,T}^{Y_r}}\lr{\mu(r, Y_r) - \frac{\d Y_r}{\d t}} \d r.
+\end{equation*}
+\end{proposition}
+
+We now give the proof of Theorem \ref{thm:wassersteinbound}.
+
+\begin{proof}[Proof of Theorem \ref{thm:wassersteinbound}]
+Define $Y^\x_{s,t}$ and $Z^\x_{s,t}$ as in Assumption \ref{ass:smoothsolutions}. As $Y_{s,t}^\x \in C(\R^d \times [0,1]^2)$, $Z_{0,t}^\x \in C^1(\R^d \times [0,1])$ and $v_\theta(\x,t) \in C^{0,1}(\R^d \times [0,1])$ for any $\x \in \R^d$, the Alekseev--Gr\"{o}bner formula implies that
+\begin{equation}
+\label{eq:applyAG}
+    Y_{0,t}^\x - Z_{0,t}^\x = \int_0^t \lr{\nabla_\x Y^{Z_s}_{s,t}} \lr{v_\theta(Z_s, s) - v^X(Z_s, s)} \d s.
+\end{equation}
+We can write $Y_{s,t}^\x = \x + \int_s^t v_\theta(Y_{s,r}^\x, r) \;\d r$, and so
+\begin{equation*}
+    \nabla_\x Y_{s,t}^\x = I + \int_s^t \nabla_\x v_\theta(Y_{s,r}^\x, r) \nabla_\x Y_{s,r}^\x \; \d r.
+\end{equation*}
+It follows that
+\begin{equation*}
+    \frac{\del}{\del t} \lrnorm{\nabla_\x Y_{s,t}^\x}_{\textup{op}} \leq \Big\|\frac{\del}{\del t} \nabla_\x Y_{s,t}^\x\Big\|_{\textup{op}} = \lrnorm{\nabla_\x v_\theta(Y_{s,t}^\x, t) \nabla_\x Y_{s,t}^\x}_{\textup{op}} \leq L_t \lrnorm{\nabla_\x Y_{s,t}^\x}_{\textup{op}},
+\end{equation*}
+where $\|\cdot\|_{\textup{op}}$ denotes the operator norm with respect to the $\ell^2$ metric on $\R^d$. Therefore, by Gr\"{o}nwall's lemma we have $\lrnorm{\nabla_\x Y_{s,t}^\x}_{\textup{op}} \leq \myexp\big\{\int_s^t L_r \; \d r\big\} \leq K$, where $K := \myexp\big\{\int_0^1 L_t \;\d t\big\}$.
+Applied to (\ref{eq:applyAG}) at $t = 1$, we get
+\begin{equation*}
+    \lrnorm{Y_1^\x - Z_1^\x}_2 \leq \int_0^1 \lrnorm{\nabla_\x Y_{s,1}^{Z_s}}_{\textup{op}} \lrnorm{v^X(Z_s, s) - v_\theta(Z_s, s)}_2 \d s \leq K \int_0^1 \lrnorm{v^X(Z_s, s) - v_\theta(Z_s, s)}_2 \d s.
+\end{equation*}
+Letting $\x \sim \pi_0$ and taking expectations, we deduce
+\begin{align*}
+    \E{\|Y_1 - Z_1\|_2^2} & \leq K^2 \E{\lr{\int_0^1 \lrnorm{v^X(Z_t, t) - v_\theta(Z_t, t)}_2 \d t}^2} \\
+    & \leq K^2 \int_0^1 \E{\lrnorm{ v_\theta(X_t, t) - v^X(X_t, t)}^2}\d t.
+    % & \leq K^2 \varepsilon^2.
+\end{align*}
+Since $W_2(\hat \pi_1, \pi_1) = W_2(\Law(Y_1), \Law(Z_1)) \leq \E{\|Y_1 - Z_1\|_2^2}^{1/2}$, the result follows from our assumption on the $L^2$ error and the definition of $K$.
+\end{proof}
+
+The application of the Alekseev--Gr\"{o}bner formula in (\ref{eq:applyAG}) is not symmetric in $Y$ and $Z$. Applying the formula with the roles of $Y$ and $Z$ reversed would mean we require a bound on $\lrnorm{\nabla_\x Y_{s,t}^\x}_{\textup{op}}$, which we could bound in terms of the Lipschitz constant of the true velocity field, leading to a more natural condition. However, we would then also be required to control the velocity approximation error $\|v_\theta(Y_t, t) - v^X(Y_t, t)\|_2$ along the paths of $Y$, which we have much less  control over due to the nature of the training objective.
+
+\subsection{Smoothness of the velocity fields}
+\label{sec:controllinglipschitzconstant}
+
+As remarked in Section \ref{sec:wassersteinerror}, the bound in Theorem \ref{thm:wassersteinbound} is exponentially dependent on the Lipschitz constant of $v_\theta$. In this section, we control the corresponding Lipschitz constant of $v^X$. We prefer this to controlling the Lipschitz constant of $v_\theta$ directly since this is determined by our choice of $\cal{V}$, the class of functions over which we optimise (\ref{eq:trainingobjective}).
+
+In this section, we will relax the constraints from Section \ref{sec:background} that $\gamma_0 = \gamma_1 = 0$ and $\alpha_0 = \beta_1 = 1$. We do this because allowing $\gamma_t > 0$ for all $t \in [0,1]$ means that we have some Gaussian smoothing at every $t$, which will help ensure the resulting velocity fields are sufficiently regular. This will mean that instead of learning a flow between $\pi_0$ and $\pi_1$ we will actually be learning a flow between $\tilde \pi_0$ and $\tilde \pi_1$, the distributions of $\alpha_0 X_0 + \gamma_0 Z$ and $\beta_1 X_1 + \gamma_1 Z$ respectively. However, if we centre $X_0$ and $X_1$ so that $\E{X_0} = \E{X_1} = 0$ and let $R$ be such that $\|X_0\|_2, \|X_1\|_2 \leq R$, then $W_2(\tilde \pi_0, \pi_0)^2 \leq (1-\alpha_0)^2 R^2 + d \gamma_0^2$ and similarly for $\tilde \pi_1, \pi_1$, so it follows that by taking $\gamma_0, \gamma_1$ sufficiently close to 0 and $\alpha_0, \beta_1$ sufficiently close to 1 we can make $\tilde \pi_0, \tilde \pi_1$ very close in 2-Wasserstein distance to $\pi_0, \pi_1$ respectively. Note that if $\pi_0$ is easy to sample from then $\tilde \pi_0$ is also easy to sample from (we may simulate samples from $\tilde \pi_0$ by drawing $X_0 \sim \pi_0$, $Z \sim \gauss{0}{I_d}$ independently, setting $\tilde X_0 = \alpha_0 X_0 + \gamma_0 Z$ and noting that $\tilde X_0 \sim \tilde \pi_0$), so we can run the flow matching procedure starting from $\tilde \pi_0$.
+
+For arbitrary choices of $\pi_0$ and $\pi_1$ the expected velocity field $v^X(\x, t)$ can be very badly behaved, and so we will require an additional regularity assumption on the process $X$. This notion of regularity is somewhat non-standard, but is the natural one emerging from our proofs and bears some similarity to quantities controlled in stochastic localization (see discussion below).
+
+\begin{definition}
+\label{def:locallysmooth}
+For a real number $\lambda \geq 1$, we say an $\R^d$-valued random variable $W$ is \textbf{$\lambda$-regular} if, whenever we take $\tau \in (0,\infty)$ and $\xi \sim \gauss{0}{\tau^2 I_d}$ independently of $W$ and set $W' = W + \xi$, for all $\x \in \R^d$ we have
+\begin{equation*}
+    \lrnorm{{\cov}_{\xi | W' = \x}(\xi)}_{\textup{op}} \leq \lambda \tau^2.
+\end{equation*}
+We say that a distribution on $\R^d$ is $\lambda$-regular if the associated random variable is $\lambda$-regular.
+\end{definition}
+
+\begin{assumption}[Regularity of data distributions]
+\label{ass:regularityassumption}
+For some $\lambda \geq 1$, $\alpha_t X_0 + \beta_t X_1$ is $\lambda$-regular for all $t \in [0,1]$.
+\end{assumption}
+
+To understand what it means for a random variable $W$ to be $\lambda$-regular, note that before conditioning on $W'$, we have $\|\cov(\xi)\|_{\textup{op}} = \tau^2$. We can think of conditioning on $W' = \x$ as re-weighting the distribution of $\xi$ proportionally to $p_W(\x - \xi)$, where $p_W(\cdot)$ is the density function of $W$. So, $W$ is $\lambda$-regular if this re-weighting causes the covariance of $\xi$ to increase by at most a factor of $\lambda$ for any choice of $\tau$.
+
+Informally, if $\tau$ is much smaller than the scale over which $\log p_W(\cdot)$ varies then this re-weighting should have negligible effect, while for large $\tau$ we can write $\|{\cov}_{\xi | W' = \x}(\xi)\|_{\textup{op}} = \|{\cov}_{W | W' = \x}(W)\|_{\textup{op}}$ and we expect this to be less than $\tau^2$ once $\tau$ is much greater than the typical magnitude of $W$. Thus $\lambda \approx 1$ should suffice for sufficiently small or large $\tau$ and the condition that $W$ is $\lambda$-regular controls how much conditioning on $W'$ can change the behavior of $\xi$ as we transition between these two extremes.
+
+If $W$ is log-concave or alternatively Gaussian on a linear subspace of $\R^d$, then we show in Appendix \ref{app:logconcave} that $W$ is $\lambda$-regular with $\lambda = 1$. Additionally, we also show that a mixture of Gaussians $\pi = \sum_{i=1}^K \mu_i \gauss{\x_i}{\sigma^2 I_d}$, where the weights $\mu_i$ satisfy $\sum_{i=1}^K \mu_i = 1$, $\sigma > 0$, and $\|\x_i\| \leq R$ for $i = 1, \dots, K$, is $\lambda$-regular with $\lambda = 1 + (R^2 / \sigma^2)$. This shows that $\lambda$-regularity can hold even for highly multimodal distributions. More generally, we show in Appendix \ref{app:highprobabilitylocalregularity} that we always have $\|{\cov}_{\xi | W' = \x}(\xi)_{\textup{op}}\| \leq O(d \tau^2)$ with high probability. Then, we can interpret Definition \ref{def:locallysmooth} as insisting that this inequality always holds, where the dependence on $d$ is incorporated into the parameter $\lambda$. (We see that in the worst case $\lambda$ may scale linearly with $d$, but we expect in practice that $\lambda$ will be approximately constant in many cases of interest.)
+
+Controlling covariances of random variables given noisy observations of those variables is also a problem which arises in stochastic localization \citep{eldan2013thin, eldan2020taming}, and similar bounds to the ones we use here have been established in this context. For example, \cite{alaoui2022information} show that $\E{{\cov}_{\xi | W' = \x}(W')} \leq \tau^2 I_d$ in our notation. However, the bounds from stochastic localization only hold in expectation over $\x$ distributed according to the law of $W'$, whereas we require bounds that hold pointwise, or at least for $\x$ distributed according to the law of $Y_{s,t}^\x$, which is much harder to control.
+
+We now aim to bound the Lipschitz constant of the true velocity field under Assumption \ref{ass:regularityassumption}. The first step is to show that $v^X$ is differentiable and to get an explicit formula for its derivative. In the following sections, we abbreviate the expectation and covariance conditioned on $X_t = \x$ to $\bb{E}_{\x}[\;\cdot\;]$ and ${\cov}_\x(\cdot)$ respectively.
+
+\begin{restatable}{lemma}{explicitgradient}
+\label{lem:explicitgradient}
+If $X$ is the stochastic interpolant between $\pi_0$ and $\pi_1$, then $v^X(\x,t)$ is differentiable with respect to $\x$ and
+\begin{equation*}
+    \nabla_\x v^X(\x, t) = \frac{\dot \gamma_t}{\gamma_t} I_d - \frac{1}{\gamma_t} {\cov}_\x(\dot X_t, Z).
+\end{equation*}
+\end{restatable}
+
+The proof of Lemma \ref{lem:explicitgradient} is given in Appendix \ref{app:proofexplicitgrad}. Using Lemma \ref{lem:explicitgradient}, we can derive the following theorem, which provides a bound on the time integral of the Lipschitz constant of $v_\theta$.
+
+\begin{theorem}
+\label{thm:lipschitzcontrol}
+If $X$ is the stochastic interpolant between two distributions $\pi_0$ and $\pi_1$ on $\R^d$ with bounded support, then under Assumption \ref{ass:regularityassumption} for each $t \in (0,1)$ there is a constant $L_t^\ast$ such that $v^X(\x, t)$ is $L_t^\ast$-Lipschitz in $\x$ and
+\begin{equation*}
+    \int_0^1 L_t^\ast \;\d t \leq \lambda \lr{\int_0^1 \frac{|\dot \gamma_t|}{\gamma_t} \;\d t} + \lambda^{1/2} R \lr{\int_0^1 \frac{|\dot \alpha_t|}{\gamma_t} \;\d t + \int_0^1 \frac{|\dot \beta_t|}{\gamma_t} \;\d t},
+\end{equation*}
+where $\supp \pi_0, \; \supp \pi_1 \subseteq \bar B(0,R)$, the closed ball of radius $R$ around the origin.
+\end{theorem}
+
+\begin{proof}
+Using Lemma \ref{lem:explicitgradient} plus the fact that $\dot X_t = \dot \alpha_t X_0 + \dot \beta_t X_1 + \dot \gamma_t Z$, we can write
+\begin{equation*}
+    \nabla_\x v^X(\x, t) = \frac{\dot \gamma_t}{\gamma_t} \Big(I_d - {\cov}_\x(Z, Z)\Big) - \frac{\dot \alpha_t}{\gamma_t} {\cov}_\x(X_0, Z) - \frac{\dot \beta_t}{\gamma_t} {\cov}_\x(X_1, Z).
+\end{equation*}
+Since we can express $X_t = (\alpha_t X_0 + \beta_t X_1) + \gamma_t Z$ where $\alpha_t X_0 + \beta_t X_1$ is $\lambda$-regular by Assumption \ref{ass:regularityassumption} and $\gamma_t Z \sim \gauss{0}{\gamma_t^2 I_d}$, we have $\|{\cov}_\x(\gamma_t Z )\|_{\textup{op}} \leq \lambda \gamma_t^2$. It follows that
+\begin{equation*}
+    \lrnorm{I_d - {\cov}_\x(Z, Z)}_{\textup{op}} \leq \max \lr{1, \lrnorm{{\cov}_\x(Z, Z)}_{\textup{op}}} \leq \lambda.
+\end{equation*}
+Also, using Cauchy--Schwarz we have
+\begin{equation*}
+    \lrnorm{{\cov}_\x(X_0, Z)}_{\textup{op}} \leq \lrnorm{{\cov}_\x(X_0)}_{\textup{op}}^{1/2} \lrnorm{{\cov}_\x(Z)}_{\textup{op}}^{1/2} \leq \lambda^{1/2} R,
+\end{equation*}
+and a similar result holds for $X_1$ in place of $X_0$.
+
+Putting this together, we get
+\begin{align}
+    \lrnorm{\nabla_\x v^X(\x, t)}_{\textup{op}} & \leq \frac{|\dot \gamma_t|}{\gamma_t} \lrnorm{I_d - {\cov}_\x(Z, Z)}_{\textup{op}} + \frac{|\dot \alpha_t|}{\gamma_t} \lrnorm{{\cov}_\x(X_0, Z)}_{\textup{op}} + \frac{|\dot \beta_t|}{\gamma_t} \lrnorm{{\cov}_\x(X_1, Z)}_{\textup{op}} \nonumber \\
+    & \leq \lambda \frac{|\dot \gamma_t|}{\gamma_t} + \lambda^{1/2} R \lr{ \frac{|\dot \alpha_t|}{\gamma_t} + \frac{|\dot \beta_t|}{\gamma_t}}.
+    \label{eq:explicitlipconstant}
+\end{align}
+Finally, since $v^X(\x, t)$ is differentiable with uniformly bounded derivative, it follows that $v^X(\x, t)$ is $L^\ast_t$-Lipschitz with $L_t^\ast = \sup_{\x \in \R^d} \lrnorm{\nabla_\x v^X(\x, t)}_{\textup{op}}$. Integrating (\ref{eq:explicitlipconstant}) from $t = 0$ to $t = 1$, the result follows.
+\end{proof}
+
+We now provide some intuition for the bound in Theorem \ref{thm:lipschitzcontrol}. The key term on the RHS is the first one, which we typically expect to be on the order of $\log(\gamma_{\max}/\gamma_{\min})$ where $\gamma_{\max}$ and $\gamma_{\min}$ are the maximum and minimum values taken by $\gamma_t$ on the interval $[0,1]$ respectively. This is suggested by the following lemma.
+
+\begin{lemma}
+\label{lem:gamma}
+Suppose that $\gamma_0 = \gamma_1 = \gamma_{\min}$ and $\gamma_t$ increases smoothly from $\gamma_{\min}$ at $t = 0$ to $\gamma_{\max}$ before decreasing back to $\gamma_{\min}$ at $t=1$. Then $\int_0^1 (|\dot \gamma_t| / \gamma_t) \: \d t = 2 \log(\gamma_{\max}/\gamma_{\min})$.
+\end{lemma}
+
+\begin{proof}
+Note that we can write $|\dot \gamma_t|/\gamma_t = |\d (\log \gamma_t) / \d t|$, so $\int_0^1 (|\dot \gamma_t| / \gamma_t) \: \d t$ is simply the total variation of $\log \gamma_t$ over the interval $[0,1]$. By the assumptions on $\gamma_t$, we see this total variation is equal to $2 \log (\gamma_{\max} / \gamma_{\min})$.
+\end{proof}
+
+The first term on the RHS in Theorem \ref{thm:lipschitzcontrol} also explains the need to relax the boundary conditions, since $\gamma_0 = 0$ or $\gamma_1 = 0$ would cause $\int_0^1 (|\dot \gamma_t| / \gamma_t) \: \d t$ to diverge.
+
+We can ensure the second terms in Theorem \ref{thm:lipschitzcontrol} are relatively small through a suitable choice of $\alpha_t$, $\beta_t$ and $\gamma_t$. Since $\alpha_t$ and $\beta_t$ are continuously differentiable, $|\dot \alpha_t|$ and $|\dot \beta_t|$ are bounded, so to control these terms we should pick $\gamma_t$ such that $R \int_0^1 (1/\gamma_t) \; \d t$ is small, while respecting the fact that we need $\gamma_t \ll 1$ at the boundaries. One sensible choice among many would be $\gamma_t = 2 R \sqrt{(\delta + t)(1 + \delta - t)}$ for some $\delta \ll 1$, where $\int_0^1 (|\dot \gamma_t|/\gamma_t) \; \d t \approx 2 \log(1/\sqrt{\delta})$ and $\int_0^1 (1 / \gamma_t) \: \d t  \approx 2 \pi$. In this case, the bound of Theorem \ref{thm:lipschitzcontrol} implies $\int_0^1 L_t^\ast \; \d t \leq \lambda \log (1/\delta) + 2 \pi \lambda^{1/2} \sup_{t \in [0,1]} (|\dot \alpha_t| + |\dot \beta_t|)$, so if $\delta \ll 1$ the dominant term in our bound is $\lambda \log(1/\delta)$.
+
+\subsection{Bound on the Wasserstein error of flow matching}
+
+Now, we demonstrate how to combine the results of the previous two sections to get a bound on the error of the flow matching procedure that applies in settings of practical interest. In Section \ref{sec:controllinglipschitzconstant}, we saw that we typically have $\int_0^1 L^\ast_t \; \d t \sim \lambda \log(\gamma_{\max} / \gamma_{\min})$. The combination of this logarithm and the exponential in Theorem \ref{thm:wassersteinbound} should give us bounds on the 2-Wasserstein error which are polynomial in $\varepsilon$ and $\gamma_{\max}, \gamma_{\min}$.
+
+The main idea is that in order to ensure that we may apply Theorem \ref{thm:wassersteinbound}, we should optimise $\L(v)$ over a class of functions $\cal{V}$ which all satisfy Assumption \ref{ass:smoothvelocity}. (Technically, we only need Assumption \ref{ass:smoothvelocity} to hold at the minimum of $\cal{L}(v)$, but since it is not possible to know what this minimum will be ex ante, it is easier in practice to enforce that Assumption \ref{ass:smoothvelocity} holds for all $v \in \cal{V}$.) Given distributions $\pi_0$, $\pi_1$ satisfying Assumption \ref{ass:regularityassumption} as well as specific choices of $\alpha_t$, $\beta_t$ and $\gamma_t$ we define $K_t = \lambda (|\dot \gamma_t|/\gamma_t) + \lambda^{1/2} R \{(|\dot \alpha_t|/\alpha_t) + (|\dot \beta_t|/\beta_t)\}$ and let $\cal{V}$ be the set of functions $v : \R^d \times [0,1] \rightarrow \R^d$ which are $K_t$-Lipschitz in $\x$ for all $t \in [0,1]$.
+
+\begin{theorem}
+\label{thm:alltogether}
+Suppose that Assumptions \ref{ass:L2error}-\ref{ass:regularityassumption} hold and that $\gamma_t$ is concave on $[0,1]$. Then $v^X \in \cal{V}$ and for any $v_\theta \in \cal{V}$, if $Y$ is a flow starting in $\tilde \pi_0$ with velocity field $v_\theta$ and $\hat \pi_1$ is the law of $Y_1$,
+\begin{equation*}
+    W_2(\hat \pi_1, \tilde \pi_1) \leq C^{\lambda^{1/2}} \varepsilon \lr{\frac{\gamma_{\max}}{\gamma_{\min}}}^{2 \lambda},
+\end{equation*}
+where $\gamma_{\min} = \inf_{t \in [0,1]} \gamma_t$, $\gamma_{\max} = \sup_{t \in [0,1]} \gamma_t$ and $C = \myexp\big\{R \; \{\int_0^1 (|\dot \alpha_t| / \gamma_t) \;\d t + \int_0^1 (|\dot \beta_t| / \gamma_t)  \;\d t\}\big\}$.
+\end{theorem}
+
+\begin{proof}
+First, note that $v^X$ is $K_t$-Lipschitz in $\x$ for all $t \in [0,1]$ by the proof of Theorem \ref{thm:lipschitzcontrol}, so $v^X \in \cal{V}$. Then, since $\gamma_t$ is concave, $\int_0^1 (|\dot \gamma_t| / \gamma_t) \: \d t \leq 2 \log (\gamma_{\max} / \gamma_{\min})$ by Lemma \ref{lem:gamma}. Thus, $\int_0^1 K_t \;\d t \leq 2 \lambda \log (\gamma_{\max} / \gamma_{\min}) + \lambda^{1/2} \log C$. Hence for any $v_\theta \in \cal{V}$ we may apply Theorem \ref{thm:wassersteinbound} to get
+\begin{equation*}
+    W_2(\hat \pi_1, \tilde \pi_1) \leq \varepsilon \myexp\Big\{\int_0^1 K_t \;\d t\Big\} \leq C^{\lambda^{1/2}} \varepsilon \lr{\frac{\gamma_{\max}}{\gamma_{\min}}}^{2 \lambda},
+\end{equation*}
+where $\tilde \pi_0, \tilde \pi_1$ are replacing $\pi_0, \pi_1$ since we have relaxed the boundary conditions.
+\end{proof}
+
+Theorem \ref{thm:alltogether} shows that if we optimise $\L(v)$ over the class $\cal{V}$, we can bound the resulting distance between the flow matching paths. We typically choose $\gamma_t$ to scale with $R$, so $C$ should be thought of as a constant that is $\Theta(1)$ and depends only on the smoothness of the interpolating paths. For a given distribution, $\lambda$ is fixed and our bound becomes polynomial in $\varepsilon$ and $\gamma_{\max} / \gamma_{\min}$.
+
+Finally, our choice of $\gamma_{\min}$ controls how close the distributions $\tilde \pi_0$, $\tilde \pi_1$ are to $\pi_0$, $\pi_1$ respectively. We can combine this with our bound on $W_2(\hat \pi_1, \tilde \pi_1)$ to get the following result.
+
+\begin{theorem}
+\label{thm:totalwasserstein}
+Suppose that Assumptions \ref{ass:L2error}-\ref{ass:regularityassumption} hold, that $\gamma_t$ is concave on $[0,1]$, and that $\alpha_0 = \beta_1 = 1$ and $\gamma_0 = \gamma_1 = \gamma_{\min}$. Then, for any $v_\theta \in \cal{V}$, if $Y$ is a flow starting in $\tilde \pi_0$ with velocity field $v_\theta$ and $\hat \pi_1$ is the law of $Y_1$,
+\begin{equation*}
+    W_2(\hat \pi_1, \pi_1) \leq C^{\lambda^{1/2}} \varepsilon \lr{\frac{\gamma_{\max}}{\gamma_{\min}}}^{2 \lambda} + \sqrt{d} \gamma_{\min}
+\end{equation*}
+where $\gamma_{\min}$, $\gamma_{\max}$ and $C$ are as before.
+\end{theorem}
+
+\begin{proof}
+We have $W_2(\hat \pi_1, \pi_1) \leq W_2(\hat \pi_1, \tilde \pi_1) + W_2(\tilde \pi_1, \pi_1)$. The first term is controlled by Theorem \ref{thm:alltogether}, while for the second term we have $W_2(\tilde \pi_1, \pi_1)^2 \leq (1 - \beta_1) R^2 + d \gamma_0^2$, as noted previously. Using $\beta_1 = 1$ and combining these two results completes the proof.
+\end{proof}
+
+Optimizing the expression in Theorem \ref{thm:totalwasserstein} over $\gamma_{\min}$, we see that for a given $L^2$ error tolerance $\varepsilon$, we should take $\gamma_{\min} \sim d^{-1/(4\lambda+2)} \varepsilon^{1 / (2 \lambda + 1)}$. We deduce the following corollary.
+
+\begin{corollary}
+In the setting of Theorem \ref{thm:totalwasserstein}, if we take $\gamma_{\min} \sim d^{-1/(4\lambda+2)} \varepsilon^{1 / (2 \lambda + 1)}$ then the total Wasserstein error of the flow matching procedure is of order $W_2 (\hat \pi_1, \pi_1) \lesssim d^{2 \lambda / (4 \lambda + 2)}\varepsilon^{1/(2 \lambda + 1)}$.
+\end{corollary}
+
+\section{Application to probability flow ODEs}
+\label{sec:probabilityflow}
+
+For generative modelling applications, $\pi_1$ is the target distribution and $\pi_0$ is typically chosen to be a simple reference distribution. A common practical choice for $\pi_0$ is a standard Gaussian distribution, and in this setting the flow matching framework reduces to the probability flow ODE (PF-ODE) framework for diffusion models \citep{song2021score}. (Technically, this corresponds to running the PF-ODE framework for infinite time. Finite time versions of the PF-ODE framework can be recovered by taking $\beta_0$ to be positive but small.) Previously, this correspondence has been presented by taking $\gamma_t = 0$ for all $t \in [0,1]$ and $\pi_0 = \gauss{0}{I_d}$ in our notation from Section \ref{sec:background} \citep{liu2023flow}. Instead, we choose to set $\alpha_t = 0$ for all $t \in [0,1]$ and have $\gamma_t > 0$, which recovers exactly the same framework, just with $Z$ playing the role of the reference random variable rather than $X_0$. We do this because it allows us to apply the results of Section \ref{sec:mainresults} directly.
+
+Because we have this alternative representation, we can strengthen our results in the PF-ODE setting. First, note that Assumption \ref{ass:regularityassumption} simplifies, so that we only need to assume that $\pi_1$ is $\lambda$-regular. We thus replace Assumption \ref{ass:regularityassumption} with Assumption \hyperref[ass:regularityassumptiongaussian]{4'} for the rest of this section.
+
+
+\begin{assumptionalt}[Regularity of data distribution, Gaussian case]
+\label{ass:regularityassumptiongaussian}
+For some $\lambda \geq 1$, the distribution $\pi_1$ is $\lambda$-regular.
+\end{assumptionalt}
+
+We also get the following alternative form of Lemma \ref{lem:explicitgradient} in this setting, which is proved in Appendix \ref{app:proofexplicitgradientgaussian}.
+
+\begin{restatable}{lemma}{explicitgradientgaussian}
+\label{lem:explicitgradientgaussian}
+If $X$ is the stochastic interpolant in the PF-ODE setting above, then $v^X(\x, t)$ is differentiable with respect to $\x$ and
+\begin{equation*}
+    \nabla_\x v^X(\x, t) = \frac{\dot \gamma_t}{\gamma_t} I_d - \lr{\frac{\dot \gamma_t}{\gamma_t} - \frac{\dot \beta_t}{\beta_t} } {\cov}_\x(Z).
+\end{equation*}
+\end{restatable}
+
+Using Lemma \ref{lem:explicitgradientgaussian}, we can follow a similar argument to the proof of Theorem \ref{thm:lipschitzcontrol} to get additional control on the terms $L^\ast_t$.
+
+\begin{theorem}
+\label{thm:lipschitzcontrolgaussian}
+If $X$ is the stochastic interpolant in the PF-ODE setting above, then under Assumption \hyperref[ass:regularityassumptiongaussian]{4'} for each $t \in (0,1)$ there is a constant $L_t^\ast$ such that $v^X(\x,t)$ is $L^\ast_t$-Lipschitz in $\x$ and
+\begin{equation*}
+    \int_0^1 L_t^\ast \; \d t \leq \lambda \lr{ \int_0^1 \frac{|\dot \gamma_t|}{\gamma_t} \; \d t } + \int_0^1 \min \lrcb{\lambda \frac{|\dot \beta_t|}{\beta_t}, \; \lambda^{1/2} R \; \frac{|\dot \beta_t|}{\gamma_t}} \; \d t.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+From Theorem \ref{thm:lipschitzcontrol} we know that $v^X(\x, t)$ is differentiable and Lipschitz with some constant $L^\ast_t$. From (\ref{eq:explicitlipconstant}) in the proof of Theorem \ref{thm:lipschitzcontrol}, for any $\x \in \R^d$ we have
+\begin{equation}
+\label{eq:lipconstboundpart1}
+    \lrnorm{\nabla_\x v^X(\x, t)}_{\textup{op}} \leq \lambda \frac{|\dot \gamma_t|}{\gamma_t} + \lambda^{1/2} R \; \frac{|\dot \beta_t|}{\gamma_t},
+\end{equation}
+since $\dot \alpha_t = 0$ in this setting. Also, using Lemma \ref{lem:explicitgradientgaussian},
+\begin{equation}
+\label{eq:lipconstboundpart2}
+    \lrnorm{\nabla_\x v^X(\x, t)}_{\textup{op}} \leq \frac{|\dot \gamma_t|}{\gamma_t} \lrnorm{I_d - {\cov}_\x(Z)}_{\textup{op}} + \frac{|\dot \beta_t|}{\beta_t} \lrnorm{{\cov}_\x(Z)}_{\textup{op}} \leq \lambda \frac{|\dot \gamma_t|}{\gamma_t} + \lambda \frac{|\dot \beta_t|}{\beta_t}.
+\end{equation}
+As $L_t^\ast = \sup_{\x \in \R^d} \lrnorm{\nabla_\x v^X(\x, t)}_{\textup{op}}$, combining (\ref{eq:lipconstboundpart1}), (\ref{eq:lipconstboundpart2}) and integrating from $t = 0$ to $t = 1$ gives the result.
+\end{proof}
+
+To interpret Theorem \ref{thm:lipschitzcontrolgaussian}, recall that the boundary conditions we are operating under are $\gamma_0 = \beta_1 = 1$, $\beta_0 = 0$ and $\gamma_1 \ll 1$, so that $\tilde \pi_0 = \gauss{0}{I_d}$ and $\tilde \pi_1$ is $\pi_1$ plus a small amount of Gaussian noise at scale $\gamma_1$. The following corollary gives the implications of Theorem \ref{thm:lipschitzcontrolgaussian} in the standard variance-preserving (VP) and variance-exploding (VE) PF-ODE settings of \cite{song2021score}.  
+
+\begin{corollary}
+\label{cor:PFODE}
+Suppose that we are in the setting of Theorem \ref{thm:lipschitzcontrolgaussian}, so that $v^X(\x, t)$ is $L^\ast_t$-Lipschitz in $\x$. Then,
+\begin{enumerate}[label=(\roman*)]
+    \item if $\gamma_t = R \cos((\frac{\pi}{2} - \delta) t)$ and $\beta_t = \sin((\frac{\pi}{2} - \delta) t)$ for $\delta \ll 1$, corresponding to the VP ODE framework of \cite{song2021score}, then $\int_0^1 L^\ast_t \;\d t \leq \lambda(1 + \log(1/\gamma_1))$; 
+    \item if $\beta_t = 1$ for all $t \in [0,1]$ and $\gamma_t$ is decreasing, corresponding to the VE ODE framework of \cite{song2021score}, then $\int_0^1 L^\ast_t \;\d t \leq \lambda \log(1/\gamma_1)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In both cases, we apply Theorem \ref{thm:lipschitzcontrolgaussian} to bound $\int_0^1 L^\ast_t$. As $\gamma_t$ is decreasing, we have $\int_0^1 |\dot \gamma_t| / \gamma_t \; \d t = \log(\gamma_0 / \gamma_1)$, similarly to in the proof of Lemma \ref{lem:gamma}. For (i), the second term on the RHS of Theorem \ref{thm:lipschitzcontrolgaussian} can be bounded above by $\lambda$, while for (ii) it vanishes entirely.
+\end{proof}
+
+In each case, we can plug the resulting bound into Theorem \ref{thm:wassersteinbound} to get a version of Theorem \ref{thm:alltogether} for the PF-ODE setting with the given noising schedule. We define $K_t = \lambda (|\dot \gamma_t| / \gamma_t) + \min\{ \lambda (|\dot \beta_t|/ \beta_t), \lambda^{1/2} R (|\dot \beta_t| / \gamma_t)\}$ and let $\cal{V}$ be the set of functions $v : \R^d \times [0,1] \rightarrow \R^d$ which are $K_t$-Lipschitz in $\x$ for all $t \in [0,1]$ as before.
+
+\begin{theorem}
+Suppose that Assumptions \ref{ass:L2error}-\ref{ass:smoothvelocity} and \hyperref[ass:regularityassumptiongaussian]{4'} hold and we are in either (i) the VP ODE or (ii) the VE ODE setting above. Then $v^X \in \cal{V}$ and for any $v_\theta \in \cal{V}$, if $Y$ is a flow starting in $\tilde \pi_0$ with velocity field $v_\theta$ and $\hat \pi_1$ is the law of $Y_1$, then
+\begin{enumerate}[label=(\roman*)]
+    \item in the VP ODE setting, we have $W_2(\hat \pi_1, \tilde \pi_1) \leq \varepsilon (e/\gamma_1)^{\lambda}$;
+    \item in the VE ODE setting, we have $W_2(\hat \pi_1, \tilde \pi_1) \leq \varepsilon (1/\gamma_1)^{\lambda}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+That $v^X \in \cal{V}$ follows analogously to the proof for Theorem \ref{thm:alltogether}. The results then follow from combining Theorem \ref{thm:wassersteinbound} with the bounds in Corollary \ref{cor:PFODE}, as in the proof of Theorem \ref{thm:alltogether}.
+\end{proof}
+
+\section{Conclusion}
+
+We have provided the first bounds on the error of the general flow matching procedure that apply in the case of completely deterministic sampling. Under the smoothness criterion of Assumption \ref{ass:regularityassumption} on the data distributions, we have derived bounds which for a given sufficiently smooth choice of $\alpha_t$, $\beta_t$, $\gamma_t$ and fixed data distribution are polynomial in the level of Gaussian smoothing $\gamma_{\max}/\gamma_{\min}$ and the $L^2$ error $\varepsilon$ of our velocity approximation.
+
+However, our bounds still depend exponentially on the parameter $\lambda$ from Assumption \ref{ass:regularityassumption}. It is therefore a key question how $\lambda$ behaves for typical distributions or as we scale up the dimension. In particular, the informal argument we provide in Section \ref{app:highprobabilitylocalregularity} suggests that $\lambda$ may scale linearly with $d$. However, we expect that in many practical cases $\lambda$ should be $\Theta(1)$ even as $d$ scales. Furthermore, even if this is not the case, in the proof of Theorem \ref{thm:wassersteinbound} we only require control of the norm of $\nabla_\x v_\theta(\x, t)$ when applied to $\nabla_\x Y_{s,t}^\x$. In cases such as these, the operator norm bound is typically loose unless $\nabla_\x Y_{s,t}^\x$ is highly correlated with the largest eigenvectors of $\nabla_\x v_\theta(\x, t)$. We see no a priori reason why these two should be highly correlated in practice, and so we expect in most practical applications to get behaviour which is much better than linear in $d$. Quantifying this behaviour remains a question of interest.
+
+Finally, the fact that we get weaker results in the fully deterministic setting than \cite{albergo2023stochastic} do when adding a small amount of Gaussian noise in the reverse sampling procedure suggests that some level of Gaussian smoothing is helpful for sampling and leads to the suppression of the exploding divergences of paths.
+
+\section*{Acknowledgements}
+
+We thank Michael Albergo, Nicholas Boffi and Eric Vanden-Eijnden for their comments on an early version of this paper. Joe Benton was supported by the EPSRC through the StatML CDT (EP/S023151/1). Arnaud Doucet acknowledges support from EPSRC grants EP/R034710/1 and EP/R018561/1.

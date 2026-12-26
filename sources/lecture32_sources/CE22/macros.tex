@@ -1,0 +1,168 @@
+
+% old macros from Ronen
+\def\qed{\hfill $\vcenter{\hrule height .3mm
+		\hbox {\vrule width .3mm height 2.1mm \kern 2mm \vrule width .3mm
+			height 2.1mm} \hrule height .3mm}$ \bigskip}
+
+\def \Sph{\mathbb{S}^{n-1}}
+\def \RR {\mathbb R}
+\def \NN {\mathbb N}
+\def \EE {\mathbb E}
+\def \ZZ {\mathbb Z}
+\def \Var {\mathrm{Var}}
+
+\def \CC {\mathbb C}
+\def \PP {\mathbb P}
+\def \eps {\varepsilon}
+\def \vphi {\varphi}
+\def \bM {\mathbb M}
+
+\def \cE {\mathcal E}
+\def \cF {\mathcal F}
+
+\def \cA {\mathcal A}
+\def \cB {\mathcal B}
+\def \cN {\mathcal N}
+\def \cD {\mathcal D}
+\def \cI {\mathcal I}
+\def \cR {\mathcal R}
+\def \cK {\mathcal K}
+\def \cO {\mathcal O}
+\def \cS {\mathcal S}
+\def \cJ {\mathcal J}
+
+\def \DC {\mathcal{C}_n}
+\def \CC {\overline{\mathcal{C}}_n}
+\def \Id {\mathbf{I}_n}
+\def \COV {\mathrm{Cov}}
+\def \KL {\mathrm{D_{KL}}}
+\def \b {\mathbf{b}}
+\def \tilt {\mathcal{T}}
+\def \res {\mathcal{R}}
+\def \pin {\mathcal{R}}
+\def \ones {\vec{\mathbf{1}}}
+\def \SG {\mathfrak{gap}}
+\def \EF {\mathrm{\rho_{LS}}}
+\def \Ent {\mathrm{Ent}}
+\def \sgn {\mathrm{Sgn}}
+\def \OP {\mathrm{OP}}
+\def \COR {\mathrm{Corr}}
+\def \Diag {\mathrm{diag}}
+\def \zoom {\mathcal{S}}
+\def \SI {\mathbf{\Psi}}
+\def \COR {\mathbf{Cor}}
+\def \ee {\mathbf{e}}
+
+\def \Rn {\mathbb{R}^n}
+\def \Rnn {\mathbb{R}^{n-1}}
+\def \TTT {\mathfrak{a}}
+\def \TT {W}
+\def \FF {\mathcal{F}}
+\def \St {\mathcal{S}}
+\def \EPS {\delta}
+
+\def \M {\mathcal{M}}
+
+
+\long\def\symbolfootnotetext[#1]#2{\begingroup
+	\def\thefootnote{\fnsymbol{footnote}}\footnotetext[#1]{#2}\endgroup}
+
+\newcommand{\sphere}{\ensuremath{\mathcal{S}^{n}}}
+\newcommand{\Lagrangian}{L}
+\newcommand{\Laplace}{\mathcal{L}}
+\newcommand{\dirichlet}{\mathcal{E}}
+\newcommand{\PInf}{\Psi}
+
+\newcommand{\specgap}{\lambda_{\text{gap}}}
+
+\newcommand{\green}[1]{\textcolor{green}{#1}}
+\newcommand{\yccomment}[1]{{\bf{{\green{{YC --- #1}}}}}}
+
+% KL divergence
+\DeclarePairedDelimiterX{\infdivx}[2]{(}{)}{%
+  #1\;\delimsize\|\;#2%
+}
+\newcommand{\kldiv}{\mathcal{D}_\text{KL}\infdivx}
+
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+
+\long\def\symbolfootnotetext[#1]#2{\begingroup
+\def\thefootnote{\fnsymbol{footnote}}\footnotetext[#1]{#2}\endgroup}
+
+
+
+\DeclareMathOperator{\modd}{mod}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\trace}{trace}
+\DeclareMathOperator{\abs}{abs}
+\DeclareMathOperator{\floor}{floor}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\child}{child}
+\DeclareMathOperator{\parent}{parent}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\toeplitz}{toeplitz}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+
+% Basic Math notations
+% Dimension etc.
+\newcommand{\dims}{\ensuremath{d}}
+\newcommand{\real}{\ensuremath{\mathbb{R}}}
+\newcommand{\naturalnum}{\ensuremath{\mathbb{N}}}
+\newcommand{\Ind}{\ensuremath{\mathbb{I}}}
+% Probability
+\newcommand{\borel}{\ensuremath{\mathcal{B}}}
+\newcommand{\lebesgue}{\ensuremath{\mathfrak{L}}}
+\newcommand{\powerset}{\ensuremath{\mathfrak{P}}}
+\newcommand{\lebesguemeasure}{\ensuremath{\lambda}}
+\newcommand{\ball}{\ensuremath{\mathbb{B}}}
+\newcommand{\Exs}{\ensuremath{{\mathbb{E}}}}
+\newcommand{\Prob}{\ensuremath{{\mathbb{P}}}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Normal}{\ensuremath{\mathcal{N}}}
+\newcommand{\Ber}{\ensuremath{\mbox{Ber}}}
+
+\newcommand{\densityNormal}{\ensuremath{\varphi}}
+
+% big O notation
+\newcommand{\Ot}{\widetilde{O}}
+
+% Brackets
+\newcommand{\brackets}[1]{\left[ #1 \right]}
+\newcommand{\parenth}[1]{\left( #1 \right)}
+\newcommand{\bigparenth}[1]{\big( #1 \big)}
+\newcommand{\biggparenth}[1]{\bigg( #1 \bigg)}
+\newcommand{\braces}[1]{\left\{ #1 \right \}}
+\newcommand{\abss}[1]{\left| #1 \right |}
+\newcommand{\angles}[1]{\left\langle #1 \right \rangle}
+\newcommand{\ceils}[1]{\left\lceil #1 \right \rceil}
+\newcommand{\floors}[1]{\left\lfloor #1 \right \rfloor}
+\newcommand{\tp}{^\top}
+
+\newcommand{\bmat}[1]{\begin{bmatrix} #1 \end{bmatrix}}
+\newcommand{\pmat}[1]{\begin{pmatrix} #1 \end{pmatrix}}
+
+
+% Some vector/matrix norms
+\newcommand{\matnorm}[3]{|\!|\!| #1 | \! | \!|_{{#2}, {#3}}}
+\newcommand{\matsnorm}[2]{\left|\!\left|\!\left| #1 \right|\!\right|\!\right|_{{#2}}}
+\newcommand{\vecnorm}[2]{\left\| #1\right\|_{#2}}
+

@@ -1,0 +1,115 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Welcome to Overleaf --- just edit your LaTeX on the left,
+% and we'll compile it for you on the right. If you open the
+% 'Share' menu, you can invite other users to edit at the same
+% time. See www.overleaf.com/learn for more info. Enjoy!
+%
+% Note: you can export the pdf to see the result at full
+% resolution.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Kalman filter system model
+% by Burkart Lingner
+% An example using TikZ/PGF 2.00
+%
+% Features: Decorations, Fit, Layers, Matrices, Styles
+% Tags: Block diagrams, Diagrams
+% Technical area: Electrical engineering
+
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[ansinew]{inputenc}
+
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usepackage{verbatim}
+
+\usetikzlibrary{decorations.pathmorphing} % noisy shapes
+\usetikzlibrary{fit}					% fitting shapes to coordinates
+\usetikzlibrary{backgrounds}	% drawing the background after the foreground
+
+
+
+\begin{document}
+
+\tikzstyle{state}=[circle,
+                                    thick,
+                                    minimum size=1.2cm,
+                                    draw=blue!80,
+                                    fill=blue!20]
+
+\tikzstyle{gap}=[circle,
+                                                thick,
+                                                minimum size=1.2cm,
+                                                draw=orange!0,
+                                                fill=orange!0]
+
+
+\tikzstyle{background}=[rectangle,
+                                                fill=gray!10,
+                                                inner sep=0.2cm,
+                                                rounded corners=5mm]
+\begin{figure}
+    \centering
+
+\begin{tikzpicture}
+    % "text height" and "text depth" are required to vertically
+    % align the labels with and without indices.
+  
+  % The various elements are conveniently placed using a matrix:
+  \matrix[row sep=0.2cm,column sep=.5cm] {
+    % First line: Control input
+    &
+        % Second line: System noise & input matrix
+        \node (x0) [state]{$\mathbf{x}_{0}$}; &
+        \node (x1) [state]{$\mathbf{x}_{1}$}; &
+        \node (x2) [state]{$\mathbf{x}_{2}$}; &
+        \node (x3) [gap]{$\mathbf{}$}; &
+        \node (x4) [state]{$\mathbf{x}_{T-2}$}; &
+        \node (x5) [state]{$\mathbf{x}_{T-1}$}; &
+        \node (x6) [state]{$\mathbf{x}_{T}$}; &
+        \\
+        &\node(image) [gap]{\includegraphics[width=1.0cm]{000001.jpg}};&&&&&& \node(normal_sample) [gap]{\includegraphics[width=2.cm]{normal_sample.png}};&
+        \\
+    &
+        % Second line: System noise & input matrix
+        \node (x10) [state]{$\mathbf{x}_{0}$}; &
+        \node (x11) [state]{$\mathbf{x}_{1}$}; &
+        \node (x12) [state]{$\mathbf{x}_{2}$}; &
+        \node (x13) [gap]{$\mathbf{}$}; &
+        \node (x14) [state]{$\mathbf{x}_{T-2}$}; &
+        \node (x15) [state]{$\mathbf{x}_{T-1}$}; &
+        \node (x16) [state]{$\mathbf{x}_{T}$}; &
+        \\
+    };
+
+    % The diagram elements are now connected through arrows:
+    \path[->]
+        (x0) edge[thick] (x1)	% 
+        (x1) edge[thick] (x2)	% 
+        (x2) edge[dashed, thick] (x4)	% 
+        (x4) edge[thick] (x5)	% 
+        (x5) edge[thick] (x6)	% 
+    \path[<-]
+        (x10) edge[thick] (x11)	% 
+        (x11) edge[thick] (x12)	% 
+        (x12) edge[dashed, thick] (x14)	% 
+        (x14) edge[thick] (x15)	% 
+        (x15) edge[thick] (x16)	% 
+\end{tikzpicture}
+
+        \caption{Caption}
+
+    
+\end{figure}
+ 
+
+
+
+\end{document}

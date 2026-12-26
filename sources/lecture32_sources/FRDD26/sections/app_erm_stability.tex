@@ -1,0 +1,194 @@
+In this section, we provide the proof for Theorem \ref{thm:dsm_stability}, where the algorithm that minimises \(\hat{\ell}_\dsm(\cdot; S, \tau)\) over some class of score functions \(\mathcal{H}\) is shown to be score stable.
+
+\subsection{On-average stability of the ERM algorithm}
+We begin with an important lemma that shows that under minimal assumptions, \(\hat{s} = A_\erm(S)\) and \(\hat{s}^i = A_\erm(S)\) are close in \(L^2\) space, averaged over the full dataset. The first half of this proof utilises the fact that \(\hat{\ell}_\dsm\) is 1-strongly convex in a weighted \(L^2\) space, exploiting a well-known relationship between strong-convexity and algorithmic stability (e.g. see \citep{Bousquet2002-ox, Charles2018-gl, Vary2024-ao, Attia2022-ee}).
+
+\begin{lemma}\label{lem:erm_avg_stability}
+Suppose that \(A_\erm\) is score stable with constant \(\stab\), then for any \(i \in [N]\), we obtain,
+\begin{equation}
+    \E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ] \leq 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{8}{N} \stab ( C_\sm^{1/2} + \stab)\label{eq:erm_stability_4}
+\end{equation}
+where \(\hat{s} = A_{\operatorname{erm}}(S), \hat{s}^i = A_{\operatorname{erm}}(S)\).
+\end{lemma}
+\begin{proof}
+Choose \(i \in [N]\) and let \(\hat{s} = A_{\operatorname{erm}}(S), \hat{s}^i = A_{\operatorname{erm}}(S^i)\) so that \(\hat{s} \in \operatorname{argmin}_{\mathcal{H}} \hat{\ell}_\dsm(\cdot; S, \tau), \hat{s}^i \in \operatorname{argmin}_{\mathcal{H}} \hat{\ell}_\dsm(\cdot; S^i, \tau)\).
+The proof begins with the following simple expression, that holds for all \(j \in [N]\):
+\begin{align*}
+    & 2 \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i - \nabla \log p_{t|0}(y|x_j) \big \rangle \, p_{t|0}(dy|x_j)\\
+    & \qquad = \int \|\hat{s}^i(y, t) - \nabla \log p_{t|0}(y|x_j)\|^2 \, p_{t|0}(dy|x_j) - \int \|\hat{s}(y, t) - \nabla \log p_{t|0}(y|x_j)\|^2 \, p_{t|0}(dy|x_j)\\
+    & \qquad \qquad + \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, p_{t|0}(dy|x_j).
+\end{align*}
+By averaging over \(j \in [N]\) and integrating with respect to \(\tau(dt)\), we arrive at the upper bound,
+\begin{align}
+    &\frac{2}{N} \sum_{j \in [N]} \int \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i - \nabla \log p_{t|0}(y|x_j) \big \rangle \, p_{t|0}(dy|x_j) \, \tw(dt)\nonumber\\
+    & \qquad = \hat{\ell}_\dsm(\hat{s}^i; S, \tau) - \hat{\ell}_\dsm(\hat{s}; S, \tau) + \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt)\nonumber\\
+    & \qquad \geq \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt),\label{eq:erm_stability_2}
+\end{align}
+where the inequality follows from the fact that \(\hat{\ell}_\dsm(\hat{s}; S, \tau) \leq \hat{\ell}_\dsm(s; S, \tau)\) for any score function \(s \in \mathcal{H}\). Additionally, the left-hand side is upper bounded using the Cauchy-Schwarz inequality to obtain,
+\begin{align}
+    &\frac{2}{N} \sum_{x \in S} \int \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i - \nabla \log p_{t|0}(y|x) \big \rangle \, p_{t|0}(dy|x) \, \tw(dt)\nonumber\\
+    & \qquad = \frac{2}{N} \sum_{x \in S^i} \int \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i(y, t) - \nabla \log p_{t|0}(y|x) \big \rangle \, p_{t|0}(dy|x) \, \tw(dt)\nonumber\\
+    & \qquad \qquad + \frac{2}{N} \int \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i(y, t) - \nabla \log p_{t|0}(y|x_i) \big \rangle \, p_{t|0}(dy|x_i) \, \tw(dt)\nonumber\\
+    & \qquad \qquad  - \frac{2}{N} \int \int \big \langle \hat{s}^i(y, t) - \hat{s}(y, t), \hat{s}^i(y, t) - \nabla \log p_{t|0}(y|\tilde{x}) \big \rangle \, p_{t|0}(dy|\tilde{x}) \, \tw(dt)\nonumber\\
+    & \qquad \leq 2 \hat{\ell}_\sm(\hat{s}^i; S^i, \tau)^{1/2} \bigg ( \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}^i_t(dy) \, \tw(dt) \bigg )^{1/2}\nonumber\\
+    & \qquad \qquad + \frac{2}{N} \hat{\ell}_\dsm(\hat{s}^i; \{x_i\}, \tau)^{1/2} \bigg ( \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|x_i) \, \tw(dt) \bigg )^{1/2}\nonumber\\
+    & \qquad \qquad + \frac{2}{N} \hat{\ell}_\dsm(\hat{s}^i; \{\tilde{x}\}, \tau)^{1/2} \bigg ( \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|\tilde{x}) \, \tw(dt) \bigg )^{1/2},\label{eq:erm_stability_3}
+\end{align}
+where \(\hat{p}^i_t(dy) = \frac{1}{N} \sum_{x \in S^i} p_{t|0}(dy|x)\). Combining the expressions in \eqref{eq:erm_stability_2} and \eqref{eq:erm_stability_3} and taking the expectation, we derive the bound,
+\begin{align*}
+    &\E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ]\\
+     & \qquad \leq 2 \E[\hat{\ell}_\sm(\hat{s}^i; S^i, \tau)]^{1/2} \E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}^i_t(dy) \, \tw(dt) \bigg ]^{1/2}\nonumber\\
+    & \qquad \qquad + \frac{2}{N} \E[\hat{\ell}_\dsm(\hat{s}^i; \{x_i\}, \tau)]^{1/2} \E \bigg [ \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|x_i) \, \tw(dt) \bigg ]^{1/2}\nonumber\\
+    & \qquad \qquad + \frac{2}{N} \E[\hat{\ell}_\dsm(\hat{s}^i; \{\tilde{x}\}, \tau)]^{1/2} \E \bigg [ \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|\tilde{x}) \, \tw(dt) \bigg ]^{1/2}\\
+    & \qquad \leq 2 \E[\hat{\ell}_\sm(\hat{s}; S, \tau)]^{1/2} \E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ]^{1/2}\\
+    & \qquad \qquad + \frac{2}{N} \stab \Big ( \E[\hat{\ell}_\dsm(\hat{s}; S, \tau)]^{1/2} + \E[\ell_\dsm(\hat{s}, )]^{1/2} \Big ),
+\end{align*}
+where we recall that \(\stab\) is the stability constant for \(A_\erm\). Here, we have used the fact that \((\hat{s}, S)\) has the same law as \((\hat{s}^i, S^i)\) and also \(\E[\hat{\ell}_\dsm(\hat{s}^i; \{\tilde{x}\})] = \E[\hat{\ell}_\dsm(\hat{s}; S)]\) and \(\E[\hat{\ell}_\dsm(\hat{s}^i; \{x_i\})] = \E[\ell_\dsm(\hat{s})]\). By solving the quadratic equation, we deduce that the above inequality implies that,
+\begin{align*}
+    &\E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ]\\
+    & \qquad \qquad \leq \bigg ( \E[\hat{\ell}_\sm(\hat{s}; S, \tau)]^{1/2} + \sqrt{\E[\hat{\ell}_\sm(\hat{s}; S, \tau)] + \frac{2}{N} \stab (\E[\ell_\dsm(\hat{s}; \tau)]^{1/2} + \E[\hat{\ell}_\dsm(\hat{s}; S, \tau)]^{1/2})} \bigg )^2\\
+    & \qquad \qquad \leq 4 \E[\hat{\ell}_\sm(\hat{s}; S, \tau)] + \frac{4}{N} \stab (\E[\ell_\dsm(\hat{s}; \tau)]^{1/2} + \E[\hat{\ell}_\dsm(\hat{s}; S, \tau)]^{1/2}).
+\end{align*}
+We simplify the above expression further using Theorem \ref{thm:dsm_stability}. Using the stability assumption, it follows from \eqref{eq:dsm_stability_0} that \(\E[\ell_\dsm(\hat{s})]^{1/2} \leq \E[\hat{\ell}_\dsm(\hat{s})]^{1/2} + \varepsilon\). Furthermore, from Lemma \ref{lem:dsm_decomposition}, we have
+\begin{align*}
+    \E[\hat{\ell}_\dsm(\hat{s})] &= \E[\hat{\ell}_\sm(\hat{s})] + \E[\hat{C}_\sm]\\
+    &\leq \E[\hat{\ell}_\sm(\hat{s})] + C_\sm,
+\end{align*}
+where we recall the definitions of \(\hat{C}_\sm\) and \(C_\sm\) from \eqref{eq:emp_dsm_min} and \eqref{eq:dsm_min} and recall that \(\E[\hat{C}_\sm] \leq C_\sm\) from \eqref{eq:dsm_stability_5}. Thus, from Young's inequality, we obtain the bound
+\begin{align*}
+    &\E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ] \nonumber\\
+    & \qquad \qquad \leq 4 \E[\hat{\ell}_\sm(\hat{s})] + \frac{4}{N} \stab (2\E[\hat{\ell}_\sm(\hat{s})]^{1/2} + 2 C_\sm^{1/2} + \stab)\nonumber\\
+    & \qquad \qquad \leq 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{4}{N} \stab ( \stab/N + 2 C_\sm^{1/2} + \stab)\nonumber\\
+    & \qquad \qquad \leq 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{8}{N} \stab ( C_\sm^{1/2} + \stab).
+\end{align*}
+\end{proof}
+
+\subsection{Proof of Proposition \ref{prop:stability_erm}}
+
+To obtain the stability bound in Proposition \ref{prop:stability_erm}, we convert the result in Lemma \ref{lem:erm_avg_stability}, which is a bound in \(L^2(\hat{p}_t)\), to a bound in \(L^2(p_{t|0}(\cdot|\tilde{x})\) which is required of score stability. For this, we rely on two further lemmas, the first of which is a fundamental property of the Ornstein-Uhlenbeck process, captured by the Harnack inequality of \cite{Wang1997-il} (see Theorem 5.6.1 \cite{Bakry2014-ut}).
+
+\begin{lemma}[Wang's Harnack inequality]\label{lem:wang}
+For each positive measurable function \(\phi: \R^d \to \R\), every \(t > 0, p > 1\) and every \(x, y \in \R^d\), it holds that
+\begin{equation*}
+    \E[\phi(X_t)|X_0 = x] \leq \E[\phi(X_t)^p|X_0 = y]^{1/p} \exp \bigg ( \frac{\mu_t^2 \|x-y\|^2}{2 (p-1) \sigma_t^2} \bigg ).
+\end{equation*}
+\end{lemma}
+
+This result describes the stability of the diffusion semigroup under changes in initial position and shows that as \(t\) grows, the distribution of \(X_t\) depends less on \(X_0\). The second lemma, for which we provide a proof, controls the empirical measure, 
+\begin{equation*}
+    \hat{\nu}(dx) = \frac{1}{N} \sum_{i=1}^N \delta_{x_i}(dx),
+\end{equation*}
+on balls around training examples.
+
+\begin{lemma}\label{lem:emp_prob_bound}
+Suppose that Assumption \ref{ass:manifold} is satisfied, then for any \(i \in [N], r \in (0, \uptau_{\text{reach}}]\) and any decreasing function \(\phi: (0, \infty) \to \R_+\), we have the bound
+\begin{align*}
+    \E \Big [ \phi \Big ( \hat{\nu}(B_r(x_i)) \Big ) \Big ] \leq \phi(N^{-1}) \exp( - c_\nu N^2 r^{d^*} ) + \phi ( c_\nu r^{d^*} / 2 ),
+\end{align*}
+whenever \(N \geq 4 c_\nu^{-1} r^{-d^*}\), where \(c_\nu = \inf p_\nu\).
+\end{lemma}
+\begin{proof}
+We rewrite the object \(\hat{\nu}(B_r(x_i))\) as an empirical average of Bernoulli random variables
+\begin{equation*}
+    \hat{\nu}(B_r(x_i)) = \frac{1}{N} \sum_{j=1}^N \mathbbm{1}_{x_j \in B_r(x_i)} = \frac{1}{N} + \frac{1}{N} \sum_{j \neq i} \mathbbm{1}_{x_j \in B_r(x_i)}.
+\end{equation*}
+When conditioned on \(x_i\), the random variables \((\mathbbm{1}_{x_j \in B_r(x_i)})_{j \neq i}\) are independently and identically distributed Bernoulli random variable with probability \(\mu = \nud(B_r(x_i))\). To utilise concentration of the empirical process, we first rewrite the probability
+\begin{align*}
+    \prob \Big ( \hat{\nu}(B_r(x_i)) \leq \mu / 2 \Big | x_i \Big ) &\leq \prob \Big ( S_{N-1} \leq \frac{N\mu}{2} - 1 \Big | x_i \Big ), \qquad S_{N-1} = \sum_{j \neq i} \mathbbm{1}_{x_j \in B_r(x_i)}.
+\end{align*}
+Therefore, by Chernoff's inequality we obtain
+\begin{align*}
+    \prob \Big ( \hat{\nu}(B_r(x_i)) \leq \mu / 2 \Big | x_i \Big ) &\leq \exp \Big ( - \mu^{-1} (N \mu / 2 - 1)^2 \Big )\\
+    &\leq \exp( - N^2 \mu / 16 ),
+\end{align*}
+where the last bound holds when \(N \geq 4 \mu^{-1}\). Therefore, using the above bound as well as the trivial bound \(\hat{\nu}(B_r(x_i)) \geq N^{-1}\) we apply the law of total expectation to obtain,
+\begin{align*}
+    \E \Big [ \phi \Big ( \hat{\nu}(B_r(x_i)) \Big ) \Big | x_i \Big ] &= \E \Big [ \phi \Big ( \hat{\nu}(B_r(x_i)) \Big ) \Big | \hat{\nu}(B_r(x_i)) > \mu / 2 \Big ] + \prob \Big ( \hat{\nu}(B_r(x_i)) \leq \mu / 2 \Big | x_i \Big ) \phi(N^{-1})\\
+    &\leq \phi ( \mu / 2 ) + \exp( - N^2 \mu / 16 ) \phi(N^{-1}).
+\end{align*}
+To control \(\mu\), we use Lemma \ref{lem:manifold_ball_bound} which asserts that \(\mu \geq c_\nu r^{d^*}\).
+\end{proof}
+
+% \begin{theorem}
+% Suppose the score matching algorithm \(A_{\text{erm}}\) satisfies,
+% \begin{equation*}
+%     A_{\text{erm}}(S) \in \operatorname{argmin}_{s \in \mathcal{S}}\{\hat{\ell}_\dsm(s; S)\}, \qquad \forall S \in \supp(\nud)^{\otimes N},
+% \end{equation*}
+% for some \(\mathcal{S} \subset L^0(\R^d \times [0, T]; \R^d)\). Then \(A_{\text{erm}}\) is forward stable with constant
+% \begin{equation*}
+%     \stab^2 \lesssim \Big ( \tfrac{(D \wedge C)(q+3)}{\sigma^2_\epsilon} \Big )^{d^* + 2/q} \max \bigg \{ \Big ( 9 \E[\hat{\ell}_\sm(\hat{s})] \Big )^{1 - 1/q},  \bigg (\frac{C_\nu^{1/2}}{N} \bigg )^{\frac{q-1}{q+1}} \bigg ( \tfrac{(D \wedge C)(q+3)}{\sigma^2_\epsilon} \bigg )^{\frac{q-1}{q+1}(d^* + 2/q)} \bigg \},
+% \end{equation*}
+% for any \(q > 1\).
+% \end{theorem}
+
+This now brings us to the proof of the proposition, which we first restate.
+\pasteenv{proposition}{prop:stability_erm}
+\begin{proof}
+We use the shorthand \(\hat{\ell}_\sm(s) = \hat{\ell}_\sm(s; S, \tau), \hat{\ell}_\dsm(s) = \hat{\ell}_\dsm(s; S, \tau), \ell_\sm(s) = \ell_\sm(s; \tau)\) for the sake of brevity. We start from Lemma \ref{lem:erm_avg_stability} which provides a bound on the difference between \(\hat{s}^i\) and \(\hat{s}\) in \(L^2(\hat{p}_t)\) and use it to develop a bound in \(L^2(\hat{p}_{t|0}(\cdot|\tilde{x}))\), as required by score stability. In particular, we define the quantity
+\begin{align*}
+    \varepsilon^2 = \E \bigg [ \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|x_i) \, \tw(dt) \bigg ],
+\end{align*}
+so that, by the symmetric of the algorithm, \(A_\erm\) is score stable with constant \(\varepsilon\) (we have that \(\varepsilon < \infty\) from Assumption \ref{ass:hypoth_diam}. Therefore, from Lemma \ref{lem:erm_avg_stability}, we have
+\begin{equation*}
+    \E \bigg [ \int \int \|\hat{s}^i(y, t) - \hat{s}(y, t)\|^2 \, \hat{p}_t(dy) \, \tw(dt) \bigg ] \leq 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{8}{N} \varepsilon ( C_\sm^{1/2} + \varepsilon).
+\end{equation*}
+We proceed using Lemma \ref{lem:wang} with \(\phi(y)~=~\| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2\) to obtain that for any \(j \in [N]\), \(p > 1\),
+\begin{align*}
+    &\int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|x_i)\\
+    & \qquad \leq \bigg ( \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^{2p} \, p_{t|0}(dy|x_j) \bigg )^{1/p} \exp \bigg ( \frac{\mu_t^2 \|x_i - x_j\|^2}{2(p-1)\sigma_t^2} \bigg )
+\end{align*}
+Given any subset of the dataset \(B \subset S\) with \(x_i \in B\) we can average over the above bound to obtain,
+\begin{align*}
+    \int \| \hat{s}^i(y, t)& - \hat{s}(y, t) \|^2 \, p_{t|0}(dy|x_i)\\
+    &\leq \frac{1}{|B|} \sum_{x \in B} \bigg ( \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^{2p} \, p_{t|0}(dy|x) \bigg )^{1/p} \exp \bigg ( \frac{\mu_t^2 \diam(B)^2}{2(p-1)\sigma_t^2} \bigg )\\
+    &\leq \bigg ( \frac{1}{|B|} \sum_{x \in B} \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^{2p} \, p_{t|0}(dy|x) \bigg )^{1/p} \exp \bigg ( \frac{\mu_t^2 \diam(B)^2}{2(p-1)\sigma_t^2} \bigg )\\
+    &\leq \hat{\nu}(B)^{-1/p} \bigg ( \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^{2p} \, \hat{p}_t(dy) \bigg )^{1/p} \exp \bigg ( \frac{\mu_t^2 \diam(B)^2}{2(p-1)\sigma_t^2} \bigg )\\
+    &\leq (D_\hilb/\sigma_t^2)^{2(1-1/p)} \hat{\nu}(B)^{-1/p} \bigg ( \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, \hat{p}_t(dy) \bigg )^{1/p} \exp \bigg ( \frac{\mu_t^2 \diam(B)^2}{2(p-1)\sigma_t^2} \bigg ),
+\end{align*}
+where in the final inequality we use the \(L^\infty\) bound in Assumption \ref{ass:hypoth_diam}. Integrating with respect to \(\tau\) and taking the expectation, we obtain,
+\begin{align*}
+    \varepsilon^2 &\leq (D_\hilb/\sigma_\epsilon^2)^{2/q} \E \Big [ \hat{\nu}(B)^{-1/p} \Big ] \E \bigg [ \int \int \| \hat{s}^i(y, t) - \hat{s}(y, t) \|^2 \, \hat{p}_t(dy) \tau(dt) \bigg ] \exp \bigg ( \frac{\mu_\epsilon^2 \diam(B)^2}{2(p-1)\sigma_\epsilon^2} \bigg )\\
+    &\leq (D_\hilb/\sigma_\epsilon^2)^{2/q} \E \Big [ \hat{\nu}(B)^{-q/p} \Big ]^{1/q} \bigg ( 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{8}{N} \varepsilon ( C_\sm^{1/2} + \varepsilon) \bigg )^{1/p} \exp \bigg ( \frac{\mu_\epsilon^2 \diam(B)^2}{2(p-1)\sigma_\epsilon^2} \bigg ),
+\end{align*}
+where we define \(q := (1 - 1/p)^{-1}\). Using Young's inequality, it follows that for any \(\lambda > 0\),
+\begin{align*}
+    \varepsilon^2 &\leq \frac{D_\hilb^2}{\sigma_\epsilon^4 \lambda^q q} \E \Big [ \hat{\nu}(B)^{-q/p} \Big ] \exp \bigg ( \frac{q \mu_\epsilon^2 \diam(B)^2}{2(p-1)\sigma_\epsilon^2} \bigg ) + \frac{\lambda^p}{p} \bigg ( 8 \E[\hat{\ell}_\sm(\hat{s})] + \frac{8}{N} \varepsilon ( C_\sm^{1/2} + \varepsilon) \bigg ).
+\end{align*}
+Setting \(\kappa := 8 \lambda^p/pN\), we can rearrange this to obtain the quadratic inequality,
+\begin{equation*}
+    (1 - \kappa) \varepsilon^2 - C_\sm^{1/2} \kappa \varepsilon \leq \bigg ( \frac{8}{N p \kappa} \bigg )^{q/p} \frac{D_\hilb^2}{\sigma_\epsilon^4 q} \E \Big [ \hat{\nu}(B)^{-q/p} \Big ] \exp \bigg ( \frac{q \mu_\epsilon^2 \diam(B)^2}{2(p-1)\sigma_\epsilon^2} \bigg ) + N \kappa \E[\hat{\ell}_\sm(\hat{s})].
+\end{equation*}
+Requiring that \(\kappa \leq 1/2\), we solve the quadratic to obtain the inequality,
+\begin{equation}
+    \frac{\varepsilon^2}{4} \leq C_\sm \kappa^2 + \bigg ( \frac{8}{N p \kappa} \bigg )^{q/p} \frac{D_\hilb^2}{\sigma_\epsilon^4 q} \E \Big [ \hat{\nu}(B)^{-q/p} \Big ] \exp \bigg ( \frac{q \mu_\epsilon^2 \diam(B)^2}{2(p-1)\sigma_\epsilon^2} \bigg ) + N \kappa \E[\hat{\ell}_\sm(\hat{s})].\label{eq:erm_stability_5}
+\end{equation}
+Next, we optimise \(B\) by setting \(B = B_{\sigma_\epsilon}(x_i) \cap S\). We apply Lemma \ref{lem:emp_prob_bound} with \(\phi(r) = r^{-q/p}\) to obtain that whenever \(\sigma_\epsilon \leq \uptau_{\text{reach}}\) we obtain,
+\begin{align*}
+    \E \Big [ \hat{\nu}(B)^{-q/p} \Big ] &\leq N^{q/p} \exp( - c_\nu N^2 r^{d^*} ) + \bigg ( \frac{2}{c_\nu r^{d^*}} \bigg )^{q/p}\\
+    &\leq 2 \bigg ( \frac{2}{c_\nu \sigma_\epsilon^{d^*}} \bigg )^{q/p},
+\end{align*}
+where the second inequality holds whenever \(N \geq q/2p\). Returning to \eqref{eq:erm_stability_5}, it follows from the above that
+\begin{equation}
+    \frac{\varepsilon^2}{4} \leq C_\sm \kappa^2 + \bigg ( \frac{16}{N p c_\nu \sigma_\epsilon^{d^*} \kappa} \bigg )^{q/p} \frac{2 D_\hilb^2}{\sigma_\epsilon^4 q} \exp \bigg ( \frac{2q}{p-1} \bigg ) + N \kappa \E[\hat{\ell}_\sm(\hat{s})].\label{eq:erm_stability_6}
+\end{equation}
+We now choose \(\kappa\) by optimising the second two terms of this bound, by which we arrive at the choice
+\begin{equation*}
+    \kappa^{q/p + 1} = \frac{2 D_\hilb^2}{\sigma_\epsilon^4 p N \gamma} \exp \bigg ( \frac{2q}{p-1} \bigg ) \bigg ( \frac{16}{N p c_\nu \sigma_\epsilon^{d^*}} \bigg )^{q/p},
+\end{equation*}
+for some \(\gamma > 0\).
+Substituting this in to \eqref{eq:erm_stability_6}, we arrive at the bound
+\begin{align*}
+    \frac{\varepsilon^2}{4} &\leq C_\sm (Np)^{-2} \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \bigg )^{2/q} \exp \bigg ( \frac{4}{p-1} \bigg ) \bigg ( \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg )^{2/p} \gamma^{-1/q}\\
+    & \qquad + \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \bigg )^{1/q} \exp \bigg ( \frac{2}{p-1} \bigg ) \bigg ( \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg )^{1/p} \bigg ( \frac{\gamma^{1/p}}{q} + \frac{1}{p \gamma^{1/q}} \E[\hat{\ell}_\sm(\hat{s})] \bigg ).
+\end{align*}
+Optimising \(\gamma\) leads to the bound,
+\begin{align*}
+    \frac{\varepsilon^2}{4} &\leq \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \bigg )^{1/q} \exp \bigg ( \frac{2}{p-1} \bigg ) \bigg ( \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg )^{1/p} \bigg ( C_\sm N^{-2} \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \bigg )^{1/q} \exp \bigg ( \frac{2}{p-1} \bigg ) \bigg ( \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg )^{1/p} + \E[\hat{\ell}_\sm(\hat{s})] \bigg )^{1/p}\\
+    &\leq \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \vee \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg ) \exp \bigg ( \frac{4}{p-1} \bigg ) \bigg ( \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \vee \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg ) C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})] \bigg )^{1/p}
+\end{align*}
+Optimising \(p\),  we obtain
+\begin{equation*}
+    \frac{\varepsilon^2}{4} \lesssim \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \vee \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg ) \exp \bigg ( \frac{5}{2\sqrt{2}} \log(\alpha^{-1})^{1/2} - 2 \bigg ) \alpha, \quad \alpha = \bigg ( \frac{2 D_\hilb^2}{\sigma_\epsilon^4} \vee \frac{16}{c_\nu \sigma_\epsilon^{d^*}} \bigg ) C_\sm N^{-2} + \E[\hat{\ell}_\sm(\hat{s})],
+\end{equation*}
+from which the bound in the statement follows. To obtain that \(\kappa \leq 1/2\) and \(N \geq q/2q\), it is sufficient to require that \(N\) is sufficiently large.
+\end{proof}

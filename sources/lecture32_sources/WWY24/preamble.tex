@@ -1,0 +1,155 @@
+\usepackage{amssymb, amsmath, amsthm}
+\usepackage{amsfonts,mathtools,mathrsfs,mathtools,color,bm}
+
+\usepackage[bookmarksnumbered=true,
+            bookmarksopen=true,
+            colorlinks=true,
+            citecolor=red,
+            linkcolor=blue,
+            anchorcolor=red,
+            urlcolor=blue]{hyperref}
+            
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\poly}{\mathrm{poly}}
+
+\newcommand{\cP}{\mathcal{P}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Q}{\mathcal{Q}} 
+\newcommand{\R}{\mathbb{R}} 
+\renewcommand{\H}{H}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\loss}{\ell}
+\newcommand{\G}{\mathcal{G}}
+\renewcommand{\part}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\grad}{\mathrm{grad}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\newcommand{\s}{\mathsf{s}}
+\newcommand{\mgf}{\mathsf{mgf}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\FI}{\mathsf{FI}}
+\newcommand{\X}{\mathbf{X}}
+
+\newcommand{\law}{\text{Law}}
+\newcommand{\step}{\eta}
+\newcommand{\error}{\varepsilon}
+\newcommand{\bdw}{h}
+\newcommand{\leb}{\text{Leb}}
+\newcommand{\regret}{\text{Regret}}
+\newcommand{\red}[1]{\textcolor{red}{(#1)}}
+\newcommand{\nbwu}[1]{\textcolor{red}{(YW: #1)}}
+\newcommand{\subgau}{\text{SubGau}}
+
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\mmse}{\text{mmse}}
+
+\newcommand{\indep}{\perp \!\!\! \perp}
+\def\Var{\mathrm{Var}}
+\def\Cov{\mathrm{Cov}}
+
+%%%%%%%%%%%%%%%%%%%% Parenthesis stuff %%%%%%%%%%%%%%%%%%%%
+\def\abs#1{\left| #1 \right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\floor}[1]{\left\lfloor\, {#1}\,\right\rfloor}
+\newcommand{\lossil}[1]{\left\lceil\, {#1}\,\right\rceil}
+\newcommand{\inparen}[1]{\left(#1\right)}
+\newcommand{\inbraces}[1]{\left\{#1\right\}}
+\newcommand{\insquare}[1]{\left[#1\right]} 
+\newcommand{\inangle}[1]{\left\langle#1\right\rangle} 
+
+
+\newcommand\numberthis{\addtocounter{equation}{1}\tag{\theequation}}
+
+\usepackage{prettyref}
+\newrefformat{eq}{(\ref{#1})}
+\newrefformat{thm}{Theorem~\ref{#1}}
+\newrefformat{sec}{Section~\ref{#1}}
+\newrefformat{algo}{Algorithm~\ref{#1}}
+\newrefformat{fig}{Fig.~\ref{#1}}
+\newrefformat{tab}{Table~\ref{#1}}
+\newrefformat{rmk}{Remark~\ref{#1}}
+\newrefformat{clm}{Claim~\ref{#1}}
+\newrefformat{def}{Definition~\ref{#1}}
+\newrefformat{cor}{Corollary~\ref{#1}}
+\newrefformat{lmm}{Lemma~\ref{#1}}
+\newrefformat{lem}{Lemma~\ref{#1}}
+\newrefformat{prop}{Proposition~\ref{#1}}
+\newrefformat{app}{Appendix~\ref{#1}}
+\newrefformat{ex}{Example~\ref{#1}}
+
+\newcommand{\reals}{\mathbb{R}}
+\newcommand{\naturals}{\mathbb{N}}
+\newcommand{\integers}{\mathbb{Z}}
+\newcommand{\complex}{\mathbb{C}}
+\newcommand{\Expect}{\mathbb{E}}
+\newcommand{\expect}[1]{\mathbb{E}\left[#1\right]}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\prob}[1]{\mathbb{P}\left[#1\right]}
+\newcommand{\pprob}[1]{\mathbb{P}[#1]}
+
+\newcommand{\indc}[1]{{\mathbf{1}\left\{{#1}\right\}}}
+\newcommand{\Indc}{\mathbf{1}}
+\newcommand{\pth}[1]{\left( #1 \right)}
+\newcommand{\qth}[1]{\left[ #1 \right]}
+\newcommand{\sth}[1]{\left\{ #1 \right\}}
+
+\newcommand{\iprod}[2]{\left \langle #1, #2 \right\rangle}
+\newcommand{\Iprod}[2]{\langle #1, #2 \rangle}
+
+\newcommand{\bfi}{\mathbf{i}}
+\newcommand{\bfb}{\mathbf{b}}
+
+\newcommand{\KL}{\mathrm{KL}}
+
+\newcommand{\stepa}[1]{\overset{(a)}{#1}}
+\newcommand{\stepb}[1]{\overset{(b)}{#1}}
+\newcommand{\stepc}[1]{\overset{(c)}{#1}}
+\newcommand{\stepd}[1]{\overset{(d)}{#1}}
+\newcommand{\stepe}[1]{\overset{(e)}{#1}}
+\newcommand{\stepf}[1]{\overset{(f)}{#1}}
+
+\newcommand{\calA}{{\mathcal{A}}}
+\newcommand{\calB}{{\mathcal{B}}}
+\newcommand{\calC}{{\mathcal{C}}}
+\newcommand{\calD}{{\mathcal{D}}}
+\newcommand{\calE}{{\mathcal{E}}}
+\newcommand{\calF}{{\mathcal{F}}}
+\newcommand{\calG}{{\mathcal{G}}}
+\newcommand{\calH}{{\mathcal{H}}}
+\newcommand{\calI}{{\mathcal{I}}}
+\newcommand{\calJ}{{\mathcal{J}}}
+\newcommand{\calK}{{\mathcal{K}}}
+\newcommand{\calL}{{\mathcal{L}}}
+\newcommand{\calM}{{\mathcal{M}}}
+\newcommand{\calN}{{\mathcal{N}}}
+\newcommand{\calO}{{\mathcal{O}}}
+\newcommand{\calP}{{\mathcal{P}}}
+\newcommand{\calQ}{{\mathcal{Q}}}
+\newcommand{\calR}{{\mathcal{R}}}
+\newcommand{\calS}{{\mathcal{S}}}
+\newcommand{\calT}{{\mathcal{T}}}
+\newcommand{\calU}{{\mathcal{U}}}
+\newcommand{\calV}{{\mathcal{V}}}
+\newcommand{\calW}{{\mathcal{W}}}
+\newcommand{\calX}{{\mathcal{X}}}
+\newcommand{\calY}{{\mathcal{Y}}}
+\newcommand{\calZ}{{\mathcal{Z}}}
+

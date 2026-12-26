@@ -1,0 +1,17 @@
+\begin{abstract}
+    Score-based generative modeling (SGM) is a highly successful approach for learning a probability distribution from data and generating further samples.
+    We prove the first polynomial convergence guarantees for the core mechanic behind SGM: drawing samples from a probability density $p$ given a score estimate (an estimate of $\nabla \ln p$) that is accurate in $L^2(p)$.
+    Compared to previous works, we do not incur error that grows exponentially in time or that suffers from a curse of dimensionality. Our guarantee works for any smooth distribution and depends polynomially on its log-Sobolev constant. 
+    Using our guarantee, we give a theoretical analysis of score-based generative modeling, which transforms white-noise input into samples from a learned data distribution given score estimates at different noise scales.
+    Our analysis gives theoretical grounding to the observation that an annealed procedure is required in practice to generate good samples, as our proof depends essentially on using annealing to obtain a warm start at each step.
+    Moreover, we show that a predictor-corrector algorithm gives better convergence than using either portion alone. 
+\end{abstract}
+%Proof method
+%A key difficulty is that the stationary distribution of Langevin Monte Carlo (LMC) with gradients that are only accurate in $L^2(p)$ can have stationary distribution arbitrarily far from $p$,
+% and hence LMC must be run for a moderate time. We define a bad set where the score estimate is far from $\nabla f$ and show convergence for LMC in $\chi^2$-divergence conditioned on not hitting the bad set; the total time is then chosen large enough for convergence and small enough so that the hitting probability is small.
+
+
+    %learning the gradient of the log-pdf and simulating stochastic differential equations
+    %our work suggests
+    %%, and has in particular been responsible for impressive advances in generating photorealistic images and stylistically intricate artwork. 
+    

@@ -1,0 +1,247 @@
+\subsection{Proof of Lemma~\ref{lem:main-ODE-fast}}
+\label{sec:proof-lem:main-ODE-fast}
+
+The proof of Lemma~\ref{lem:main-ODE-fast} is derived in a very similar way to the proof of Lemma~\ref{lem:main-ODE}, 
+as detailed below. 
+For notational simplicity, we shall abbreviate 
+%
+\begin{align}
+	u = u_t(x) \qquad \text{and} \qquad z = g_t(x)
+\end{align}
+%
+whenever it is clear from the context. 
+% \yc{$z$ is also used to denote noise in the stochastic sampler.}
+
+
+
+
+%
+%Before delving into the main analysis, let us recall that
+%%
+%\begin{align}
+%J_t \defn \frac{\partial \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big) \mathrm{d} x_0}{\partial x}
+%\end{align}
+%%
+%with
+%%
+%\begin{align}
+%J_{t, ij} = &\frac{\partial \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x_i - \sqrt{\overline{\alpha}_{t}}x_{0,i}\big) \mathrm{d} x_0}{\partial x_j} \notag \\
+%&= \ind(i = j)+\frac{1}{1-\overline{\alpha}_{t}}\Big(\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x_i - \sqrt{\overline{\alpha}_{t}}x_{0,i}\big) \mathrm{d} x_0\Big)\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x_j - \sqrt{\overline{\alpha}_{t}}x_{0,j}\big) \mathrm{d} x_0\Big) \notag \\
+%&\qquad\qquad-\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x_i - \sqrt{\overline{\alpha}_{t}}x_{0,i}\big)\big(x_j - \sqrt{\overline{\alpha}_{t}}x_{0,j}\big) \mathrm{d} x_0\Big).
+%\end{align}
+%%
+%We are ready to embark on the main analysis of Lemma~\ref{lem:main-ODE-fast}. 
+%
+
+
+
+\subsubsection{Proof of relation~\eqref{eq:xt-higher}}
+%
+Through direct calculations as shown in \eqref{eqn:fei}, we can obtain 
+%
+\begin{align}
+	&p_{\sqrt{\alpha_t}X_{t-1}}\big(\varphi_t(x)\big) 
+= p_{X_{t}}(x)\bigg(\frac{1-\overline{\alpha}_{t}}{\alpha_t-\overline{\alpha}_t}\bigg)^{d/2} \notag\\
+	&\qquad\qquad \cdot\int_{x_0}  p_{X_0 \mymid X_{t}}(x_0 \mymid x)\exp\bigg(-\frac{(1-\alpha_{t})\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})}-\frac{\|u\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})}\bigg)\mathrm{d} x_0. 
+\end{align}
+%
+Moreover, similar to the analysis of Lemma~\ref{lem:main-ODE},  we focus our attention on the set given $x$: 
+%
+\begin{align}
+\mathcal{E} \defn \big\{x_0 : \big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2 \leq 5c_5 \sqrt{d(1 - \overline{\alpha}_{t})\log T}\big\}, 
+\end{align}
+%
+which allows us to derive, for some numerical constant $c_8>0$, 
+%
+\begin{align}
+&\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\exp\Big(-\frac{(1-\alpha_{t})\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})}-\frac{\|u\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})}\Big) \mathrm{d} x_0 \notag \\
+%
+	\notag &= O\left( \exp(- c_8 c_5^2 d\log T ) \right) + \int_{x_0 \in \mathcal{E}} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\exp\bigg(-\frac{(1-\alpha_{t})\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})}-\frac{\|u\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})}\bigg) \mathrm{d} x_0\\
+& \eqqcolon \text{RHS} 
+	\label{eqn:tmp-rhs}
+\end{align}
+%
+To further control the right-hand side above, recall that the learning rates are selected such that $\frac{1-\alpha_{t}}{1-\overline{\alpha}_{t-1}} \le \frac{4c_1\log T}{T}$ for $1 < t\leq T$ (see \eqref{eqn:properties-alpha-proof-1}). In view of the Taylor expansion
+ $e^{- x} = 1 - x + \frac{1}{2}x^2 + O(x^3)$ for $x \leq 1/2$, we can derive 
+ %
+\begin{align}
+\label{eqn:ode-lemma-fast-rhs}
+ %
+&\text{RHS}= O\left( \exp(- c_8 c_5^2 d\log T ) \right)  \notag\\
+	&\quad+\int_{x_0\in \mathcal{E}} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\bigg\{
+1-\frac{(1-\alpha_{t})\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})}-\frac{\frac{(1-\alpha_{t})^2}{4(1-\overline{\alpha}_{t})^2}\|z\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})} \notag\\
+%
+&\quad+\frac{(1-\alpha_{t})^2}{8(\alpha_t-\overline{\alpha}_{t})^2(1-\overline{\alpha}_{t})^2}\Big(\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2-z^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\Big)^2 
++ O\Big(d^3\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big)
+	\bigg\} \mathrm{d} x_0. 
+% \notag\\
+\end{align}
+%
+In order to see this, we recall the property of $u$ (cf.~\eqref{eqn:u-prop-2323}) as 
+%
+\begin{align}
+% u &= 
+% \Big(\frac{(1-\alpha_{t})}{2(1-\overline{\alpha}_{t})} + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2} - \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\|z\|_2^2\Big) z \notag\\
+% &- \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top}z \mathrm{d} x_0 \notag\\
+% &- \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_0 - z\big) \mathrm{d} x_0.
+% \label{eqn:u-prop}
+\left\| u - \frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}z \right\|_2 \leq O\bigg((1-\alpha_{t})^2\Big(\frac{d\log T}{1-\overline{\alpha}_{t}}\Big)^{3/2}\bigg). 
+\end{align}
+%
+As a consequence, for any $x_0 \in \mathcal{E}$ we have
+%
+\begin{align*}
+	\frac{(1-\alpha_{t})\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})} &= O\Big(d\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log T\Big)
+\end{align*}
+%
+and
+%
+\begin{align*}
+\frac{\|u\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})} &= \frac{\frac{(1-\alpha_{t})^2}{4(1-\overline{\alpha}_{t})^2}\|z\|_2^2 -2u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})} + O\bigg(d^2\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^2 T\bigg) \\
+&= \frac{z^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)}{2(\alpha_t-\overline{\alpha}_{t})(1-\overline{\alpha}_{t})} + O\bigg(d^2\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^2\log^2 T\bigg) \\
+&= O\bigg(d\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)\log T\bigg),
+\end{align*}
+%
+where we have invoked the properties \eqref{eqn:properties-alpha-proof}. 
+Taking the above results together and using the following basic properties regarding quantities $A_{t},\ldots, E_{t}$
+ (defined in \eqref{eqn:ODE-constant}) 
+ %
+\begin{align*}
+&\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2 \mathrm{d} x_0 = (1-\overline{\alpha}_{t})A_t, \\
+%
+&\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\|z\|_2^2 \mathrm{d} x_0 = (1-\overline{\alpha}_{t})B_t, \\
+&\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)u^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big) \mathrm{d} x_0 = \frac{1-\alpha_{t}}{2}B_t + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})}\big[B_t - B_t^2 + D_t - E_t + A_tB_t\big], \\
+&\int p_{X_0 \mymid X_{t}}(x_0 \mymid x)\Big(\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2-z^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\Big)^2 \mathrm{d} x_0 = (1-\overline{\alpha}_{t})^2\big[C_t + D_t - 2E_t\big],
+\end{align*}
+%
+we arrive at 
+%
+\begin{align*}
+\eqref{eqn:ode-lemma-fast-rhs}
+&= 1 - \frac{(1-\alpha_{t})(A_t-B_t)}{2(\alpha_t-\overline{\alpha}_{t})}
++ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2}\big[- B_t^2 + C_t + 2D_t - 3E_t + A_tB_t\big] 
++ O\bigg(d^3\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\bigg).
+\end{align*}
+%
+
+
+
+Once again, we note that integrating over set $\mathcal{E}$ and over all possible $x_0$ only incurs a difference at most as large as $ O\big( \exp(- c_8 c_5^2 d\log T ) \big)$. 
+Putting all this together establishes the advertised result~\eqref{eq:xt-higher}. 
+
+
+
+\subsubsection{Proof of relation~\eqref{eq:yt-higher}}
+
+
+Consider any random vector $Y$, and let us invoke again the basic transformation
+%
+\begin{align*}
+	p_{\varphi_t(Y)}(\varphi_t(x)) &= \mathsf{det}\Big(\frac{\partial \varphi_t(x)}{\partial x}\Big)^{-1}p_{Y}(x), 
+\end{align*}
+%
+where $\frac{\partial \varphi_t(x)}{\partial x}$ denotes the Jacobian matrix. 
+We are then left with controlling the quantity $\mathsf{det}\Big(\frac{\partial\varphi_t(x)}{\partial x}\Big)^{-1}$. 
+
+
+
+Towards this, let us again recall that the determinant of a matrix satisfies  
+%
+\begin{align*}
+\mathsf{det}(I + A)^{-1} = 1 - \mathsf{Tr}(A) + \frac{1}{2}\big[\mathsf{Tr}(A)^2 + \|A\|_{\mathrm{F}}^2\big] + O\big(d^3\|A\|^3\big),
+\end{align*}
+%
+provided that $d\|A\| \leq c_{20}$ for some small enough constant $c_{20}>0$.
+This relation leads to
+%
+\begin{align}
+\label{eqn:jude}
+p_{\varphi_t(Y)}(\varphi_t(x)) 
+&= \mathsf{det}\Big(\frac{\partial \varphi_t(x)}{\partial x}\Big)^{-1}p_{Y}(x) \notag\\
+&= \bigg\{1 + \mathsf{Tr}\Big(\frac{\partial u}{\partial x}\Big) + \frac{1}{2}\Big[\mathsf{Tr}\Big(\frac{\partial u}{\partial x}\Big)^2 + \Big\|\frac{\partial u}{\partial x}\Big\|_{\mathrm{F}}^2\Big] 
++ O\Big(d^3 \Big\|\frac{\partial u}{\partial x}\Big\|\Big)\bigg\} p_{Y}(x),
+% + O\Big(d^6\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big)\bigg\}p_{X}(x), \notag
+% &= p_{X}(x)\bigg\{1 + \frac{(1-\alpha_{t})(d+B_t-A_t)}{2(1-\overline{\alpha}_{t})} + O\Big(d^6\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big) \notag\\
+% &\qquad+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2}\big[d(d+2) + (4+2d)(B_t-A_t) - B_t^2 + C_t + 2D_t - 3E_t + A_tB_t\big] \bigg\}, 
+\end{align}
+%
+where we invoke the definition in \eqref{eqn:varphi-fast} that 
+%
+\begin{align*}
+\varphi_t(x) = x - u 
+&= x - \Big(\frac{(1-\alpha_{t})}{2(1-\overline{\alpha}_{t})} + \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2} - \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\|z\|_2^2\Big) z \notag\\
+&- \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top}z \mathrm{d} x_0 \notag\\
+&+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^3}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_0 - z\big) \mathrm{d} x_0. 
+\end{align*}
+
+
+To further control the right-hand side above of the above display, let us first make note of several identities. 
+Proving these identities only requires elementary calculation regarding Gaussian integration and derivatives, which is omitted here for brevity. 
+Specifically, one has
+%
+\begin{subequations}
+\begin{align}
+\frac{\partial z}{\partial x} &= J_t,\\
+%
+\frac{\partial}{\partial x} \|z\|_2^2z &= \|z\|_2^2J_t + 2zz^{\top}J_t,
+\end{align}
+%
+\begin{align}
+\notag &\frac{\partial}{\partial x} \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big) \mathrm{d} x_0 \\
+%
+\notag &= \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2 \mathrm{d} x_0 I + 2\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top} \mathrm{d} x_0 \\
+%
+\notag &\qquad+ \frac{1}{1-\overline{\alpha}_{t}}\Big(\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\Big)\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big) \mathrm{d} x_0\Big)^{\top} \notag \\
+%
+&\qquad-\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top} \mathrm{d} x_0\Big),\\
+%
+\notag &\frac{\partial}{\partial x} \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2z 
+= \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2 \mathrm{d} x_0 J_t + 2zz^{\top} \\
+&\quad+ \frac{1}{1-\overline{\alpha}_{t}}\Big(\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\Big)zz^{\top} -z\Big(\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big\|x - \sqrt{\overline{\alpha}_{t}}x_0\big\|_2^2\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big) \mathrm{d} x_0\Big)^{\top}\Big),\\
+%
+\notag &\frac{\partial}{\partial x} \int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_0\big)^{\top}z \mathrm{d} x_0 = \|z\|_2^2I + zz^{\top} \notag\\
+%
+\notag &\qquad\qquad\qquad+\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)^{\top}J_t \mathrm{d} x_0 \notag\\
+%
+\notag &\qquad\qquad\qquad+\frac{1}{1-\overline{\alpha}_{t}}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(z^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)z^{\top} \mathrm{d} x_0 \notag\\
+%
+&\qquad\qquad\qquad-\frac{1}{1-\overline{\alpha}_{t}}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(z^{\top}\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)^{\top} \mathrm{d} x_0.
+\end{align}
+%
+\end{subequations} 
+%
+Equipped with the above relations,  we can easily verify that
+%
+\begin{subequations}
+\begin{align}
+\Big\|\frac{\partial u}{\partial x}\Big\| &\lesssim \frac{d(1-\alpha_{t})\log T}{1-\overline{\alpha}_{t}},\\
+%
+\mathsf{Tr}\Big(\frac{\partial u}{\partial x}\Big) &= \frac{(1-\alpha_t)\big(d + B_t - A_t\big)}{2(1-\overline{\alpha}_{t})} \notag\\
+&\qquad+ \frac{(1-\alpha_t)^2}{8(1-\overline{\alpha}_{t})^2}\big(d -2A_t - A_t^2 + 3A_tB_t + 2B_t - 3B_t^2 + C_t + 4D_t - 3E_t - F_t\big), \\
+\Big\|\frac{\partial u}{\partial x}\Big\|_{\mathrm{F}}^2 &= \frac{(1-\alpha_t)^2}{4(1-\overline{\alpha}_{t})^2}\Big\|\frac{\partial z}{\partial x}\Big\|_{\mathrm{F}}^2 + O\Big(d^5\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big) \notag\\
+&= \frac{(1-\alpha_t)^2}{4(1-\overline{\alpha}_{t})^2}\big(d + 2(B_t-A_t) + B_t^2 + F_t - 2D_t\big) + O\Big(d^5\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big),
+\end{align}
+%
+as long as $d^2\big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\big)\log T \lesssim 1$, 
+where we recall the definition of the quantities $A_{t}$ to $E_{t}$ in \eqref{eqn:ODE-constant}, and
+%
+\begin{align}
+F_t(x) &\defn \Big\|\frac{1}{1-\overline{\alpha}_{t}}\int_{x_0} p_{X_0 \mymid X_{t}}(x_0 \mymid x)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)\big(x - \sqrt{\overline{\alpha}_{t}}x_{0}\big)^{\top} \mathrm{d} x_0\Big\|_{\mathrm{F}}^2.
+\end{align}
+%
+Plugging these results into inequality~\eqref{eqn:jude} leads to 
+%
+\begin{align}
+% \label{eqn:jude}
+p_{\varphi_t(Y)}(\varphi_t(x)) 
+&= p_{Y}(x)\bigg\{1 + \frac{(1-\alpha_{t})(d+B_t-A_t)}{2(1-\overline{\alpha}_{t})} + O\Big(d^6\Big(\frac{1-\alpha_{t}}{\alpha_{t}-\overline{\alpha}_{t}}\Big)^3\log^3 T\Big) \notag\\
+&\qquad+ \frac{(1-\alpha_{t})^2}{8(1-\overline{\alpha}_{t})^2}\big[d(d+2) + (4+2d)(B_t-A_t) - B_t^2 + C_t + 2D_t - 3E_t + A_tB_t\big] \bigg\}. 
+\end{align}
+%
+\end{subequations}
+%
+We have thus completed the proof of Lemma~\ref{lem:main-ODE-fast}. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+

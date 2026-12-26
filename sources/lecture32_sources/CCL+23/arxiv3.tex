@@ -1,0 +1,1424 @@
+\documentclass[10pt]{article}
+
+
+\input{_macros}
+\addbibresource{ref.bib}
+
+\usepackage{ragged2e}
+
+\usepackage{custom}
+\usepackage[normalem]{ulem}
+\usepackage[top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\makeatletter
+\renewcommand{\paragraph}{%
+  \@startsection{paragraph}{4}%
+  {\z@}{1.25ex \@plus 1ex \@minus .2ex}{-1em}%
+  {\normalfont\normalsize\bfseries}%
+}
+\makeatother
+
+\mathtoolsset{showonlyrefs}
+
+\renewcommand{\pinfqT}{p^{q_T}}
+\renewcommand{\Pinf}{P^{q_T}}
+\renewcommand{\bPinf}{\bs P^{q_T}}
+\renewcommand{\XinfqT}{X^{\leftarrow,q_T}}
+
+\begin{document}
+
+\title{Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions}
+
+
+ \author{\!\!\!\!\!
+  Sitan Chen\thanks{
+  Department of EECS at University of California, Berkeley, \texttt{sitan@seas.harvard.edu}.
+ }
+  \ \ \
+ Sinho Chewi\thanks{
+  Department of Mathematics at
+  Massachusetts Institute of Technology, \texttt{schewi@mit.edu}. Part of this work was done while SC was a research intern at Microsoft Research.
+ }
+ \ \ \
+ Jerry Li\thanks{Microsoft Research, \texttt{jerrl@microsoft.com}.
+ }
+  \ \ \
+ Yuanzhi Li\thanks{Microsoft Research and Machine Learning Department at Carnegie Mellon University, \texttt{yuanzhil@andrew.cmu.edu}.
+ }
+  \ \ \
+ Adil Salim\thanks{Microsoft Research, \texttt{adilsalim@microsoft.com}.
+ }
+  \ \ \
+ Anru R. Zhang\thanks{Departments of Biostatistics \& Bioinformatics, Computer Science, Mathematics, and Statistical Science at Duke University, \texttt{anru.zhang@duke.edu}.}
+}
+
+\maketitle
+
+
+\begin{abstract}
+        We provide theoretical convergence guarantees for score-based generative models (SGMs) such as denoising diffusion probabilistic models (DDPMs), which constitute the backbone of large-scale real-world generative models such as DALL$\cdot$E 2. Our main result is that, assuming accurate score estimates, such SGMs can efficiently sample from essentially any realistic data distribution. In contrast to prior works, our results (1) hold for an $L^2$-accurate score estimate (rather than $L^\infty$-accurate); (2) do not require restrictive functional inequality conditions that preclude substantial non-log-concavity; (3) scale polynomially in all relevant problem parameters; and (4) match state-of-the-art complexity guarantees for discretization of the Langevin diffusion, provided that the score error is sufficiently small. We view this as strong theoretical justification for the empirical success of SGMs. We also examine SGMs based on the critically damped Langevin diffusion (CLD).
+    Contrary to conventional wisdom, we provide evidence that the use of the CLD does \emph{not} reduce the complexity of SGMs.
+\end{abstract}
+
+\section{Introduction}
+
+Score-based generative models (SGMs) are a family of generative models which achieve state-of-the-art performance for generating audio and image data~\cite{sohletal2015nonequilibrium, ho2020denoising, dhanic2021diffusionbeatsgans, kingetal2021variationaldiffusion, songetal2021mlescorebased, songetal2021scorebased, vahkrekau2021scorebased}; see, e.g., the recent surveys~\cite{caoetal2022diffusionsurvey, croetal2022diffusionmodels, yangetal2022diffusionsurvey}. One notable example of an SGM are denoising diffusion probabilistic models (DDPMs)~\cite{sohletal2015nonequilibrium,ho2020denoising}, which are a key component in large-scale generative models such as DALL$\cdot$E 2 \cite{ramesh2022hierarchical}. As the importance of SGMs continues to grow due to newfound applications in commercial domains, it is a pressing question of both practical and theoretical concern to understand the mathematical underpinnings which explain their startling empirical successes.
+
+As we explain in more detail in Section~\ref{scn:background}, at their mathematical core, SGMs consist of two stochastic processes, which we call the forward process and the reverse process.
+The forward process transforms samples from a data distribution $q$ (e.g., natural images) into pure noise, whereas the reverse process transforms pure noise into samples from $q$, hence performing generative modeling. Implementation of the reverse process requires estimation of the \emph{score function} of the law of the forward process, which is typically accomplished by training neural networks on a score matching objective~\cite{hyv2005scorematching, vin2011scorematching, sonerm2019estimatinggradients}.
+
+Providing precise guarantees for estimation of the score function is difficult, as it requires an understanding of the non-convex training dynamics of neural network optimization that is currently out of reach. However, given the empirical success of neural networks on the score estimation task, a natural and important question is whether or not accurate score estimation implies that SGMs provably converge to the true data distribution in realistic settings. 
+This is a surprisingly delicate question, as even with accurate score estimates, as we explain in Section~\ref{scn:background_ddpm}, there are several other sources of error which could cause the SGM to fail to converge.
+Indeed, despite a flurry of recent work on this question~\cite{debetal2021scorebased, blomrorak2020generative, deb2022manifold, liu2022let, leelutan2022generative, pid2022manifolds}, prior analyses fall short of answering this question, for (at least) one of three main reasons:
+\begin{enumerate}[leftmargin=*,itemsep=0pt]
+    \item {\bf Super-polynomial convergence.} The bounds obtained are not quantitative (e.g.,~\cite{debetal2021scorebased, liu2022let, pid2022manifolds}), or scale exponentially in the dimension and other problem parameters~\cite{blomrorak2020generative,deb2022manifold}, and hence are typically vacuous for the high-dimensional settings of interest in practice.
+    \item {\bf Strong assumptions on the data distribution.} The bounds require strong assumptions on the true data distribution, such as a log-Sobelev inequality (LSI) (see, e.g.,~\cite{leelutan2022generative}). While the LSI is slightly weaker than log-concavity, it ultimately precludes the presence of substantial non-convexity, which impedes the application of these results to complex and highly multi-modal real-world data distributions.
+    Indeed, obtaining a polynomial-time convergence analysis for SGMs that holds for multi-modal distributions was posed as an open question in~\cite{leelutan2022generative}.
+    \item {\bf Strong assumptions on the score estimation error.} The bounds require that the score estimate is $L^\infty$-accurate (i.e., \emph{uniformly} accurate), as opposed to $L^2$-accurate (see, e.g., \cite{debetal2021scorebased}). This is particularly problematic because the score matching objective is an $L^2$ loss (see Section~\ref{scn:background} for details), and there are empirical studies suggesting that in practice, the score estimate is not in fact $L^\infty$-accurate (e.g.,~\cite{zhache2022exponentialint}). 
+    Intuitively, this is because we cannot expect that the score estimate we obtain in practice will be accurate in regions of space where the true density is very low, simply because we do not expect to see many (or indeed, any) samples from such regions.
+\end{enumerate}
+Providing an analysis which goes beyond these limitations is a pressing first step towards theoretically understanding why SGMs actually work in practice.
+
+\paragraph{Concurrent work.} The concurrent and independent work of~\cite{leelutannew} also obtains similar guarantees to our Corollary~\ref{cor:compact_data}.
+
+\subsection{Our contributions} 
+In this work, we take a step towards bridging theory and practice by providing a convergence guarantee for SGMs, under realistic (in fact, quite minimal) assumptions, which scales polynomially in all relevant problem parameters. Namely, our main result (Theorem~\ref{thm:ddpm}) only requires the following assumptions on the data distribution $q$, which we make more quantitative in Section~\ref{scn:results}:
+\begin{description}
+    \item[A1] The score function of the forward process is $L$-Lipschitz.
+    \item[A2] The second moment of $q$ is finite.
+    \item[A3] The data distribution $q$ has finite KL divergence w.r.t.\ the standard Gaussian.
+\end{description}
+We note that all of these assumptions are either standard or, in the case of {\bf A2}, far weaker than what is needed in prior work.
+Crucially, unlike prior works, we do \emph{not} assume log-concavity, an LSI, or dissipativity; hence, our assumptions cover \emph{arbitrarily non-log-concave} data distributions. Our main result is summarized informally as follows.
+ \begin{theorem}[informal, see Theorem~\ref{thm:ddpm}]
+ \label{thm:ddpm-informal}
+     Under assumptions {\bf A1-A3}, and if the score estimation error in $L^2$ is at most $\widetilde O(\varepsilon)$, then with an appropriate choice of step size, the SGM outputs a measure which is $\varepsilon$-close in total variation (TV) distance to $q$ in $\widetilde O(L^2 d/\varepsilon^2)$ iterations.
+ \end{theorem}
+ We remark that our iteration complexity is actually quite tight: in fact, this matches state-of-the-art discretization guarantees for the Langevin diffusion~\cite{vempala2019ulaisoperimetry, chewietal2021lmcpoincare}.
+
+We find Theorem~\ref{thm:ddpm-informal} to be quite surprising, because it shows that SGMs can sample from the data distribution $q$ with polynomial complexity, even when $q$ is highly non-log-concave (a task that is usually intractable), \emph{provided that one has access to an accurate score estimator}. This answers the open question of \cite{leelutan2022generative} regarding whether or not SGMs can sample from multimodal distributions, e.g., mixtures of distributions with bounded log-Sobolev constant. In the context of neural networks, our result implies that so long as the neural network succeeds at the learning task, the remaining part of the SGM algorithm based on the diffusion model is principled, in that it admits a strong theoretical justification.
+
+In general, learning the score function is also a difficult task. Nevertheless, our result opens the door to further investigations, such as: do score functions for real-life data have intrinsic (e.g., low-dimensional) structure which can be exploited by neural networks? A positive answer to this question, combined with our sampling result, would then provide an end-to-end guarantee for SGMs.
+
+More generally, our result can be viewed as a black-box reduction of the task of sampling to the task of learning the score function of the forward process, at least for distributions satisfying our mild assumptions. As a simple consequence, existing computational hardness results for learning natural high-dimensional distributions like mixtures of Gaussians \cite{diakonikolas2017statistical,bruna2021continuous,gupte2022continuous} and pushforwards of Gaussians by shallow ReLU networks \cite{daniely2021local, chen2022hardness, chen2022learning} immediately imply hardness of score estimation for these distributions. To our knowledge this yields the first known information-computation gaps for this task.
+
+\paragraph{Arbitrary distributions with bounded support.} The assumption that the score function is Lipschitz entails in particular that the data distribution has a density w.r.t.\ Lebesgue measure; in particular, our theorem fails when $q$ satisfies the manifold hypothesis, i.e., is supported on a lower-dimensional submanifold of $\R^d$. But this is for good reason: it is not possible to obtain non-trivial TV guarantees, because the output distribution of the SGM has full support. Instead, we show in Section~\ref{sec:boundedsupport} that we can obtain polynomial convergence guarantees in the Wasserstein metric by stopping the SGM algorithm early, under the \emph{sole} assumption that that data distribution $q$ has bounded support. Since any data distribution encountered in real life satisfies this assumption, our results yield the following compelling takeaway: 
+\begin{center}
+    \emph{Given an $L^2$-accurate score estimate, SGMs can sample from (essentially) any data distribution}.
+\end{center} 
+This constitutes a powerful theoretical justification for the use of SGMs in practice.
+
+\paragraph{Critically damped Langevin diffusion (CLD).}
+Using our techniques, we also investigate the use of the critically damped Langevin diffusion (CLD) for SGMs, which was proposed in~\cite{dockhornetal2022critical}. Although numerical experiments and intuition from the log-concave sampling literature suggest that the CLD could potentially speed up sampling via SGMs, we provide theoretical evidence to the contrary: in Section~\ref{scn:results_cld}, we conjecture that SGMs based on the CLD do not exhibit improved dimension dependence compared to the original DDPM algorithm.
+
+\subsection{Prior work} 
+
+We now provide a more detailed comparison to prior work, in addition to the previous discussion above.
+
+By now, there is a vast literature on providing precise complexity estimates for log-concave sampling; see, e.g., the book draft~\cite{chewisamplingbook} for an exposition to recent developments. The proofs in this work build upon the techniques developed in this literature. However, our work addresses the significantly more challenging setting of \emph{non-log-concave} sampling.
+
+The work of~\cite{debetal2021scorebased} provides guarantees for the diffusion Schr\"odinger bridge~\cite{songetal2021scorebased}. However, as previously mentioned their result is not quantitative, and they require an $L^\infty$-accurate score estimate. 
+The works~\cite{blomrorak2020generative, leelutan2022generative} instead analyze SGMs under the more realistic assumption of an $L^2$-accurate score estimate. However, the bounds of~\cite{blomrorak2020generative} suffer from the curse of dimensionality, whereas the bounds of~\cite{leelutan2022generative} require $q$ to satisfy an LSI.
+
+The recent work of~\cite{deb2022manifold}, motivated by the \emph{manifold hypothesis}, considers a different pointwise assumption on the score estimation error which allows the error to blow up at time $0$ and at spatial $\infty$. We discuss the manifold setting in more detail in Section~\ref{sec:boundedsupport}. Unfortunately, the bounds of~\cite{deb2022manifold} also scale exponentially in problem parameters such as the manifold diameter.
+
+After the first version of this work appeared online, we became aware of two concurrent and independent works~\cite{liu2022let, leelutannew} which share similarities with our work. Namely,~\cite{liu2022let} uses a similar proof technique as our Theorem~\ref{thm:ddpm} (albeit without explicit quantitative bounds), whereas~\cite{leelutannew} obtains similar guarantees to our Corollary~\ref{cor:compact_data} below.
+The follow-up work of~\cite{CheLeeLu23improvedsgm} further improves upon the results in this paper.
+
+We also mention that the use of reversed SDEs for sampling is also implicit in the interpretation of the proximal sampler algorithm~\cite{leeshentian2021rgo} given in~\cite{chenetal2022proximalsampler}, and the present work can be viewed as expanding upon the theory of~\cite{chenetal2022proximalsampler} using a different forward channel (the OU process).
+
+
+\section{Background on SGMs}\label{scn:background}
+
+
+Throughout this paper, given a probability measure $p$ which admits a density w.r.t.\ Lebesgue measure, we abuse notation and identify it with its density function.
+Additionally, we will let $q$ denote the data distribution from which we want to generate new samples. We assume that $q$ is a probability measure on $\R^d$ with full support, and that it admits a smooth density. (See, however, Section~\ref{sec:boundedsupport} on applications of our results to the case when $q$ does not admit a density, such as the case when $q$ is supported on a lower-dimensional submanifold of $\R^d$.) In this case, we can write the density of $q$ in the form $q = \exp(-U)$, where $U : \R^d\to\R$ is the \emph{potential}.
+
+In this section, we provide a brief exposition to SGMs, following~\cite{songetal2021scorebased}.
+
+\subsection{Background on denoising diffusion probabilistic modeling (DDPM)}\label{scn:background_ddpm}
+
+\paragraph{Forward process.} In denoising diffusion probabilistic modeling (DDPM), we start with a forward process, which is a stochastic differential equation (SDE). For clarity, we consider the simplest possible choice, which is the Ornstein{--}Uhlenbeck (OU) process
+\begin{align}\label{eq:forward}
+    \D \Z_t
+    &= -\Z_t \, \D t + \sqrt 2 \, \D B_t\,, \qquad \Z_0 \sim q\,,
+\end{align}
+where ${(B_t)}_{t\ge 0}$ is a standard Brownian motion in $\R^d$.
+The OU process is the unique time-homogeneous Markov process which is also a Gaussian process, with stationary distribution equal to the standard Gaussian distribution $\gamd$ on $\R^d$. In practice, it is also common to introduce a positive smooth function $g : \R_+ \to \R$ and consider the time-rescaled OU process
+\begin{align}\label{eq:time_changed_forward}
+    \D \Z_t = -{g(t)}^2 \, \Z_t \, \D t + \sqrt 2 \, g(t) \, \D B_t\,, \qquad X_0 \sim q\,,
+\end{align}
+but in this work we stick with the choice $g \equiv 1$.
+
+The forward process has the interpretation of transforming samples from the data distribution $q$ into pure noise. From the well-developed theory of Markov diffusions, it is known that if $q_t \deq \law(X_t)$ denotes the law of the OU process at time $t$, then $q_t\to \gamd$ exponentially fast in various divergences and metrics such as the $2$-Wasserstein metric $W_2$; see~\cite{bakrygentilledoux2014}.
+
+\paragraph{Reverse process.} If we reverse the forward process~\eqref{eq:forward} in time, then we obtain a process that transforms noise into samples from $q$, which is the aim of generative modeling. In general, suppose that we have an SDE of the form
+\begin{align*}
+    \D \Z_t
+    &= b_t(\Z_t) \, \D t + \sigma_t \, \D B_t\,,
+\end{align*}
+where ${(\sigma_t)}_{t\ge 0}$ is a deterministic matrix-valued process. Then, under mild conditions on the process (e.g.,~\cite{follmer1985reversal, catetal2022timereversal}), which are satisfied for all processes under consideration in this work, the reverse process also admits an SDE description. Namely, if we fix the terminal time $T > 0$ and set
+\begin{align}
+    \Zl_t
+    &\deq \Z_{T-t}\,, \qquad\text{for}~t \in [0,T]\,,
+\end{align}
+then the process ${(\Zl_t)}_{t\in [0,T]}$ satisfies the SDE
+\begin{align*}
+    \D \Zl_t
+    &= b_t^\leftarrow(\Zl_t) \, \D t + \sigma_{T-t} \, \D B_t\,,
+\end{align*}
+where the backwards drift satisfies the relation
+\begin{align}\label{eq:backwards_drift}
+    b_t + b_{T-t}^\leftarrow
+    &= \sigma_t \sigma_t^\T \nabla \ln q_t\,, \qquad q_t \deq \law(\Z_t)\,.
+\end{align}
+
+Applying this to the forward process~\eqref{eq:forward}, we obtain the reverse process
+\begin{align}\label{eq:reverse}
+    \D \Zl_t
+    &= \{\Zl_t + 2 \, \nabla \ln q_{T-t}(\Zl_t)\} \, \D t + \sqrt 2 \, \D B_t\,, \qquad \Zl_0 \sim q_T\,,
+\end{align}
+where now ${(B_t)}_{t\in [0,T]}$ is the reversed Brownian motion.\footnote{For ease of notation, we do not distinguish between the forward and the reverse Brownian motions.} Here, $\nabla \ln q_t$ is called the \emph{score function} for $q_t$. Since $q$ (and hence $q_t$ for $t\ge 0$) is not explicitly known, in order to implement the reverse process the score function must be estimated on the basis of samples.
+
+\paragraph{Score matching.} In order to estimate the score function $\nabla \ln q_t$, consider minimizing the $L^2(q_t)$ loss over a function class $\ms F$,
+\begin{align}\label{eq:score_l2_loss}
+    \minimize_{s_t \in \ms F}\quad\E_{q_t}[\norm{s_t - \nabla \ln q_t}^2]\,,
+\end{align}
+where $\ms F$ could be, e.g., a class of neural networks. The idea of score matching, which goes back to~\cite{hyv2005scorematching, vin2011scorematching}, is that after applying integration by parts for the Gaussian measure, the problem~\eqref{eq:score_l2_loss} is \emph{equivalent} to the following problem:
+\begin{align}\label{eq:score_matching_obj}
+    \minimize_{s_t\in \ms F}\quad \E\Bigl[ \Bigl\lVert s_t(\Z_t) + \frac{1}{\sqrt{1-\exp(-2t)}} \, Z_t \Bigr\rVert^2\Bigr]\,,
+\end{align}
+where $Z_t \sim \normal(0, I_d)$ is independent of $\Z_0$ and $\Z_t = \exp(-t) \, \Z_0 + \sqrt{1-\exp(-2t)}\, Z_t$, in the sense that~\eqref{eq:score_l2_loss} and~\eqref{eq:score_matching_obj} share the same minimizers. We give a self-contained derivation in Appendix~\ref{app:score_matching_derivation} for the sake of completeness. Unlike~\eqref{eq:score_l2_loss}, however, the objective in~\eqref{eq:score_matching_obj} can be replaced with an empirical version and estimated on the basis of samples $\Z_0^{(1)},\dotsc,\Z_0^{(n)}$ from $q$, leading to the finite-sample problem
+\begin{align}\label{eq:empirical_score_matching}
+    \minimize_{s_t\in \ms F}\quad \frac{1}{n} \sum_{i=1}^n {\Bigl\lVert s_t(\Z_t^{(i)}) + \frac{1}{\sqrt{1-\exp(-2t)}} \, Z_t^{(i)} \Bigr\rVert^2}\,,
+\end{align}
+where ${(Z_t^{(i)})}_{i\in [n]}$ are i.i.d.\ standard Gaussians independent of the data ${(\Z_0^{(i)})}_{i\in [n]}$.
+Moreover, if we parameterize the score function as $s_t = -\frac{1}{\sqrt{1-\exp(-2t)}} \, \widehat z_t$, then the empirical problem is equivalent to
+\begin{align*}
+    \minimize_{\widehat z_t\in -\sqrt{1-\exp(-2t)} \,\ms F}\quad \frac{1}{n} \sum_{i=1}^n {\bigl\lVert \widehat z_t(\Z_t^{(i)}) - Z_t^{(i)}\bigr\rVert^2}\,,
+\end{align*}
+which has the illuminating interpretation of predicting the added noise $Z_t^{(i)}$ from the noised data $\Z_t^{(i)}$.
+
+We remark that given the objective function~\eqref{eq:score_l2_loss}, it is most natural to assume an $L^2(q_t)$ error bound $\E_{q_t}[\norm{s_t - \nabla \ln q_t}^2] \le \epssc^2$ for the score estimator. If $s_t$ is taken to be the empirical risk minimizer for an appropriate function class, then guarantees for the $L^2(q_t)$ error can be obtained via standard statistical analysis, as was done in~\cite{blomrorak2020generative}.
+
+\paragraph{Discretization and implementation.} We now discuss the final steps required to obtain an implementable algorithm. First, in the learning phase, given samples $\Z_0^{(1)},\dotsc,\Z_0^{(n)}$ from $q$ (e.g., a database of natural images), we train a neural network on the empirical score matching objective~\eqref{eq:empirical_score_matching}, see~\cite{sonerm2019estimatinggradients}. Let $h > 0$ be the step size of the discretization; we assume that we have obtained a score estimate $s_{kh}$ of $\nabla \ln q_{kh}$ for each time $k=0,1,\dotsc,N$, where $T = Nh$.
+
+In order to approximately implement the reverse SDE~\eqref{eq:reverse}, we first replace the score function $\nabla \ln q_{T-t}$ with the estimate $s_{T-t}$.
+Then, for $t \in [kh, (k+1)h]$ we freeze the value of this coefficient in the SDE at time $kh$. It yields the new SDE
+\begin{align}\label{eq:sgm_alg}
+    \D \X_t
+    &= \{\X_t + 2 \, s_{T-kh}(\X_{kh})\} \, \D t + \sqrt 2 \, \D B_t\,, \qquad t\in [kh,(k+1)h]\,.
+\end{align}
+Since this is a linear SDE, it can be integrated in closed form; in particular, conditionally on $\X_{kh}$, the next iterate $\X_{(k+1)h}$ has an explicit Gaussian distribution.
+
+There is one final detail: although the reverse SDE~\eqref{eq:reverse} should be started at $q_T$, we do not have access to $q_T$ directly. Instead, taking advantage of the fact that $q_T \approx \gamd$, we instead initialize the algorithm at $\X_0 \sim \gamd$, i.e., from pure noise.
+
+Let $p_t \deq \law(\X_t)$ denote the law of the algorithm at time $t$. The goal of this work is to bound $\TV(p_T, q)$, taking into account three sources of error: (1) the estimation of the score function; (2) the discretization of the SDE with step size $h > 0$; and (3) the initialization of the algorithm at $\gamd$ rather than at $q_T$.
+
+\subsection{Background on the critically damped Langevin diffusion (CLD)}\label{scn:background_cld}
+
+The critically damped Langevin diffusion (CLD) is based on the forward process
+\begin{align}\label{eq:cld_forward}
+    \begin{aligned}
+        \D \Z_t
+        &= -\V_t \, \D t\,, \\
+        \D \V_t
+        &= -(\Z_t + 2\,\V_t) \, \D t + 2 \, \D B_t\,.
+    \end{aligned}
+\end{align}
+Compared to the OU process~\eqref{eq:forward}, this is now a coupled system of SDEs, where we have introduced a new variable $\V$ representing the velocity process. The stationary distribution of the process is $\bgam$, the standard Gaussian measure on phase space $\R^d\times \R^d$, and we initialize at $\Z_0 \sim q$ and $\V_0 \sim \gamd$.
+
+More generally, the CLD~\eqref{eq:cld_forward} is an instance of what is referred to as the \emph{kinetic Langevin} or the \emph{underdamped Langevin} process in the sampling literature. In the context of log-concave sampling, the smoother paths of $\Z$ leads to smaller discretization error, thereby furnishing an algorithm with $\widetilde O(\sqrt d/\varepsilon)$ gradient complexity (as opposed to sampling based on the overdamped Langevin process, which has complexity $\widetilde O(d/\varepsilon^2)$), see~\cite{chengetal2018underdamped, shenlee2019randomizedmidpoint, dalalyanrioudurand2020underdamped, maetal2021nesterovmcmc}.
+In the recent paper~\cite{dockhornetal2022critical}, Dockhorn, Vahdat, and Kreis proposed to use the CLD as the basis for an SGM and they empirically observed improvements over DDPM\@.
+
+Applying~\eqref{eq:backwards_drift}, the corresponding reverse process is
+\begin{align}\label{eq:reverse_cld}
+    \begin{aligned}
+        \D \Zl_t
+        &= -\Vl_t \, \D t\,, \\
+        \D \Vl_t
+        &= \bigl(\Zl_t + 2\,\Vl_t + 4\, \nabla_v \ln \bs q_{T-t}(\Zl_t, \Vl_t)\bigr) \, \D t + 2 \, \D B_t\,,
+    \end{aligned}
+\end{align}
+where $\bs q_t \deq \law(\Z_t, \V_t)$ is the law of the forward process at time $t$. Note that the gradient in the score function is only taken w.r.t.\ the velocity coordinate. Upon replacing the score function with an estimate $\bss$, we arrive at the algorithm
+\begin{align*}
+    \D \X_t
+    &= -\Va_t \, \D t\,, \\
+    \D \Va_t
+    &= \bigl(\X_t + 2\,\Va_t + 4\, \bss_{T-kh}(\X_{kh}, \Va_{kh})\bigr) \, \D t + 2 \, \D B_t\,,
+\end{align*}
+for $t \in [kh,(k+1)h]$.
+We provide further background on the CLD in Section~\ref{scn:cld_more_background}.
+
+\section{Results}
+\label{scn:results}
+
+We now state our assumptions and our main results.
+
+\subsection{Results for DDPM}
+
+For DDPM, we make the following mild assumptions on the data distribution $q$.
+
+\begin{assumption}[Lipschitz score]\label{ass:lip_score}
+    For all $t\ge 0$, the score $\nabla \ln q_t$ is $L$-Lipschitz.
+\end{assumption}
+
+\begin{assumption}[second moment bound]\label{ass:second_moment}
+    We assume that $\mf m_2^2 \deq \E_q[\norm \cdot^2] < \infty$.
+\end{assumption}
+
+Assumption~\ref{ass:lip_score} is standard and has been used in the prior works~\cite{blomrorak2020generative, leelutan2022generative}. However,  unlike~\cite{leelutan2022generative}, we do not assume Lipschitzness of the score estimate. Moreover, unlike~\cite{debetal2021scorebased, blomrorak2020generative}, we do not assume any convexity or dissipativity assumptions on the potential $U$, and unlike~\cite{leelutan2022generative} we do not assume that $q$ satisfies a log-Sobolev inequality. Hence, our assumptions cover a wide range of highly non-log-concave data distributions. Our proof technique is fairly robust and even Assumption~\ref{ass:lip_score} could be relaxed (as well as other extensions, such as considering the time-changed forward process~\eqref{eq:time_changed_forward}), although we focus on the simplest setting in order to better illustrate the conceptual significance of our results.
+
+We also assume a bound on the score estimation error.
+
+\begin{assumption}[score estimation error]\label{ass:score_error}
+    For all $k=1,\dotsc,N$,
+    \begin{align*}
+        \E_{q_{kh}}[\norm{s_{kh} - \nabla \ln q_{kh}}^2] \le \epssc^2\,.
+    \end{align*}
+\end{assumption}
+
+This is the same assumption as in~\cite{leelutan2022generative}, and as discussed in Section~\ref{scn:background_ddpm}, it is a natural and realistic assumption in light of the derivation of the score matching objective. 
+
+Our main result for DDPM is the following theorem.
+
+\begin{theorem}[DDPM]\label{thm:ddpm}
+    Suppose that Assumptions~\ref{ass:lip_score},~\ref{ass:second_moment}, and~\ref{ass:score_error} hold.
+    Let $p_T$ be the output of the DDPM algorithm (Section~\ref{scn:background_ddpm}) at time $T$, and suppose that the step size $h \deq T/N$ satisfies $h\lesssim 1/L$, where $L \ge 1$.
+    Then, it holds that
+    \begin{align*}
+        \TV(p_T, q)
+        &\lesssim {\underbrace{\sqrt{\KL(q \mmid \gamd)} \exp(-T)}_{\text{convergence of forward process}}} + \, \, \, \,  {\underbrace{(L \sqrt{dh} + L \mf m_2 h)\,\sqrt T}_{\text{discretization error}}}
+        \, \, \, \, \, + {\underbrace{\epssc \sqrt{T}}_{\text{score estimation error}}}\,.
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    See Section~\ref{scn:ddpm_pfs}.
+\end{proof}
+
+To interpret this result, suppose that $\KL(q \mmid \gamd) \le \poly(d)$ and $\mf m_2 \le d$.
+Choosing $T \asymp \log(\KL(q\mmid \gamd)/\varepsilon)$ and $h\asymp \frac{\varepsilon^2}{L^2 d}$, and hiding logarithmic factors,
+\begin{align*}
+    \TV(p_T, q)
+    &\le \widetilde O(\varepsilon + \epssc)\,, \qquad \text{for}~N = \widetilde \Theta\Bigl( \frac{L^2 d}{\varepsilon^2}\Bigr)\,.
+\end{align*}
+In particular, in order to have $\TV(p_T, q) \le \varepsilon$, it suffices to have score error $\epssc \le \widetilde{O}(\varepsilon)$.
+
+We remark that the iteration complexity of $N = \widetilde \Theta(\frac{L^2 d}{\varepsilon^2})$ matches state-of-the-art complexity bounds for the Langevin Monte Carlo (LMC) algorithm for sampling under a log-Sobolev inequality (LSI), see~\cite{vempala2019ulaisoperimetry, chewietal2021lmcpoincare}. This provides some evidence that our discretization bounds are of the correct order, at least with respect to the dimension and accuracy parameters, and without higher-order smoothness assumptions.
+
+\subsection{Consequences for arbitrary data distributions with bounded support}
+\label{sec:boundedsupport}
+
+We now elaborate upon the implications of our results under the \emph{sole} assumption that the data distribution $q$ is compactly supported, $\supp q \subseteq \msf B(0,R)$. In particular, we do not assume that $q$ has a smooth density w.r.t.\ Lebesgue measure, which allows for studying the case when $q$ is supported on a lower-dimensional submanifold of $\R^d$ as in the \emph{manifold hypothesis}. This setting was investigated recently in~\cite{deb2022manifold}.
+
+For this setting, our results do not apply directly because the score function of $q$ is not well-defined and hence Assumption~\ref{ass:lip_score} fails to hold. Also, the bound in Theorem~\ref{thm:ddpm} has a term involving $\KL(q \mmid \gamd)$ which is infinite if $q$ is not absolutely continuous w.r.t.\ $\gamd$. As pointed out by~\cite{deb2022manifold}, in general we cannot obtain non-trivial guarantees for $\TV(p_T, q)$, because $p_T$ has full support and therefore $\TV(p_T, q) = 1$ under the manifold hypothesis. Nevertheless, we show that we can apply our results using an early stopping technique.
+
+Namely, consider $q_t$ the law of the OU process at a time $t > 0$, initialized at $q$. Then, we show in Lemma~\ref{lem:cpt_supp_conv} that, if $t \asymp \varepsilon_{W_2}^2/(\sqrt d \, (R\vee \sqrt d))$ where $0 < \varepsilon_{W_2} \ll \sqrt d$, then $q_t$ satisfies Assumption~\ref{ass:lip_score} with $L \lesssim dR^2 \, {(R\vee \sqrt d)}^2/\varepsilon_{W_2}^4$, $\KL(q_t \mmid \gamd) \le \poly(R, d, 1/\varepsilon)$, and $W_2(q_t,q) \leq \varepsilon_{W_2}$.
+By substituting $q$ by $q_t$ into the result of Theorem~\ref{thm:ddpm}, we obtain Corollary~\ref{cor:compact_data} below.
+
+Taking $q_t$ as the new target corresponds to stopping the algorithm early: instead of running the algorithm backward for a time $T$, we run the algorithm backward for a time $T-t$ (note that $T-t$ should be a multiple of the step size $h$).
+
+\begin{corollary}[compactly supported data]\label{cor:compact_data}
+    Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon_{W_2}^2/(\sqrt d \, (R\vee \sqrt d))$. Then, the output $p_{T-t}$ of DDPM is $\varepsilon_{\rm TV}$-close in TV to the distribution $q_t$, which is $\varepsilon_{W_2}$-close in $W_2$ to $q$, provided that
+    the step size $h$ is chosen appropriately according to Theorem~\ref{thm:ddpm} and
+    \begin{align*}
+        N = \widetilde \Theta\Bigl( \frac{d^3 R^4\, {(R\vee \sqrt d)}^4}{\varepsilon_{\rm TV}^2\, \varepsilon_{W_2}^8} \Bigr) \qquad\text{and}\qquad \epssc \le \widetilde{O}(\varepsilon_{\rm TV})\,.
+    \end{align*}
+\end{corollary}
+
+Observing that both the TV and $W_1$ metrics are upper bounds for the bounded Lipschitz metric $\msf d_{\rm BL}(\mu,\nu) \deq \sup\{ \int f \, \D \mu - \int f \, \D \nu \bigm \vert f : \R^d\to [-1,1]~\text{is}~1\text{-Lipschitz}\}$, we immediately obtain the following corollary.
+
+\begin{corollary}[compactly supported data, BL metric]\label{cor:compact_data_BL}
+    Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon^2/(\sqrt d \, (R\vee \sqrt d))$. Then, the output $p_{T-t}$ of the DDPM algorithm satisfies $\msf d_{\rm BL}(p_{T-t}, q) \leq \varepsilon$, provided that
+	the step size $h$ is chosen appropriately according to Theorem~\ref{thm:ddpm} and
+     $N = \widetilde\Theta(d^3 R^4 \, (R \vee \sqrt d)^4/\varepsilon^{10})$ and $\epssc \le \widetilde O(\varepsilon)$.
+\end{corollary}
+
+Finally, if the output $p_{T-t}$ of DDPM at time $T-t$ is projected onto $\msf B(0,R_0)$ for an appropriate choice of $R_0$, then we can also translate our guarantees to the standard $W_2$ metric, which we state as the following corollary.
+
+\begin{corollary}[compactly supported data, $W_2$ metric; see Section~\ref{scn:compact_w2_pf}]\label{cor:compact_w2}
+    Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon^2/(\sqrt d \, (R\vee \sqrt d))$, and let $p_{T-t,R_0}$ denote the output of DDPM at time $T-t$ projected onto $\msf B(0, R_0)$ for $R_0 = \widetilde \Theta(R)$.
+    Then, it holds that $W_2(p_{T-t,R_0}, q) \le \varepsilon$, provided that the step size $h$ is chosen appropriately according to Theorem~\ref{thm:ddpm}, $N = \widetilde \Theta( d^3 R^8\, (R\vee \sqrt d)^4/\varepsilon^{12})$, and $\epssc \le \widetilde O(\varepsilon)$.
+\end{corollary}
+
+Note that the dependencies in the three corollaries above are polynomial in all of the relevant problem parameters.
+In particular, since the last corollary holds in the $W_2$ metric, it is directly comparable to~\cite{deb2022manifold} and vastly improves upon the exponential dependencies therein.
+
+
+\subsection{Results for CLD}\label{scn:results_cld}
+
+In order to state our results for score-based generative modeling based on the CLD, we must first modify Assumptions~\ref{ass:lip_score} and~\ref{ass:score_error} accordingly.
+
+\begin{assumption}\label{ass:lip_score_cld}
+    For all $t\ge 0$, the score $\nabla_v \ln \bs q_t$ is $L$-Lipschitz.
+\end{assumption}
+
+\begin{assumption}\label{ass:score_error_cld}
+    For all $k=1,\dotsc,N$,
+    \begin{align*}
+        \E_{\bs q_{kh}}[\norm{\bss_{kh} - \nabla_v \ln \bs q_{kh}}^2]
+        \le \epssc^2\,.
+    \end{align*}
+\end{assumption}
+
+If we ignore the dependence on $L$ and assume that the score estimate is sufficiently accurate, then the iteration complexity guarantee of Theorem~\ref{thm:ddpm} is $N = \widetilde \Theta(d/\varepsilon^2)$. On the other hand, recall from Section~\ref{scn:background_cld} that based on intuition from the literature on log-concave sampling and from empirical findings in~\cite{dockhornetal2022critical}, we might expect that SGMs based on the CLD have a smaller iteration complexity than DDPM\@. We prove the following theorem.
+
+\begin{theorem}[CLD]\label{thm:cld}
+    Suppose that Assumptions~\ref{ass:second_moment},~\ref{ass:lip_score_cld}, and~\ref{ass:score_error_cld} hold.
+    Let $\bs p_T$ be the output of the SGM algorithm based on the CLD (Section~\ref{scn:background_cld}) at time $T$, and suppose that the step size $h \deq T/N$ satisfies $h\lesssim 1/L$, where $L \ge 1$.
+    Then, there is a universal constant $c > 0$ such that
+    \begin{align*}
+        \TV(\bs p_T, q \otimes \gamd)
+        &\lesssim {\underbrace{\sqrt{\KL(q \mmid \gamd) + \FI(q \mmid \gamd)} \exp(-cT)}_{\text{convergence of forward process}}} \, \, \, \,  + \, \, \, \, {\underbrace{(L \sqrt{dh} + L \mf m_2 h)\,\sqrt T}_{\text{discretization error}}}
+        \, \, \, \, \, + {\underbrace{\epssc \sqrt{T}}_{\text{score estimation error}}}
+    \end{align*}
+    where $\FI(q \mmid \gamd)$ is the relative Fisher information $\FI(q \mmid \gamd) \deq \E_q[\norm{\nabla \ln(q/\gamd)}^2]$.
+\end{theorem}
+\begin{proof}
+    See Section~\ref{scn:cld_pfs}.
+\end{proof}
+
+Note that the result of Theorem~\ref{thm:cld} is in fact no better than our guarantee for DDPM in Theorem~\ref{thm:ddpm}. Although it is possible that this is an artefact of our analysis, we believe that it is in fact fundamental.
+As we discuss in Remark~\ref{rmk:cld_sucks}, from the form of the reverse process~\eqref{eq:reverse_cld}, the SGM based on CLD lacks a certain property (that the discretization error should only depend on the size of the increment of the $X$ process, not the increments of both the $X$ and $V$ processes) which is crucial for the improved dimension dependence of the CLD over the Langevin diffusion in log-concave sampling. Hence, in general, we conjecture that under our assumptions, SGMs based on the CLD do not achieve a better dimension dependence than DDPM\@.
+
+We provide evidence for our conjecture via a lower bound. In our proofs of Theorems~\ref{thm:ddpm} and~\ref{thm:cld}, we rely on bounding the KL divergence between certain measures on the path space $\mc C([0,T]; \R^d)$ via Girsanov's theorem.
+The following result lower bounds this KL divergence, even for the setting in which the score estimate is perfect ($\epssc = 0$) and the data distribution $q$ is the standard Gaussian.
+
+\begin{theorem}\label{thm:cld_lower_bd}
+    Let $\bs p_T$ be the output of the SGM algorithm based on the CLD (Section~\ref{scn:background_cld}) at time $T$, where the data distribution $q$ is the standard Gaussian $\gamd$, and the score estimate is exact ($\epssc = 0$). Suppose that the step size $h$ satisfies $h \le \frac{1}{10}$. Then, for the path measures $\bs P_T$ and $\bQ_T$ of the algorithm and the continuous-time process~\eqref{eq:reverse_cld} respectively (see Section~\ref{scn:cld_pfs} for details), it holds that
+    \begin{align*}
+        \KL(\bQ_T \mmid \bs P_T)
+        &\ge dhT\,.
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    See Section~\ref{scn:cld_lower_bd}.
+\end{proof}
+
+Theorem~\ref{thm:cld_lower_bd} shows that in order to make the KL divergence between the path measures small, we must take $h \lesssim 1/d$, which leads to an iteration complexity that scales linearly in the dimension $d$. Theorem~\ref{thm:cld_lower_bd} is not a proof that SGMs based on the CLD cannot achieve better than linear dimension dependence, as it is possible that the output $\bs p_T$ of the SGM is close to $q \otimes \gamd$ even if the path measures are not close, but it rules out the possibility of obtaining a better dimension dependence via our Girsanov-based proof technique. We believe that it provides compelling evidence for our conjecture, i.e., that under our assumptions, the CLD does not improve the complexity of SGMs over DDPM\@.
+
+We remark that in this section, we have only considered the error arising from discretization of the SDE\@. It is possible that the score function for the SGM with the CLD is easier to estimate than the score function for DDPM, providing a \emph{statistical} benefit of using the CLD\@. Indeed, under the manifold hypothesis, the score $\nabla \ln q_t$ for DDPM blows up at $t = 0$, but the score $\nabla_v \ln \bs q_t$ for CLD is well-defined at $t=0$, and hence may lead to improvements over DDPM\@.
+We do not investigate this question here and leave it as future work.
+
+\section{Technical overview}\label{scn:technical_overview}
+
+We now give a detailed technical overview for the proof for DDPM (Theorem~\ref{thm:ddpm}). The proof for CLD (Theorem~\ref{thm:cld}) follows along similar lines.
+
+Recall that we must deal with three sources of error: (1) the estimation of the score function; (2) the discretization of the SDE; and (3) the initialization of the reverse process at $\gamd$ rather than at $q_T$.
+
+First, we ignore the errors (1) and (2), and focus on the error (3). Hence, we consider the continuous-time reverse SDE~\eqref{eq:reverse}, initialized from either $\gamd$ or from $q_T$. Let the law of the two processes at time $t$ be denoted $\tilde p_t$ and $q_{T-t}$ respectively; how fast do these laws diverge away from each other?
+
+The two main ways to study Markov diffusions is via the $2$-Wasserstein distance $W_2$, or via information divergences such as the KL divergence or the $\chi^2$ divergence. In order for the reverse process to be contractive in the $W_2$ distance, one typically needs some form of log-concavity assumption for the data distribution $q$. For example, if $\nabla \ln q(x) = -x/\sigma^2$ (i.e., $q \sim \normal(0,\sigma^2 I_d)$), then for the reverse process~\eqref{eq:reverse} we have
+\begin{align*}
+    \D \Zl_T
+    &= \{\Zl_T + 2\,\nabla \ln q(\Zl_T)\} \, \D t + \sqrt 2 \, \D B_t
+    = \bigl(1 - \frac{2}{\sigma^2}\bigr) \, \Zl_T \, \D t + \sqrt 2 \, \D B_t\,.
+\end{align*}
+For $\sigma^2 \gg 1$, the coefficient in front of $\Zl_T$ is positive; this shows that for times near $T$, the reverse process is actually \emph{expansive}, rather than contractive. This poses an obstacle for an analysis in $W_2$. Although it is possible to perform a $W_2$ analysis using a weaker condition, such as a dissipativity condition, it typically leads to exponential dependence on the problem parameters (e.g.,~\cite{deb2022manifold}).
+
+On the other hand, the situation is different for an information divergence $\msf d$. By the data-processing inequality, we always have
+\begin{align*}
+    \msf d(q_{T-t}, \tilde p_t)
+    &\le \msf d(q_T, \tilde p_0)
+    = \msf d(q_T, \gamd)\,.
+\end{align*}
+This motivates studying the processes via information divergences. We remark that the convergence of reversed SDEs has been studied in the context of log-concave sampling in~\cite{chenetal2022proximalsampler} for the proximal sampler algorithm~\cite{leeshentian2021rgo}, providing the intuition behind these observations.
+
+Next, we consider the score estimation error (1) and the discretization error (2).
+In order to perform a discretization analysis in KL or $\chi^2$, there are two salient proof techniques. The first is the interpolation method of~\cite{vempala2019ulaisoperimetry} (originally for KL divergence, but extended to $\chi^2$ divergence in~\cite{chewietal2021lmcpoincare}), which is the method used in~\cite{leelutan2022generative}. The interpolation method writes down a differential inequality for $\partial_t \msf d(q_{T-t}, p_t)$, which is used to bound $\msf d(q_{T-(k+1)h}, p_{(k+1)h})$ in terms of $\msf d(q_{T-kh}, p_{kh})$ and an additional error term. Unfortunately, the analysis of~\cite{leelutan2022generative} required taking $\msf d$ to be the $\chi^2$ divergence, for which the interpolation method is quite delicate. In particular, the error term is bounded using a log-Sobolev assumption on $q$, see~\cite{chewietal2021lmcpoincare} for further discussion. Instead, we pursue the second approach, which is to apply Girsanov's theorem from stochastic calculus and to instead bound the divergence between measures on path space; this turns out to be doable using standard techniques. This is because, as noted in~\cite{chewietal2021lmcpoincare}, the Girsanov approach is more flexible as it requires less stringent assumptions.\footnote{After the first draft of this work was made available online, we became aware of the concurrent and independent work of~\cite{liu2022let} which also uses an approach based on Girsanov's theorem.}
+
+To elaborate, the main difficulty of using the interpolation method with an $L^2$-accurate score estimate (Assumption~\ref{ass:score_error}) is that the score estimation error is controlled by assumption under the law of the \emph{true} process~\eqref{eq:reverse}, but the interpolation analysis requires a control of the score estimation error under the law of the \emph{algorithm}~\eqref{eq:sgm_alg}. Consequently, the work of~\cite{leelutan2022generative} required an involved change of measure argument in order to relate the errors under the two processes. In contrast, the Girsanov approach allows us to directly work with the score estimation error under the true process~\eqref{eq:reverse}.
+
+
+\subsection*{Notation}
+
+
+\paragraph{Stochastic processes and their laws.}
+\begin{itemize}
+    \item The data distribution is $q = q_0$.
+    \item The forward process~\eqref{eq:forward} is denoted ${(\Z_t)}_{t\in [0,T]}$, and $\Z_t \sim q_t$.
+    \item The reverse process~\eqref{eq:reverse} is denoted ${(\Zl_t)}_{t\in [0,T]}$, where $\Zl_t \deq \Z_{T-t} \sim q_{T-t}$.
+    \item The SGM algorithm~\eqref{eq:sgm_alg} is denoted ${(\X_t)}_{t\in [0,T]}$, and $\X_t \sim p_t$.
+    Recall that we initialize at $p_0 = \gamd$, the standard Gaussian measure.
+    \item The process ${(\XinfqT_t)}_{t\in [0,T]}$ is the same as ${(\X_t)}_{t\in [0,T]}$, except that we initialize this process at $q_T$ rather than at $\gamd$.
+    We write $\XinfqT_t \sim \pinfqT_t$.
+\end{itemize}
+
+\paragraph{Conventions for Girsanov's theorem.}
+When we apply Girsanov's theorem, it is convenient to instead think about a single stochastic process, which for ease of notation we denote simply via ${(\x_t)}_{t\in [0,T]}$, and we consider different measures over the path space $\mc C([0,T]; \R^d)$.
+
+The three measures we consider over path space are:
+\begin{itemize}
+    \item $\Q_T$, under which ${(\x_t)}_{t\in [0,T]}$ has the law of the reverse process~\eqref{eq:reverse};
+    \item $\Pinf_T$, under which ${(\x_t)}_{t\in [0,T]}$ has the law of the SGM algorithm initialized at $q_T$ (corresponding to the process ${(\XinfqT_t)}_{t\in [0,T]}$ defined above).
+\end{itemize}
+We also use the following notion from stochastic calculus~\cite[Definition 4.6]{legall2016stochasticcalc}:
+\begin{itemize}
+    \item A local martingale $(L_t)_{t \in [0,T]}$ is a stochastic process s.t.\ there exists a sequence of nondecreasing stopping times $T_n \to T$ s.t.\ $L^{n} = (L_{t \wedge T_n})_{t \in [0,T]}$ is a  martingale.
+\end{itemize}
+\paragraph{Other parameters.} We recall that $T > 0$ denotes the total time for which we run the forward process; $h > 0$ is the step size of the discretization; $L \ge 1$ is the Lipschitz constant of the score function; $\mf m_2^2 \deq \E_q[\norm \cdot^2]$ is the second moment under the data distribution; and $\epssc$ is the $L^2$ score estimation error.
+
+\paragraph{Notation for CLD.} The notational conventions for the CLD are similar; however, we must also consider a velocity variable $V$. When discussing quantities which involve both position and velocity (e.g., the joint distribution $\bs q_t$ of $(\Z_t, \V_t)$), we typically use boldface fonts.
+
+
+\section{Proofs for DDPM}\label{scn:ddpm_pfs}
+
+
+\subsection{Preliminaries on Girsanov's theorem and a first attempt at applying Girsanov's theorem}
+
+
+First, we recall a consequence of Girsanov's theorem that can be obtained by combining Pages 136--139, Theorem 5.22, and Theorem 4.13 of \cite{legall2016stochasticcalc}.
+
+\begin{theorem}\label{thm:girsanov}
+    For $t \in [0,T]$, let $\LL_t = \int_0^t b_s\, \D B_s$ where $B$ is a $Q$-Brownian motion. Assume $\E_Q \int_{0}^T \|b_s\|^2\, \D s < \infty$. Then, $\LL$ is a $Q$-martingale in $L^2(Q)$. Moreover, if 
+    \begin{equation}
+        \label{eq:weakNovikov}
+        \E_Q \cE(\LL)_T = 1\,, \quad \text{where} \quad\cE(\LL)_t \coloneqq \exp\Bigl( \int_0^t b_s\, \D B_s - \frac{1}{2}\int_0^t \|b_s\|^2\, \D s\Bigr)\,,
+    \end{equation}
+     then $\cE(\LL)$ is also a $Q$-martingale and the process
+     \begin{equation}
+    t\mapsto B_t - \int_{0}^t b_s\, \D s  
+    \end{equation}
+    is a Brownian motion under $P \coloneqq \cE(\LL)_T \, Q$, the probability distribution with density $\cE(\LL)_T$ w.r.t.\ $Q$.
+\end{theorem}
+\textit{If the assumptions of Girsanov's theorem are satisfied} (i.e., the condition~\eqref{eq:weakNovikov}), we can apply Girsanov's theorem to $Q = \Q_T$ and
+\begin{equation}
+    b_t = \sqrt{2}\,( s_{T-kh}(\x_{kh})-\nabla \ln q_{T-t}(\x_t))\,, 
+\end{equation}
+where $t \in [kh, (k+1)h].$ This tells us that under $P = \cE(\LL)_T \, \Q_T$, there exists a Brownian motion ${(\beta_t)}_{t\in [0,T]}$ s.t.
+\begin{equation}
+\label{eq:A}
+    \D B_t = \sqrt{2}\,( s_{T-kh}(\x_{kh})-\nabla \ln q_{T-t}(\x_t))\,\D t + \D \beta_t\,.
+\end{equation}
+Recall that under $\Q_T$ we have a.s.
+\begin{equation}
+    \label{eq:B}
+    \D \x_t
+    = \{\x_t + 2 \, \nabla \ln q_{T-t}(\x_t)\} \, \D t + \sqrt 2 \, \D B_t\,, \qquad \x_0 \sim q_T\,.
+\end{equation}
+The equation above still holds $P$-a.s.\ since $P \ll \Q_T$ (even if $B$ is no longer a $P$-Brownian motion). Plugging \eqref{eq:A} into~\eqref{eq:B} we have $P$-a.s.,\footnote{We still have $\x_0 \sim q_T$ under $P$ because the marginal at time $t=0$ of $P$ is equal to the marginal at time $t=0$ of $\Q_T$. That is a consequence of the fact that $\cE(\LL)$ is a (true) $\Q_T$-martingale.}
+\begin{equation}
+    \label{eq:C}
+    \D \x_t
+    = \{\x_t + 2 \, s_{T-kh}(\x_{kh})\} \, \D t + \sqrt 2 \, \D \beta_t\,, \qquad \x_0 \sim q_T\,.
+\end{equation}
+In other words, under $P$, the distribution of $\x$ is the SGM algorithm started at $q_T$, i.e., $P = \Pinf_T = \cE(\LL)_T \, \Q_T$.
+Therefore, 
+\begin{align}
+\label{eq:KLGirsanov}
+        \KL(\Q_T \mmid \Pinf_T)
+        = \E_{\Q_T} \ln \frac{\D \Q_T}{\D \Pinf_T} &= \E_{\Q_T} \ln\cE(\LL)_T^{-1}\\
+        &= \sum_{k=0}^{N-1} \E_{\Q_T}\int_{kh}^{(k+1)h} \norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2 \, \D t\,,
+    \end{align}
+    where we used $\E_{\Q_T} \LL_t = 0$ because $\LL$ is a martingale. 
+    
+The equality~\eqref{eq:KLGirsanov} allows 
+ us to bound the discrepancy between the SGM algorithm and the reverse process.
+
+
+\subsection{Checking the assumptions of Girsanov's theorem and the Girsanov discretization argument}\label{scn:checking_girsanov}
+
+
+    In most applications of Girsanov's theorem in sampling, a sufficient condition for~\eqref{eq:weakNovikov} to hold, known as \textit{Novikov's condition}, is satisfied. Here, Novikov's condition writes 
+    \begin{align}\label{eq:novikov}
+		\E_{\Q_T} \exp \Bigl(\sum_{k=0}^{N-1} \int_{kh}^{(k+1)h} \norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2 \, \D t\Bigr) < \infty\,,
+	\end{align}
+ and if Novikov's condition holds, we can apply Girsanov's theorem directly. However, under Assumptions~\ref{ass:lip_score}, \ref{ass:second_moment}, and \ref{ass:score_error} alone, Novikov's condition need not hold. Indeed, in order to check Novikov's condition, we would want $X_0$ to have sub-Gaussian tails for instance.
+
+ Furthermore, we also could not check that the condition~\eqref{eq:weakNovikov}, which is weaker than Novikov's condition, holds. Therefore, in the proof of the next Theorem, we use a approximation technique to show that 
+\begin{align}
+\label{eq:KLGirsanov2}
+        \KL(\Q_{T} \mmid \Pinf_{T})
+        = \E_{\Q_T} \ln \frac{\D \Q_T}{\D \Pinf_T} &\leq \E_{\Q_T} \ln\cE(\LL)_T^{-1}\\
+        &= \sum_{k=0}^{N-1} \E_{\Q_T}\int_{kh}^{(k+1)h} \norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2 \, \D t\,.
+    \end{align}
+We then use a discretization argument based on stochastic calculus to further bound this quantity. The result is the following theorem.
+
+\begin{theorem}[discretization error for DDPM]\label{thm:ddpm_discretization}
+    Suppose that Assumptions~\ref{ass:lip_score},~\ref{ass:second_moment}, and~\ref{ass:score_error} hold.
+    Let $\Q_T$ and $\Pinf_T$ denote the measures on path space corresponding to the reverse process~\eqref{eq:reverse} and the SGM algorithm with $L^2$-accurate score estimate initialized at $q_T$.
+    Assume that $L\ge 1$ and $h \lesssim 1/L$.
+    Then,
+    \begin{align*}
+       \TV(\Pinf_{T},\Q_{T})^2
+       \le \KL(\Q_T \mmid \Pinf_T)
+        &\lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,.
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    We start by proving
+    \begin{align*}
+        \sum_{k=0}^{N-1} \E_{\Q_T}\int_{kh}^{(k+1)h} \norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2 \, \D t
+        &\lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,.
+    \end{align*}
+    Then, we give the approximation argument to prove the inequality~\eqref{eq:KLGirsanov2}.
+    
+    \textbf{Bound on the discretization error.}
+For $t \in [kh,(k+1)h]$, we can decompose
+\begin{align}
+    &\E_{\Q_T}[\norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2] \\
+    &\qquad{} \lesssim \E_{\Q_T}[\norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-kh}(\x_{kh})}^2] \\
+    &\quad\qquad\qquad{} + \E_{\Q_T}[\norm{\nabla \ln q_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_{kh})}^2] \\
+    &\quad\qquad\qquad{} + \E_{\Q_T}[\norm{\nabla \ln q_{T-t}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2] \\
+    &\qquad{} \lesssim \epssc^2 + \E_{\Q_T}\Bigl[\Bigl\lVert \nabla \ln \frac{q_{T-kh}}{q_{T-t}}(\x_{kh}) \Bigr\rVert^2\Bigr] + L^2 \E_{\Q_T}[ \norm{\x_{kh} - \x_t}^2]\,. \label{eq:sqtriangle}
+\end{align}
+
+We must bound the change in the score function along the forward process. If $S : \R^d\to\R^d$ is the mapping $S(x) \deq \exp(-(t-kh)) \, x$,
+then $q_{T-kh} = S_\# q_{T-t} * \normal(0, 1-\exp(-2\,(t-kh)))$.
+We can then use~\cite[Lemma C.12]{leelutan2022generative} (or the more general Lemma~\ref{lem:scorechange} that we prove in Section~\ref{scn:cld_auxiliary}) with $\alpha = \exp(t-kh) = 1 + O(h)$ and $\sigma^2 = 1-\exp(-2\,(t-kh)) = O(h)$ to obtain
+\begin{align}
+    \Bigl\lVert \nabla \ln \frac{q_{T-kh}}{q_{T-t}}(\x_{kh}) \Bigr\rVert^2
+    &\lesssim  L^2dh + L^2h^2 \, \norm{\x_{kh}}^2 + (1+L^2) \, h^2 \,\norm{\nabla \ln q_{T-t}(\x_{kh})}^2 \\
+    &\lesssim L^2 dh + L^2 h^2 \, \norm{\x_{kh}}^2 + L^2 h^2 \,\norm{\nabla \ln q_{T-t}(\x_{kh})}^2 \label{eq:change_along_forward}
+\end{align}
+where the last line uses $L \ge 1$.
+
+For the last term,
+\begin{align}
+    \norm{\nabla \ln q_{T-t}(\x_{kh})}^2
+    &\lesssim \norm{\nabla \ln q_{T-t}(\x_t)}^2 + \norm{\nabla \ln q_{T-t}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2 \\
+    &\lesssim \norm{\nabla \ln q_{T-t}(\x_t)}^2 + L^2 \,\norm{\x_{kh} - \x_t}^2\,, \label{eq:change_along_forward_2}
+\end{align}
+where the second term above is absorbed into the third term of the decomposition~\eqref{eq:sqtriangle}. Hence,
+\begin{align*}
+    &\E_{\Q_T}[\norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2] \\
+    &\qquad \lesssim \epssc^2 + L^2 dh + L^2 h^2 \E_{\Q_T}[\norm{\x_{kh}}^2]  \\
+    &\qquad\qquad{} + L^2 h^2 \E_{\Q_T}[\norm{\nabla \ln q_{T-t}(\x_t)}^2] + L^2 \E_{\Q_T}[\norm{\x_{kh} - \x_t}^2]\,.
+\end{align*}
+Using the fact that under $\Q_T$, the process ${(\x_t)}_{t\in [0,T]}$ is the time reversal of the forward process ${(\Z_t)}_{t\in [0,T]}$, we can apply the moment bounds in Lemma~\ref{lem:ddpm_moment} and the movement bound in Lemma~\ref{lem:ddpm_movement} to obtain
+\begin{align*}
+    &\E_{\Q_T}[\norm{s_{T-kh}(\x_{kh}) - \nabla \ln q_{T-t}(\x_t)}^2] \\
+    &\qquad \lesssim \epssc^2 + L^2 dh + L^2 h^2 \, (d + \mf m_2^2) + L^3 d h^2 + L^2 \, (\mf m_2^2 h^2 + dh) \\
+    &\qquad \lesssim \epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2\,.
+\end{align*}
+
+    \textbf{Approximation argument.}
+    For $t \in [0,T]$, let $\LL_t = \int_0^t b_s\, \D B_s$ where $B$ is a $\Q_T$-Brownian motion and we define
+    \begin{equation}
+    b_t = \sqrt{2}\,\{ s_{T-kh}(\x_{kh})-\nabla \ln q_{T-t}(\x_t)\}\,,
+\end{equation}
+for $t \in [kh,(k+1)h]$. We proved that $\E_{\Q_T} \int_{0}^T \|b_s\|^2\, \D s \lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\, < \infty$. Using~\cite[Proposition 5.11]{legall2016stochasticcalc}, $(\cE(\LL)_t)_{t \in [0,T]}$ is a local martingale. Therefore, there exists a non-decreasing sequence of stopping times $T_n \nearrow T$ s.t.\ $(\cE(\LL)_{t \wedge T_n})_{t\in [0,t]}$ is a martingale. Note that $\cE(\LL)_{t \wedge T_n} = \cE(\LL^n)_{t}$ where $\LL^n_t = \LL_{t\wedge T_n}$. Since $\cE(\LL^n)$ is a martingale, we have
+\begin{align*}
+\E_{\Q_T} \cE(\LL^n)_T = \E_{\Q_T} \cE(\LL^n)_0 = 1\,,
+\end{align*}
+i.e., $\E_{\Q_T} \cE(\LL)_{T_n} = 1$.
+
+We apply Girsanov's theorem to $\LL^n_t = \int_0^t b_s \one_{[0,T_n]}(s) \,\D B_s$, where $B$ is a $\Q_T$-Brownian motion. Since $\E_{\Q_T} \int_{0}^T \|b_s \one_{[0,T_n]}(s)\|^2\, \D s \leq\E_{\Q_T} \int_{0}^T \|b_s\|^2\, \D s < \infty$ (see the last paragraph) and $\E_{\Q_T} \cE(\LL^n)_{T} = 1$, we obtain that under $P^n \coloneqq \cE(\LL^n)_{T} \, \Q_T$ there exists a Brownian motion $\beta^n$ s.t.\ for $t \in [0,T]$,
+\begin{equation}
+    \D B_t = \sqrt{2}\,\{ s_{T-kh}(\x_{kh})-\nabla \ln q_{T-t}(\x_t)\} \one_{[0,T_n]}(t)\,\D t + \D \beta_t^n\,.
+\end{equation}
+Recall that under $\Q_T$ we have a.s.
+\begin{equation}
+    \D \x_t
+    = \{\x_t + 2 \, \nabla \ln q_{T-t}(\x_t)\} \, \D t + \sqrt 2 \, \D B_t\,, \qquad \x_0 \sim q_T\,.
+\end{equation}
+The equation above still holds $P^n$-a.s.\ since $P^n \ll \Q_T$. Combining the last two equations we then obtain $P^n$-a.s.,
+\begin{equation}
+    \label{eq:D}
+    \D \x_t
+    = \{\x_t + 2 \, s_{T-kh}(\x_{kh})\}\one_{[0,T_n]}(t) \, \D t + \{\x_t + 2 \, \nabla \ln q_{T-t}(\x_t)\}\one_{[T_n,T]}(t) \, \D t + \sqrt 2 \, \D \beta^n_t\,,
+\end{equation}
+and $\x_0 \sim q_T.$
+In other words, $P^n$ is the law of the solution of the SDE~\eqref{eq:D}. At this stage we have the bound
+ \begin{align}
+ \label{eq:stoppedgirsanov}
+      \KL(\Q_{T} \mmid P^n) &= \E_{\Q_T} \ln\cE(\LL)_{T_n}^{-1} = \E_{\Q_T}\Bigl[-\LL_{T_n} + \frac{1}{2}\int_0^{T_{n}} \|b_s\|^2\, \D s\Bigr]
+        = \E_{\Q_T} \frac{1}{2}\int_0^{T_{n}} \|b_s\|^2\, \D s \nonumber
+        \\
+        &\leq \E_{\Q_T} \frac{1}{2}\int_0^T \|b_s\|^2\, \D s
+        \lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,,
+    \end{align}
+    where we used that $\E_{\Q_T} \LL_{T_n} = 0$ because $\LL$ is a $\Q_T$-martingale and $T_n$ is a bounded stopping time~\cite[Corollary 3.23]{legall2016stochasticcalc}. Our goal is now to show that we can obtain the final result by an approximation argument.
+    
+    We consider a coupling of ${(P^n)}_{n\in\N}, \Pinf_{T}$: a sequence of stochastic processes ${(X^n)}_{n\in\N}$ over the same probability space, a stochastic process $X$ and a single Brownian motion $W$ over that space s.t.\footnote{Such a coupling always exists, see~\cite[Corollary 8.5]{legall2016stochasticcalc}.}
+    \begin{equation}
+    \D X^n_t
+    = \{X^n_t + 2 \, s_{T-kh}(X^n_{kh})\}\one_{[0,T_n]}(t) \, \D t + \{X^n_t + 2 \, \nabla \ln q_{T-t}(X^n_t)\}\one_{[T_n,T]}(t) \, \D t + \sqrt 2 \, \D W_t\,,
+\end{equation}
+and
+\begin{equation}
+    \D X_t
+    = \{X_t + 2 \, s_{T-kh}(X^n_{kh})\} \, \D t + \sqrt 2 \, \D W_t\,,
+\end{equation}
+with $X_0 = X^n_0$ a.s.\ and $X_0 \sim q_T$. Note that the distribution of $X^n$ (resp.\ $X$) is $P^n$ (resp.\ $\Pinf_{T}$). 
+
+Let $\varepsilon > 0$ and consider the map $\pi_{\varepsilon}: \mc C([0,T]; \R^d) \to \mc C([0,T]; \R^d)$ defined by
+\begin{align*}
+    \pi_{\varepsilon}(\omega)(t) \deq \omega(t \wedge T-\varepsilon)\,.
+\end{align*}
+Noting that $X^n_t = X_t$ for every $t \in [0,T_n]$ and using Lemma~\ref{lem:cv}, we have $\pi_{\varepsilon}(X^n) \to \pi_{\varepsilon}(X)$ a.s., uniformly over $[0,T]$. Therefore, ${\pi_{\varepsilon}}_\# P^n \to {\pi_{\varepsilon}}_\# \Pinf_{T}$ weakly. Using the lower semicontinuity of the KL divergence and the data-processing inequality~\cite[Lemma 9.4.3 and Lemma 9.4.5]{ambrosio2005gradient}, we obtain
+\begin{align}
+    \KL((\pi_{\varepsilon})_\# \Q_{T} \mmid (\pi_{\varepsilon})_\# \Pinf_{T}) 
+    &\leq \liminf_{n\to\infty} \KL((\pi_{\varepsilon})_\# \Q_{T} \mmid (\pi_{\varepsilon})_\# P^n) \\
+    &\leq \liminf_{n\to\infty} \KL(\Q_{T} \mmid P^n) \\
+    &\lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,.
+\end{align}
+Finally, using Lemma~\ref{lem:cv2}, $\pi_{\varepsilon}(\omega) \to \omega$ as $\varepsilon \to 0$, uniformly over $[0,T]$. Therefore, using~\cite[Corollary 9.4.6]{ambrosio2005gradient}, $\KL((\pi_{\varepsilon})_ \# \Q_{T} \mmid (\pi_{\varepsilon})_\# \Pinf_{T}) \to \KL(\Q_{T} \mmid \Pinf_{T})$ as $\varepsilon \searrow 0$. Therefore,
+\begin{equation}
+    \KL(\Q_{T} \mmid \Pinf_{T}) \lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,.
+\end{equation}
+We conclude with Pinsker's inequality ($\TV^2 \leq \KL$).
+\end{proof}
+
+
+\subsection{Proof of Theorem~\ref{thm:ddpm}}\label{scn:pf_ddpm_final}
+
+
+We can now conclude our main result.
+
+\medskip{}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ddpm}]
+    We recall the notation from Section~\ref{scn:technical_overview}.
+    By the data processing inequality,
+    \begin{align*}
+        \TV(p_T, q)
+        &\le \TV(P_T, \Pinf_T) + \TV(\Pinf_T, \Q_T)
+        \le \TV(q_T, \gamd) + \TV(\Pinf_T, \Q_T)\,.
+    \end{align*}
+    Using the convergence of the OU process in KL divergence~\cite[see, e.g.,][Theorem 5.2.1]{bakrygentilledoux2014} and applying Theorem~\ref{thm:ddpm_discretization} for the second term,
+    \begin{align*}
+        \TV(p_T, q)
+        &\lesssim \sqrt{\KL(q \mmid \gamd)} \exp(-T) + (\epssc + L \sqrt{dh} + L \mf m_2 h) \, \sqrt T\,,
+    \end{align*}
+    which proves the result.
+\end{proof}
+
+
+\subsection{Auxiliary lemmas}
+
+
+In this section, we prove some auxiliary lemmas which are used in the proof of Theorem~\ref{thm:ddpm}.
+
+\begin{lemma}[moment bounds for DDPM]\label{lem:ddpm_moment}
+	Suppose that Assumptions~\ref{ass:lip_score} and~\ref{ass:second_moment} hold.
+	Let ${(\Z_t)}_{t\in [0,T]}$ denote the forward process~\eqref{eq:forward}.
+	\begin{enumerate}
+		\item (moment bound) For all $t\ge 0$,
+		\begin{align*}
+			\E[\norm{\Z_t}^2]
+			&\le d \vee \mf m_2^2\,.
+		\end{align*}
+		\item (score function bound) For all $t\ge 0$,
+		\begin{align*}
+			\E[\norm{\nabla \ln q_t(\Z_t)}^2]
+			&\le Ld\,.
+		\end{align*}
+	\end{enumerate}
+\end{lemma}
+\begin{proof}
+	\begin{enumerate}
+		\item Along the OU process, we have $\Z_t \eqdist \exp(-t) \, \Z_0 + \sqrt{1-\exp(-2t)} \, \xi$, where $\xi \sim \normal(0, I_d)$ is independent of $\Z_0$. Hence,
+		\begin{align*}
+			\E[\norm{\Z_t}^2]
+			&= \exp(-2t) \E[\norm X^2] + \{1-\exp(-2t)\} \, d
+			\le d \vee \mf m_2^2\,. \qedhere
+		\end{align*}
+		\item This follows from the $L$-smoothness of $\ln q_t$~\cite[see, e.g.,][Lemma 9]{vempala2019ulaisoperimetry}. We give a short proof for the sake of completeness.
+		
+		If $\ms L_t f \deq \Delta f - \langle \nabla U_t, \nabla f\rangle$ is the generator associated with $q_t \propto \exp(-U_t)$, then
+		\begin{align*}
+			0
+			&= \E_{q_t} \ms L_t U_t
+			= \E_{q_t} \Delta U_t - \E_{q_t}[\norm{\nabla U_t}^2]
+			\le Ld - \E_{q_t}[\norm{\nabla U_t}^2]\,.
+		\end{align*}
+	\end{enumerate}
+\end{proof}
+
+\begin{lemma}[movement bound for DDPM]\label{lem:ddpm_movement}
+	Suppose that Assumption~\ref{ass:second_moment} holds.
+	Let ${(\Z_t)}_{t\in [0,T]}$ denote the forward process~\eqref{eq:forward}.
+	For $0 \le s < t$ with $\delta \deq t-s$, if $\delta \le 1$, then
+	\begin{align*}
+		\E[\norm{\Z_t - \Z_s}^2]
+		&\lesssim \delta^2 \mf m_2^2 + \delta d\,.
+	\end{align*}
+\end{lemma}
+\begin{proof}
+	We can write
+	\begin{align*}
+		\E[\norm{\Z_t - \Z_s}^2]
+		&= \E\Bigl[\Bigl\lVert -\int_s^t \Z_r \, \D r + \sqrt 2 \, (B_t - B_s)\Bigr\rVert^2\Bigr] \\
+        &\lesssim \delta \int_s^t \E[\norm{\Z_r}^2] \, \D r + \delta d
+		\lesssim \delta^2\, (d + \mf m_2^2) + \delta d \\
+		&\lesssim \delta^2 \mf m_2^2 + \delta d\,,
+	\end{align*}
+	where we used Lemma~\ref{lem:ddpm_moment}.
+\end{proof}
+
+We omit the proofs of the two next lemmas as they are straightforward.
+
+\begin{lemma}\label{lem:cv}
+Consider $f_n, f: [0,T] \to \R^d$ s.t.\ there exists an increasing sequence $(T_n)_{n\in\N} \subseteq [0,T]$ satisfying the conditions
+\begin{itemize}
+    \item $T_n \to T$ as $n \to \infty$,
+    \item $f_n(t) = f(t)$ for every $t \leq T_n$.
+\end{itemize}
+Then, for every $\varepsilon >0$, $f_n \to f$ uniformly over $[0,T-\varepsilon]$. In particular, $f_n(\cdot \wedge T-\varepsilon) \to f(\cdot \wedge T-\varepsilon)$ uniformly over $[0,T]$.
+\end{lemma}
+
+\begin{lemma}
+\label{lem:cv2}
+Consider $f: [0,T] \to \R^d$ continuous, and $f_\varepsilon:[0,T] \to \R^d$ s.t.\ $f_\varepsilon(t) = f(t \wedge  (T-\varepsilon))$ for $\varepsilon >0$. Then $f_\varepsilon \to f$ uniformly over $[0,T]$ as $\varepsilon \to 0$.
+\end{lemma}
+
+
+\subsection{Proof of Corollary~\ref{cor:compact_w2}}\label{scn:compact_w2_pf}
+
+
+\begin{proof}[Proof of Corollary~\ref{cor:compact_w2}]
+    For $R_0 > 0$, let $\Pi_{R_0}$ denote the projection onto $\msf B(0,R_0)$. We want to prove that $W_2((\Pi_{R_0})_\# p_{T-t}, q) \le \varepsilon$. We use the decomposition
+    \begin{align*}
+        W_2((\Pi_{R_0})_\# p_{T-t}, q)
+        &\le W_2((\Pi_{R_0})_\# p_{T-t}, (\Pi_{R_0})_\# q_t)
+        + W_2((\Pi_{R_0})_\# q_t, q)\,.
+    \end{align*}
+    For the first term, since $(\Pi_{R_0})_\# p_{T-t}$ and $(\Pi_{R_0})_\# q_t$ both have support contained in $\msf B(0, R_0)$, we can upper bound the Wasserstein distance by the total variation distance.
+    Namely,~\cite[Lemma 9]{rol2022predicting} implies that
+    \begin{align*}
+         W_2((\Pi_{R_0})_\# p_{T-t}, (\Pi_{R_0})_\# q_t)
+         &\lesssim R_0 \sqrt{\TV((\Pi_{R_0})_\# p_{T-t}, (\Pi_{R_0})_\# q_t)} + R_0 \exp(-R_0)\,.
+    \end{align*}
+    By the data-processing inequality,
+    \begin{align*}
+        \TV((\Pi_{R_0})_\# p_{T-t}, (\Pi_{R_0})_\# q_t)
+        &\le \TV(p_{T-t}, q_t)
+        \le \varepsilon_{\rm TV}\,,
+    \end{align*}
+    where $\varepsilon_{\rm TV}$ is from Corollary~\ref{cor:compact_data}, yielding
+    \begin{align*}
+         W_2((\Pi_{R_0})_\# p_{T-t}, (\Pi_{R_0})_\# q_t)
+         &\lesssim R_0 \sqrt{\varepsilon_{\rm TV}} + R_0 \exp(-R_0)\,.
+    \end{align*}
+    Next, we take $R_0 \geq R$ so that $(\Pi_{R_0})_\# q = q$. Since $\Pi_{R_0}$ is $1$-Lipschitz, we have
+    \begin{align*}
+        W_2((\Pi_{R_0})_\# q_t, q)
+        = W_2((\Pi_{R_0})_\# q_t, (\Pi_{R_0})_\# q)
+        \le W_2(q_t, q) \le \varepsilon_{W_2}\,,
+    \end{align*}
+    where $\varepsilon_{W_2}$ is from Corollary~\ref{cor:compact_data}.
+    Combining these bounds,
+    \begin{align*}
+        W_2((\Pi_{R_0})_\# p_{T-t}, q)
+        &\lesssim R_0\sqrt{\varepsilon_{\rm TV}} + R_0\exp(-R_0) + \varepsilon_{W_2}\,.
+    \end{align*}
+    We now take $\varepsilon_{W_2} = \varepsilon/3$, $R_0 = \widetilde\Theta(R)$, and $\varepsilon_{\rm TV} = \widetilde \Theta(\varepsilon^2/R^2)$ to obtain the desired result.
+    The iteration complexity follows from Corollary~\ref{cor:compact_data}.
+\end{proof}
+
+
+\section{Proofs for CLD}\label{scn:cld_pfs}
+
+\subsection{Background on the CLD process}\label{scn:cld_more_background}
+
+More generally, for the forward process we can introduce a \emph{friction parameter} $\gamma > 0$ and consider
+\begin{align*}
+    \D \Z_t
+    &= \V_t \, \D t\,, \\
+    \D \V_t
+    &= -\Z_t \, \D t - \gamma \, \V_t \, \D t + \sqrt{2\gamma} \, \D B_t\,.
+\end{align*}
+If we write $\btheta_t \deq (\Z_t, \V_t)$, then the forward process satisfies the linear SDE
+\begin{align*}
+    \D \btheta_t
+    &= \bs A_\gamma \btheta_t \, \D t + \Sigma_\gamma \, \D B_t\,, \qquad \text{where}~\bs A_\gamma \deq \begin{bmatrix} 0 & 1 \\ -1 & -\gamma \end{bmatrix}~\text{and}~\Sigma_\gamma \deq \begin{bmatrix} 0 \\ \sqrt{2\gamma} \end{bmatrix}\,.
+\end{align*}
+The solution to the SDE is given by
+\begin{align}\label{eq:underdamped_sol}
+    \btheta_t
+    &= \exp(t \bs A_\gamma) \, \btheta_0 + \int_0^t \exp\{(t-s) \, \bs A_\gamma\} \, \Sigma_\gamma \, \D B_s\,,
+\end{align}
+which means that by the It\^o isometry,
+\begin{align*}
+    \law(\btheta_t)
+    &= {\exp(t \bs A_\gamma)}_\# \law(\btheta_0) * \normal\Bigl(0, \int_0^t \exp\{(t-s) \, \bs A_\gamma\} \, \Sigma_\gamma \Sigma_\gamma^\T \exp\{(t-s) \, \bs A_\gamma^\T\} \, \D s\Bigr)\,.
+\end{align*}
+Since $\det \bs A_\gamma = 1$, $\bs A_\gamma$ is always invertible. Moreover, from $\tr \bs A_\gamma = -\gamma$, one can work out that the spectrum of $\bs A_\gamma$ is
+\begin{align*}
+    \on{spec}(\bs A_\gamma) = \Bigl\{-\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - 1}\Bigr\}\,.
+\end{align*}
+However, $\bs A_\gamma$ is not diagonalizable. The case of $\gamma = 2$ is special, as it corresponds to the case when the spectrum is $\{-1\}$, and it corresponds to the \emph{critically damped case}. Following~\cite{dockhornetal2022critical}, which advocated for setting $\gamma = 2$, we will also only consider the critically damped case. This also has the advantage of substantially simplifying the calculations.
+
+
+\subsection{Girsanov discretization argument}\label{scn:girsanov_cld}
+
+
+In order to apply Girsanov's theorem, we introduce the path measures $\bPinf_T$ and $\bQ_T$, under which
+\begin{align*}
+    \D X_t
+    &= -V_t \, \D t\,, \\
+    \D V_t
+    &= \{X_t + 2 \, V_t + 4 \,\bss_{T-kh}(X_{kh}, V_{kh})\} \, \D t + 2 \, \D B_t\,,
+\end{align*}
+for $t \in [kh, (k+1)h]$, and
+\begin{align*}
+    \D X_t
+    &= -V_t \, \D t\,, \\
+    \D V_t
+    &= \{X_t + 2 \, V_t + 4 \,\nabla_v \ln \bs q_{T-t}(X_t, V_t)\} \, \D t + 2 \, \D B_t\,,
+\end{align*}
+respectively. 
+
+Applying Girsanov's theorem, we have the following theorem.
+\begin{corollary}\label{cor:girsanov_cld}
+    Suppose that Novikov's condition holds:
+    \begin{equation}
+    \label{eq:NovikovCLD}
+    \E_{\bQ_T} \exp\Bigl(2 \sum_{k=0}^{N-1} \int_{kh}^{(k+1)h} \norm{\bss_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2 \, \D t\Bigr) < \infty\,.
+    \end{equation}
+    Then,
+    \begin{align*}
+        \KL(\bQ_T \mmid \bPinf_T)
+        &= \E_{\bQ_T} \ln \frac{\D \bQ_T}{\D\bPinf_T} \\
+        &= 2 \sum_{k=0}^{N-1}\E_{\bQ_T} \int_{kh}^{(k+1)h} \norm{\bss_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2 \, \D t\,.
+    \end{align*}
+\end{corollary}
+
+Similarly to Appendix~\ref{scn:checking_girsanov}, even if Novikov's condition does not hold, one can use an approximation to argue that the KL divergence is still upper bounded by the last expression. Since the argument follows along the same lines, we omit it for brevity.
+
+Using this, we now aim to prove the following theorem.
+
+\begin{theorem}[discretization error for CLD]\label{thm:cld_discretization}
+    Suppose that Assumptions~\ref{ass:second_moment},~\ref{ass:lip_score_cld}, and~\ref{ass:score_error_cld} hold.
+    Let $\bQ_T$ and $\bPinf_T$ denote the measures on path space corresponding to the reverse process~\eqref{eq:reverse_cld} and the SGM algorithm with $L^2$-accurate score estimate initialized at $\bs q_T$.
+    Assume that $L\ge 1$ and $h \lesssim 1/L$.
+    Then,
+    \begin{align*}
+        {\TV(\bPinf_T, \bQ_T)}^2
+        \le \KL(\bQ_T \mmid \bPinf_T)
+        &\lesssim (\epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2) \, T\,.
+    \end{align*}
+\end{theorem}
+\begin{proof}
+   For $t \in [kh,(k+1)h]$, we can decompose
+    \begin{align}
+        &\E_{\bQ_T}[\norm{\mathbf{s}_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2] \\
+        &\qquad{} \lesssim \E_{\bQ_T}[\norm{\mathbf{s}_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-kh}(X_{kh}, V_{kh})}^2]
+        \\
+        &\quad\qquad\qquad{} + \E_{\bQ_T}[\norm{\nabla_v \ln \bs q_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_{kh}, V_{kh})}^2] \\
+        &\quad\qquad\qquad{} + \E_{\bQ_T}[\norm{\nabla_v \ln \bs q_{T-t}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2] \\
+        &\qquad{} \lesssim \epssc^2 + \E_{\bQ_T}\Bigl[\Bigl\lVert \nabla_v \ln \frac{\bs q_{T-kh}}{\bs q_{T-t}}(X_{kh}, V_{kh}) \Bigr\rVert^2\Bigr] + L^2 \E_{\bQ_T}[\norm{(X_{kh}, V_{kh}) - (X_t, V_t)}^2]\,. \label{eq:sqtriangle_under}
+    \end{align}
+    The change in the score function is bounded by Lemma~\ref{lem:scorechange}, which generalizes~\cite[Lemma C.12]{leelutan2022generative}.
+    From the representation~\eqref{eq:underdamped_sol} of the solution to the CLD, we note that
+    \begin{align*}
+        \bs q_{T-kh}
+        &= {(\bs M_0)}_\# \bs q_{T-t} * \normal(0, \bs M_1)
+    \end{align*}
+    with
+    \begin{align*}
+        \bs M_0
+        &= \exp\bigl((t-kh) \,\bs A_2\bigr)\,,\\
+        \bs M_1
+        &= \int_0^{t-kh} \exp\{(t-kh-s) \, \bs A_2\} \, \Sigma_2 \Sigma_2^\T \exp\{(t-kh-s) \, \bs A_2^\T\} \, \D s\,.
+    \end{align*}
+    In particular, since $\norm{\bs A_2}_{\rm op} \lesssim 1$, $\norm{\bs A_2^{-1}}_{\rm op} \lesssim 1$, and $\norm{\Sigma_2}_{\rm op} \lesssim 1$ it follows that $\norm{\bs M_0}_{\rm op} = 1 + O(h)$ and $\norm{\bs M_1}_{\rm op} = O(h)$. Substituting this into Lemma~\ref{lem:scorechange}, we deduce that if $h\lesssim 1/L$, then
+    \begin{align*}
+        &\Bigl\lVert \nabla_v \ln \frac{\bs q_{T-kh}}{\bs q_{T-t}}(X_{kh}, V_{kh}) \Bigr\rVert^2
+        \le \Bigl\lVert \nabla \ln \frac{\bs q_{T-kh}}{\bs q_{T-t}}(X_{kh}, V_{kh}) \Bigr\rVert^2 \\
+        &\qquad \lesssim L^2dh + L^2h^2\, (\norm{X_{kh}}^2 +\norm{V_{kh}}^2) + (1 + L^2)\,h^2\,\norm{\nabla \ln {\bs q}_{T-t}(X_{kh},V_{kh})}^2 \\
+        &\qquad \lesssim L^2dh + L^2h^2 \,(\norm{X_{kh}}^2 +\norm{V_{kh}}^2) + L^2h^2\,\norm{\nabla\ln {\bs q}_{T-t}(X_{kh}, V_{kh})}^2\,,
+    \end{align*}
+    where in the last step we used $L\ge 1$.
+    
+    For the last term,
+    \begin{align*}
+        \norm{\nabla \ln \bs q_{T-t}(X_{kh}, V_{kh})}^2
+        &\lesssim \norm{\nabla \ln \bs q_{T-t}(X_t, V_t)}^2 + L^2 \,\norm{(X_{kh}, V_{kh}) - (X_t, V_t)}^2\,,
+    \end{align*}
+    where the second term above is absorbed into the third term of the decomposition~\eqref{eq:sqtriangle_under}. Hence,
+    \begin{align*}
+        &\E_{\bQ_T}[\norm{\mathbf{s}_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2] \\
+        &\qquad \lesssim \epssc^2 + L^2 dh + L^2 h^2 \E_{\bQ_T}[\norm{X_{kh}}^2 + \norm{V_{kh}}^2]  \\
+        &\qquad \qquad{} + L^2 h^2 \E_{\bQ_T}[\norm{\nabla \ln \bs q_{T-t}(X_t,V_t)}^2] \\
+        &\qquad \qquad{} + L^2 \E_{\bQ_T}[\norm{(X_{kh}, V_{kh}) - (X_t,V_t)}^2]\,.
+    \end{align*}
+    
+    By applying the moment bounds in Lemma~\ref{lem:underdamped_bds} together with Lemma~\ref{lem:underdamped_movement} on the movement of the CLD process, we obtain
+    \begin{align*}
+        &\E_{\bQ_T}[\norm{\mathbf{s}_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2] \\
+        &\qquad \lesssim \epssc^2 + L^2 dh + L^2 h^2 \, (d+\mf m_2^2) + L^3 d h^2 + L^2 \, (dh + \mf m_2^2 h^2) \\
+        &\qquad \lesssim \epssc^2 + L^2 dh + L^2 \mf m_2^2 h^2\,.
+    \end{align*}
+    The proof is concluded via an approximation argument as in Section~\ref{scn:checking_girsanov}.
+\end{proof}
+
+\begin{remark}\label{rmk:cld_sucks}
+	We now pause to discuss why the discretization bound above does not improve upon the result for DDPM (Theorem~\ref{thm:ddpm_discretization}). In the context of log-concave sampling, one instead considers the underdamped Langevin process
+	\begin{align*}
+		\D X_t 
+		&= V_t\,, \\
+		\D V_t
+		&= -\nabla U(X_t)\, \D t - \gamma \, V_t \, \D t + \sqrt{2\gamma} \, \D B_t\,,
+	\end{align*}
+	which is discretized to yield the algorithm
+	\begin{align*}
+		\D X_t 
+		&= V_t\,, \\
+		\D V_t
+		&= -\nabla U(X_{kh})\, \D t - \gamma \, V_t \, \D t + \sqrt{2\gamma} \, \D B_t\,,
+	\end{align*}
+	for $t \in [kh,(k+1)h]$. Let $\bs P_T$ denote the path measure for the algorithm, and let $\bs Q_T$ denote the path measure for the continuous-time process. After applying Girsanov's theorem, we obtain
+	\begin{align*}
+		\KL(\bs Q_T \mmid \bs P_T)
+		&\asymp \frac{1}{\gamma} \sum_{k=0}^{N-1} \E_{\bs Q_T} \int_{kh}^{(k+1)h} \norm{\nabla U(X_t) - \nabla U(X_{kh})}^2 \, \D t\,.
+	\end{align*}
+	In this expression, note that $\nabla U$ depends only on the position coordinate. Since the $X$ process is smoother (as we do not add Brownian motion directly to $X$), the error $\norm{\nabla U(X_t) - \nabla U(X_{kh})}^2$ is of size $O(dh^2)$, which allows us to take step size $h \lesssim 1/\sqrt d$. This explains why the use of the underdamped Langevin diffusion leads to improved dimension dependence for log-concave sampling.
+	
+	In contrast, consider the reverse process, in which
+	\begin{align*}
+		\KL(\bQ_T \mmid \bPinf_T)
+		&= 2 \sum_{k=0}^{N-1}\E_{\bQ_T} \int_{kh}^{(k+1)h} \norm{\bss_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2 \, \D t\,.
+	\end{align*}
+	Since discretization of the reverse process involves the score function, which depends on both $X$ \emph{and} $V$, the error now involves controlling $\norm{V_t - V_{kh}}^2$, which is of size $O(dh)$ (the process $V$ is not very smooth because it includes a Brownian motion component). Therefore, from the form of the reverse process, we may expect that SGMs based on the CLD do not improve upon the dimension dependence of DDPM\@.
+	
+	In Section~\ref{scn:cld_lower_bd}, we use this observation in order to prove a rigorous lower bound against discretization of SGMs based on the CLD\@.
+\end{remark}
+
+
+\subsection{Proof of Theorem~\ref{thm:cld}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cld}]
+    By the data processing inequality, 
+    \begin{align*}
+        \TV(\bp_T, \bs q_0)
+        &\le \TV(\bs P_T, \bPinf_T) + \TV(\bPinf_T, \bQ_T)
+        \le \TV(\bs q_T, \bgam) + \TV(\bPinf_T, \bQ_T)\,.
+    \end{align*}
+    In~\cite{maetal2021nesterovmcmc}, following the entropic hypocoercivity approach of~\cite{villani2009hypocoercivity}, Ma et al.\ consider a Lyapunov functional $\eu L$ which is equivalent to the sum of the KL divergence and the Fisher information,
+    \begin{align*}
+        \eu L(\bs \mu \mmid \bgam)
+        &\asymp \KL(\bs\mu \mmid \bgam) + \FI(\bs\mu \mmid \bgam)\,,
+    \end{align*}
+    which decays exponentially fast in time: there exists a universal constant $c > 0$ such that for all $t\ge 0$,
+    \begin{align*}
+        \eu L(\bs q_t \mmid \bgam)
+        &\le \exp(-ct) \, \eu L(\bs q_0 \mmid \bgam)\,.
+    \end{align*}
+    Since $\bs q_0 = q\otimes \gamd$ and $\bgam = \gamd \otimes \gamd$, then $\eu L(\bs q_0 \mmid \bgam) \lesssim \KL(q \mmid \gamd) + \FI(q \mmid \gamd)$.
+    By Pinsker's inequality and Theorem~\ref{thm:cld_discretization}, we deduce that
+    \begin{align*}
+        \TV(\bp_T, \bs q_0)
+        &\lesssim \sqrt{\KL(q \mmid \gamd) + \FI(q\mmid \gamd)} \exp(-cT) + (\epssc + L\sqrt{dh} + L\mf m_2 h) \, \sqrt T\,,
+    \end{align*}
+    which completes the proof.
+\end{proof}
+
+\subsection{Auxiliary lemmas}\label{scn:cld_auxiliary}
+
+We begin with the perturbation lemma for the score function.
+
+\begin{lemma}[score perturbation lemma]\label{lem:scorechange}
+    Let $0 < \zeta < 1$. Suppose that $\bs M_0, \bs M_1 \in \R^{2d\times 2d}$ are two matrices, where $\bs M_1$ is symmetric. Also, assume that $\norm{\bs M_0 - \bs I_{2d}}_{\rm op} \le \zeta$, so that $\bs M_0$ is invertible. Let $\bs q = \exp(-\bs H)$ be a probability density on $\R^{2d}$ such that $\nabla \bs H$ is $L$-Lipschitz with $L \le \frac{1}{4\,\norm{\bs M_1}_{\rm op}}$.
+    Then, it holds that
+    \begin{align*}
+        \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q * \normal(0, \bs M_1)}{\bs q}(\bs \theta)\Bigr\rVert
+        &\lesssim L\sqrt{\norm{\bs M_1}_{\rm op}\, d} + L\zeta \, \norm{\bs\theta} + (\zeta + L\,\norm{\bs M_1}_{\rm op})\,\norm{\nabla \bs H(\bs \theta)}\,.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    The proof follows along the lines of~\cite[Lemma C.12]{leelutan2022generative}.
+    First, we show that when $\bs M_0 = \bs I_{2d}$, if $L \le \frac{1}{2\,\norm{\bs M_1}_{\rm op}}$ then   
+    \begin{equation}
+        \Bigl\lVert \nabla \ln \frac{\bs q * \normal(0, \bs M_1)}{\bs q}(\bs \theta)\Bigr\rVert
+        \lesssim L\sqrt{\norm{\bs M_1}_{\rm op}\, d} + L \, \norm{\bs M_1}_{\rm op} \, \norm{\nabla \bs H(\bs\theta)}\,. \label{eq:M0id}
+    \end{equation}
+    Let $\mc S$ denote the subspace $\mc S \deq \range \bs M_1$.
+    Then, since
+    \begin{align*}
+        \bigl(\bs q * \normal(0, \bs M_1)\bigr)(\bs \theta)
+        &= \int_{\bs\theta + \mc S} \exp\bigl(-\frac{1}{2} \, \langle \bs \theta - \bs \theta', \bs M_1^{-1} \, (\bs \theta - \bs \theta')\rangle\bigr)\, \bs q(\D\bs\theta')\,,
+    \end{align*}
+    where $\bs M_1^{-1}$ is well-defined on $\mc S$, we have
+    \begin{align*}
+        \Bigl\lVert \nabla \ln \frac{\bs q * \normal(0, \bs M_1)}{\bs q}(\bs \theta)\Bigr\rVert
+        &= \Bigl\lVert \frac{\int_{\bs\theta + \mc S} \nabla \bs H(\bs\theta') \exp(-\frac{1}{2} \, \langle \bs \theta - \bs \theta', \bs M_1^{-1} \, (\bs \theta - \bs \theta')\rangle)\, \bs q(\D\bs\theta')}{\int_{\bs\theta + \mc S} \exp(-\frac{1}{2} \, \langle \bs \theta - \bs \theta', \bs M_1^{-1} \, (\bs \theta - \bs \theta')\rangle)\, \bs q(\D\bs\theta')} - \nabla \bs H(\bs\theta)\Bigr\rVert \\
+        &= \norm{\E_{\bs q_{\bs\theta}}\nabla \bs H - \nabla \bs H(\bs\theta)}\,.
+    \end{align*}
+    Here, $\bs q_{\bs\theta}$ is the measure on $\bs\theta+\mc S$ such that
+    \begin{align*}
+        \bs q_{\bs\theta}(\D\bs\theta')
+        &\propto \exp\bigl(-\frac{1}{2} \, \langle \bs \theta - \bs \theta', \bs M_1^{-1} \, (\bs \theta - \bs \theta')\rangle\bigr)\, \bs q(\D\bs\theta')\,.
+    \end{align*}
+    Note that since $L \le \frac{1}{2\,\norm{\bs M_1}_{\rm op}}$, then if we write $\bs q_{\bs\theta}(\bs\theta') \propto \exp(-\bs H_{\bs\theta}(\bs\theta'))$, we have
+    \begin{align*}
+        \nabla^2 \bs H_{\bs\theta}
+        \succeq \bigl(\frac{1}{\norm{\bs M_1}_{\rm op}} - L\bigr) \, I_d
+        \succeq \frac{1}{2\,\norm{\bs M_1}_{\rm op}} \, I_d \qquad\text{on}~\bs\theta+\mc S\,.
+    \end{align*}
+    Let $\bs\theta_\star \in \argmin \bs H_{\bs\theta}$ denote a mode.
+    We bound
+    \begin{align*}
+        \norm{\E_{\bs q_{\bs\theta}}\nabla \bs H - \nabla \bs H(\bs\theta)}
+        &\le L \E_{\bs\theta'\sim\bs q_{\bs\theta}}\norm{\bs\theta' - \bs\theta}
+        \le L \E_{\bs\theta'\sim\bs q_{\bs\theta}}\norm{\bs\theta' - \bs\theta_\star} + L \, \norm{\bs\theta_\star - \bs\theta}\,.
+    \end{align*}
+    For the first term,~\cite[Proposition 2]{dalalyankaragulyanrioudurand2019nonstronglylogconcave} yields
+    \begin{align*}
+        \E_{\bs\theta'\sim\bs q_{\bs\theta}}\norm{\bs\theta' - \bs\theta_\star}
+        &\le \sqrt{2 \, \norm{\bs M_1}_{\rm op}\, d}\,.
+    \end{align*}
+    For the second term, since the mode satisfies $\nabla \bs H(\bs\theta_\star) + \bs M_1^{-1} \, (\bs\theta_\star - \bs\theta) = 0$, we have
+    \begin{align*}
+        \norm{\bs\theta_\star - \bs\theta}
+        &\le \norm{\bs M_1}_{\rm op} \, \norm{\nabla \bs H(\bs\theta_\star)}
+        \le L\,\norm{\bs M_1}_{\rm op} \, \norm{\bs\theta_\star - \bs\theta} + \norm{\bs M_1}_{\rm op} \, \norm{\nabla \bs H(\bs\theta)}
+    \end{align*}
+    which is rearranged to yield
+    \begin{align*}
+        \norm{\bs\theta_\star - \bs\theta}
+        &\le 2\, \norm{\bs M_1}_{\rm op} \, \norm{\nabla \bs H(\bs\theta)}\,.
+    \end{align*}
+    After combining the bounds, we obtain the claimed estimate \eqref{eq:M0id}.
+
+    Next, we consider the case of general $\bs M_0$. We have
+    \begin{equation}
+        \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q * \normal(0, \bs M_1)}{\bs q}(\bs \theta)\Bigr\rVert \le \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q * \normal(0, \bs M_1)}{{(\bs M_0)}_\# \bs q}(\bs \theta)\Bigr\rVert + \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q}{\bs q}(\bs \theta)\Bigr\rVert.
+    \end{equation}
+    We can apply \eqref{eq:M0id} with $(\bs M_0)_\# \bs q$ in place of $\bs q$, noting that $(\bs M_0)_\# \bs q \propto \exp(-\bs H')$ for $\bs H' \deq \bs H\circ \bs M_0$ which is $L'$-smooth for $L'\deq L \,\norm{\bs M_0}_{\rm op}^2 \lesssim L$, to get
+    \begin{align}
+        \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q * \normal(0, \bs M_1)}{{(\bs M_0)}_\# \bs q}(\bs \theta)\Bigr\rVert &\lesssim L\sqrt{\norm{\bs M_1}_{\rm op} \,d} + L\,\norm{\bs M_1}_{\rm op} \,\norm{\bs M_0\nabla \bs H(\bs M_0\bs \theta)} \\
+        &\lesssim L\sqrt{\norm{\bs M_1}_{\rm op}\, d} + L\,\norm{\bs M_1}_{\rm op} \,\norm{\nabla \bs H(\bs M_0\bs \theta)}\,.
+    \end{align}
+    Note that
+    \begin{equation}
+        \norm{\nabla \bs H(\bs M_0\bs\theta)} \le \norm{\nabla \bs H(\bs \theta)} + L\,\norm{(\bs M_0 - \bs I_{2d})\,\bs\theta} \lesssim \norm{\nabla \bs H(\bs\theta)} + L\zeta\, \norm{\bs\theta}\,.
+    \end{equation}
+    We also have
+    \begin{align}
+        \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q}{\bs q}(\bs \theta)\Bigr\rVert &= \norm{\bs M_0 \nabla \bs H(\bs M_0 \bs \theta) - \nabla \bs H(\bs \theta)} \\
+        &\le \norm{\bs M_0\nabla \bs H(\bs M_0\bs \theta) - \bs M_0\nabla \bs H(\bs \theta)} + \norm{\bs M_0\nabla\bs H(\bs \theta) - \nabla \bs H(\bs \theta)} \\
+        &\lesssim L\,\norm{(\bs M_0 - \bs I_{2d})\,\bs \theta} + \zeta\,\norm{\nabla \bs H(\bs \theta)} \lesssim L\zeta \,\norm{\bs \theta} + \zeta \,\norm{\nabla \bs H(\bs \theta)}\,.
+    \end{align}
+    
+    Combining the bounds,
+    \begin{align*}
+        \Bigl\lVert \nabla \ln \frac{{(\bs M_0)}_\# \bs q * \normal(0, \bs M_1)}{\bs q}(\bs \theta)\Bigr\rVert
+        &\lesssim L\sqrt{\norm{\bs M_1}_{\rm op}\, d} + L\zeta \, (1 + L\,\norm{\bs M_1}_{\rm op})\, \norm{\bs\theta} + (\zeta + L\,\norm{\bs M_1}_{\rm op})\,\norm{\nabla \bs H(\bs \theta)} \\
+        &\lesssim L\sqrt{\norm{\bs M_1}_{\rm op}\, d} + L\zeta \, \norm{\bs\theta} + (\zeta + L\,\norm{\bs M_1}_{\rm op})\,\norm{\nabla \bs H(\bs \theta)}
+    \end{align*}
+    so the lemma follows.
+\end{proof}
+
+Next, we prove the moment and movement bounds for the CLD\@.
+
+\begin{lemma}[moment bounds for CLD]\label{lem:underdamped_bds}
+    Suppose that Assumptions~\ref{ass:second_moment} and~\ref{ass:lip_score_cld} hold.
+    Let ${(\Z_t, \V_t)}_{t\in [0,T]}$ denote the forward process~\eqref{eq:cld_forward}.
+    \begin{enumerate}
+        \item (moment bound) For all $t\ge 0$,
+            \begin{align*}
+                \E[\norm{(\Z_t, \V_t)}^2]
+                \lesssim d + \mf m_2^2\,.
+            \end{align*}
+        \item (score function bound) For all $t\ge 0$,
+            \begin{align*}
+                \E[\norm{\nabla \ln \bs q_t(\Z_t, \V_t)}^2]
+                &\le Ld\,.
+            \end{align*}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \begin{enumerate}
+        \item We can write
+            \begin{align*}
+                \E[\norm{(\Z_t, \V_t)}^2]
+                &= W_2^2(\bs q_t, \delta_{\bs 0})
+                \lesssim W_2^2(\bs q_t, \bgam) + W_2^2(\bgam, \delta_{\bs 0})
+                \lesssim d + W_2^2(\bs q_t, \bgam)\,.
+            \end{align*}
+            Next, the coupling argument of~\cite{chengetal2018underdamped} shows that the CLD converges exponentially fast in the Wasserstein metric associated to a twisted norm $\opnorm\cdot$ which is equivalent (up to universal constants) to the Euclidean norm $\norm \cdot$.
+            It implies the following result, see, e.g.,~\cite[Lemma 8]{chengetal2018underdamped}:
+            \begin{align*}
+                W_2^2(\bs q_t, \bgam)
+                &\lesssim W_2^2(\bs q, \bgam)
+                \lesssim W_2^2(\bs q, \delta_{\bs 0}) + W_2^2(\delta_{\bs 0}, \bgam)
+                \lesssim d + \mf m_2^2\,.
+            \end{align*}
+        \item The proof is the same as in Lemma~\ref{lem:ddpm_moment}.
+    \end{enumerate}
+\end{proof}
+
+\begin{lemma}[movement bound for CLD]\label{lem:underdamped_movement}
+    Suppose that Assumptions~\ref{ass:second_moment} holds.
+    Let ${(\Z_t, \V_t)}_{t\in [0,T]}$ denote the forward process~\eqref{eq:cld_forward}.
+    For $0 < s < t$ with $\delta \deq t-s$, if $\delta \le 1$,
+    \begin{align*}
+        \E[\norm{(\Z_t, \V_t) - (\Z_s, \V_s)}^2]
+        &\lesssim \delta^2 \mf m_2^2 + \delta d\,.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    First,
+    \begin{align*}
+        \E[\norm{\Z_t - \Z_s}^2]
+        &= \E\Bigl[\Bigl\lVert \int_s^t \V_r \, \D r\Bigr\rVert^2\Bigr]
+        \le \delta \int_s^t \E[\norm{\V_r}^2] \, \D r
+        \lesssim \delta^2 \, (d + \mf m_2^2)\,,
+    \end{align*}
+    where we used the moment bound in Lemma~\ref{lem:underdamped_bds}. Next,
+    \begin{align*}
+        \E[\norm{\V_t - \V_s}^2]
+        &= \E\Bigl[\Bigl\lVert \int_s^t (-\Z_r -2\,\V_r) \, \D r + 2 \, (B_t - B_s)\Bigr\rVert^2\Bigr]
+        \lesssim \delta \int_s^t \E[\norm{\Z_r}^2 + \norm{\V_r}^2] \, \D r + \delta d \\
+        &\lesssim \delta^2 \, (d + \mf m_2^2) + \delta d\,,
+    \end{align*}
+    where we used Lemma~\ref{lem:underdamped_bds} again.
+\end{proof}
+
+\subsection{Lower bound against CLD}\label{scn:cld_lower_bd}
+
+
+When proving upper bounds on the KL divergence, we can use the approximation argument described in Section~\ref{scn:checking_girsanov} in order to invoke Girsanov's theorem. However, when proving lower bounds on the KL divergence, this approach no longer works, so we check Novikov's condition directly for the setting of Theorem~\ref{thm:cld_lower_bd}.
+
+\begin{lemma}[Novikov's condition holds for CLD]
+\label{lem:novikovcld}
+Consider the setting of Theorem~\ref{thm:cld_lower_bd}.
+Then, Novikov's condition~\ref{eq:NovikovCLD} holds.
+\end{lemma}
+
+We defer the proof of Lemma~\ref{lem:novikovcld} to the end of this section. Admitting Lemma~\ref{lem:novikovcld}, we now prove Theorem~\ref{thm:cld_lower_bd}.
+
+\medskip{}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cld_lower_bd}]
+	Since $\bs q_0 = \gamd \otimes \gamd = \bgam$ is stationary for the forward process~\eqref{eq:cld_forward}, we have $\bs q_t= \bgam$ for all $t\ge 0$.
+	In this proof, since the score estimate is perfect and $\bs q_T = \bgam$, we simply denote the path measure for the algorithm as $\bs P_T = \bPinf_T$.
+	From Girsanov's theorem in the form of Corollary~\ref{cor:girsanov_cld} and from $\bss_{T-kh}(x, v) = \nabla_v \ln \bs q_{T-kh}(x,v) = -v$, we have
+	\begin{align}\label{eq:cld_lower_bd_girsanov}
+		\KL(\bQ_T \mmid \bs P_T)
+		&= 2\sum_{k=0}^{N-1} \E_{\bQ_T} \int_{kh}^{(k+1)h} \norm{V_{kh} - V_t}^2 \, \D t\,.
+	\end{align}
+	To lower bound this quantity, we use the inequality $\norm{x+y}^2 \ge \frac{1}{2} \, \norm x^2 - \norm y^2$ to write, for $t \in [kh,(k+1)h]$
+	\begin{align*}
+		\E_{\bQ_T}[\norm{V_{kh} - V_t}^2]
+		&= \E[\norm{\V_{T-kh} - \V_{T-t}}^2] \\
+		&= \E\Bigl[\Bigl\Vert \int_{T-t}^{T-kh} \{-\Z_s - 2\,\V_s\} \, \D s + 2 \, (B_{T-kh} - B_{T-t})\Bigr\rVert^2\Bigr] \\
+		&\ge 2 \E[\norm{B_{T-kh} - B_{T-t}}^2] - \E\Bigl[\Bigl\Vert \int_{T-t}^{T-kh} \{-\Z_s - 2\,\V_s\} \, \D s \Bigr\rVert^2\Bigr] \\
+		&\ge 2d \, (t-kh) - (t-kh) \int_{T-t}^{T-kh}\E[\norm{\Z_s + 2 \, \V_s}^2] \, \D s \\
+		&\ge 2d \, (t-kh) - (t-kh) \int_{T-t}^{T-kh}\E[2 \, \norm{\Z_s}^2 + 8 \, \norm{\V_s}^2] \, \D s\,.
+	\end{align*}
+	Using the fact that $\Z_s \sim \gamd$ and $\V_s \sim \gamd$ for all $s \in [0,T]$, we can then bound
+	\begin{align*}
+		\E_{\bQ_T}[\norm{V_{kh} - V_t}^2]
+		&\ge 2d \, (t-kh) - 10d \, {(t-kh)}^2
+		\ge d \, (t-kh)\,,
+	\end{align*}
+	provided that $h \le \frac{1}{10}$. Substituting this into~\eqref{eq:cld_lower_bd_girsanov},
+	\begin{align*}
+		\KL(\bQ_T \mmid \bs P_T)
+		&\ge 2d \sum_{k=0}^{N-1} \int_{kh}^{(k+1)h} {(t-kh)}^2 \, \D t
+		= dh^2 N
+		= dhT\,.
+	\end{align*}
+	This proves the result.
+\end{proof}
+
+This lower bound shows that the Girsanov discretization argument of Theorem~\ref{thm:cld_discretization} is essentially tight (except possibly the dependence on $L$).
+
+We now prove Lemma~\ref{lem:novikovcld}.
+
+\medskip{}
+
+\begin{proof}[Proof of Lemma~\ref{lem:novikovcld}]
+    Similarly to the proof of Theorem~\ref{thm:cld_lower_bd} above, we note that
+    \begin{align*}
+        &\norm{\bs s_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2
+        = \norm{\V_{T-kh} - \V_{T-t}}^2 \\
+	&\qquad = \Bigl\Vert \int_{T-t}^{T-kh} \{-\Z_s - 2\,\V_s\} \, \D s + 2 \, (B_{T-kh} - B_{T-t})\Bigr\rVert^2 \\
+        &\qquad \lesssim h^2 \sup_{s\in [0, T]}{(\norm{\Z_s}^2 + \norm{\V_s}^2)} + \sup_{s\in [T-(k+1)h,T-kh]}{\norm{B_{T-kh} - B_s}^2}\,.
+    \end{align*}
+    Hence, for a universal constant $C > 0$ (which may change from line to line)
+    \begin{align*}
+        &\E_{\bQ_T} \exp\Bigl(2 \sum_{k=0}^{N-1} \int_{kh}^{(k+1)h} \norm{\bss_{T-kh}(X_{kh}, V_{kh}) - \nabla_v \ln \bs q_{T-t}(X_t, V_t)}^2 \, \D t\Bigr) \\
+        &\qquad\le \E\exp\Bigl(CTh^2 \sup_{s\in [0, T]}{(\norm{\Z_s}^2 + \norm{\V_s}^2)} + Ch \sum_{k=0}^{N-1}\sup_{s\in [T-(k+1)h,T-kh]}{\norm{B_{T-kh} - B_s}^2} \Bigr)\,.
+    \end{align*}
+    By the Cauchy{--}Schwarz inequality, to prove that this expectation is finite, it suffices to consider the two terms in the exponential separately.
+    
+    Next, we recall that
+    \begin{align*}
+        \D \Z_t
+        &= \V_t \, \D t\,, \\
+        \D \V_t
+        &= -(\Z_t + 2\,\V_t) \, \D t + 2 \, \D B_t\,.
+    \end{align*}
+    Define $\Y_t \deq \Z_t + \V_t$. Then, $\D \Y_t = -\Y_t \, \D t + 2 \, \D B_t$, which admits the explicit solution
+    \begin{align*}
+        \Y_t
+        &= \exp(-t)\, \Y_0 + 2\int_0^t \exp\{-(t-s)\} \,\D B_s\,.
+    \end{align*}
+    Also, $\D \Z_t = -\Z_t \, \D t + \Y_t \, \D t$, which admits the solution
+    \begin{align*}
+        \Z_t
+        &=\exp(-t)\, \Z_0 + \int_0^t \exp\{-(t-s)\} \, \Y_t\,\D t\,.
+    \end{align*}
+    Hence,
+    \begin{align*}
+        \norm{\Z_t} + \norm{\V_t}
+        &\le 2\,\norm{\Z_t} + \norm{\Y_t}
+        \lesssim \norm{\Z_0} + \sup_{s\in [0,T]}{\norm{\Y_s}}
+    \end{align*}
+    and
+    \begin{align*}
+        \sup_{t\in [0,T]}{\norm{\Y_t}}
+        &\lesssim \norm{\Z_0} + \norm{\V_0} +\sup_{t\in [0,T]}\Bigl\{ \exp(-t) \, \Bigl\lVert \int_0^t \exp(s) \, \D B_s\Bigr\rVert\Bigr\} \\
+        &= \norm{\Z_0} + \norm{\V_0} +\sup_{t\in [0,T]}\exp(-t) \,\norm{\tilde B_{(\exp(2t)-1)/2}}
+    \end{align*}
+    where $\tilde B$ is another standard Brownian motion and we use the interpretation of stochastic integrals as time changes of Brownian motion~\cite[Corollary 7.1]{steele2001stochasticcalc}.
+    Since $(\Z_0, \V_0) \sim \bgam$ has independent entries, then
+    \begin{align*}
+        \E\exp(CTh^2 \, \{\norm{\Z_0}^2 + \norm{\V_0}^2\})
+        = \prod_{j=1}^d \E\exp(CTh^2 \, \langle e_j, \Z_0\rangle^2) \E\exp(CTh^2 \,\langle e_j, \V_0\rangle^2)
+        < \infty
+    \end{align*}
+    provided that $h\lesssim 1/\sqrt{T}$.
+    Also, by the Cauchy{--}Schwarz inequality, we can give a crude bound: writing $\tau(t) = (\exp(2t)-1)/2$,
+    \begin{align*}
+        &\E\exp\Bigl(CTh^2 \sup_{t\in [0,T]} \exp(-2t) \, \norm{\tilde B_{\tau(t)}}^2\Bigr) \\
+        &\qquad \le \Bigl[\E\exp\Bigl(2CTh^2 \sup_{t\in [0,1]} \exp(-2t) \, \norm{\tilde B_{\tau(t)}}^2\Bigr)\Bigr]^{1/2} \\
+        &\qquad\qquad{} \times\Bigl[\E\exp\Bigl(2CTh^2 \sup_{t\in [1,T]} \exp(-2t) \, \norm{\tilde B_{\tau(t)}}^2\Bigr)\Bigr]^{1/2}
+    \end{align*}
+    where, by standard estimates on the supremum of Brownian motion~\cite[see, e.g.,][Lemma 23]{chewi2021optimal}, the first factor is finite if $h \lesssim 1/\sqrt T$ (again using independence across the dimensions).
+    For the second factor, if we split the sum according to $\exp(-2t) \asymp 2^k$ and use H\"older's inequality,
+    \begin{align*}
+        &\E\exp\Bigl(CTh^2 \sup_{t\in [1,T]} \exp(-2t) \,\norm{\tilde B_{\tau(t)}}^2\Bigr) \\
+        &\qquad \le \prod_{k=1}^K \Bigl[\E\exp\Bigl(CKTh^2 \sup_{2^k \le t \le 2^{k+1}} \exp(-2t) \,\norm{\tilde B_{\tau(t)}}^2\Bigr)\Bigr]^{1/K}
+    \end{align*}
+    where $K = O(T)$. Then,
+    \begin{align*}
+        &\E\exp\Bigl(CT^2 h^2 \sup_{2^k \le t \le 2^{k+1}} \exp(-2t) \,\norm{\tilde B_{\tau(t)}}^2\Bigr) \\
+         &\qquad \le \E\exp\Bigl(CT^2 h^2 2^{-k} \sup_{1 \le t \le 2^{k+1}} \norm{\tilde B_{\tau(t)}}^2\Bigr) < \infty\,,
+    \end{align*}
+    provided $h\lesssim 1/T$, where we again use~\cite[Lemma 23]{chewi2021optimal} and split across the coordinates.
+    The Cauchy{--}Schwarz inequality then implies
+    \begin{align*}
+        \E\exp\Bigl(CTh^2 \sup_{s\in [0, T]}{(\norm{\Z_s}^2 + \norm{\V_s}^2)}\Bigr) < \infty\,.
+    \end{align*}
+
+    For the second term, by independence of the increments,
+    \begin{align*}
+         &\E\exp\Bigl( Ch \sum_{k=0}^{N-1}\sup_{s\in [T-(k+1)h,T-kh]}{\norm{B_{T-kh} - B_s}^2} \Bigr) \\
+         &\qquad = \prod_{k=0}^{N-1} \E\exp\Bigl(Ch\sup_{s\in [T-(k+1)h,T-kh]}{\norm{B_{T-kh} - B_s}^2} \Bigr)
+         = \Bigl[\E\exp\Bigl(Ch\sup_{s\in [0,h]}{\norm{B_s}^2} \Bigr)\Bigr]^N\,.
+    \end{align*}
+    By~\cite[Lemma 23]{chewi2021optimal}, this quantity is finite if $h \lesssim 1$, which completes the proof.
+\end{proof}
+
+
+\section{Conclusion}\label{scn:conclusion}
+
+In this work, we provided the first convergence guarantees for SGMs which hold under realistic assumptions (namely, $L^2$-accurate score estimation and arbitrarily non-log-concave data distributions) and which scale polynomially in the problem parameters. Our results take a step towards explaining the remarkable empirical success of SGMs, at least under the assumption that the score function is learned with small $L^2$ error.
+
+The main limitation of this work is that we did not address the question of when the score function can be learned well. In general, studying the non-convex training dynamics of learning the score function via neural networks is challenging, but we believe that the resolution of this problem, even for simple learning tasks, would shed considerable light on SGMs. Together with the results in this paper, it would yield the first end-to-end guarantees for SGMs.
+
+In another direction, and in light of the interpretation of our result as a reduction of the task of sampling to the task of score function estimation, we ask whether there are situations of interest in which it is easier to algorithmically learn the score function (not necessarily via a neural network) than it is to (directly) sample.
+
+\medskip{}
+
+\textbf{Acknowledgments}.
+We thank S\'ebastien Bubeck, Yongxin Chen, Tarun Kathuria, Holden Lee, Ruoqi Shen, and Kevin Tian for helpful discussions.
+S.\ Chen was supported by NSF Award 2103300.
+S.\ Chewi was supported by the Department of Defense (DoD) through the National Defense Science \& Engineering Graduate Fellowship (NDSEG) Program, as well as the NSF TRIPODS program (award DMS-2022448).
+A.\ Zhang was supported in part by NSF CAREER-2203741.
+
+\newpage
+\appendix
+
+\section{Derivation of the score matching objective}\label{app:score_matching_derivation}
+
+In this section, we present a self-contained derivation of the score matching objective~\eqref{eq:score_matching_obj} for the reader's convenience. See also~\cite{hyv2005scorematching, vin2011scorematching, sonerm2019estimatinggradients}.
+
+Recall that the problem is to solve
+\begin{align*}
+    \operatorname*{minimize}_{s_t \in \ms F}\quad \E_{q_t}[\norm{s_t - \nabla \ln q_t}^2]\,.
+\end{align*}
+This objective cannot be evaluated, even if we replace the expectation over $q_t$ with an empirical average over samples from $q_t$.
+The trick is to use an integration by parts identity to reformulate the objective.
+Here, $C$ will denote any constant that does not depend on the optimization variable $s_t$.
+Expanding the square,
+\begin{align*}
+    \E_{q_t}[\norm{s_t-\nabla \ln q_t}^2]
+    &= \E_{q_t}[\norm{s_t}^2 - 2 \, \langle s_t, \nabla \ln q_t \rangle] + C\,.
+\end{align*}
+We can rewrite the second term using integration by parts:
+\begin{align*}
+    \int \langle s_t, \nabla \ln q_t \rangle \, \D q_t
+    &= \int \langle s_t, \nabla q_t \rangle
+    = -\int (\divergence s_t) \, \D q_t \\
+    & = -\iint (\divergence s_t)\bigl(\exp(-t) \, x_0 + \sqrt{1-\exp(-2t)} \, z_t\bigr) \, \D q(x_0) \, \D \gamd(z_t)\,,
+\end{align*}
+where $\gamd = \normal(0, I_d)$ and we used the explicit form of the law of the OU process at time $t$.
+Recall the Gaussian integration by parts identity: for any vector field $v : \R^d\to\R^d$,
+\begin{align*}
+    \int (\divergence v) \, \D \gamd
+    &= \int \langle x, v(x) \rangle \, \D \gamd(x)\,.
+\end{align*}
+Applying this identity,
+\begin{align*}
+    \int \langle s_t, \nabla \ln q_t \rangle \, \D q_t
+    &= - \frac{1}{\sqrt{1-\exp(-2t)}} \int \langle z_t, s_t(x_t) \rangle \, \D q(x_0) \, \D \gamd(z_t)
+\end{align*}
+where $x_t = \exp(-t) \, x_0 + \sqrt{1-\exp(-2t)} \, z_t$.
+Substituting this in,
+\begin{align*}
+    \E_{q_t}[\norm{s_t-\nabla \ln q_t}^2]
+    &= \E\Bigl[\norm{s_t(X_t)}^2 + \frac{2}{\sqrt{1-\exp(-2t)}} \, \langle Z_t, s_t(X_t) \rangle\Bigr] + C \\
+    &= \E\Bigl[ \Bigl\lVert s(X_t) + \frac{1}{\sqrt{1-\exp(-2t)}} \, Z_t \Bigr\rVert^2\Bigr] + C\,,
+\end{align*}
+where $X_0 \sim q$ and $Z_t \sim\gamd$ are independent, and $X_t \deq \exp(-t) \, X_0 + \sqrt{1-\exp(-2t)} \, Z_t$.
+
+
+\section{Regularization}
+
+
+\begin{lemma}\label{lem:cpt_supp_conv}
+    Suppose that $\supp q \subseteq \msf B(0,R)$ where $R \geq 1$, and let $q_t$ denote the law of the OU process at time $t$, started at $q$. Let $\varepsilon > 0$ be such that $\varepsilon \ll \sqrt d$ and set $t \asymp \varepsilon^2/(\sqrt d \, (R\vee \sqrt d))$. Then,
+    \begin{enumerate}
+        \item $W_2(q_t,q) \leq \varepsilon$.
+        \item $q_t$ satisfies
+        \begin{align*}
+            \KL(q_t \mmid \gamd)
+            &\lesssim \frac{\sqrt d \, {(R \vee \sqrt d)}^3}{\varepsilon^2}\,.
+        \end{align*}
+        \item For every $t'\geq t$, $q_{t'}$ satisfies Assumption~\ref{ass:lip_score} with
+        \begin{align*}
+            L
+            &\lesssim \frac{dR^2 \, {(R \vee \sqrt d)}^2}{\varepsilon^4}\,.
+        \end{align*}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \begin{enumerate}
+    \item For the OU process~\eqref{eq:forward}, we have $\Z_t \deq \exp(-t) \, \Z_0 + \sqrt{1-\exp(-2t)} \, Z$, where $Z \sim \normal(0, I_d)$ is independent of $\Z_0$. Hence, for $t \lesssim 1$,
+    \begin{align*}
+        W_2^2(q,q_t)
+        &\le \E\bigl[\bigl\lVert \bigl(1-\exp(-t)\bigr) \, \Z_0 + \sqrt{1-\exp(-2t)} \, Z\bigr\rVert^2\bigr] \\
+        &= \bigl(1-\exp(-t)\bigr)^2 \E[\norm{\Z_0}^2] + \bigl(1-\exp(-2t)\bigr) \, d
+        \lesssim R^2 t^2 + dt\,.
+    \end{align*}
+    We now take $t \lesssim \min\{\varepsilon/R, \varepsilon^2/d\}$ to ensure that $W_2^2(q,q_t) \le \varepsilon^2$.
+    Since $\varepsilon\ll \sqrt d$, it suffices to take $t \asymp \varepsilon^2/(\sqrt d \, (R\vee \sqrt d))$.
+        \item For this, we use the short-time regularization result in~\cite[Corollary 2]{ottvil2001comment}, which implies that
+        \begin{align*}
+            \KL(q_t \mmid \gamd)
+            &\le \frac{W_2^2(q,\gamd)}{4t} \lesssim \frac{W_2^2(q,\delta_0) + W_2^2(\gamd,\delta_0)}{t}
+            \lesssim \frac{\sqrt d \, {(R \vee \sqrt d)}^3}{\varepsilon^2}\,.
+        \end{align*}
+        \item Using \cite[Lemma 4]{mikulincer2022lipschitz}, along the OU process,
+    \begin{align}
+        \frac{1}{1-\exp(-2t)}\,I_d - \frac{\exp(-2t)\,R^2}{(1-\exp(-2t))^2}\,I_d \preccurlyeq -\nabla^2 \ln q_t(x) \preccurlyeq \frac{1}{1-\exp(-2t)}\,I_d\,. 
+    \end{align}
+    With our choice of $t$, it implies
+    \begin{align*}
+        \norm{\nabla^2 \ln q_{t'}}_{\rm op}
+        &\lesssim \frac{1}{1-\exp(-2t')} \vee \frac{\exp(-2t')\,R^2}{(1-\exp(-2t'))^2}
+        \lesssim \frac{1}{t} \vee \frac{R^2}{t^2}
+        \lesssim \frac{dR^2 \, {(R \vee \sqrt d)}^2}{\varepsilon^4}\,.
+    \end{align*}
+    \end{enumerate}
+\end{proof}
+
+
+\printbibliography
+
+\end{document}

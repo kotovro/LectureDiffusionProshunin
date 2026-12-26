@@ -1,0 +1,225 @@
+\section{Exploration of Definition \ref{def:locallysmooth}}
+\label{app:locallyregularexploration}
+
+\subsection{Special cases of $\lambda$-regularity}
+\label{app:logconcave}
+
+First, we show that all log-concave random variables are $\lambda$-regular for $\lambda = 1$. The key ingredient in the proof is the following result of \cite{brascamp1976extensions}.
+
+\begin{proposition}[Brascamp-Lieb 1976]
+\label{prop:brascamplieb}
+Suppose that $W$ is an $\R^d$-valued random variable with density function $p_W(\x) = e^{- \varphi(\x)}$, where $\varphi$ is strictly convex on $\R^d$ and twice differentiable. Assume that $D^2 \varphi \geq \mu I_d$ with $\mu > 0$ and $g \in C^1(\R^d)$. Then,
+\begin{equation*}
+    {\var}_W(g(W)) \leq \E{\langle (D^2 \varphi)^{-1} \nabla g(W), \nabla g(W) \rangle} \leq \frac{1}{\mu} \E{\|\nabla g(W)\|^2}.
+\end{equation*}
+\end{proposition}
+
+\begin{lemma}
+\label{lem:logconcaveregularity}
+Suppose that $W$ is an $\R^d$-valued log-concave random variable. Then $W$ is $\lambda$-regular for $\lambda = 1$.
+\end{lemma}
+
+\begin{proof}
+Fix $\tau > 0$ and denote the density of $W$ by $p_W(\x) = e^{-\varphi(\x)}$ for some convex function $\varphi$. Take $\xi \sim \gauss{0}{\tau^2 I_d}$ and set $W' = W + \xi$. Then, the density of $\xi$ conditional on $W'$ is given by
+\begin{equation*}
+    p_{\xi | W'}(\xi | \x') \propto e^{-\|\xi\|^2 / (2\tau^2)}p_W(\x' - \xi) = \exp{-\tfrac{\|\xi\|^2}{2\tau^2} - \varphi(\x' - \xi)}.
+\end{equation*}
+Let $\u \in \R^d$ be an arbitrary unit vector, and consider $g(W) = \u^T W$. Since $\varphi'(\xi) = \frac{\|\xi\|^2}{2\tau^2} + \varphi(\x' - \xi)$ is strictly convex in $\xi$, and
+\begin{equation*}
+    D^2 \varphi' = \tau^{-2} I_d + D^2 \varphi(\x' - \xi) \geq \tau^{-2} I_d,
+\end{equation*}
+we can apply Theorem \ref{prop:brascamplieb} to the random variable $\xi$ conditional on $W'$ with $\mu = \tau^{-2}$ to get
+\begin{equation*}
+    {\var}_{\xi | W'}(\u^T \xi) \leq \tau^2 \E{\|\u\|_2^2} = \tau^2.
+\end{equation*}
+Then,
+\begin{equation*}
+    \lrnorm{{\cov}_{\xi | W'}(\xi)}_{\textup{op}} \leq \sup_{\|\u\|_2 = 1} {\var}_{\xi | W'}(\u^T \xi) \leq \tau^2.
+\end{equation*}
+\end{proof}
+
+Second, we show all random variables which are Gaussian on a linear subspace of $\R^d$ are $\lambda$-regular for $\lambda = 1$.
+
+\begin{lemma}
+Suppose that $W$ is an $\R^d$-valued random variable supported on some linear subspace $\cal{S} \subseteq \R^d$ and that $W$ restricted to $\cal{S}$ is Gaussian with positive definite covariance matrix. Then $W$ is $\lambda$-regular for $\lambda = 1$.
+\end{lemma}
+
+\begin{proof}
+We decompose $\xi$ into two orthogonal components $\xi_\perp$ and $\xi_\|$, so that $\xi = \xi_\perp + \xi_\|$, and $\xi_\perp$ is perpendicular to $\cal{S}$ while $\xi_\|$ is parallel to $\cal{S}$. Then, we can write $W' = (W + \xi_\|) + \xi_\perp$. We denote $W'_\| = W + \xi_\|$ and note that $W'_\| \in \cal{S}$. From observing $W' = \x$ we can deduce the values of both $W'_\|$ and $\xi_\perp$. Therefore, ${\cov}_{\xi | W' = \x}(\xi) = {\cov}_{\xi | W' = \x}(\xi_\|) = {\cov}_{\xi_\| | W'_\| = \x_\|}(\xi_\|)$, where $\x_\|$ denotes the projection  of $\x$ onto $\cal{S}$.
+
+By restricting our attention to the subspace $\cal{S}$, we may therefore reduce to the case where $W$ is Gaussian with full support. The result then follows from Lemma \ref{lem:logconcaveregularity}, since Gaussians with full support are log-concave.
+\end{proof}
+
+Third, we show that all random variables which are locally at least as smooth as a Gaussian of covariance $\sigma^2 I_d$ and are bounded up to Gaussian tails of covariance $\sigma^2 I_d$ are $\lambda$-regular.
+
+\begin{lemma}
+\label{lem:gaussianmixture}
+Suppose that $W$ is an $\R^d$-valued random variable which can be decomposed as $W = U + \eta$, where $U$ and $\eta$ are independent random variables such that $\|U\| \leq R$ for some $R > 0$ and $\eta \sim \gauss{0}{\sigma^2 I_d}$ for some $\sigma > 0$. Then $W$ is $\lambda$-regular for $\lambda = 1 + (R^2 / \sigma^2)$.
+\end{lemma}
+
+\begin{proof}
+Fix $\tau > 0$, so that $W' = W + \xi = U + \eta + \xi$ where $\eta \sim \gauss{0}{\sigma^2 I_d}$ and $\xi \sim \gauss{0}{\tau^2 I_d}$ and $U$, $\eta$, $\xi$ are all independent. By the law of total variance, we have
+\begin{equation*}
+    {\cov}_{\xi | W'}(\xi) = \E{{\cov}_{\xi | W', U}(\xi) \:|\: W'} + {\cov}(\E{\xi \:|\: W', U} \:|\: W').
+\end{equation*}
+The distribution of $\xi \:|\: W', U$ is the same as the distribution of $\xi \:|\: (\eta + \xi)$, so it suffices to understand the latter. To this end, we define $\rho = \eta + \xi$ and $\omega = \sigma^2 \xi - \tau^2 \eta$. It is straightforward to check that $\rho$ and $\omega$ are independent centered Gaussians with covariances $(\sigma^2 + \tau^2) I_d$ and $\sigma^2 \tau^2 (\sigma^2 + \tau^2) I_d$ respectively. Then, we can write $\xi = \frac{1}{\sigma^2 + \tau^2}(\tau^2 \rho + \omega)$, from which it follows that
+\begin{equation*}
+    {\cov}_{\xi | W', U}(\xi) = \lr{\tfrac{1}{\sigma^2 + \tau^2}}^2 {\cov}(\tau^2 \rho + \omega \: | \: \rho) = \lr{\tfrac{\sigma^2 \tau^2}{\sigma^2 + \tau^2}} I_d.
+\end{equation*}
+Therefore, $\E{{\cov}_{\xi | W', U}(\xi) \:|\: W'} = \lr{\frac{\sigma^2 \tau^2}{\sigma^2 + \tau^2}} I_d$. In addition, we have
+\begin{equation*}
+    \E{\xi \:|\: W', U} = \lr{\tfrac{1}{\sigma^2 + \tau^2}} \E{\tau^2 \rho + \omega \:|\: \rho} = \lr{\tfrac{\tau^2}{\sigma^2 + \tau^2}} \rho,
+\end{equation*}
+so ${\cov}(\E{\xi \:|\: W', U} \:|\: W') = \lr{\frac{\tau^2}{\sigma^2 + \tau^2}}^2 {\cov}_{\eta, \xi | W'}(\eta + \xi)$. Finally, we have
+\begin{equation*}
+    \lrnorm{{\cov}_{\eta, \xi | W'}(\eta + \xi)}_{\textup{op}} = \lrnorm{{\cov}_{U | W'}(W' - U)}_{\textup{op}} = \lrnorm{{\cov}_{U | W'}(U)}_{\textup{op}} \leq R^2.
+\end{equation*}
+Putting this all together, we see that
+\begin{align*}
+    \lrnorm{{\cov}_{\xi | W'}(\xi)}_{\textup{op}} & \leq \lrnorm{\E{{\cov}_{\xi | W', U}(\xi) \:|\: W'}}_{\textup{op}} + \lrnorm{{\cov}(\E{\xi \:|\: W', U} \:|\: W')}_{\textup{op}} \\
+    & \leq \frac{\sigma^2 \tau^2}{\sigma^2 + \tau^2} + R^2 \lr{\frac{\tau^2}{\sigma^2 + \tau^2}}^2 \\
+    & \leq \lambda \tau^2
+\end{align*}
+for $\lambda = 1 + (R^2 / \sigma^2)$, as required.
+\end{proof}
+
+We note in particular that Lemma \ref{lem:gaussianmixture} can be applied in the case where our target distribution is a bounded mixture of Gaussian components with covariance $\sigma^2 I_d$ for some $\sigma > 0$. We obtain the following corollary.
+
+\begin{corollary}
+Suppose that $\pi = \sum_{i=1}^K \mu_i \gauss{\x_i}{\sigma^2 I_d}$ is a mixture of Gaussian components of covariance $\sigma^2 I_d$ for some $\sigma > 0$, where the weights $\mu_i$ satisfy $\sum_{i=1}^K \mu_i = 1$ and we have $\|\x_i\| \leq R$ for all $i = 1, \dots, K$. Then $\pi$ is $\lambda$-regular for $\lambda = 1 + (R^2 / \sigma^2)$.
+\end{corollary}
+
+\begin{proof}
+This follows immediately from the fact that $\pi$ can be represented in the form required to apply Lemma \ref{lem:gaussianmixture}, by taking $U$ to have distribution $\sum_{i=1}^K \mu_i \delta_{\x_i}$.
+\end{proof}
+
+\subsection{High-probability bounds}
+\label{app:highprobabilitylocalregularity}
+
+\begin{lemma}
+Suppose that $W$ is an $\R^d$-valued random variable. For any $\tau > 0$, if we take $\xi \sim \gauss{0}{\tau^2 I_d}$ and set $W' = W + \xi$, then we have
+\begin{equation*}
+    \lrnorm{{\cov}_{\xi | W'}(\xi)}_{\textup{op}} \leq 2 d c^2 \tau^2
+\end{equation*}
+with probability at least $1 - 6 d e^{-c^2/2}$ for any $c \geq 1$.
+\end{lemma}
+
+\begin{proof}
+First, we have
+\begin{equation*}
+    \lrnorm{{\cov}_{\xi | W'}(\xi)}_{\textup{op}} \leq \sup_{\|\u\|_2 = 1} {\var}_{\xi | W'}(\u^T \xi) \leq \sup_{\|\u\|_2 = 1} \E[\xi | W']{(\u^T \xi)^2} \leq \E{\|\xi\|_2^2 \;|\; W'}.
+\end{equation*}
+Next, we bound the quantity $\E{\|\xi\|^2_2 \;|\; W'}$ using Markov's inequality. If $\|\xi\|_2^2 > d c^2 \tau^2$, then we must have $\xi_i^2 > c^2 \tau^2$ for some $i$ between $1$ and $d$. Therefore,
+\begin{align*}
+    \E{\|\xi\|_2^2 \ind_{\|\xi\|_2^2 > d c^2 \tau^2}} & \leq d\; \E{\|\xi\|_2^2 \ind_{\xi_1^2 > c^2 \tau^2}} \\
+    & = d\; \E{\xi_1^2 \ind_{\xi_1^2 > c^2 \tau^2}} + d \sum_{i=2}^d \E{\xi_i^2 \ind_{\xi_1^2 > c^2 \tau^2}} \\
+    & = d\; \E{\xi_1^2 \ind_{\xi_1^2 > c^2 \tau^2}} + d(d-1)\tau^2 \P\lr{\xi_1^2 > c^2 \tau^2}.
+\end{align*}
+A standard Chernoff bound gives $\P\lr{\xi_1^2 > c^2 \tau^2} \leq 2 e^{-c^2/2}$, and
+\begin{align*}
+    \E{\xi_1^2 \ind_{\xi_1^2 > c^2 \tau^2}} & = 2 \int_{c \tau}^\infty \frac{z^2}{\sqrt{2 \pi \tau^2}} e^{-z^2/(2\tau^2)} \; \d z \\
+    & = 2 \tau^2 \int_{c}^\infty \frac{z^2}{\sqrt{2 \pi}} e^{-z^2/2} \; \d z \\
+    & = 2 \tau^2 \left[ - \frac{z}{\sqrt{2 \pi}}e^{-z^2/2}\right]^\infty_c + 2 \tau^2 \int_c^\infty \frac{1}{\sqrt{2 \pi}} e^{-z^2/2} \; \d z \\
+    & = \frac{2 \tau^2 c}{\sqrt{2 \pi}}e^{-c^2/2} + 2 \tau^2 \P\lr{\xi_1 > c \tau} \\
+    & \leq 2 \tau^2 e^{-c^2/2}\lr{\frac{c}{\sqrt{2\pi}} + 1} \\
+    & \leq 4 c \tau^2 e^{-c^2/2}.
+\end{align*}
+Hence
+\begin{align*}
+    \E{\|\xi\|_2^2 \ind_{\|\xi\|_2^2 > d c^2 \tau^2}} & \leq 4 d c \tau^2 e^{-c^2/2} + 2 d^2 \tau^2 e^{-c^2/2} \\
+    & \leq 6 d^2 c \tau^2 e^{-c^2/2}.
+\end{align*}
+It follows by Markov's inequality that
+\begin{align*}
+    \P\lr{\E{\|\xi\|_2^2 \ind_{\|\xi\|_2^2 > d c^2 \tau^2} \;|\; W'} \geq d c^2 \tau^2} & \leq \frac{\E{\|\xi\|_2^2 \ind_{\|\xi\|_2^2 > d c^2 \tau^2}}}{d c^2 \tau^2} \\
+    & \leq 6 d e^{-c^2/2}.
+\end{align*}
+Finally, we can write
+\begin{align*}
+    \E{\|\xi\|_2^2 \;|\; W'} & \leq \E{\|\xi\|_2^2 \ind_{\|\xi\|_2^2 > d c^2 \tau^2} \;|\; W'} + d c^2 \tau^2,
+\end{align*}
+and so $\lrnorm{{\cov}_{\xi | W'}(\xi)}_{\textup{op}} \leq \E{\|\xi\|^2_2 \;|\; W'} \leq 2 d c^2 \tau^2$ with probability at least $1-6 d e^{-c^2/2}$, as required.
+\end{proof}
+
+\section{Derivation of formulae for gradients of velocity fields}
+\label{app:proofsregularitysec}
+
+\subsection{Proof of Lemma \ref{lem:explicitgradient}}
+\label{app:proofexplicitgrad}
+
+In order to prove Lemma \ref{lem:explicitgradient}, we use the following intermediate result.
+
+\begin{lemma}
+\label{lem:gradientcalculation}
+If $X$ is the stochastic interpolant between $\pi_0$ and $\pi_1$, then
+\begin{equation*}
+    \nabla_\x \; \bb{E}\big[X_0 \;|\; X_t = \x\big] = - \frac{1}{\gamma_t} {\cov}_{\x}(X_0, Z).
+\end{equation*}
+Moreover, a similar expression holds for $X_1$ in place of $X_0$.
+\end{lemma}
+
+\begin{proof}
+First, note that $X_t | X_0, X_1 \sim \gauss{\alpha_t X_0 + \beta_t X_1}{\gamma_t^2 I_d}$, so
+\begin{equation*}
+    \nabla_\x \log(p_{X_t | X_0, X_1}(\x | \x_0, \x_1)) = - \frac{1}{\gamma_t^2}(\x - \alpha_t \x_0 - \beta_t \x_1)^T.
+\end{equation*}
+Therefore,
+\begin{align*}
+    \nabla_\x \log(p_{X_t}(\x)) & = \frac{1}{p_{X_t}(\x)} \cdot \nabla_\x \lr {\int_{\R^d}\int_{\R^d} p_{X_t | X_0, X_1}(\x | \x_0, \x_1)p_{X_0, X_1}(\x_0, \x_1) \; \d \x_0 \d \x_1} \\
+    & \hspace{-5mm} = \frac{1}{p_{X_t}(\x)} \int_{\R^d}\int_{\R^d} p_{X_t | X_0, X_1}(\x | \x_0, \x_1)p_{X_0, X_1}(\x_0, \x_1) \nabla_\x \log(p_{X_t | X_0, X_1}(\x | \x_0, \x_1)) \; \d \x_0 \d \x_1 \\
+    & \hspace{-5mm} = - \frac{1}{\gamma_t^2}\bb{E}\big[(X_t - \alpha_t X_0 - \beta_t X_1)^T |\; X_t = \x\big]
+\end{align*}
+We can then calculate
+\begin{align*}
+    \nabla_\x \; \bb{E}\big[X_0 \;|\; X_t = \x\big] & = \nabla_\x \lr{ \frac{1}{p_{X_t}(\x)} \int_{\R^d}\int_{\R^d} \x_0\; p_{X_t | X_0, X_1}(\x | \x_0, \x_1)p_{X_0, X_1}(\x_0, \x_1) \; \d \x_0 \d \x_1} \\
+    & \hspace{-20mm} = \frac{1}{p_{X_t}(\x)} \int_{\R^d}\int_{\R^d} \x_0\; p_{X_t | X_0, X_1}(\x | \x_0, \x_1)p_{X_0, X_1}(\x_0, \x_1) \nabla_\x \lr{\log p_{X_t | X_0, X_1}(\x | \x_0, \x_1)} \d \x_0 \d \x_1 \\
+    & \hspace{-15mm} - \big(\nabla_\x\log p_{X_t}(\x)\big) \lr{ \frac{1}{p_{X_t}(\x)} \int_{\R^d}\int_{\R^d} \x_0\; p_{X_t | X_0, X_1}(\x | \x_0, \x_1)p_{X_0, X_1}(\x_0, \x_1) \; \d \x_0 \d \x_1} \\
+    & \hspace{-20mm} = -\frac{1}{\gamma_t^2} \bb{E}_{\x}\big[X_0(X_t - \alpha_t X_0 - \beta_t X_1)^T\big] + \frac{1}{\gamma_t^2}\bb{E}_{\x}\big[(X_t - \alpha_t X_0 - \beta_t X_1)^T \big] \bb{E}_{\x}\big[X_0\big] \\
+    & \hspace{-20mm} = - \frac{1}{\gamma_t} {\cov}_{\x}(X_0, Z).
+\end{align*}
+\end{proof}
+
+\explicitgradient*
+
+\begin{proof}%[Proof of Lemma \ref{lem:explicitgradient}]
+Since $X_t = \alpha_t X_0 + \beta_t X_1 + \gamma_t Z$ and $\dot X_t = \dot \alpha_t X_0 + \dot \beta_t X_1 + \dot \gamma_t Z$, we can write
+\begin{equation*}
+    \E{\dot X_t \;|\; X_t = \x, X_0 = \x_0, X_1 = \x_1} = \dot \alpha_t \x_0 + \dot \beta_t \x_1 + \frac{\dot \gamma_t}{\gamma_t} \lr{\x - \alpha_t \x_0 - \beta_t \x_1}
+\end{equation*}
+and therefore
+\begin{equation*}
+    \E{\dot X_t \;|\; X_t = \x} = \frac{\dot \gamma_t}{\gamma_t} \x + \frac{\lr{\dot \alpha_t \gamma_t - \dot \gamma_t \alpha_t}}{\gamma_t} \cdot \bb{E}\big[X_0 \;|\; X_t = \x\big] + \frac{(\dot \beta_t \gamma_t - \dot \gamma_t \beta_t)}{\gamma_t} \cdot \bb{E}\big[X_1 \;|\; X_t = \x\big].
+\end{equation*}
+Taking gradients with respect to $\x$ and applying Lemma \ref{lem:gradientcalculation},
+\begin{align*}
+    \nabla_\x v^X(\x, t) & = \frac{\dot \gamma_t}{\gamma_t} I_d - \frac{\lr{\dot \alpha_t \gamma_t - \dot \gamma_t \alpha_t}}{\gamma_t^2} \cdot {\cov}_{\x}(X_0, Z) - \frac{(\dot \beta_t \gamma_t - \dot \gamma_t \beta_t)}{\gamma_t^2} \cdot {\cov}_{\x}(X_1, Z) \\
+    & = \frac{\dot \gamma_t}{\gamma_t} I_d + \frac{\dot \gamma_t}{\gamma_t^2} {\cov}_\x(X_t - \gamma_t Z, Z) - \frac{1}{\gamma_t} {\cov}_\x(\dot \alpha_t X_0 + \dot \beta_t X_1, Z) \\
+    & = \frac{\dot \gamma_t}{\gamma_t} I_d - \frac{1}{\gamma_t} {\cov}_\x(\dot X_t, Z).
+\end{align*}
+\end{proof}
+
+\subsection{Proof of Lemma \ref{lem:explicitgradientgaussian}}
+\label{app:proofexplicitgradientgaussian}
+
+\explicitgradientgaussian*
+
+\begin{proof}%[Proof of Lemma \ref{lem:explicitgradientgaussian}]
+From Lemma \ref{lem:explicitgradient}, we have
+\begin{equation*}
+    \nabla_\x v^X(\x, t) = \frac{\dot \gamma_t}{\gamma_t} I_d - \frac{1}{\gamma_t} {\cov}_\x(\dot X_t, Z).
+\end{equation*}
+Then, since $\alpha_t = 0$ we have $X_t = \beta_t X_1 + \gamma_t Z$ and $\dot X_t = \dot \beta_t X_1 + \dot \gamma_t Z$, so we can write
+\begin{align*}
+    \nabla_\x v^X(\x, t) & = \frac{\dot \gamma_t}{\gamma_t} I_d - \frac{1}{\gamma_t} {\cov}_\x \lr{\frac{\dot \beta_t}{\beta_t} \lr{X_t - \gamma_t Z} + \dot \gamma_t Z, Z} \\
+    & = \frac{\dot \gamma_t}{\gamma_t} I_d - \lr{\frac{\dot \gamma_t}{\gamma_t} - \frac{\dot \beta_t}{\beta_t} } {\cov}_\x(Z),
+\end{align*}
+noting that we may discard the $X_t$ term since we are conditioning on $X_t = \x$.
+\end{proof}
+
+% \section{Laundry list of assumptions}
+
+% \begin{itemize}
+%     \item $\pi_0, \pi_1$ have densities with respect to the Lebesgue measure.
+%     \item $\alpha_t, \beta_t, \gamma_t$ are continuously differentiable. (This ensures the paths are continuously differentiable.)
+%     \item $v^X$ exists, is locally bounded, and there is a unique solution to Equation (\ref{eq:probflowODE}) with velocity field $v^X$ for each $\x \in \R^d$.
+% \end{itemize}

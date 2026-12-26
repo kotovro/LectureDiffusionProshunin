@@ -1,0 +1,84 @@
+We collect in this section the main properties of the stochastic localization 
+process needed for our analysis. To be definite, we will focus
+on the stochastic localization process for the Gibbs measure \eqref{eq:sk},
+although most of what we will say generalizes to other probability measures in $\R^n$,
+ under suitable tail conditions. Throughout this section, the matrix
+ $\bA$ is viewed as fixed.
+ 
+Recalling the tilted measure $\mu_{\bA,\by}$ of Eq.~\eqref{eq:sktilted},
+and the SDE of Eq.~\eqref{eq:GeneralSDE}, we introduce the shorthand
+\[
+ \mu_t = \mu_{\bA,\by(t)}\, .
+ \]
+ %
+ 
+ The following properties are well known. See for instance~\cite[Propositions 9, 10]{eldan2022log} 
+ or~\cite{eldan2020taming}. We provide proofs for the reader's convenience.
+ %
+ \begin{lemma}\label{prop:stochloc1}
+For all $t \ge 0$ and all $\bx \in \{-1,+1\}^n$, 
+\begin{equation}\label{eq:L}
+ \rmd \mu_t(\bx) = \mu_t(\bx) \langle \bx - \m_{\bA,\by(t)} , \rmd \bB(t)\rangle  \, .
+ \end{equation}
+As a consequence, for any function $\varphi : \R^n \to \R^m$, the process 
+$\big(\E_{\bx \sim \mu_t}\big[\varphi(\bx)\big]\big)_{t \ge 0}$ is a martingale.  
+ \end{lemma}
+ %
+ \begin{proof}
+ Let us evaluate the differential of $\log \mu_t$. By writing $Z_t$
+ for the normalization constant $Z(\by(t))$ of Eq.~\eqref{eq:sktilted}, we get
+\begin{equation}\label{eq:logL}
+\rmd \log \mu_t (\bx) =  \langle \rmd \by(t) , \bx\rangle - \rmd \log Z_t\, .
+\end{equation}
+ Using It\^{o}'s formula for $Z_t$ we have
+\begin{align*}
+\rmd Z_t &= \rmd \sum_{\bx \in \{-1,+1\}^n} e^{(\beta/2)  \langle \bx, \bA \bx \rangle  + \langle \by(t) ,\bx\rangle}\\
+&=  \sum_{\bx \in \{-1,+1\}^n}  \big(\langle \rmd  \by(t) , \bx\rangle + \frac{1}{2}\|\bx\|^2 \rmd t\big) e^{(\beta/2)  \langle \bx, \bA \bx \rangle  + \langle  \by(t) , \bx\rangle} \, .
+\end{align*}
+Therefore, denoting by $[Z]_t$ the quadratic variation process associated to $Z_t$,
+\begin{align*}
+\rmd \log Z_t &= \frac{\rmd Z_t}{Z_t} - \frac{1}{2} \frac{\rmd [Z]_t}{Z_t^2} \\
+&= \langle \rmd  \by(t) , \m_{\bA,\by(t)}\rangle  +  \frac{1}{2} \E_{\mu_t}[\|\bx\|^2] \rmd t -  \frac{1}{2} \|\m_{\bA,\by(t)}\|^ 2 \rmd t \, \\
+&= \langle \rmd  \by(t) , \m_{\bA,\by(t)}\rangle  +  \frac{n}{2}  -  \frac{1}{2} \|\m_{\bA,\by(t)}\|^ 2 \rmd t \, .
+\end{align*}
+Substituting in~\eqref{eq:logL} we obtain
+\begin{align*}
+\rmd \log \mu_t (\bx) &= \langle \rmd  \by(t) , \bx - \m_{\bA,\by(t)}\rangle -  \frac{n}{2} \rmd t +  \frac{1}{2} \|\m_{\bA,\by(t)}\|^ 2 \rmd t \\
+&= \langle \rmd \bB_t , \bx - \m_{\bA,\by(t)}\rangle - \frac{1}{2} \|\bx - \m_{\bA,\by(t)}\|^ 2 \rmd t \, .
+\end{align*}
+Applying It\^{o}'s formula to $e^{\log \mu_t(\bx)}$ yields the desired result. 
+
+Finally, Eq.~\eqref{eq:L} implies that $\mu_t(\bx)$ is a martingale for every
+$\bx\in\{-1,+1\}^n$. Since $\E_{\bx \sim \mu_t}\big[\varphi(\bx)\big]$ is
+a linear combination of martingales, it is itself a martingale.
+\end{proof}
+%
+
+ \begin{lemma}[\cite{eldan2020taming}]\label{lem:covbound}
+For all $t >0$,
+\begin{equation}\label{eq:covbound}
+\E \cov(\mu_t) \preceq \frac{1}{ t } \bI_n \, .
+ \end{equation}
+ \end{lemma}
+%
+
+\begin{lemma}\label{lem:W2bound}
+For all $t>0$, 
+\begin{equation}\label{eq:W2bound}
+W_{2,n}\big(\mu_{\bA}, \cL(\m_{\bA,\by(t)})\big)^2 \le \frac{1}{t}\, .
+ \end{equation}
+In particular, the mean vector $\m_{\bA,\by(t)}$ converges in distribution to a random vector $\bx^\star \sim \mu_{\bA}$ as $t\to \infty$. 
+\end{lemma}
+%
+\begin{proof}
+ By Lemma~\ref{lem:covbound},
+ \[\E \big[\E_{\bx \sim \mu_t} [\|\bx - \m_{\bA,\by(t)}\|^2]  \big]\le \frac{n}{t} \, ,\]  
+ therefore 
+\[\E \Big[W_{2,n}\big(\mu_t, \delta_{\m_{\bA,\by(t)}}\big)^2\Big] \le \frac{1}{t} \, .\] 
+Notice that $(\mu,\nu)\mapsto W_{2,n}^2(\mu,\nu)$ is jointly convex.
+Since $\mu_{\bA} = \E [\mu_t] $, this implies
+\[
+    W_{2,n}\big(\mu_{\bA}, \cL(\m_{\bA,\by(t)})\big)^2 \le \E \Big[W_{2,n}\big(\mu_t, \delta_{\m_{\bA,\by(t)}}\big)^2\Big] \le \frac{1}{t}\, .
+    \qedhere
+\]
+\end{proof}

@@ -1,0 +1,819 @@
+\section{Generalization of the score network}\label{section:Appendix-Generalization}
+Now we consider the generalization error.
+As in \cref{section:Generalization}, we first consider the sup-norm of $\ell$ and evaluate the covering number.
+\subsection{Bounding sup-norm}\label{subsection:Appendix-Generalization-Prepare-1}
+\begin{lemma}\label{lemma:Appendix-Generalization-Prepare-1}
+     Suppose that $\|s(\cdot,t)\|_\infty = \Ord(\sigma_t^{-1}\log^\frac12 n)$, $\underline{T}=\mathrm{poly}(n^{-1})$ and $\overline{T}\simeq \log n$.
+     Then, we have that
+     \begin{align}
+         \int_{t=\underline{T}}^{\overline{T}}\int_{x_t}\|s(x_t,t)-\nabla \log p_t(x_t|x_0)\|^2 p_t(x_t|x_0)\dx_t\dt\lesssim \log^2 n.
+     \end{align}
+\end{lemma}
+\begin{proof}
+   The evaluation is mostly straightforward.
+    \begin{align}
+     &    \int_{t=\underline{T}}^{\overline{T}}\int_{x_t}\|s(x_t,t)-\nabla \log p_t(x_t|x_0)\|^2 p_t(x_t|x_0)\dx_t\dt
+      \\   & \leq 2 \int_{t=\underline{T}}^{\overline{T}}\int_{x_t}\|s(x_t,t)\|^2
+        p_t(x_t|x_0) \dx\dt
+       + 2 \int_{t=\underline{T}}^{\overline{T}}\int_{x_t}\|\log p_t(x_t|x_0)\|^2
+         p_t(x_t|x_0) \dx_t\dt
+              \\   & \lesssim
+               \int_{t=\underline{T}}^{\overline{T}} \frac{\log n}{\sigma_t^2}\dt 
+               +\int_{t=\underline{T}}^{\overline{T}}\frac{1}{\sigma_t^2}\dt
+                 \\   & \lesssim   \int_{t=\underline{T}}^{\overline{T}} \frac{\log n}{t\land 1}\dt 
+                 \leq (\log n )\cdot (\log \underline{T}^{-1} + \overline{T}) \lesssim \log^2 n
+    \end{align}
+    For the evaluation of $\int_{x_t}\|\log p_t(x_t|x_0)\|^2
+         p_t(x_t|x_0) \dx_t$, we used the fact that $p_t(x_t|x_0)$ is the density function of $\mathcal{N}(m_tx_0,\sigma_t^2)$.
+         Also, we used that $\underline{T}=\mathrm{poly}(n^{-1})$ and $\overline{T}\simeq \log n$ for the last inequality.
+\end{proof}
+\subsection{Covering number evaluation}\label{subsection:Appendix-CoveringNumber}
+\begin{lemma}[Covering number of $\mathcal{L}$]
+For a neural network $s\cdot \R^{d}\times \R\to \R^d$, we define $\ell\cdot \R^d\to \R$ as
+  \begin{align}\ell_s(x)=\int_{t=\underline{T}}^{\overline{T}}\int_{x_t}\|s(x_t,t)-\nabla \log p_t(x_t|x)\|^2 p_t(x_t|x)\dx\dt.
+\end{align}
+    For the hypothesis network class $\mathcal{S}\in \Phi(L,W,S,B)$, we define a function class $\mathcal{L}=\{\ell_s|\ s\in \mathcal{S}\}$.
+    If the corresponding $s$ is obvious for some $\ell_s$, we sometimes abbreviate $\ell_s$ as $\ell$.
+    
+    Assume that $s(x,t)$ is bounded by $\|\|s(\cdot,t)\|_2\|_{L^\infty} = \Ord(\sigma_t^{-1}\log^\frac12 n)$ uniformly over all $s\in \mathcal{S}$ and $C\geq 1$.
+    Then the covering number of $\mathcal{S}$ is evaluated by
+    \begin{align}\label{eq:Appendix-Generalization-CoveringNumber-1}
+         \log \mathcal{N}(\mathcal{S}, \|\|\cdot\|_2\|_{L^\infty ([-C,C]^{d+1})}, \delta) 
+         \lesssim 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)C),
+    \end{align}
+    and based on this, the covering number of $\mathcal{L}$ is evaluated by
+    \begin{align}\label{eq:Appendix-Generalization-CoveringNumber-2}
+        \log \mathcal{N}(\mathcal{L}, \|\cdot\|_{L^\infty ([-1,1]^d)}, \delta) \lesssim SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1) n)
+    \end{align}
+    when $\delta^{-1}, \underline{T}^{-1}, \overline{T}, N = {\rm poly}(n)$.
+\end{lemma}
+\begin{proof}
+The first bound \eqref{eq:Appendix-Generalization-CoveringNumber-1} is directly obtained from \citet{suzuki2018adaptivity}, with a slight modification of the input region.
+By following their proof, we can see that their $\delta$-net for the $L^\infty([0,1]^d)$-norm serves as the $C\delta$-net for the $L^\infty([-C,C]^d)$-norm. Therefore, we simply set $\delta\leftarrow C^{-1}\delta$ in their bound to obtain \eqref{eq:Appendix-Generalization-CoveringNumber-1}.
+
+    We next consider \eqref{eq:Appendix-Generalization-CoveringNumber-2}. First we clip the integral interval in the definition of $\ell$.
+    \begin{align}&\left|\ell_s(x)-\int_{t=\underline{T}}^{\overline{T}}\int_{\|x_t\|_\infty\leq \Ord(\sqrt{\log n})}\|s(x_t,t)-\nabla \log p_t(x_t|x)\|^2 p_t(x_t|x)\dx_t\dt\right|
+    \\
+   &\leq  \int_{t=\underline{T}}^{\overline{T}}
+    \int_{\|x_t\|_\infty\geq \Ord(\sqrt{\log n})}\|s(x_t,t)-\nabla \log p_t(x_t|x)\|^2 p_t(x_t|x)\dx_t\dt
+    \dt
+    \\ & \leq
+  \|\| s(\cdot,\cdot)\|_2\|_{L^\infty}^2 \int_{t=\underline{T}}^{\overline{T}} \int_{\|x_t\|_\infty\geq \Ord(\sqrt{\log n})}p_t(x_t|x)\dx_t\dt
+  +
+  \int_{t=\underline{T}}^{\overline{T}} \int_{\|x_t\|_\infty\geq \Ord(\sqrt{\log n})}\|\nabla \log p_t(x_t|x)\|^2p_t(x_t|x)\dx_t\dt.
+  \label{eq:Appendix-Generalization-CoveringNumber-3}
+\end{align}
+Because $p_t(x_t|x)$ is the density function of $\mathcal{N}(m_tx|\sigma_t^2)$, we can show that $\int_{\|x_t\|_\infty\geq \Ord(\sqrt{\log n})}p_t(x_t|x)\dx_t$ and $\int_{\|x_t\|_\infty\geq \Ord(\sqrt{\log n})}\|\nabla \log p_t(x_t|x)\|^2p_t(x_t|x)\dx_t$ are bounded by $\frac{\delta}{3\overline{T}(\|\| s(\cdot,\cdot)\|_2\|_{L^\infty}^2\lor 1)}$ if $\delta^{-1}, \underline{T}^{-1}, \overline{T}, N = {\rm poly}(n)$ and the hidden constant in $\Ord(\sqrt{\log n})$ is sufficiently large (see \cref{Lemma:GaussianBound}).
+Therefore, \eqref{eq:Appendix-Generalization-CoveringNumber-3} is bounded by 
+\begin{align}
+    \|\| s(\cdot,\cdot)\|_2\|_{L^\infty}(\overline{T}-\underline{T})\cdot \frac{\delta}{3\overline{T}\|\| s(\cdot,\cdot)\|_2\|_{L^\infty}} + (\overline{T}-\underline{T})\cdot \frac{\delta}{3\overline{T}} \leq \frac23 \delta.
+    \label{eq:Appendix-Generalization-CoveringNumber-6}
+\end{align}
+    We then take $C={\rm poly}(n)\gtrsim\sqrt{\log n}$ and construct $\frac{\delta}{3}$-net for a set of
+    \begin{align}\label{eq:Appendix-Generalization-CoveringNumber-7}
+       \ell'(x):= \int_{t=\underline{T}}^{\overline{T}}\int_{\|x_t\|_\infty\leq C}\|s(x_t,t)-\nabla \log p_t(x_t|x)\|^2 p_t(x_t|x)\dx_t\dt
+    \end{align}
+    over all $s\in \mathcal{S}$.
+    For this, we take $\frac{\delta}{n^{\Ord(1)}}$-net of $\mathcal{S}$ with the $L^\infty ([-C,C]^{d+1})$-norm.
+    According to \eqref{eq:Appendix-Generalization-CoveringNumber-1}, the covering number is evaluated as
+       \begin{align}
+         \log \mathcal{N}\left(\mathcal{S}, \|\|\cdot\|_2\|_{L^\infty ([-C,C]^{d+1})}, \frac{\delta}{n^{\Ord(1)}}\right) 
+         \lesssim 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)n).
+    \end{align}
+    % by using $C, \overline{T}\simeq \log n$. 
+    For different $s$ and $s'$, because $\|\nabla \log p_t(x_t|x)\|\lesssim \frac{C}{\sigma_t^2}$ for $\|x_t\|_\infty \leq C$, 
+    we have that
+    \begin{align} \label{eq:Appendix-Generalization-CoveringNumber-4}
+     & |  \|s(x_t,t)-\nabla \log p_t(x_t|x)\|^2-\|s'(x_t,t)-\nabla \log p_t(x_t|x)\|^2|
+    \\  & \leq
+     (\|s(x_t,t)-\nabla \log p_t(x_t|x)\|+\|s'(x_t,t)-\nabla \log p_t(x_t|x)\|^2)
+     |
+     \|s(x_t,t)-\nabla \log p_t(x_t|x)\|-\|s'(x_t,t)-\nabla \log p_t(x_t|x)\||
+     \\ & \leq
+     (\|\| s(\cdot,\cdot)\|_2\|_{L^\infty}+\|\| s'(\cdot,\cdot)\|_2\|_{L^\infty} + 2C/\sigma_t^2)\cdot \frac{\delta}{n^{\Ord(1)}}.\label{eq:Appendix-Generalization-CoveringNumber-5}
+    \end{align}
+    By taking the hidden constant in $\frac{\delta}{n^{\Ord(1)}}$ sufficiently large, this is further bounded by $\frac{\delta}{3\overline{T}(2C)^d}$ when $C, \underline{T}^{-1}, \overline{T} = {\rm poly}(n)$.
+    Integrating \eqref{eq:Appendix-Generalization-CoveringNumber-4} and \eqref{eq:Appendix-Generalization-CoveringNumber-5} over $ \int_{t=\underline{T}}^{\overline{T}}\int_{\|x_t\|_\infty\leq C}\dx_t\dt$ yields that this $\frac{\delta}{n^{\Ord(1)}}$-net of $\mathcal{S}$ actually gives the $\frac{\delta}{3}$-net for the set of \eqref{eq:Appendix-Generalization-CoveringNumber-7}; finally, we have obtained the $\delta$-net for $\mathcal{L}$ together with \eqref{eq:Appendix-Generalization-CoveringNumber-6}.
+\end{proof}
+% \subsection{Modification for the backward process}
+% Based on the above bounds, we slightly modify the backward process, which eases the difficulties coming from the unboundedness.
+% Remember the original definition of $(Y_t)_{t=0}^{\overline{T}}$:
+% and $(\hat{Y}_t)_{t=0}^{\overline{T}}$:
+% \begin{align}\label{eq:Appendix-HPB-Modify-1}
+%         \mathrm{d}Y_t & =\beta_t (Y_t + 2\nabla \log p_t(Y_t))\mathrm{d}t+\sqrt{2\beta_{\overline{T}-t}} \mathrm{d}B_t
+%     ,\quad Y_0 \sim p_{\overline{T}}.
+% \end{align}
+% First, we define $d+1$-dimensional set $A\subseteq \R^{d+1}$ as
+% \begin{align}
+%     A=\left\{(x,t)\in \R^d \times \R \left|\ \|x\|_\infty\leq  m_{\overline{T}-t}+C_{{\rm a},1}\sigma_{\overline{T}-t}\sqrt{\log (\eps^{-1}\underline{T}^{-1}\overline{T})}, \ \underline{T}\leq t \leq \overline{T}
+%     \right.\right\}.
+% \end{align}
+% According to \cref{lemma:Appendix-HPB-1}, with probability at least $1-\eps$, a path of the backward process $(Y_t)_{t=0}^{\overline{T}}$ satisfies $ (Y_t,\overline{T}-t) \in A$ for all $\underline{T}\leq t \leq \overline{T}$.
+% Thus, we modify \eqref{eq:Appendix-HPB-Modify-1} as
+% \begin{align}\label{eq:Appendix-HPB-Modify-1}
+%         \mathrm{d}Y_t & =\beta_t \left(Y_t + 2\mathbbm{1}[(Y_t,\overline{T}-t)\in A]\nabla \log p_t(Y_t) + 2\mathbbm{1}[(Y_t,\overline{T}-t)\notin A] \hat{s}(Y_t,\overline{T}-t)\right)\mathrm{d}t+\mathbbm{1}\sqrt{2\beta_{\overline{T}-t}} \mathrm{d}B_t
+%     ,\quad Y_0 \sim p_{\overline{T}}.
+% \end{align}
+% Because
+% \subsection{Uoaaa}
+
+\subsection{Generalization error bound on the score matching loss}
+This subsection gives the complete proof of \cref{Theorem:Generalization}.
+First, the following relationship is useful.
+This shows the equivalence of explicit score matching and denoising score matching, and can be used to show that the minimizer of the empirical denoising score matching also approximately minimizes the explicit score matching loss.
+\begin{lemma}[Equivalence of explicit score matching and denoising score matching (\citet{vincent2011connection})]\label{Lemma:VincentEquivalence}
+    The following equality holds for all $s(x_t,t)$ and $t>0$:
+       \begin{align}
+         \int_{x_t} \|s(x_t,t) - \nabla \log p_t(x_t)\|^2 p_t(x_t) \dx_t
+=  \int_{x_0}\int_{x_t}  \|s(x_t,t)-\nabla \log p_t(x_t|x_0) \|^2p_t(x_t|x_0)p_0(x_0) \dx_0\dx_0 + C
+        ,
+    \end{align} 
+    where $C = \int_{x_t}\|\nabla \log p_t(x_t)\|^2 p_t(x_t) \dx_t - \int_{x_0}\int_{x_t}  \|\nabla \log p_t(x_t|x_0) \|^2p_t(x_t|x_0)p_0(x_0)\dx_t\dx_0$.
+\end{lemma}
+\begin{proof}
+    The proof follows \citet{vincent2011connection}.
+    \begin{align}
+        & \int_{x_t} \|s(x_t,t) - \nabla \log p_t(x_t)\|^2 p_t(x_t) \dx_t
+    \\ &  = - 2 \int_{x_t} p_t(x_t) s(x_t,t)^\top \nabla \log p_t(x_t) \dx +\int_{x_t} \|s(x_t,t)\|^2 p_t(x_t) \dx_t+ \int_{x_t}\|\nabla \log p_t(x_t)\|^2 p_t(x_t) \dx
+      \\&  =   - 2 \int_{x_t} s(x_t,t)^\top \nabla p_t(x_t) \dx_t +\int_{x_t} \|s(x_t,t)\|^2 p_t(x_t) \dx_t+ \int_{x_t}\|\nabla \log p_t(x_t)\|^2 p_t(x_t) \dx %\quad (\text{by $\nabla \log p_t(x) = (\nabla p_t(x)) / p_t(x)$})
+        \\&  =   - 2 \int_{x_t} s(x_t,t)^\top \nabla \left(\int_{x_0} p_t(x_t|x_0) p_0(x_0) \dx_0\right) \dx_t +\int_{x_t} \|s(x_t,t)\|^2 p_t(x_t) \dx_t+ \int_{x_t}\|\nabla \log p_t({x_t})\|^2 p_t({x_t}) \dx_t   
+        % \\& \hspace{120mm}(\text{by $p_t(x) = \int_y p_t(x|y) p_0(y) \dy$})
+        \\&  =   - 2 \int_{x_t} s(x_t,t)^\top \left(\int_{x_0} p_0(x_0) \nabla p_t(x_t|x_0) \dx_0\right) \dx_t +\int_{x_t} \|s(x_t,t)\|^2 p_t(x_t) \dx_t+ \int_{x_t}\|\nabla \log p_t({x_t})\|^2 p_t({x_t}) \dx_t     
+        \\&  =   - 2 \int_{x_t}p_t(x_t|y)p_0(x_0) s(x_t,t)^\top \left(\int_{x_0}  \nabla \log p_t(x_t|x_0) \dx_0\right) \dx_t +\int_{x_t} \|s(x_t,t)\|^2 p_t(x_t) \dx_t+ \int_{x_t}\|\nabla \log p_t({x_t})\|^2 p_t({x_t}) \dx_t       
+        \\&  =   - 2 \int_{x_0} \int_{x_t} p_t(x_t|x_0)p_0(x_0)  s(x_t,t)^\top  \nabla \log p_t(x_t|x_0) \dx_t\dx_0 +\int_{x_0}\int_{x_t}p_t(x_t|x_0)p_0(x_0) \|s(x_t,t)\|^2 \dx_t\dx_0
+        \\ &\hspace{105mm}+ \int_{x_t}\|\nabla \log p_t(x_t)\|^2 p_t(x_t) \dx_t 
+        \\&  =  \int_{x_0}\int_{x_t} p_t(x_t|x_0)p_0(x_0) \|s(x_t,t)-\nabla \log p_t(x_t|x_0) \|^2 \dx_t\dx_0+ \int_{x_t}\|\nabla \log p_t(x_t)\|^2 p_t(x_t) \dx_t \\ & \hspace{105mm}- \int_{x_0}\int_{x_t} p_t(x_t|x_0)p_0(x_0) \|\nabla \log p_t(x_t|x_0) \|^2\dx_t\dx_0
+        ,
+    \end{align}
+    where we used $\nabla \log p_t(x_t) = (\nabla p_t(x_t)) / p_t(x_t)$ for the second, $p_t(x_t) = \int_{x_0} p_t(x_t|x_0) p_0(x_0) \dx_0$ for the third, $ \nabla \log p_t(x_t|x_0) = (\nabla p_t(x_t|x_0) )/p_t(x_t|x_0) $ for the fifth equalities.
+
+\end{proof}
+% Then, we evaluate the generalization error based on the covering number evaluation.
+% \begin{theorem}[Generalization error bound based on the covering number]\label{Theorem:ExtendedSchmidt}
+% Let $\hat{s}$ be the minimizer of 
+% \begin{align}\label{eq:TheoremExtendedSchmidt-1}
+%     \frac1n \sum_{i=1}^n \|s(x_{t_i,i},t_i) - \nabla \log p_t(x_{t,i}|x_{0,i})\|_2^2,
+% \end{align}
+% taking values in $\mathcal{S}\subset L^2(\R^d \times [\tA,\tB])$.
+% For each $s\in \mathcal{S}$, 
+% let $\ell(t,x_0,x_t) = \|s(x_t,t) - \nabla \log p_t(x_t|x_0)\|_2^2$ and $\mathcal{L}$ be a set of $\ell$ corresponding to each $s\in \mathcal{S}$.
+% Suppose that for each $\eps>0$ there exist a constant $\ConstErrBoundA=\ConstErrBoundA(\eps)>0$ and an event $\mathcal{E}$ (for $t\sim \mathrm{Unif}(\tA,\tB)$, $x_0 \sim p_0$, and $x_t\sim p_t(x_t|x_0)$) with which the following holds.
+% \begin{itemize}
+%     \item[{\rm(i)}] Each $s\in \mathcal{S}$ satisfies $\|s(x,t)\|\leq \frac{\ConstErrBoundA}{\sigma_t}$ for all $x$ and $t$.
+%     \item[{\rm(ii)}] $\int_{x_t}p_t(x_t) \|\nabla \log p_t(x_t)\| \mathrm{d}x_t\leq \frac{\ConstErrBoundA}{\sqrt{t}}$ and $\int\mathbbm{1}[\bar{\mathcal{E}}] p_t(x_t) \|\nabla \log p_t(x_t)\|^2 \mathrm{d}x_t \leq \eps$ hold for all $t$.
+%     Moreover, %fot $t\sim \mathrm{Unif}(\tA,\tB)$ and $x_t\sim p_t$,
+%     % there exists a event $\mathcal{E}$ where 
+%     $\|\nabla \log p_t(x_t)\| \leq \frac{\ConstErrBoundA}{\sqrt{t}}$ holds on $\mathcal{E}$. % and $\mathbb{P}[\bar{\mathcal{E}}_1]\leq \eps$
+%     \item[{\rm(iii)}] $\int_{x_t}p_t(x_t|x_0) \|\nabla \log p_t(x_t|x_0)\|^2 \mathrm{d}x_t\leq \frac{\ConstErrBoundA}{\sqrt{t}}$  and $\int\mathbbm{1}[\bar{\mathcal{E}}] p_t(x_t|x_0) \|\nabla \log p_t(x_t|x_0)\|^2 \mathrm{d}x_t\leq \eps$ holds for all $x_0$ and $t$.
+%     Moreover, %for $t\sim \mathrm{Unif}(\tA,\tB)$, $x_0 \sim p_0$, and $x_t\sim p_t(x_t|x_0)$, 
+%    $\|\nabla \log p_t(x_t|x_0)\| \leq \frac{\ConstErrBoundA}{\sqrt{t}}$ holds on $\mathcal{E}$.
+%    % and $\int_{\bar{\mathcal{E}}_2}\frac{1}{\tB-\tA} p_0(x_0)p_t(x_t|x_0) \|\nabla \log p_t(x_t|x_0)\|^2 \mathrm{d}x_t\mathrm{d}x_0\dt \leq \eps$. % and $\mathbb{P}[\bar{\mathcal{E}}_2]\leq \eps$.
+%     \item[{\rm(iv)}] $\mathbb{P}[\bar{\mathcal{E}}]\leq \eps$
+% \end{itemize}
+
+% % each $s\in \mathcal{S}$ satisfies
+% % $\|s(x,t)\|\leq \frac{\ConstErrBoundA}{\sigma_t}$ for all $x$ and $t$,  
+% % %\ConstDensityBoundD$
+% % $\int_{x_t}p_t(x_t|x_0) \|\nabla \log p_t(x_t|x_0)\| \leq \frac{\ConstErrBoundA}{\sqrt{t}}$ holds for all $x_0$ and $t$, and $\int_{x_t}p_t(x_t) \|\nabla \log p_t(x_t)\| \leq \frac{\ConstErrBoundA}{\sqrt{t}}$ holds for all $t$.
+% Then, for an arbitrary $\delta>0$, if $N := N(\mathcal{S}, \|\|\cdot\|_2\|_{L^\infty(\R^d\times [\tA,\tB])},\delta)\geq 3$, we have that
+%  \begin{align}\label{eq:TheoremExtendedSchmidt-2}
+%     &     \int_{t=\tA}^{\tB}\int_x\|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx \\&\leq 2 \inf_{s\in \mathcal{S}}\int_{\tA}^{\tB}\int_x \|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x) \dx \dt +\frac{2\ConstErrBoundA}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta.
+%     \end{align}
+% \end{theorem}
+% \begin{proof}
+%     For convenience, we let
+%     \begin{align}
+%         \ell(t,x_0,x_t) = \|s(x_t,t) - \nabla \log p_t(x_t|x_0)\|_2^2 
+%     \end{align}
+%     and define $\hat{\ell}$ and $\ell^\circ$ for $\hat{s}$ and $s^\circ$ in the same way.
+%     With this notation, 
+%     \eqref{eq:TheoremExtendedSchmidt-1} is written as $ \frac1n\sum_{i=1}^n \ell(t_i,x_{0,i},x_{t,i})$.
+%     Let $s^\circ(x,t) = \nabla \log p_t(x)$ and we define \eqref{eq:TheoremExtendedSchmidt-2} as $R(\hat{s}, s^\circ)$.
+%     We can also write
+%     \begin{align}
+%         R(\hat{s}, s^\circ) & = \int_{t=\tA}^{\tB} \int_{x} \|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx
+%         -
+%        \underbrace{ \int_{t=\tA}^{\tB} \int_{x} \|s^\circ(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx}_{=0}
+%    \\  &=
+%      \int_y\int_{t=\tA}^{\tB}\int_x \|\hat{s}(x,t)-\nabla \log p_t(x|y) \|^2p_t(x|y)p_0(y) \dx\dt\dy+ \int_{t=\tA}^{\tB} C_t \dt
+%   \\& \hspace{35mm}   -
+%      \int_y\int_{t=\tA}^{\tB} \int_x  \|\hat{s}^\circ(x,t)-\nabla \log p_t(x|y) \|^2p_t(x|y)p_0(y) \dx\dt\dy - \int_{t=\tA}^{\tB} C_t \dt
+%      \\&=\label{eq:TheoremExtendedSchmidt-3}
+%      \mathbb{E}_{\{x_i'\}_{i=1}^n} \left[ \frac1n\sum_{i=1}^n (\hat{\ell}(t_i',x_{0,i}',x_{t_i',i}')-\ell(t_i',x_{0,i}',x_{t_i',i}')) \right]
+%     \end{align}
+%     with $\{(t_i',x_{0,i}',x_{t_i',i}')\}_{i=1}^n$, another i.i.d. sample from $x_{0,i}'\sim p_0, t_i\sim [\underline{T},\overline{T}], x_{t,i}'\sim p_{t_i'}(x_{t,i}'|x_{0,i}')$ and independent of $\{x_i\}_{i=1}^n$.
+%     For the second equality, we used \cref{Lemma:VincentEquivalence}.
+%     In the following, we sometimes abbreviate $(t_i,x_{0,i},x_{t_i,i})$ as $x_i$ and $(t_i',x_{0,i}',x_{t_i',i}')$ as $x_i'$.
+    
+%     First, we evaluate the value of 
+%     \begin{align}
+%         D := \left| \mathbb{E}_{x_i}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i)-\ell(x_i))\right]
+%         - R(\hat{\ell}, \ell^\circ)
+%         \right|.
+%     \end{align}
+%     Using \eqref{eq:TheoremExtendedSchmidt-3}, we obtain
+%     \begin{align}
+%         D = \left| \mathbb{E}_{x_i,x_i'}\left[\frac1n\sum_{i=1}^n ((\hat{\ell}(x_i)-\ell(x_i))-(\hat{\ell}(x_i')-\ell(x_i'))) \right]\right| 
+%         \leq 
+%        \frac1n \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n ((\hat{\ell}(x_i)-\ell(x_i))-(\hat{\ell}(x_i')-\ell(x_i')))  \right| \right]
+%        .
+%     \end{align}
+%     Let $\mathcal{S}_{\rm d} = \{s_1,s_2,\cdots,s_N\}$ be a $\delta$-covering of $\mathcal{S}$ with the minimum cardinality in the $L^\infty(\R^d \times [\tA,\tB])$ metric and $\mathcal{L}_{\rm d} = \{\ell_1,\ell_2,\cdots,\ell_N\}$ be the corresponding set to $\mathcal{S}_{\rm d}$.
+%     From the assumption of $N(\mathcal{S}, \|\cdot\|_{\infty},\delta)\geq 3$, we have $\log N \geq 1$.
+%     We define $g_j(x_i,x_i')=(\ell_j(x_i) - \ell^\circ (x_i)) - (\ell_j(x_i') - \ell^\circ (x_i'))$ and a random variable $J$ taking values in $\{1,2,\cdots,N\}$ such that $\|\hat{s} - s_J\|_{\infty} \leq \delta$, so that we have
+%     \begin{align}
+%         D &\leq \frac1n  \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right] 
+%             + \mathbb{E}_{x_i,x_i'}[|(\hat{\ell}(x_1) - \ell_J (x_1)) - (\hat{\ell}(x_1') - \ell_J (x_1')|]
+%           \\ &  \leq 
+%             \frac1n  \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right] + 4\delta C_s \sqrt{\tB}
+%            ,  \label{eq:TheoremExtendedSchmidt-4}
+%     \end{align}
+%     where we used
+%     \begin{align}
+%      &   \mathbb{E}_{x_i,x_i'}[|(\hat{\ell}(x_1) - \ell_J (x_1)) - (\hat{\ell}(x_1') - \ell_J (x_1')|]
+%        \\ & = \mathbb{E}_{x_i,x_i'}[\|\hat{s}(x_{t_1',1},t_1) - \nabla \log p_{t_1}(x_{t_1,1}|x_{0,1})\|^2
+%        -
+%        \|s^\circ(x_{t,1},t_1) - \nabla \log p_{t_1}(x_{t_1,1}|x_{0,1})\|^2]
+%        \\ &\quad -
+%         \mathbb{E}_{x_i,x_i'}[\|\hat{s}(x_{t_1',1}',t_1') - \nabla \log p_{t_1'}(x_{t_1',1}'|x_{0,1}')\|^2
+%         +
+%         \|s^\circ(x_{t,1}',t_1') - \nabla \log p_{t_1'}(x_{t_1',1}'|x_{0,1}')\|^2]
+%         \\ & \leq
+%         \|\|\hat{s}-s^\circ\|_2\|_\infty\cdot \mathbb{E}_{x_i,x_i'}[\|\hat{s}(x_{t,1})\| + 2\|\nabla \log p_{t_1}(x_{t_1,1},t_1)\| +2 \| \nabla \log p_{t_1}(x_{t_1,1}|x_{0,1})\|]
+%            \\ &\quad +
+%         \|\|\hat{s}-s^\circ\|_2\|_\infty\cdot \mathbb{E}_{x_i,x_i'}[\|\hat{s}(x_{t_1',1}',t_1')\| + 2\|\nabla \log p_{t_1'}(x_{t_1',1}')\| +2 \| \nabla \log p_{t_1'}(x_{t_1',1}'|x_{0,1}')\|]
+%         \\ & \leq 2\delta \cdot \left(
+%         \int_t \|\hat{s}(\cdot,t_1)\|_\infty \dt + \int_t \int_{x_t}p_t(x_t)\|\nabla \log p_{t}(x_t)\|\mathrm{d}x_t \dt +
+%         \int_t \sup_{x_0}\int_{x_t}p_t(x_t|x_0)\|\nabla \log p_{t}(x_t|x_0)\|\mathrm{d}x_t \dt
+%         \right)
+%         \\ & \leq
+%         \delta \cdot 4\int_{t=\tA}^{\tB} \frac{C_s}{\sqrt{t}} \dt 
+%         \leq 4\delta C_s \sqrt{\tB}
+%         \label{eq:TheoremExtendedSchmidt-10}.
+%     \end{align}
+    
+%     Now we would like to bound $\frac1n\mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right]$ in \eqref{eq:TheoremExtendedSchmidt-4}, but the unboundedss should be carefully treated.
+%     For $\eps$ (which is adjusted later), we take $C_s=C_s(\eps/(2n))$.
+%     For each of $x_i$, the event $\mathcal{E}_{i}$, which is referred to as $\mathcal{E}$ in the assumption, is considered.
+%     Also, for each of $x_i'$, similarly $\mathcal{E}_{i}'$ is considered.
+%     Then, we take $\mathcal{E}$ as the intersection set of all $\mathcal{E}_{i}$ and $\mathcal{E}_{i}'$.
+%     Note that on $g_j(x_i,x_i')$ is still mean-zero about the conditional expectation on $\mathcal{E}$ because of the symmetry of $x_i$ and $x_i'$.
+
+%     We first consider expectation on $\bar{\mathcal{E}}$.
+%     By decomposing $\ell_j$, we have that
+%     \begin{align}
+%         \frac1n\mathbb{E}_{x_i,x_i'}\left[\mathbbm{1}[\bar{\mathcal{E}}]\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right]
+%       &  = \frac1n\mathbb{E}\left[\mathbbm{1}[\bar{\mathcal{E}}]\left|\sum_{i=1}^n(\ell_j(x_i) - \ell^\circ (x_i)) - (\ell_j(x_i') - \ell^\circ (x_i')) \right|\right]
+%      \\ & \leq  \mathbb{E}\left[\mathbbm{1}[\bar{\mathcal{E}}]\left[4\sup_{s\in \mathcal{S}}\|s(x_{t_1,1},x_1)\|^2 + 
+%        4 \|\nabla \log p_{t_1}(x_{t_1,1})\|^2 + 8 \|\nabla \log p_{t_1}(x_{t_1,1}|x_{0,1})\|^2\right]\right]
+%     \\ & \leq 4\eps \int_{t=\tA}^{\tB} C_s/t \dt 
+%     + 4\int_{t=\tA}^{\tB} 4 (\eps/2n + \eps C_s^2/t)\dt  + 8\int_{t=\tA}^{\tB} 8 (\eps/2n + \eps C_s^2/t) \dt
+%    \\ & \leq 16 \eps C_s^2 \log (\tB/\tA) + 12\eps(\tB-\tA),
+%     \end{align}
+%     where we used the observation that if $x_1\in \mathcal{E}_1$ then $\|\nabla \log p_{t_1}(x_{t_1,1})\|^2$ and $\|\nabla \log p_{t_1}(x_{t_1,1}|x_{0,1})\|^2$ are bounded by $C_s/\sqrt{t}$ and $\mathbb{E}[\mathbbm{1}[\bar{\mathcal{E}}]\mathbbm{1}[x_1\in \mathcal{E}_1]]\leq \eps$.
+%     On the other hand, for the unbounded case we use the fact that $\mathcal{E}\subset \mathcal{E}_1$ and the assumptions $\int_{\bar{\mathcal{E}}} p_t(x_t) \|\nabla \log p_t(x_t)\|^2  \mathrm{d}x_t \leq \eps/2n$ and $\int_{\bar{\mathcal{E}}} p_t(x_t|x_0) \|\nabla \log p_t(x_t|x_0)\|^2 \mathrm{d}x_t \leq \eps/2n$.
+    
+%     % We consider conditioning by the event $\mathcal{E}$ where each $\|\nabla \log p_{t_i}(x_{t_i,i})\| $ and $\|\nabla \log p_{t_i}(x_{t_i,i}|x_{0,i})\| $ is bounded.
+%     % According to the assumption, for $\eps$ (which is adjusted later), we take $C_s=C_s(\eps/(4n))$, so that $\mathbb{P}[\bar{\mathcal{E}}]\leq \eps$ and the following holds:
+%     % \begin{itemize}
+%     % \item $\|\nabla \log p_{t_i}(x_{t_i,i})\| \leq \frac{\ConstErrBoundA}{\sqrt{t_i}}$ and $\|\nabla \log p_{t_i'}(x_{t_i',i}')\| \leq \frac{\ConstErrBoundA}{\sqrt{t_i'}}$ holds on $\mathcal{E}$, and $\int_{\bar{\mathcal{E}}}\frac{1}{\tB-\tA} p_t(x_t) \|\nabla \log p_t(x_t)\| \dt \mathrm{d}x_t \leq \frac{\eps}{4n}+\frac{\eps\ConstErrBoundA^2}{\tA}$.
+%     % \item $\|\nabla \log p_{t_i}(x_{t_i,i}|x_{0,i})\| \leq \frac{\ConstErrBoundA}{\sqrt{t_i}}$ and $\|\nabla \log p_{t_i'}(x_{t_i',i}'|x_{0,i}')\| \leq \frac{\ConstErrBoundA}{\sqrt{t_i'}}$ holds on $\mathcal{E}$, and $\int_{\bar{\mathcal{E}}}\frac{1}{\tB-\tA} p_0(x_0)p_t(x_t|x_0) $ $\|\nabla \log p_t(x_t|x_0)\|^2 \mathrm{d}x_t\mathrm{d}x_0\dt \leq \frac{\eps}{4n}+\frac{\eps\ConstErrBoundA^2}{\tA}$.
+%     % \end{itemize}
+%     % These bounds are derived by taking intersection of $\mathcal{E}_1$ and $\mathcal{E}_2$ for all $x_i$ and $x_i'$.
+%     % Then we take expectation of $\mathbb{E}_{x_i,x_i'}[G^2]$
+    
+%     Then we consider the expectation on $\mathcal{E}$.
+%     We divide $[\tA,\tB]$ into $\tA=\tau_1<\tau_2<\cdots<\tau_{\lceil\log_2 (\tB/\tA)\rceil}\geq \tA$ with $\tau_2/\tau_1\leq 2$.
+    
+%     % For the moment, we condition all expectations by $\mathcal{E}$ without explicitly stating so, for simple presentation.
+
+
+
+    
+%     We define $r_j:= \max \{ A, \sqrt{\mathbb{E}_{x_1'}[\ell_j(x_1') - \ell^\circ(x_1')]}\}\ (j=1,2,\cdots,N)$ and a random variable
+%     \begin{align}
+%         G:= \max_{1\leq j\leq N}\left|\sum_{i=1}^n\frac{g_j(x_i,x_i')}{r_j}\right|,
+%     \end{align}
+%     where $A>0$ is a constant adjusted later.
+%     Then we further evaluate \cref{eq:TheoremExtendedSchmidt-4} as
+%     \begin{align}
+%         D & \leq \frac{1}{n}\mathbb{E}_{x_i,x_i'}[r_J G]+4\delta C_s \sqrt{\tB}
+%         \leq
+%         \frac1n\sqrt{\mathbb{E}_{x_i,x_i'}[ r_J^2]\mathbb{E}_{x_i,x_i'}[G^2]} +4\delta C_s \sqrt{\tB}
+%        \\ & \leq
+%         \frac12\mathbb{E}_{x_i,x_i'}[r_J^2] + \frac{1}{2n^2}\mathbb{E}_{x_i,x_i'}[G^2]  +4\delta C_s \sqrt{\tB}
+%         \label{eq:TheoremExtendedSchmidt-5}
+%         ,
+%     \end{align}
+%     by the Cauthy-Schwarz inequality and the AM-GM inequality.
+%     The definition of $J$ yields that
+%     \begin{align}
+%         \mathbb{E}_{x_i,x_i'}[r_J^2]
+%         \leq A^2 + \mathbb{E}_{x_1'}[\ell_J(x_1') - \ell^\circ(x_1')]
+%         \leq
+%         A^2 + \mathbb{E}_{x_1'}[\hat{\ell}(x_1') - \ell^\circ(x_1')] + 2\delta C_s \sqrt{\tB}
+%         = R(\hat{\ell}, \ell^\circ) + A^2  +2\delta C_s \sqrt{\tB},\label{eq:TheoremExtendedSchmidt-6}
+%     \end{align}
+%     where for the second inequality we applied the same argument used for \eqref{eq:TheoremExtendedSchmidt-10}.
+
+%     Now we bound $\mathbb{E}_{x_i,x_i'}[G^2t\log \tA^{-1}]$.
+%     Because of the independence of $x_i$ and $x_i'$, we have that
+%     \begin{align}
+%     \mathbb{E}_{x_i,x_i'}\left[t\left(\sum_{i=1}^n \frac{g_j(x_i,x_i')}{r_j}\right)^2\right]
+%    & \leq 
+% \sum_{i=1}^n\mathbb{E}_{x_i,x_i'}\left[t\left(\frac{g_j(x_i,x_i')}{r_j}\right)^2\right]
+%     \\ & =
+% \sum_{i=1}^n\left(\mathbb{E}_{x_i,x_i'}\left[\frac{t(\ell_j(x_i) - \ell^\circ (x_i))^2}{r_j^2}\right]
+%       + \mathbb{E}_{x_i,x_i'}\left[\frac{t(\ell_j(x_i') - \ell^\circ (x_i'))^2}{r_j^2}\right]\right)
+% %   \\ & =
+% % \sum_{i=1}^n\left(\mathbb{E}_{x_i,x_i'}\left[\frac{t(\ell_j(x_i) - \ell^\circ (x_i))^2}{r_j^2}\right]
+% %       + \mathbb{E}_{x_i,x_i'}\left[\frac{t(\ell_j(x_i') - \ell^\circ (x_i'))^2}{r_j^2}\right]\right)
+%       \\ & \leq 16\ConstErrBoundA^2 n
+%     \end{align}
+%     holds, where we used the fact that $g_j(x_i,x_i')$ is still centered in conditional expectation for the first equality and
+%     %$|\ell_j(x) - \ell^\circ(x)|$ is bounded by $\ConstErrBoundA$.
+%     \begin{align}
+%        & \mathbb{E}_{x_i,x_i'}\left[t(\ell_j(x_i) - \ell^\circ (x_i))^2\right]
+%      \\ &  =\mathbb{E}_{t\sim \mathrm{Unif}[\tA,\tB]}\mathbb{E}_{x_{0,1}\sim p_0,x_{t,1}\sim p_t(x_{t,1}|x_{0,1})}\left[\left.t(\ell_j(t,x_{0,1},x_{t,1}) - \ell^\circ (t,x_{0,1},x_{t,1}))^2\right|t\right]
+%      \\ &  \leq \mathbb{E}_{t\sim \mathrm{Unif}[\tA,\tB]}\mathbb{E}_{x_{0,1}\sim p_0,x_{t,1}\sim p_t(x_{t,1}|x_{0,1})}\left[\left. t(\ell_j(t,x_{0,1},x_{t,1}) - \ell^\circ (t,x_{0,1},x_{t,1})) 8 C_s^2/t\right|t\right]
+%        \\ &  = 8 C_s^2\mathbb{E}_{x_i,x_i'}\left[\ell_j(x_i) - \ell^\circ (x_i)\right],
+%     \end{align}
+%     where for the inequality we used the decomposition of $\ell_j$ and $\ell^\circ $, and the boundedness of $\hat{s}$, $s^\circ(x_i)$, $\nabla \log p_{t_i}(x_{t_i,i})$, and $\nabla \log p_{t_i}(x_{t_i,i}|x_{0,i})$ with $C_s/\sqrt{t}$ on $\mathcal{E}$.
+
+%     Also, $\sqrt{t}\frac{g_j(x_i,x_i')}{r_j}$ is bounded with $\ConstErrBoundA/A$.
+%     Then, using Bernstein's inequality, we have that
+%     \begin{align}
+%         \mathbb{P}[G^2 \geq t] = \mathbb{P}[G \geq \sqrt{t}] \leq
+%         2N\exp\left( - \frac{t}{2\ConstErrBoundA(2n+\frac{\sqrt{t}}{3A})}\right),
+%     \end{align}
+%     for any $t\geq 0$.
+%     This gives evaluation of $\mathbb{E}_{x_i,x_i'}[G^2]$.
+%     For any $t_0>0$, we have that
+%     \begin{align}
+%         \mathbb{E}_{x_i,x_i'}[G^2] &= \int_{0}^\infty \mathbb{P}[G^2\geq t] \dt 
+%         \\ & \leq t_0 + \int_{t_0}^\infty \mathbb{P}[G^2\geq t] \dt 
+%         \\ & \leq t_0 + 2N \int_{t_0}^\infty \exp\left(-\frac{t}{8\ConstErrBoundA n}\right)\dt 
+%         + 2N \int_{t_0}^\infty \exp\left(-\frac{3A\sqrt{t}}{4\ConstErrBoundA}\right)\dt .
+%     \end{align}
+%     These two integrals are computed as
+%     \begin{align}
+%         \int_{t_0}^\infty \exp\left(-\frac{t}{8\ConstErrBoundA n}\right)\dt  &=
+%         \left[-8\ConstErrBoundA n \exp\left(-\frac{t}{8\ConstErrBoundA n}\right)\right]_{t_0}^\infty
+%         = 8\ConstErrBoundA n \exp\left(-\frac{t_0}{8\ConstErrBoundA n}\right)
+%         \\ 
+%         \int_{t_0}^\infty \exp\left(-\frac{3A\sqrt{t}}{4\ConstErrBoundA}\right)\dt  &=
+%         \int_{t_0}^\infty \exp\left(-a\sqrt{t}\right)\dt  \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad (a:= 3A/4\ConstErrBoundA)
+%         \\ &=
+%         \left[-\frac{2(a\sqrt{t}+1)}{a^2}\exp(-a\sqrt{t})\right]_{t_0}^\infty
+%      \\&   = \frac{8\ConstErrBoundA\sqrt{t_0}}{3A}\exp\left(-\frac{3A\sqrt{t_0}}{4\ConstErrBoundA}\right)
+%         + \frac{32\ConstErrBoundA}{9A^2}\exp\left(-\frac{3A\sqrt{t_0}}{4\ConstErrBoundA}\right).
+%     \end{align}
+%     We take $A=\sqrt{t_0}{6n}$ so that
+%     \begin{align}
+%          \mathbb{E}_{x_i,x_i'}[G^2] &\leq t_0 + 2N \left(8\ConstErrBoundA n + 16 \ConstErrBoundA n + \frac{128\ConstErrBoundA n^2}{t_0}\right)\exp\left(-\frac{t_0}{8\ConstErrBoundA n}\right)
+%          \\ & \leq
+%          t_0 + 16N \exp\left(-\frac{3A\sqrt{t_0}}{4\ConstErrBoundA}\right) n (3 + 16n/t_0)\exp\left(-\frac{t_0}{8\ConstErrBoundA n}\right)
+%     \end{align}
+%     holds. Furthermore, we take $t_0 = 8\ConstErrBoundA n\log N$, and then it holds that
+%     \begin{align}
+%         \mathbb{E}_{x_i,x_i'}[G^2]
+%         \leq 18 \ConstErrBoundA n \left(\log N + 6 + \frac{2}{\ConstErrBoundA \log N}\right).
+%         \label{eq:TheoremExtendedSchmidt-7}
+%     \end{align}
+%     Now, we combine \eqref{eq:TheoremExtendedSchmidt-5}, \eqref{eq:TheoremExtendedSchmidt-6}, \eqref{eq:TheoremExtendedSchmidt-7}, and $A^2 = \frac{2\ConstErrBoundA \log N}{9n}$ to obtain
+%     \begin{align}
+%         D & \leq \left(\frac12 R(\hat{\ell}, \ell^\circ) + \frac12 A^2 + \frac12\delta\right)
+%         + \frac{4\ConstErrBoundA }{n}\left(\log N + 6 + \frac{2}{\ConstErrBoundA \log N}\right)
+%         +\delta
+%         \\ & \leq
+%         \frac12 R(\hat{\ell}, \ell^\circ) + \frac{\ConstErrBoundA}{n}\left(\frac{37}{9}\log N + 32\right) + \frac32 \delta
+%         ,
+%     \end{align}
+%     where we have used that $\log N \geq 1$.
+%     Therefore, we obtain 
+%     \begin{align}
+%         R(\hat{\ell}, \ell^\circ) \leq 2\mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right]+\frac{2\ConstErrBoundA}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+%         . \label{eq:TheoremExtendedSchmidt-8}
+%     \end{align}
+%     For any fixed $\ell\in \mathcal{L}$,
+%     % \begin{align}
+%     %     \hat{R} := \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right].
+%     %     \label{eq:TheoremExtendedSchmidt-9}
+%     % \end{align}
+%     % Because of the definition of $\hat{\ell}$, for any fixed $\ell\in \mathcal{L}$, 
+%     \begin{align}
+%          \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right]
+%          \leq
+%           \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\ell(x_i) - \ell^\circ(x_i))\right]
+%           = \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]
+%           .
+%     \end{align}
+%     RHS is minimized as $\inf_{\ell \in \mathcal{L}} \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]$.
+%     Finally, combining this with \cref{eq:TheoremExtendedSchmidt-8}, we obtain
+%     \begin{align}
+%         R(\hat{\ell}, \ell^\circ) \leq 2\inf_{\ell \in \mathcal{L}} \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]+\frac{2\ConstErrBoundA}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+%         .
+%     \end{align}
+%     According to \cref{Lemma:VincentEquivalence}, we have
+%     \begin{align}
+%         R(\hat{\ell}, \ell^\circ) \leq 2 \inf_{s\in \mathcal{S}}\int_{\tA}^{\tB} \int_x \|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x) \dx \dt +\frac{2\ConstErrBoundA}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+%         .
+%     \end{align}
+    
+% \end{proof}
+Now, we evaluate the generalization error and the following theorem is a formal version of \cref{Theorem:Generalization}. % based on the covering number evaluation.
+\begin{theorem}[Generalization error bound based on the covering number]\label{Theorem:ExtendedSchmidt}
+Let $\hat{s}$ be the minimizer of 
+\begin{align}\label{eq:TheoremExtendedSchmidt-1}
+    \frac1n \sum_{i=1}^n \int_{t=\underline{T}}^{\overline{T}} \int_x\|s(x,t) - \nabla \log p_t(x|x_i)\|_2^2 p_t(x|x_{0,i}) \dx \dt,
+\end{align}
+taking values in $\mathcal{S}\subset L^2(\R^d \times [\tA,\tB])$.
+For each $s\in \mathcal{S}$, let $\ell(x) = \int_{t=\tA}^{\tB} \int_x\|s(x,t) - \nabla \log p_t(y|x)\|_2^2 p_t(y|x) \dy \dt$ and $\mathcal{L}$ be a set of $\ell$ corresponding to each $s\in \mathcal{S}$.
+Suppose every element $\ell\in \mathcal{L}$ satisfies $\|\ell\|_{L^\infty([-1,1]^d)}\leq C_{\ell}$ 
+%\ConstDensityBoundD$
+ for some fixed $0< C_{\ell}$.
+For an arbitrary $\delta>0$, if $N := N(\mathcal{L}, \|\cdot\|_{L^\infty([-1,1]^d)},\delta)\geq 3$, then we have that
+ \begin{align}\label{eq:TheoremExtendedSchmidt-2}
+    &   \mathbb{E}_{\{x_i\}_{i=1}^n} \left[\int_x \int_{t=\tA}^{\tB}\|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx\right] \\&\leq 2 \inf_{s\in \mathcal{S}}\int_x \int_{\tA}^{\tB} \|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x) \dx \dt +\frac{2C_{\ell}}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta.
+    \end{align}
+\end{theorem}
+\begin{proof}
+In the following proof, $x_{0,i}$ is denoted as $x_i$ for simplicity.
+    % For convenience, we let
+    % \begin{align}
+    %     \ell(x_i) = \int_{t=\tA}^{\tB} \int_x\|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x|x_i) \dx \dt,
+    % \end{align}
+    % and define $\hat{\ell}$ and $\ell^\circ$ for $\hat{s}$ and $s^\circ$ in the same way.
+    % With this notation, 
+    \eqref{eq:TheoremExtendedSchmidt-1} is written as $ \frac1n\sum_{i=1}^n \ell(x_i)$.
+    Also, with $s^\circ(x,t)=\nabla\log p_t(x)$, we write
+    \begin{align}
+        R(\hat{\ell}, \ell^\circ) & := \int_x\int_{t=\tA}^{\tB}  \|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx
+        \\ &= \int_x\int_{t=\tA}^{\tB}  \|\hat{s}(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx- \underbrace{\int_x\int_{t=\tA}^{\tB}    \|s^\circ(x,t) - \nabla \log p_t(x)\|^2 p_t(x) \dt\dx}_{=0}
+   \\  &=
+     \int_y\int_{t=\tA}^{\tB}\int_x \|s(x,t)-\nabla \log p_t(x|y) \|^2p_t(x|y)p_0(x) \dy\dt\dx+ C(\tB-\tA)
+  \\& \hspace{45mm}   -
+   \int_y\int_{t=\tA}^{\tB} \int_x  \|s^\circ(x,t)-\nabla \log p_t(x|y) \|^2p_t(x|y)p_0(x) \dy\dt\dx - C(\tB-\tA)
+     \\&=\label{eq:TheoremExtendedSchmidt-3}
+     \mathbb{E}_{\{x_i'\}_{i=1}^n} \left[ \frac1n\sum_{i=1}^n (\hat{\ell}(x_i')-\ell^\circ(x_i') ) \right]
+    \end{align}
+    with $\{x_i'\}_{i=1}^n$, that is an i.i.d. sample from $p_0$ and independent of $\{x_i\}_{i=1}^n$.
+    For the second equality, we used \cref{Lemma:VincentEquivalence}.
+    
+    First, we evaluate the value of 
+    \begin{align}
+        D := \left| \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right]
+        - R(\hat{\ell}, \ell^\circ)
+        \right|.
+    \end{align}
+    Using \eqref{eq:TheoremExtendedSchmidt-3}, we obtain
+    \begin{align}
+        D = \left| \mathbb{E}_{x_i,x_i'}\left[\frac1n\sum_{i=1}^n ((\hat{\ell}(x_i) - \ell^\circ(x_i))-(\hat{\ell}(x_i') - \ell^\circ(x_i'))) \right]\right| 
+         \leq 
+       \frac1n \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n ((\hat{\ell}(x_i) - \ell^\circ(x_i))-(\hat{\ell}(x_i') - \ell^\circ(x_i'))) \right| \right]
+       .
+    \end{align}
+    Let $\mathcal{L}_d = \{\ell_1,\ell_2,\cdots,\ell_N\}$ be a $\delta$-covering of $\mathcal{L}$ with the minimum cardinality in the $L^\infty([-1,1]^d)$ metric.
+    From the assumption of $N(\mathcal{L}, \|\cdot\|_{\infty},\delta)\geq 3$, we have $\log N \geq 1$.
+    We define $g_j(x,x')=(\ell_j(x) - \ell^\circ (x)) - (\ell_j(x') - \ell^\circ (x'))$ and a random variable $J$ taking values in $\{1,2,\cdots,N\}$ such that $\|\hat{\ell} - f_J\|_{\infty} \leq \delta$, so that we have
+    \begin{align}
+        D \leq \frac1n  \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right] 
+            + \|(\hat{\ell}_j(x) - \ell_J (x)) - (\hat{\ell}_j(x') - \ell_J (x')\|_\infty
+            \leq 
+            \frac1n  \mathbb{E}_{x_i,x_i'}\left[\left| \sum_{i=1}^n g_J(x_i,x_i') \right| \right] + \delta
+           .  \label{eq:TheoremExtendedSchmidt-4}
+    \end{align}
+    Then we define $r_j:=\max \{ A, \sqrt{\mathbb{E}_{x'}[\ell_j(x') - \ell^\circ(x')]}\}\ (j=1,2,\cdots,N)$ and a random variable
+    \begin{align}
+        G:= \max_{1\leq j\leq N}\left|\sum_{i=1}^n\frac{g_j(x_i,x_i')}{r_j}\right|,
+    \end{align}
+    where $A>0$ is a constant adjusted later. 
+    Then we further evaluate \eqref{eq:TheoremExtendedSchmidt-4} as
+    \begin{align}
+        D \leq \frac{1}{n}\mathbb{E}_{x_i,x_i'}[r_J G]+\delta
+        \leq
+        \frac1n\sqrt{\mathbb{E}_{x_i,x_i'}[r_J^2]\mathbb{E}_{x_i,x_i'}[G^2]} + \delta
+        \leq
+        \frac12\mathbb{E}_{x_i,x_i'}[r_J^2] + \frac{1}{2n^2}\mathbb{E}_{x_i,x_i'}[G^2] + \delta
+        \label{eq:TheoremExtendedSchmidt-5}
+        ,
+    \end{align}
+    by the Cauthy-Schwarz inequality and the AM-GM inequality.
+    The definition of $J$ yields that
+    \begin{align}
+        \mathbb{E}_{x_i,x_i'}[r_J^2]
+        \leq
+        A^2 + \mathbb{E}_{x'}[\ell_J(x') - \ell^\circ(x')]
+        \leq
+        A^2 + \mathbb{E}_{x'}[\hat{\ell}(x') - \ell^\circ(x')] + \delta
+        = R(\hat{\ell}, \ell^\circ) + A^2 + \delta.\label{eq:TheoremExtendedSchmidt-6}
+    \end{align}
+    Because of the independence of $x_i$ and $x_i'$, we have that
+    \begin{align}
+    \mathbb{E}_{x_i,x_i'}\left[\left(\sum_{i=1}^n \frac{g_j(x_i,x_i')}{r_j}\right)^2\right]
+   & \leq 
+    \sum_{i=1}^n\mathbb{E}_{x_i,x_i'}\left[\left(\frac{g_j(x_i,x_i')}{r_j}\right)^2\right]
+    \\ & =
+      \sum_{i=1}^n\left(\mathbb{E}_{x_i,x_i'}\left[\frac{(\ell_j(x_i) - \ell^\circ (x_i))^2}{r_j^2}\right]
+      + \mathbb{E}_{x_i,x_i'}\left[\frac{(\ell_j(x_i') - \ell^\circ (x_i'))^2}{r_j^2}\right]\right)
+      \\ & \leq 2C_{\ell} n \label{eq:IndependenceYueni}
+    \end{align}
+    holds, where we used the fact that $g_j(x_i,x_i')$ is centered and $|\ell_j(x) - \ell^\circ(x)|$ is bounded by $C_{\ell}$.
+    Also, $\frac{g_j(x_i,x_i')}{r_j}$ is bounded with $C_{\ell}/A$.
+    Then, using Bernstein's inequality, we have that
+    \begin{align}
+        \mathbb{P}[G^2 \geq t] = \mathbb{P}[G \geq \sqrt{t}] \leq
+        2N\exp\left( - \frac{t}{2C_{\ell}(2n+\frac{\sqrt{t}}{3A})}\right),
+    \end{align}
+    for any $t\geq 0$.
+    This gives evaluation of $\mathbb{E}_{x_i,x_i'}[G^2]$.
+    For any $t_0>0$, we have that
+    \begin{align}
+        \mathbb{E}_{x_i,x_i'}[G^2] &= \int_{0}^\infty \mathbb{P}[G^2\geq t] \dt 
+        \\ & \leq t_0 + \int_{t_0}^\infty \mathbb{P}[G^2\geq t] \dt 
+        \\ & \leq t_0 + 2N \int_{t_0}^\infty \exp\left(-\frac{t}{8C_{\ell} n}\right)\dt 
+        + 2N \int_{t_0}^\infty \exp\left(-\frac{3A\sqrt{t}}{4C_{\ell}}\right)\dt .
+    \end{align}
+    These two integrals are computed as
+    \begin{align}
+        \int_{t_0}^\infty \exp\left(-\frac{t}{8C_{\ell}n}\right)\dt  &=
+        \left[-8C_{\ell} n \exp\left(-\frac{t}{8C_{\ell}n}\right)\right]_{t_0}^\infty
+        = 8C_{\ell} n \exp\left(-\frac{t_0}{8C_{\ell}n}\right)
+        \\ 
+        \int_{t_0}^\infty \exp\left(-\frac{3A\sqrt{t}}{4C_{\ell}}\right)\dt  &=
+        \int_{t_0}^\infty \exp\left(-a\sqrt{t}\right)\dt  \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad (a:= 3A/4C_{\ell})
+        \\ &=
+        \left[-\frac{2(a\sqrt{t}+1)}{a^2}\exp(-a\sqrt{t})\right]_{t_0}^\infty
+     \\&   = \frac{8C_{\ell}\sqrt{t_0}}{3A}\exp\left(-\frac{3A\sqrt{t_0}}{4C_{\ell}}\right)
+        + \frac{32C_{\ell}}{9A^2}\exp\left(-\frac{3A\sqrt{t_0}}{4C_{\ell}}\right).
+    \end{align}
+    We take $A=\sqrt{t_0}{6n}$ so that
+    \begin{align}
+         \mathbb{E}_{x_i,x_i'}[G^2] &\leq t_0 + 2N \left(8C_{\ell} n + 16 C_{\ell} n + \frac{128C_{\ell} n^2}{t_0}\right)\exp\left(-\frac{t_0}{8C_{\ell} n}\right)
+         \\ & \leq
+         t_0 + 16N \exp\left(-\frac{3A\sqrt{t_0}}{4C_{\ell}}\right) n (3 + 16n/t_0)\exp\left(-\frac{t_0}{8C_{\ell} n}\right)
+    \end{align}
+    holds. Furthermore, we take $t_0 = 8C_{\ell} n\log N$, and then it holds that
+    \begin{align}
+        \mathbb{E}_{x_i,x_i'}[G^2]
+        \leq 18 C_{\ell} n \left(\log N + 6 + \frac{2}{C_{\ell}\log N}\right).
+        \label{eq:TheoremExtendedSchmidt-7}
+    \end{align}
+    Now, we combine \eqref{eq:TheoremExtendedSchmidt-5}, \eqref{eq:TheoremExtendedSchmidt-6}, \eqref{eq:TheoremExtendedSchmidt-7}, and $A^2 = \frac{2C_{\ell}\log N}{9n}$ to obtain
+    \begin{align}
+        D & \leq \left(\frac12 R(\hat{\ell}, \ell^\circ) + \frac12 A^2 + \frac12\delta\right)
+        + \frac{4C_{\ell} }{n}\left(\log N + 6 + \frac{2}{C_{\ell}\log N}\right)
+        +\delta
+        \\ & \leq
+        \frac12 R(\hat{\ell}, \ell^\circ) + \frac{C_{\ell}}{n}\left(\frac{37}{9}\log N + 32\right) + \frac32 \delta
+        ,
+    \end{align}
+    where we have used that $\log N \geq 1$.
+    Therefore, we obtain 
+    \begin{align}
+        R(\hat{\ell}, \ell^\circ) \leq 2\mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right]+\frac{2C_{\ell}}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+        . \label{eq:TheoremExtendedSchmidt-8}
+    \end{align}
+    For any fixed $\ell\in \mathcal{L}$,
+    % \begin{align}
+    %     \hat{R} := \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right].
+    %     \label{eq:TheoremExtendedSchmidt-9}
+    % \end{align}
+    % Because of the definition of $\hat{\ell}$, for any fixed $\ell\in \mathcal{L}$, 
+    \begin{align}
+         \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\hat{\ell}(x_i) - \ell^\circ(x_i))\right]
+         \leq
+          \mathbb{E}_{\{x_i\}_{i=1}^n}\left[\frac1n\sum_{i=1}^n (\ell(x_i) - \ell^\circ(x_i))\right]
+          = \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]
+          .
+    \end{align}
+    RHS is minimized as $\inf_{\ell \in \mathcal{L}} \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]$.
+    Finally, combining this with \eqref{eq:TheoremExtendedSchmidt-8}, we obtain
+    \begin{align}
+        R(\hat{\ell}, \ell^\circ) \leq 2\inf_{\ell \in \mathcal{L}} \mathbb{E}_{x} [\ell(x) - \ell^\circ(x)]+\frac{2C_{\ell}}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+        .
+    \end{align}
+    According to \cref{Lemma:VincentEquivalence}, we have
+    \begin{align}
+        R(\hat{\ell}, \ell^\circ) \leq 2 \inf_{s\in \mathcal{S}}\int_{\tA}^{\tB} \int_x \|s(x,t) - \nabla \log p_t(x)\|_2^2 p_t(x) \dx \dt +\frac{2C_{\ell}}{n}\left(\frac{37}{9}\log N + 32\right) +3\delta
+        .
+    \end{align}
+\end{proof}
+
+\subsection{Sampling $t$ and $x_t$ instead of taking expectation}\label{subsection:ApproxViaSample}
+This section provides justification of two approaches presented in \cref{subsection:Generalization-ScoreMatchingRemark}.
+We assume $\delta^{-1}, \underline{T}^{-1}, \overline{T}, N = {\rm poly}(n)$.
+We first begin with the following lemma. This shows that $\|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|$ is sub-Gaussian.
+\begin{lemma}\label{Lemma:Appendix-Generalization-SubGaussian}
+    Let us sample $(i_j,t_{j},x_j)$ from $i_j \sim \rm{Unif}(\{1,2,\cdots,n\})$, $t_j\sim \rm{Unif}(\underline{T},\overline{T})$, and $x_{j}\sim p_{t_j}(x_j|x_{0,i_j})$.
+    Then, we have that, for all $t>0$,
+    \begin{align}
+       \mathbb{P}\left[ \|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|\geq \sup_{(x,t)}\|s(x,t)\| + \frac{\sqrt{d}t}{\sigma_{\underline{T}}}
+       \right]\leq 2 \exp\left(-t^2/2\right)
+       .
+    \end{align}
+\end{lemma}
+\begin{proof}
+    First note that
+    \begin{align}
+    \|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|
+    \leq 
+     \|s(x_j,t_j)\|
+     +
+     \|\nabla p_{t_j}(x_j|x_{0,i_j})\|
+     \leq
+ \sup_{x,t}\|s(x,t)\|
+     +
+     \|\nabla p_{t_j}(x_j|x_{0,i_j})\|.
+    \end{align}
+    Because $\nabla p_{t_j}(x_j|x_{0,i_j}) = \frac{x_j-m_tx_{0,i_j}}{\sigma_t^2}$ and $x_{j}\sim p_{t_j}(x_j|x_{0,i_j})=\mathcal{N}\left(m_tx_{0,i_j},\sigma_t^2\right)$, we have that $[\nabla p_{t_j}(x_j|x_{0,i_j})]_i$ is sub-Gaussian with $\sigma_t^{-1}$.
+    Thus, $\|\nabla p_{t_j}(x_j|x_{0,i_j})\|$ is sub-Gaussian with $\sqrt{d}\sigma_t^{-1}$.
+    Now, applying $\sigma_t \geq \sigma_{\underline{T}}$, we have the assertion.
+\end{proof}
+Now, we give the following theorem for the first approach.
+\begin{theorem}\label{theorem:ApproxViaSample-1}
+Let us sample $(i_j,t_{j},x_j)$ from $i_j \sim \rm{Unif}(\{1,2,\cdots,n\})$, $t_j\sim \rm{Unif}(\underline{T},\overline{T})$, and $x_{j}\sim p_{t_j}(x_j|x_{0,i})$.
+Let $s_1$ be the minimizer of 
+\begin{align}
+    \frac{1}{M}\sum_{j=1}^M \|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|^2
+\end{align}
+and $s_2$ be the minimizer of 
+\begin{align}
+    \frac1n\sum_{i=1}^n\ell(x_i) 
+    =
+\frac1n\sum_{i=1}^n\int_{t=\underline{T}}^{\overline{T}}\|s(x_t,t)-\nabla p_{t}(x_t|x_{0,i})\|^2p_t(x_t|x_{0,i})\dx_t\dt,
+\end{align}
+over $\mathcal{S}\subseteq \Phi(L,W,S,B)$, where $s\in \mathcal{S}$ satisfies $\|\|s(\cdot,t)\|_2\|_{L^\infty} = \Ord(\sigma_t^{-1}\log^\frac12 n)\lesssim \Ord(\sigma_{\underline{T}}^{-1}\log^\frac12 n)=:C_s$.
+Then, we have that
+\begin{align}
+  \mathbb{E}_{\{(i_j,t_j,x_j)\}_{i=1}^n}  \left|
+  \frac1n\sum_{i=1}^n\ell_1(x_i)- \frac1n\sum_{i=1}^n\ell_2(x_i)\right|
+  \lesssim \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta.
+\end{align}
+\end{theorem}
+\begin{proof}
+    We denote $(i_j,t_{j},x_j)=y_j$ for simplicity and $Y=\{(i_j,t_{j},x_j)\}_{j=1}^M=\{y_j\}_{j=1}^M$.
+    Let $Y'=\{(i_{j}',t_{j}',x_{j}')\}_{j=1}^M=\{y_j'\}_{j=1}^M$ be a copy of $Y$, which is independent of $Y$.
+    We write $\kappa(y_j)=\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2$.
+    Then, we have that
+    \begin{align}\label{eq:Appendix-Generalization-Particle-1-3}
+&  \mathbb{E}_{Y}\left|  \frac{1}{M}\sum_{j=1}^M \kappa_1(y_j)
+-
+\frac{1}{M}\sum_{j=1}^M \kappa_2(y_j)
+-
+    \frac1n\sum_{i=1}^n\ell_1(x_i)-\frac1n\sum_{i=1}^n\ell_2(x_i) \right|
+ \\  & =
+  \mathbb{E}_{Y} \left|   \frac{1}{M}\sum_{j=1}^M (\kappa_1(y_j)-\kappa_2(y_j))
+-
+\mathbb{E}_{Y'}\left[\frac{1}{M}\sum_{j=1}^M (\kappa_1(y_{j}')-\kappa_2(y_{j}'))\right]\right|
+   \\ & 
+    \leq \mathbb{E}_{Y,Y'}\left|\frac{1}{M}\sum_{j=1}^M ((\kappa_1(y_{j})-\kappa_2(y_{j}))-(\kappa_1(y_{j}')-\kappa_2(y_{j}')))\right|.
+   \label{eq:Appendix-Generalization-Particle-1-1}
+\end{align}
+    Next, we let $C_s$ be the minimum integer that satisfies
+      $C_s \geq \sup_{s\in \mathcal{C}}\sup_{x,t}\|s(x,t)\|$,  and 
+    for $i=1,2,\cdots$, we define $\mathcal{E}_i$ as an event where $C_s+\frac{\sqrt{d}(i-1)}{\sigma_{\underline{T}}} \leq \sup_{s\in \mathcal{C}}\max_{j}\max\{\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|,\|s(x_j',t_j')-\nabla p_{t_j'}(x_{j}'|x_{0,i_j'})\| \}<C_s+\frac{\sqrt{d}i}{\sigma_{\underline{T}}}$ holds. 
+    For $i=0$, we define $\mathcal{E}_0$ as an event where $ \sup_{s\in \mathcal{S}}\max_{j}\max\{\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|,\|s(x_j',t_j')-\nabla p_{t_j'}(x_{j}'|x_{0,i_j'})\| \}<C_s$ holds.
+    We let
+      $  a_i = \mathbb{P}\left[\mathcal{E}_i\right]$ and $\mathbb{E}_i$ be the expectation conditioned by the event $\mathcal{E}_i$.
+      Then, \eqref{eq:Appendix-Generalization-Particle-1-1} is bounded by
+      \begin{align}\label{eq:Appendix-Generalization-Particle-1-2}
+      \mathbb{E}_{0}\left|\frac{1}{M}\sum_{j=1}^M ((\kappa_1(y_{j})-\kappa_2(y_{j}))-(\kappa_1(y_{j}')-\kappa_2(y_{j}')))\right|
+   +  \sum_{i=1}^\infty a_i \mathbb{E}_{i}\left|   \frac{1}{M}\sum_{j=1}^M ((\kappa_1(y_{j})-\kappa_2(y_{j}))-(\kappa_1(y_{j}')-\kappa_2(y_{j}')))\right|.
+      \end{align}
+      We remark that $\frac{1}{M}\sum_{j=1}^M ((\kappa_1(y_{j})-\kappa_2(y_{j}))-(\kappa_1(y_{j}')-\kappa_2(y_{j}')))$ is bounded by $8C_s^2 + \frac{8di^2}{\sigma_t^2}$ for each $\mathbb{E}_i$.
+      Here, $\kappa_1$ is the minimizer of $\frac{1}{M}\sum_{j=1}^M \kappa(y_{j})$ and $\kappa_2$ is the minimizer of $\mathbb{E}\left[\kappa(y)\right]$.
+      Moreover, because $\|(x_j-x_{0,i_j})/\sigma_t\|=\|\nabla p_{t_j}(x_j|x_{0,i_j})\|\leq \|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|+\|s(x_j,t_j)\|$, 
+      we have that $\|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|\leq C_s + \frac{\sqrt{d}i}{\sigma_{\underline{T}}}$ implies $\|x_j\| \leq 2C_s+\sqrt{d}i$.
+      We apply the same argument as that in \cref{Theorem:ExtendedSchmidt} to obtain that
+      \begin{align}
+      &    \mathbb{E}_{i}\left|  \frac{1}{M}\sum_{j=1}^M \kappa_1(y_j)
+-
+\frac{1}{M}\sum_{j=1}^M \kappa_2(y_j)
+-
+    \frac1n\sum_{i=1}^n\ell_1(x_i)-\frac1n\sum_{i=1}^n\ell_2(x_i) \right| 
+  \\ &  \lesssim 
+    \frac{C_s^2+\sigma_{\underline{T}}^{-2}i^2}{M}\log \mathcal{N}(\mathcal{S},L^\infty([-(2C_s+\sqrt{d}i),2C_s+\sqrt{d}i]^{d+1}),\delta/(C_s + i\sigma_{\underline{T}}^{-1}))+\delta.
+    \\ & \lesssim
+    \frac{C_s^2+\sigma_{\underline{T}}^{-2}i^2}{M} 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s+i))+\delta.
+      \end{align}
+      We remark that, $y_j$ and $y_{j}'$ are not independent, when conditioned by $\mathcal{E}_i$. However, the similar argument still holds in \eqref{eq:IndependenceYueni}, where we used the independentness of $x_i$ and $x_i'$ in the original proof, because the symmetry of $y_j$ and $y_{j}'$ is not collapsed by taking the conditional expectation.
+      % all cross terms are still $0$ in expectation and
+      Based on this, and $a_i\leq 2\exp(-(i-1)^2/2)\ (i\geq 1)$ due to \cref{Lemma:Appendix-Generalization-SubGaussian},  we evaluate \eqref{eq:Appendix-Generalization-Particle-1-2}
+       as
+       \begin{align}
+        &   \mathrm{\eqref{eq:Appendix-Generalization-Particle-1-2}}
+      \\    & \lesssim 
+           \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta
+           +
+           \sum_{i=1}^\infty a_i \left[\frac{C_s^2+\sigma_{\underline{T}}^{-2}i^2}{M} SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s+i))+\delta\right]
+         \\  &
+           \lesssim
+            \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta
+       \\ &   +  \sum_{i=1}^\infty \exp\left(-\frac{(i-1)^2}{2}\right)
+            \left[\frac{C_s^2+\sigma_{\underline{T}}^{-2}i^2}{M} 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s+i))+\delta\right]
+            \\  & \lesssim
+             \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta.
+       \end{align}
+This bounds \eqref{eq:Appendix-Generalization-Particle-1-3}. Thus, we finally obtain that
+    \begin{align}
+     &    \mathbb{E}_{\{y_i\}_{i=1}^n} \left[ 
+        \frac1n\sum_{i=1}^n\ell_1(x_i)-\frac1n\sum_{i=1}^n\ell_2(x_i) \right] 
+    \\   & \leq
+        \mathbb{E}_{\{y_i\}_{j=1}^M}\left[  \frac{1}{M}\sum_{j=1}^M \kappa_1(y_j)
+    -
+  \sum_{j=1}^M \kappa_2(y_j) \right] +\frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M}SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta
+    \\ & \leq \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta,
+    \end{align}
+    because $\kappa_1$ is the minimizer of $\frac{1}{M}\sum_{j=1}^M \kappa(y_j)$. Now, we obtain the assertion.
+      %it is obtained that
+%   \begin{align}
+%      & \mathbb{E}_{i}\sup_{s\in \mathcal{S}}\left|   \frac{1}{M}\sum_{(j,j')=(1,1)}^{(M,M)}  [\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2
+% -
+%   \|s(x_{j'},t_{j'})-\nabla p_{t_{j'}}(x_{j'}|x_{0,i_{j'}})\|^2]\right|
+%  \\ & \lesssim 
+%  \frac{(C_s^2+i^2)\log \mathcal{N}(\mathcal{S},\|\|\cdot\|_2\|_\infty,\delta)}{M}+
+% \frac{1}{M(C_s^4+i^4)} \mathbb{E}_{i}\sup_{s\in \mathcal{S}}\left| \sum_{(j,j')=(1,1)}^{(M,M)}  [\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2
+% -
+%   \|s(x_{j'},t_{j'})-\nabla p_{t_{j'}}(x_{j'}|x_{0,i_{j'}})\|^2]\right|^2.
+%   \\ & \quad (\text{by Cauthy-Schwartz's inequality})
+%   \end{align}
+\end{proof}
+\begin{remark}
+    When $\|s(x,t)\|=\sqrt{\log N}/\sigma_t$ holds, $\underline{T}=\mathrm{poly}(N^{-1}), \overline{T}=\Ord(\log N)$, we have $\sup_{(x,t)}\|s(x,t)\|=C_s\lesssim \sqrt{\underline{T}^{-1}\log N}$.
+    we set $N=n^\frac{d}{2s+d}$, $\delta = n^{-\frac{2s}{d+2s}}$ and use the network class in \cref{theorem:Approximation} to obtain that
+    \begin{align}
+         \mathbb{E}_{(i_j,t_j,x_j)}\left[\frac1n\sum_{i=1}^n \ell_1(x_i)\right]-\int_{\ell_s\colon s\in \mathcal{S}}\frac1n\sum_{i=1}^n \ell_s(x_i)
+     &   \lesssim 
+        \frac{C_s^2+\sigma_{\underline{T}}^{-2}}{M} 2SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta
+      \\ &  \lesssim \frac{\underline{T}^{-1}\log n+\underline{T}^{-1}}{M}n^{-\frac{d}{2s+d}}\log^{16}n \lesssim \frac{n^{-\frac{d}{2s+d}}\log^{17}n}{\underline{T}M}.
+    \end{align}
+\end{remark}
+Next, we show the proof for the second approach. 
+\begin{theorem}\label{theorem:ApproxViaSample-2}
+    We sample $t_j$ from $\mu(t) \propto \frac{\mathbbm{1}[\underline{T}\leq t\leq \overline{T}]}{t}$ and modify $\lambda(t)$ as $\lambda(t)=\frac{t\log\overline{T}/\underline{T} }{\overline{T}-\underline{T}}$, while $i_j,x_j$ are sampled as $i_j \sim \rm{Unif}(\{1,2,\cdots,n\})$ and $x_{j}\sim p_{t_j}(x_j|x_{0,i})$.
+    Then, the minimizer $s_1$ over $\mathcal{S}\subseteq \Phi(L,W,S,B)$ of 
+    \begin{align}
+         \frac{1}{M}\sum_{j=1}^M\lambda(t_j) \|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|^2
+    \end{align}
+    satisfies 
+ \begin{align}
+        \mathbb{E}_{(i_j,t_j,x_j)}\left[\frac1n\sum_{i=1}^n \ell_1(x_i)\right]-\int_{\ell_s\colon s\in \mathcal{S}}\frac1n\sum_{i=1}^n \ell_s(x_i)
+        \lesssim  \frac{C_s^2+\overline{T}}{M}SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta,
+    \end{align}
+    Here, $C_s=\sup_{t,x} \sqrt{\lambda(t)}\|s(x,t)\|$.
+\end{theorem}
+\begin{proof}
+    We just replace $\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|$ by $\sqrt{\lambda(t_j)}\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|$ in the previous lemma.
+    Similarly to \cref{Lemma:Appendix-Generalization-SubGaussian}, we have that, for all $t>0$, 
+    \begin{align}
+       \mathbb{P}\left[ \lambda^\frac12(t_j)\|s(x_j,t_j)-\nabla p_{t_j}(x_j|x_{0,i_j})\|\geq \sup_{(x,t)}\lambda^\frac12(t)\|s(x,t)\| + \frac{\sqrt{d}\lambda^\frac12(t_j)t}{\sigma_{t_j}}
+       \right]\leq 2 \exp\left(-t^2/2\right)
+       .
+    \end{align}
+    Then, we replace $\sup_{(x,t)}\|s(x,t)\|$ by $\sup_{(x,t)}\lambda^\frac12(t)\|s(x,t)\|$, and $\frac{\sqrt{d}}{\sigma_{\underline{T}}}$ by $\sup_t\frac{\sqrt{d}\lambda^\frac12(t)}{\sigma_{t}}$, respectively, to obtain that
+    \begin{align}
+&\mathbb{E}_{i_j,t_j,x_j}\mathbb{E}_{i_j',t_j',x_j'}\hspace{-.8mm}\left[\lambda(t_j)\|s_1(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2\right]  -
+\inf_{s\in \mathcal{S}}\mathbb{E}_{i_j,t_j,x_j}\hspace{-.8mm}\left[\lambda(t_j)\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2\right]
+\\ & \lesssim \frac{C_s^2+\overline{T}}{M}SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta,
+\label{eq:Appendix-Genelization-Sample-2-1}
+    \end{align}
+    where $(i_j',t_j',x_j')$ are the independent copy of $(i_j,t_j,x_j)$.
+    Note that
+    \begin{align}
+\mathbb{E}_{i_j,t_j,x_j}\hspace{-.8mm}\left[\lambda(t_j)\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i_j})\|^2\right]
+=
+\frac1n\sum_{i=1}^n \ell(x_i)
+\label{eq:Appendix-Genelization-Sample-2-2}
+    \end{align}
+    for all (fixed) $s$.
+    \eqref{eq:Appendix-Genelization-Sample-2-1} and \eqref{eq:Appendix-Genelization-Sample-2-2} yield that
+    \begin{align}
+        \mathbb{E}_{(i_j,t_j,x_j)}\left[\frac1n\sum_{i=1}^n \ell_1(x_i)\right]-\int_{\ell_s\colon s\in \mathcal{S}}\frac1n\sum_{i=1}^n \ell_s(x_i)
+        \leq \frac{C_s^2+\overline{T}}{M}SL\log(\delta^{-1}L\|W\|_\infty(B\lor 1)(C_s))+\delta,
+    \end{align}
+    which concludes the proof.
+\end{proof}
+\begin{remark}
+    When $\|s(x,t)\|=\sqrt{\log N}/\sigma_t$ holds, $\underline{T}=\mathrm{poly}(N^{-1}), \overline{T}=\Ord(\log N)$, we have $\sup_{(x,t)}\sqrt{\lambda(t)}\|s(x,t)\|=C_s\lesssim \sqrt{\log N}$.
+    we set $N=n^\frac{d}{2s+d}$, $\delta = n^{-\frac{2s}{d+2s}}$ and use the network class in \cref{theorem:Approximation} to obtain that
+    \begin{align}
+         \mathbb{E}_{(i_j,t_j,x_j)}\left[\frac1n\sum_{i=1}^n \ell_1(x_i)\right]-\int_{\ell_s\colon s\in \mathcal{S}}\frac1n\sum_{i=1}^n \ell_s(x_i)
+        \lesssim n^{-\frac{2s}{d+2s}}\log^{17} n.
+    \end{align}
+\end{remark}
+% \paragraph{Modifying the distribution of $t$}
+% To consider only one path for each sample $x_{0,i}$, the main problem is that $ \|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|^2$ cannot be bounded by $\Ord(1)$ with high probability.
+% To address this issue, we sample $t_j$ from $\mu(t) \propto \frac{\mathbbm{1}[\underline{T}\leq t\leq \overline{T}]}{t}$ and modify $\lambda(t)$ as $\lambda(t)=\frac{t}{\overline{T}-\underline{T}}$, while $i_j,x_j$ are sampled as previously.
+% Then, we have that
+% \begin{align}
+% \mathbb{E}_{i_j,t_j,x_j}\hspace{-.8mm}\left[\lambda(t_j)\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|^2\right]
+% \hspace{-.8mm}=\hspace{-.8mm}
+%     \frac1n\sum_{i=1}^n\ell(x_i)     
+% \end{align}
+% Moreover, we can show that
+% $
+%     \lambda(t_j)\|s(x_{t_j},t_j)-\nabla p_{t_i}(x_{t_j}|x_{0,i})\|^2 = \tilde{\Ord}(1)
+% $ holds with high probability. 
+% Therefore, the standard generalization bounds \citep{schmidt2020nonparametric,hayakawa2020minimax} again yields that $\frac{1}{M}\sum_{j=1}^M \lambda(t_j)\|s(x_j,t_j)-\nabla p_{t_j}(x_{j}|x_{0,i})\|^2- \frac1n\sum_{i=1}^n\ell(x_i)$ is bounded by $\tilde{O}(\frac{\log \mathcal{N}}{M})\lesssim (\frac{n^{\frac{d}{2s+d}}}{M})$.
+% Taking $M=n$ suffices to make this difference as small as \eqref{eq:Main-Generalization}.

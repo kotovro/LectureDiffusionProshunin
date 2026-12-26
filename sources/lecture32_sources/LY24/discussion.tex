@@ -1,0 +1,14 @@
+
+\section{Discussion}
+
+In this paper, we establish an $O(d/T)$ convergence theory for the
+DDPM sampler, assuming access to $\ell_{2}$-accurate score estimates. This significantly improves upon the state-of-the-art convergence
+rate of $O(\sqrt{d/T})$ in \citet{benton2023linear}. Compared to the recent work of \citet{li2024sharp}, which also achieves an $O(d/T)$ rate for another DDIM sampler, our approach relaxes stringent score estimation requirements, such as the need for the Jacobian of the score estimates to closely match that of the true score functions. Furthermore, to account for low-dimensional structures in the target data distribution, we extend our theory to achieve an $O(k/T)$ convergence bound under careful coefficient design, where $k$ is the intrinsic dimension. This improves upon the prior convergence rate of $O(\sqrt{k/T})$ established in \citet{potaptchik2024linear,huang2024denoising}.
+
+This work opens several promising directions for future research.
+For example, it remains unclear whether the $O(d/T)$ convergence rate is tight for the DDPM sampler; it would be of interest to develop lower bounds on certain
+hard instances. 
+Another intriguing direction is to explore whether
+the analysis in this paper can extend to developing convergence theory
+in Wasserstein distance (e.g., \citet{gao2024convergence,benton2023error}). 
+Finally, while this paper focuses on analyzing the discretization error of the DDPM sampler and treats the score matching stage as a black box, it would be worthwhile to design score matching algorithms that adapt to unknown low-dimensional structures in the target data distribution.

@@ -1,0 +1,25 @@
+\section{Conclusion}
+
+%Note we are not giving rigorous separations
+
+We introduced a general framework to analyze SDE-based sampling algorithms given a $L^2$-error score estimate, and used it to obtain the first convergence bounds for several score-based generative models with polynomial complexity in all parameters. 
+Our analysis can potentially be adapted to other SDE's and sampling algorithms beyond Langevin Monte Carlo. There is also room for improving our analysis to better use smoothing properties of the SDE's and compare different choices of the diffusion speed $g$.
+
+We present several interesting further directions to explore. In addition to extending the analysis to other SGM's and comparing their theoretical performance (relative to each other as well as other approaches to generative modeling), we propose the following.
+%\cite{U}
+
+\paragraph{Analysis for multimodal distributions.}
+    Our assumption of a bounded log-Sobolev constant essentially limits the analysis to distributions that are close to unimodal. However, SGM's are empirically successful at modeling multimodal distributions~\cite{song2019generative}, and in fact perform better with multimodal distributions than other approaches such as GAN's. Can we analyze the convergence for simple multimodal distributions, such as a mixture of distributions each with bounded log-Sobolev constant? Positive results on sampling from multimodal distributions such as~\cite{ge2018beyond} suggest this is possible, as the sequence of noised distributions is natural for annealing and tempering methods (see
+    ~\cite[Remark 7.2]{ge2018beyond}).
+    
+\paragraph{Weakening conditions on the score estimate.} 
+The assumption that we have a score estimate that is $O(1)$-accurate in $L^2$, although weaker than the usual assumptions for theoretical analysis, is in fact still a strong condition in practice 
+that seems unlikely to be satisfied %in practical settings with 
+(and difficult to check)
+when learning complex distributions such as distributions of images. What would a reasonable weaker condition be, and in what sense can we still obtain reasonable samples?
+%[\|s_\te(x,t) - \nb \ln p_{\si^2}(x)\|^2] 
+
+\paragraph{Guarantees for learning the score function.} Our analysis assumes a $L^2$-estimate of the score function is given, but the question remains of when we can find such an estimate. What natural conditions on distributions allow their score functions to be learned by a neural network? Various works have considered the representability of data distributions by diffusion-like processes~\cite{tzen2019theoretical}, but the questions of optimization and generalization appear more challenging.
+
+
+%usage of Chebyshev's deteriorates the bounds from $L^\iy$; can we obtain better rates (for example, by optimizing $L^p$ objectives for $p>2$?)

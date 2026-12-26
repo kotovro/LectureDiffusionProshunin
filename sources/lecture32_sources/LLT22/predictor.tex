@@ -1,0 +1,1382 @@
+
+\section{Analysis for SGM based on reverse SDE's}
+\label{s:pc-proof}
+
+In this section, we analyze score-based generative models based on reverse SDE's. 
+In Section~\ref{ss:p-1step}, we prove %the inequality for one-step error 
+convergence of the predictor algorithm under $L^\iy$-accurate score estimate (Theorem~\ref{t:p-iy-simple}, restated as~\ref{t:p-iy}) using lemmas proved in Section~\ref{ss:diff-ineq},~\ref{ss:com}, \ref{ss:pert}, and \ref{ss:aux}.
+In Section~\ref{ss:p-pf}, we prove convergence of the predictor algorithm under $L^2$-accurate score estimate
+(Theorem~\ref{t:p}, restated as~\ref{t:p-precise}). In Section~\ref{ss:pc-pf}, we prove convergence of the predictor-corrector algorithm (Theorem~\ref{t:pc}).  
+
+%\hlnote{Moved exposition to Section~\ref{s:pc}}
+% Let $\Tilde{x}_t$ satisfies the (exact) forward SDE:
+% \begin{equation}\label{general_forward_sde}
+%     d\Tilde{x}_t 
+%     = f(\Tilde{x}_t, t)dt + g(t)dw_t,\ t\in[0, T],
+% \end{equation}
+% where $w_t$ is a standard Brownian Motion and $\Tilde{x}_0\sim\Tilde{p}_0 = p_{data}$. Let $\Tilde{p}_t$ denote the distribution of $\Tilde{x}_t$, then $\Tilde{x}_t$ also satisfies the reverse-time SDE:
+% \begin{equation}\label{general_reverse_sde}
+%     d\Tilde{x}_t = [f(\Tilde{x}_t,t) - g(t)^2\nb\ln \Tilde{p}_t(\Tilde{x}_t)]dt + g(t)d\Tilde{w}_t,\ t\in[0, T],
+% \end{equation}
+% where $\Tilde{w}_t$ is a backward Brownian Motion. By carefully choosing $f$ and $g$, we can expect that $\Tilde{p}_T$ is approximately equal to some prior distribution (e.g. a centered Gaussian) which we can accurately sample from. Then we hope that starting with some $\Tilde{y}_T\sim \Tilde{q}_T\approx \Tilde{p}_T$ and running the reverse-time process, we will get a good sample $\Tilde{y}_0\sim\Tilde{q}_0\approx p_{data}$.
+
+
+\subsection{Discretization and Score Estimation}\label{setting:C}
+With a change of variable in~\eqref{general_reverse_sde}, we define the sampling process $x_t$ on $[0,T]$ by
+\begin{align*}
+    dx_t = [-f(x_t, T-t) + g(T-t)^2\nb\ln \Tilde{p}_{T-t}(x_t)]\,dt + g(T-t)\,dw_t,\ \ x_0\sim\Tilde{p}_T.
+\end{align*}
+Denoting the distribution of $x_t$ by $p_t$ and running the process from $0$ to $T$, we will exactly obtain  $p_T=\Tilde{p}_0$, which is the data distribution. In practice, we need to discretize this process and replace the score function $\nb\ln\Tilde{p}_{T-t}$ with the estimated score $\score$. With a general Euler-Maruyama method, we would obtain $\{z_k\}_{k=0}^N$ defined by
+\begin{equation}\label{reverse_time_estimate_score}
+   %\Tilde{z}_k = \Tilde{z}_{k+1} -
+%    [f(\Tilde{z}_{k+1}, T-kh) - g(T-kh)^2\score (\Tilde{z}_{k+1}, T-kh)]h + \sqrt{h}g(T-kh)\eta_{k+1},
+z_{(k+1)h} = z_{kh} -
+    h\cdot [f(z_{kh}, T-kh) - g(T-kh)^2\score (z_{kh}, T-kh)] + \sqrt{h}\cdot g(T-kh)\eta_{k+1},
+\end{equation}
+where $h = T/N$ is the step size and $\eta_k$ is a sequence of independent Gaussian random vectors. As we run~\eqref{reverse_time_estimate_score} from $0$ to $N$ with $h$ small enough, we should expect that the distribution of $z_T$ is close to that of $x_T$. However, in both SMLD or DDPM models, for fixed $z_k$, the integration 
+\begin{align*}
+    \int_{kh}^{(k+1)h}f(z_{kh}, T-t)\,dt\ \ \text{and}\ \   \score(z_{kh}, T-kh)\cdot\int_{kh}^{(k+1)h}g(T-t)^2\,dt
+\end{align*}
+can be exactly computed, as can the diffusion term. Therefore, we can consider the following process $z_t$ as an ``interpolation'' of~\eqref{reverse_time_estimate_score}:
+\begin{align}
+    dz_t = [-f(z_{kh}, T-t) + g(T-t)^2 \score(z_{kh}, T-kh)]\,dt + g(T-t)\,dw_t,\ \ t\in[kh, (k+1)h].\label{z_t}
+\end{align}
+Note that by running this process instead, we can reduce the discretization error. Now if we denote the distribution of $z_t$ by $q_t$, with $q_0\approx p_0$, we can expect that $q_T$ is close to $p_T$. Here the estimated score $\score$ satisfies for all $x$
+\begin{equation}
+\label{e:Mkh}
+    \ve{\score(x, T-kh)-\nb\ln \Tilde{p}_{T-kh}(x)} \leq \Mkh, \quad k=0,1,\ldots,N.
+\end{equation}
+Observe that in either SMLD or DDPM, the function $g(t)^2$ is Lipschitz on $[0,T]$. So in the following sections, we will assume that $g(t)^2$ is $L_g$-Lipschitz on $[0,T]$.
+
+
+\subsection{Predictor}
+\label{ss:p-1step}
+In this section, we present the main result (Theorem~\ref{t:p-iy}) on the one-step error of the predictor in $\chi^2$-divergence, which can be obtained by directly applying the Gronwall's inequality to the differential inequality derived in Lemma~\ref{d_chi2}. Note that Theorem~\ref{t:p-iy} is a more precise version of Theorem~\ref{t:p-iy-simple}; see the remark following the theorem.
+\newcommand{\CtLeq}[0]{C_{t, L} &= \left\{
+    \begin{array}{cc}
+         32L^2\ \ \ \hfill\text{in SMLD},  \\
+         (88C_t^2+400)L^2\ \ \ \text{in DDPM},
+    \end{array}
+\right.}
+\newcommand{\tildeRteq}[0]{\Tilde{R}_{t} &= 9(C_t+1)}
+%8C_{t,L} + 5C_t^2 + 20
+\newcommand{\Rtkheq}[0]{R_d &= 300d+12} 
+%\fc14(\E_{p_t}\ve{x}^2 +C_t)+ 8(\Mkh^2 + C_{d,L}+2dL)  + 2d + 16\ln 2
+\newcommand{\CdLeq}[0]{C_{d, L} &= \left\{
+    \begin{array}{cc}
+         76L^2d\ \ \ \hfill\text{in SMLD},  \\
+         6+94L^2d\ \ \ \text{in DDPM}
+    \end{array}
+\right. \le 100L^2d} 
+\newcommand{\Rtkh}[0]{R_d}
+%{R_{t,kh}}
+
+\newcommand{\Etkh}[0]{E}
+\newcommand{\Etkheq}[0]{\Etkh  &= 9(4\sms^2+1) + 8C_{d,L}}
+
+%\hlnote{$C_t$ or $C_{kh}$ here?}
+\begin{thm}\label{t:p-iy}
+With the setting in Section~\ref{setting:C}, assume $g$ is non-decreasing and let
+\begin{align*}
+    0 < h \leq \min_{kh\le t\le (k+1)h}
+    \rc{g(T-kh)^2 (28L^2 + 10C_t + \E_{p_t}\ve{x}^2 + 64 C_{t,L} + 128 C_{d,L} + 360\sms^2 (\Tilde{R}_t + 2C_t \Rtkh))}
+\end{align*}
+where $C_t$ is the log-Sobolev constant of $p_t$, bounded in Lemma~\ref{l:lsi-noise}. Suppose that $\nb \ln p_t$ is $L$-Lipschitz for all $t\in [kh,(k+1)h]$, $s(\cdot, kh)$ is $\sms$-Lipschitz, $L,\sms\ge 1$, and $\Mkh$ is such that~\eqref{e:Mkh} holds.
+%the Lipschitz constant of both true and estimated score $L, L_s\geq 1$, we have
+Then 
+\begin{align*}
+    \chi^2(q_{(k+1)h}||p_{(k+1)h}) \leq \ba{\chi^2(q_{kh}||p_{kh}) + \int_{kh}^{(k+1)h}C_{t,kh}\,dt}e^{\int_{kh}^{(k+1)h}(-\fc{1}{8C_t} + 8\Mkh^2)g(T-t)^2\,dt}
+\end{align*}
+Here, 
+\begin{align*}
+    C_{t,kh} = \ba{8\Mkh^2 + \Etkh \cdot(t-kh)g(T-kh)^2}g(T-t)^2
+\end{align*}
+and 
+\begin{align*}
+\Etkheq\\
+    \CtLeq \\
+    \CdLeq \\
+    \tildeRteq\\
+    \Rtkheq 
+\end{align*} 
+are defined in~\eqref{constant:E_t_kh},~\eqref{constant:ctl},~\eqref{constant:cdl},~
+\eqref{R_t} and~\eqref{R_t_kh}, respectively.
+\end{thm}
+
+% \begin{thm}\label{t:p-iy}
+% With the setting in Section~\ref{setting:C}, assume $g$ is non-decreasing and let
+% \begin{align*}
+%     0 < h \leq \fc{1}{8g(T-kh)^2} %\textit{min}
+%     \pa{
+%     %\fc{1}{9\Tilde{R}_t}
+%     %\wedge
+%     \fc{1}{\max\{C_t,1\} (8C_{t,L} + 36L_s^2\Tilde{R}_t + 9\Rtkh ) + \E_{p_t}\ve{x}^2}
+%     },
+% \end{align*}
+% where $C_t$ is the log-Sobolev constant of $p_t$, bounded in Lemma~\ref{l:lsi-noise}. Suppose that $\nb \ln p_t$ is $L$-Lipschitz for all $t\in [kh,(k+1)h]$, $s(\cdot, kh)$ is $\sms$-Lipschitz, $L,\sms\ge 1$, and $\Mkh$ is such that~\eqref{e:Mkh} holds.
+% %the Lipschitz constant of both true and estimated score $L, L_s\geq 1$, we have
+% Then 
+% \begin{align*}
+%     \chi^2(q_{(k+1)h}||p_{(k+1)h}) \leq \ba{\chi^2(q_{kh}||p_{kh}) + \int_{kh}^{(k+1)h}C_{t,kh}dt}e^{\int_{kh}^{(k+1)h}(-\fc{1}{8C_t} + 8\Mkh^2)g(T-t)^2\,dt},
+% \end{align*}
+% where
+% \begin{align*}
+%     C_{t,kh} = \ba{\Mkh^2 + \Etkh \cdot(t-kh)}g(T-t)^2
+% \end{align*}
+% and 
+% \begin{align*}
+%     \Etkh  &= (8C_{t,L} + 36\sms^2\Tilde{R}_t + 9\Rtkh ) g(T-kh)^2\\
+%     \CtLeq \\
+%     %\CdLeq \\
+%     \tildeRteq\\
+%     \Rtkheq 
+% \end{align*} 
+% are defined in~\eqref{constant:E_t_kh},~\eqref{constant:ctl}, %~\eqref{constant:cdl},~
+% \eqref{R_t} and~\eqref{R_t_kh}, respectively.
+% \end{thm}
+
+% \newcommand{\testeq}[0]{a&=b}
+% \begin{align*}
+%     \testeq \\
+%     \testeq 
+% \end{align*}
+
+\begin{proof}
+The theorem follows from applying Gronwall's inequality to the result of Lemma~\ref{d_chi2}.
+\end{proof}
+\textbf{Remark.} %\hlnote{FIX: rewrite main theorems with updated bounds.} 
+Note that in \hyperref[i:DDPM]{DDPM}, $\Etkh =O(\sms^2 + \smf^2d)$. Therefore, when $g\equiv 1$,  $C_{t,kh} = O(\ep_1^2 + (\sms^2 + \smf^2d)h)$, where we denote the upper bound of $\Mkh$ for all $k\in\{0,...,N\}$ by $\ep_1$. 
+Using the bound on the log-Sobolev constant  (Lemma~\ref{l:lsi-noise}) and second moment (Lemma~\ref{2ed_moment}) for DDPM, we note that the restriction on $h$ for all steps is implied by
+\[
+h = O\prc{\E_{\pdata}\ve{x}^2 + \CLS(\CLS+d)(\smf \vee \sms)^2}
+\]
+with appropriate constants.
+Then we can conclude the first inequality in Theorem~\ref{t:p-iy-simple} by combining Theorem~\ref{t:p-iy} and Lemma~\ref{l:lsi-noise} and the second inequality from unfolding the first one and evaluating the geometric series.
+Likewise, we have the following analogue for \hyperref[i:SMLD]{SMLD}, for which we omit the proof.
+
+
+% \hlnote{
+% [These were some back-of-the envelope calculations I made for SMLD, you can check if you get the same thing.]
+% Consider \hyperref[i:SMLD]{SMLD}. We can take $C_T=\CLS+T$. Let $g\equiv 1$, $T\ge \CLS d$, and  $h=O\prc{C_T(C_T^2+Td)}$. Then
+%     \begin{align*}
+%     \chi^2(q_{(k+1)h}||p_{(k+1)h}) &\leq
+%     \chi^2(q_{kh}||p_{kh}) e^{-\rc{16C_{T-kh}}} + O(\ep_1^2 h + (C_T^2 + Td)h^2)
+%     \end{align*}
+%     and letting $t=T-Nh$,
+%     \begin{align*}
+%     \chi^2(q_{Nh}||p_{Nh}) &\leq
+%     \fc{\CLS+t}{\CLS+T} 
+%     \chi^2(q_{0}||p_{0})
+%     + (\CLS+t)\pa{\ep_1^2 \ln \pf{\CLS+T}{\CLS + t} 
+%     + T^2h}.
+%     % \\
+%     % &\le 
+%     % \fc{}{} 
+%     \end{align*}
+%     Moreover, for
+%     $q_0=\ppr$, 
+%     %$q_0=\ph_{T}$, 
+%     $\chi^2(q_0||p_0)\le \fc{\CLS d}{T}$.
+% }
+% \newline
+% \yt{Not exactly the same. How do you get the factor $\fc{\CLS +t}{\CLS+ T}$?}
+
+%\hlnote{Update using updated bounds in C.1}
+\begin{thm}[Predictor steps under $L^\iy$ bound on score estimate, SMLD]
+\label{t:p-smld-simple}
+Let $p:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} 
+and $s(\cdot, t):\R^d\to \R^d$ be a score estimate $s$ %satisfying
+with error bounded in $L^\iy$ for each $t\in [0,T]$: 
+    \[
+    \ve{\nb \ln p - s(\cdot, t)}_\iy = 
+    \max_{x\in \R^d} \ve{\nb \ln \wt p_t(x) - s(x, t)}]\le \ep_1.\]
+%\end{enumerate}
+%Here $C_t$ is a bound on the log-Sobolev constant for $\Tilde p_{t}$. Suppose moreover that $\E_{\pdata}\ve{x}^2=O(d)$.
+%Let $q_{nh}$ denote the $n$th iterate of \eqref{e:P} with step size $h$ and score estimate $s$. Let $N\le T/h$.
+Consider \hyperref[i:SMLD]{SMLD}. Let $C_T=\CLS+T$. Let $g\equiv 1$, $T\ge \CLS d$, and  $h=O\prc{\E_{p_0}\ve{x}^2 + C_Td(\smf\vee \sms)^2}$. Then
+\begin{align*}
+     \chi^2(q_{(k+1)h}||p_{(k+1)h}) &\leq
+     \chi^2(q_{kh}||p_{kh}) e^{(-\rc{8C_{T-kh}}+8\ep_1^2)h} + O(\ep_1^2 h + (\sms^2 + \smf^2d)h^2)
+\end{align*}
+%\yt{In Theorem~\ref{t:p-iy-simple}, do we miss $h$ in the first term?}
+%HL: fixed
+and letting $t=T-Nh$, if $\ep_1<\fc{1}{128C_T}$,
+\begin{align*}
+    \chi^2(q_{Nh}||p_{Nh}) &\leq
+    % \pf{\CLS+ t}{\CLS + T}^\fc{1}{16}
+    %  \chi^2(q_{0}||p_{0})
+    %  + O\pa{(\CLS+t)\pa{\ep_1^2 \ln \pf{\CLS+T}{\CLS + t} 
+    %  + T^2h}},
+    \pf{\CLS+ t}{\CLS + T}^\fc{1}{16}
+     \chi^2(q_{0}||p_{0})
+     + O\pa{ \ln \pf{\CLS+T}{\CLS + t} \pa{\ep_1^2
+     + (\sms^2+\smf^2d)h}}.
+\end{align*}
+%where the $O(\cdot)$ omits polynomial dependence on $\smf,\sms$. 
+Moreover, for $q_0=\ppr$, $q_0=\ph_{T}$, $\chi^2(q_0||p_0)\le \fc{\CLS d}{T}$.
+\end{thm}
+
+\noindent \textbf{Remark.} We note that in a sense \hyperref[i:SMLD]{SMLD} and \hyperref[i:DDPM]{DDPM} are equivalent, as we can get from one to the other by rescaling in time and space. First we recall that, as discussed in Section~\ref{s:pc}, all the SMLD models are equivalent under rescaling in time. Therefore we can assume $g(t) = e^{t/2}$ and consider the forward SDE for SMLD
+\begin{align*}
+    d x_t = e^{t/2} dw_t,
+\end{align*}
+where $w_t$ is a standard Brownian Motion. Now let $y_t = e^{-t/2}x_t$; then
+\begin{align*}
+    dy_t = -\fc12 y_t dt + dw_t,
+\end{align*}
+which is exactly \hyperref[i:DDPM]{DDPM} with $g(t) = 1$. Note that Theorem~\ref{t:p-smld-simple} uses a different parameterization for SMLD and the resulting complexity is slightly worse. 
+
+\subsection{Differential Inequality}
+\label{ss:diff-ineq}
+Now we prove a differential inequality involving $\chi^2(q_t||p_t)$. As in \cite{chewi2021analysis}, the key difficulty is to bound the discretization error. We decompose it into two error terms and bound them in Lemma~\ref{l:error_A} and Lemma~\ref{l:error_B} separately.
+
+In the following, we will let
+\begin{align}
+\label{e:Gkht}
+    G_{kh,t}:&= \int_{kh}^t g(T-s)^2\,ds.
+\end{align}
+
+\begin{lem}\label{d_chi2}
+Let $(q_t)_{0\leq t\leq T}$ denote the law of the interpolation~\eqref{z_t}. With the setting in Lemma~\ref{t:p-iy}, we have for $t\in[kh, (k+1)h]$,
+\begin{align*}
+    \fc{d}{dt}\chi^2(q_t||p_t)
+    & \leq g(T-t)^2\ba{\pa{-\fc{1}{8C_t} + 8\Mkh^2}\chi^2(q_t||p_t) + \ba{8\Mkh^2 + \Etkh \cdot(t-kh)g(T-kh)^2}},
+\end{align*}
+where $C_t$ is the LSI constant of $p_t$, $\Mkh$ is the $L^\infty$-score estimation error at time $kh$ and $\Etkh $ is defined in~\eqref{constant:E_t_kh}.
+\end{lem}
+\begin{proof}
+By Lemma~\ref{l:d-chi2} with
+\begin{align*}
+    \wh f(z_{kh},t) &\leftarrow -f(z_{kh}, T-t) + g(T-t)^2 s(z_{kh},T-kh)\\
+    f(z,t) &\leftarrow -f(z,T-t) + g(T-t)^2 \nb \ln \wt p_{T-t}(z),
+\end{align*}
+we have
+\begin{align*}
+    \ddd t\chi^2(q_t||p_t)
+    &= -g(T-t)^2 \sE_{p_t}\pf{q_t}{p_t} + 
+    2\E\Big[\Big\langle 
+    \pa{-f(z_{kh}, T-t) + g(T-t)^2 s(z_{kh}, T-kh)} \\
+    &\quad - 
+    \pa{-f(z,T-t) + g(T-t)^2 \nb \ln \wt p_{T-t}(z)}, \nb \fc{q_t}{p_t}\Big\rangle\Big]\\
+    & = -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    &\ \ \ + 2g(T-t)^2\E\ba{\an{\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & =: -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + A + B.
+\end{align*}
+By Lemma~\ref{l:error_A},
+\begin{align*}
+    A & \leq
+        g(T-t)^2 \ba{2(\chi^2(q_t||p_t)+1) 
+    \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \rc{8} \sE_{p_t}\pf{q_t}{p_t}},
+\end{align*}
+while by Lemma~\ref{l:error_B},
+\begin{align*}
+    B 
+    &\le \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 
+    8g(T-t)^2\sms^2(\chi^2(q_t||p_t)+1)  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)}\\
+    &\quad + 8 \ba{\Mkh^2 + %\pa{\int_{kh}^t g(T-s)^2\,ds}
+    \Gkht
+    C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1).
+\end{align*}
+Therefore, for $h\leq \fc{1}{72g(T-kh)^2(4\sms^2+1)(\Tilde{R}_t\vee 2C_t \Rtkh)}\wedge \rc{128 g(T-kh)^2 C_{d,L}}$, using Lemma~\ref{zt_zkh_difference},
+\begin{align*}
+    \fc{d}{dt}\chi^2(q_t||p_t)
+    & \leq
+    -\fc38 g(T-t)^2 \sE_{p_t}\pf{q_t}{p_t}
+    + 
+    g(T-t)^2 (8\sms^2+2) (\chi^2(q_t||p_t)+1) 
+    \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)}\\
+    &\quad +8 \ba{\Mkh^2 + \Gkht C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1)\\
+    &\le -\fc 38 g(T-t)^2\sE_{p_t}\pf{q_t}{p_t}\\
+    &\quad + 
+    9g(T-t)^2 (4L_s^2+1)
+    \Gkht
+    \ba{\Tilde{R}_{t}\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh}(\chi^2(q_t||p_t)+1) }\\
+    &\quad +8 \ba{\Mkh^2 + \Gkht  C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1)\\
+    &\le -\fc 28 g(T-t)^2\sE_{p_t}\pf{q_t}{p_t}+ 
+    g(T-t)^2 \rc{8C_t} \chi^2(q_t||p_t) +  8g(T-t)^2\Mkh^2\chi^2(q_t||p_t)
+    \\
+    &\quad + g(T-t)^2\ba{8\Mkh^2 + 8C_{d,L}\Gkht 
+    + 9(4L_s^2+1)
+    \Gkht \Rtkh}. 
+\end{align*}
+Using the fact that $p_t$ satisfies a log-Sobolev inequality with constant $C_t$,
+\begin{align*}
+    \ddd t\chi^2(q_t||p_t)
+    &\le -\fc 2{8C_t} g(T-t)^2 \chi^2(q_t||p_t) + 
+    \rc{8C_t} g(T-t)^2 \chi^2(q_t||p_t)+  8g(T-t)^2\Mkh^2\chi^2(q_t||p_t) \\
+    &\quad + g(T-t)^2\ba{8\Mkh^2 + 8C_{d,L}\Gkht 
+    + 9(4L_s^2+1)
+    \Gkht \Rtkh}\\
+    % &\le \pa{-\rc{8C_t} + 8\Mkh^2}g(T-t)^2 \chi^2(q_t||p_t) + 
+    % g(T-t)^2\ba{9(4\sms^2+1) \Gkht \Rtkh + 8\Mkh^2}\\
+    &\le  \pa{-\rc{8C_t} + 8\Mkh^2}g(T-t)^2 \chi^2(q_t||p_t) + 
+    g(T-t)^2 [8\Mkh^2 + \Etkh (t-kh)g(T-kh)^2].
+\end{align*}
+where 
+\begin{align}\label{constant:E_t_kh}
+    \Etkheq.
+\end{align}
+% Now if $h\leq \fc{1}{8C_t \Etkh }$, then
+% \begin{align*}
+%     \fc{d}{dt}\chi^2(q_t||p_t)
+%     & \leq \ba{-\fc{1}{8C_t} + 8\Mkh^2}g(T-kh)^2\chi^2(q_t||p_t) + \ba{\Mkh^2 + \Etkh \cdot(t-kh)}g(T-kh)^2.
+% \end{align*}
+\end{proof}
+% \begin{lem}\label{d_chi2}
+% Let $(q_t)_{0\leq t\leq T}$ denote the law of the interpolation~\eqref{z_t}. With the setting in Lemma~\ref{t:p-iy}, we have for $t\in[kh, (k+1)h]$,
+% \begin{align*}
+%     \fc{d}{dt}\chi^2(q_t||p_t)
+%     & \leq \pa{-\fc{1}{8C_t} + 8\Mkh^2}g(T-t)^2\chi^2(q_t||p_t) + \ba{\Mkh^2 + \Etkh \cdot(t-kh)}g(T-t)^2,
+% \end{align*}
+% where $C_t$ is the LSI constant of $p_t$, $\Mkh$ is the $L^\infty$-score estimation error at time $kh$ and $\Etkh $ is defined in~\eqref{constant:E_t_kh}.
+% \end{lem}
+% \begin{proof}
+% % Note that Fokker-Planck equation gives
+% % \begin{align*}
+% %     \fc{\partial p_t(x)}{\partial t} = \nb\cdot\ba{\fc{g(T-t)^2}{2}\nb p_t(x) - \bigg(-f(x,T-t) + g(T-t)^2 \nb\ln\Tilde{p}_{T-t}(x)\bigg)p_t(x)}.
+% % \end{align*}
+% % Combining this with Lemma~\ref{z_t_fokker-planck}, for $t\in[kh,(k+1)h]$, we have
+% % \begin{align*}
+% %     \fc{d}{dt}\chi^2(q_t||p_t)
+% %      = \fc{d}{dt}\int \fc{q_t(x)^2}{p_t(x)}dx = \int\ba{2\fc{\partial q_t(x)}{\partial t}\fc{q_t(x)}{p_t(x)} - \fc{\partial p_t(x)}{\partial t}\fc{q_t(x)^2}{p_t(x)^2}}dx.
+% % \end{align*}
+% % For the first term,
+% % \begin{align*}
+% %     2\int \fc{\partial q_t(x)}{\partial t}\fc{q_t(x)}{p_t(x)} & = 2\int \nb\cdot \ba{q_{t}(x)\E\ba{f(z_{kh}, T-t) - g(T-t)^2\score(z_{kh}, T-kh)|z_t = x} + \fc{g(T-t)^2}{2}\nb q_t(x)}\cdot \fc{q_t(x)}{p_t(x)}dx\\
+% %     & = -2\int q_t(x) \an{\E\ba{f(z_{kh}, T-t) - g(T-t)^2\score(z_{kh}, T-kh)|z_t = x}, \nb \fc{q_t(x)}{p_t(x)}}dx\\
+% %     & \ \ \ -g(T-t)^2\int \an{\nb q_t(x), \nb \fc{q_t(x)}{p_t(x)}}dx.
+% % \end{align*}
+% % For the second term,
+% % \begin{align*}
+% %     -\int \fc{\partial p_t(x)}{\partial t}\fc{q_t(x)^2}{p_t(x)^2} dx & = -\int \nb\cdot\ba{\fc{g(T-t)^2}{2}\nb p_t(x) - \bigg(-f(x,T-t) + g(T-t)^2 \nb\ln\Tilde{p}_{T-t}(x)\bigg)p_t(x)}\cdot \fc{q_t(x)^2}{p_t(x)^2}dx\\
+% %     & = \fc{g(T-t)^2}{2}\int \nb p_t(x)\cdot \nb \fc{q_t(x)^2}{p_t(x)^2}dx \\
+% %     &\ \ \ + \int \bigg(f(x,T-t) - g(T-t)^2 \nb\ln\Tilde{p}_{T-t}(x)\bigg)p_t(x)\nb \fc{q_t(x)^2}{p_t(x)^2}dx\\
+% %     & = g(T-t)^2\int \fc{q_t(x)}{p_t(x)} \an{\nb p_t(x), \nb \fc{q_t(x)}{p_t(x)}}dx \\
+% %     &\ \ \ + 2\int q_t(x)\an{f(x,T-t) - g(T-t)^2 \nb\ln\Tilde{p}_{T-t}(x), \nb\fc{q_t(x)}{p_t(x)}}dx.
+% % \end{align*}
+% % Therefore,
+% % \begin{align*}
+% %     \fc{d}{dt}\chi^2(q_t||p_t)
+% %     & = -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\int q_t(x)\an{\E\ba{f(x, T-t) - f(z_{kh}, T-t)|z_t = x}, \nb\fc{q_t(x)}{p_t(x)}}dx\\
+% %     &\ \ \ + 2\int q_t(x)\an{\E\ba{ g(T-t)^2\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(x)|z_t = x}, g(T-t)^2\nb \fc{q_t(x)}{p_t(x)}}dx\\
+% %     & = -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+% %     &\ \ \ + 2g(T-t)^2\E\ba{\an{\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+% %     & =: -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + A + B.
+% % \end{align*}
+% By Lemma~\ref{l:d-chi2} with
+% \begin{align*}
+%     \wh f(z_{kh},t) &\leftarrow -f(z_{kh}, T-t) + g(T-t)^2 s(z_{kh},T-kh)\\
+%     f(z,t) &\leftarrow -f(z,T-t) + g(T-t)^2 \nb \ln \wt p_{T-t}(z),
+% \end{align*}
+% we have
+% \begin{align*}
+%     \pdd t\chi^2(q_t||p)
+%     &= -g(T-t)^2 \sE_{p_t}\pf{q_t}{p_t} + 
+%     2\E\Big[\Big\langle 
+%     \pa{-f(z_{kh}, T-t) + g(T-t)^2 s(z_{kh}, T-kh)} \\
+%     &\quad - 
+%     \pa{-f(z,T-t) + g(T-t)^2 \nb \ln \wt p_{T-t}(z)}, \nb \fc{q_t}{p_t}\Big\rangle\Big]\\
+%     & = -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 2\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     &\ \ \ + 2g(T-t)^2\E\ba{\an{\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & =: -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + A + B.
+% \end{align*}
+% % Recalling that $g(t)^2$ is $L_g$-Lipschitz, we have
+% % \begin{align*}
+% %     -g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} \leq -g(T-kh)^2\sE_{p_t}\pf{q_t}{p_t} + L_g(t-kh)\sE_{p_t}\pf{q_t}{p_t}.
+% % \end{align*}
+% By Lemma~\ref{l:error_A},
+% \begin{align*}
+%     A & \leq 9(t-kh)g(T-t)^2g(T-kh)^2\ba{\Tilde{R}_t\sE_{p_t}\pf{q_t}{p_t} + \Rtkh (\chi^2(q_t||p_t) +1)} + \fc{1}{8}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t},
+% \end{align*}
+% where $\Rtkh $ defined in~\eqref{R_t_kh}; while by Lemma~\ref{l:error_B},
+% \begin{align*}
+%     B \leq \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + \ba{8\Mkh^2 + \Tilde{B}_{t,kh}\cdot(t-kh)}g(T-t)^2\cdot(\chi^2(q_t||p_t)+1),
+% \end{align*}
+% where $\Tilde{B}_{t,kh}$ is defined in~\eqref{constant:b_t_kh}. Therefore, for $h\leq \fc{1}{72\Tilde{R}_tg(T-kh)^2}$,
+% \begin{align*}
+%     \fc{d}{dt}\chi^2(q_t||p_t)
+%     & \leq \ba{-\fc38 g(T-t)^2 + 9 (t-kh)g(T-t)^2g(T-kh)^2\Tilde{R}_t}\cdot\sE_{p_t}\pf{q_t}{p_t}\\
+%     & \ \ \ + \ba{8\Mkh^2 + \Tilde{B}_{t,kh}\cdot(t-kh) + 9(t-kh)g(T-kh)^2\Rtkh }g(T-t)^2\cdot(\chi^2(q_t||p_t)+1)\\
+%     & \leq -\fc14g(T-t)^2 \sE_{p_t}\pf{q_t}{p_t} + \ba{8\Mkh^2 + \Etkh \cdot (t-kh)}g(T-t)^2\cdot(\chi^2(q_t||p_t)+1)\\
+%     &\leq \ba{-\fc{1}{4C_t} + 8\Mkh^2 + \Etkh \cdot (t-kh)}g(T-t)^2\chi^2(q_t||p_t) + \ba{\Mkh^2 + \Etkh \cdot(t-kh)}g(T-t)^2,
+% \end{align*}
+% where the last inequality is due to the fact that $p_t$ has LSI constant $C_t$ and 
+% \begin{align}\label{constant:E_t_kh}
+%     \Etkh  = \Tilde{B}_{t,kh} + 9 g(T-kh)^2\Rtkh  = (8C_{t,L} + 36\sms^2\Tilde{R}_t + 9\Rtkh ) g(T-kh)^2.
+% \end{align}
+% Now if $h\leq \fc{1}{8C_t \Etkh }$, then
+% \begin{align*}
+%     \fc{d}{dt}\chi^2(q_t||p_t)
+%     & \leq \ba{-\fc{1}{8C_t} + 8\Mkh^2}g(T-t)^2\chi^2(q_t||p_t) + \ba{\Mkh^2 + \Etkh \cdot(t-kh)}g(T-t)^2.
+% \end{align*}
+% \end{proof}
+
+% In order to bound the error terms $A$ and $B$ in Lemma~\ref{d_chi2}, we follow the proof in \cite{erdogdu2021convergence}, where Cauchy Schwarz was first applied to get that, for some $u(x):\mathbb R^d\rightarrow \mathbb R^d$ and any $c>0$:
+% \begin{align*}
+%     \int q_t(x)\an{u(x), \nb \fc{q_t(x)}{p_t(x)}}dx & = \int \an{q_t(x)u(x)\cdot \fc{1}{\sqrt{p_t(x)}}, \nb \fc{q_t(x)}{p_t(x)}\cdot \sqrt{p_t(x)}}dx\\
+%     & \leq c\int \fc{q_t(x)}{p_t(x)}\ve{u(x)}^2q_t(x)dx + \fc{1}{4c} \int p_t(x)\ve{\nb\fc{q_t(x)}{p_t(x)}}^2 dx\\
+%     & = c\int \fc{q_t(x)}{p_t(x)}\ve{u(x)}^2q_t(x)dx + \fc{1}{4c} \sE_{p_t}\pf{q_t}{p_t}.
+% \end{align*}
+In order to bound the error terms $A$ and $B$, we will use Lemma~\ref{l:inp-young}.
+Let $\phi_t(x) = \fc{q_t(x)}{p_t(x)}$ and $\psi_t(x) = \phi_t(x)/\E_{p_t}\phi_t^2$. Then $\E\psi_t(z_t)=1$ and in fact the normalizing factor $\E_{p_t}\phi_t^2 = \chi^2(q_t||p_t)+1$. 
+We first deal with error term $A$.
+\begin{lem}\label{l:error_A}
+%Theorem {t:p-iy}
+In the setting of Lemma~\ref{d_chi2}, we have the following bound for term $A$:
+\begin{align*}
+   &2\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & \leq
+    g(T-t)^2 \ba{2(\chi^2(q_t||p_t)+1) 
+    \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \rc{8} \sE_{p_t}\pf{q_t}{p_t}}.
+\end{align*}
+\end{lem}
+\begin{proof}
+In SMLD, $f(x,t)=0$ and hence $A=0$; while in DDPM, $f(x,t) %=-\fc12 (b+\alpha t)x
+= -\fc12 g(t)^2x$. Therefore, %for a constant $C_1>0$ to be chosen later, 
+by Lemma~\ref{l:inp-young},
+\begin{align*}
+    &2\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & = -g(T-t)^2\E\ba{\an{z_t - z_{kh} ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & \leq g(T-t)^2\ba{ %C_1
+    2\cdot\E_{p_t}\phi_t^2\cdot  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{%4C_1
+    8} \sE_{p_t}\pf{q_t}{p_t}}\\
+    &= g(T-t)^2\ba{ %C_1
+    2(\chi^2(q_t||p_t)+1) \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{%4C_1
+    8} \sE_{p_t}\pf{q_t}{p_t}}.
+    \qedhere
+\end{align*}
+\end{proof}
+
+Now we bound error term $B$.
+\begin{lem}\label{l:error_B}
+In the setting of Lemma~\ref{d_chi2}, we have the following bound for term $B$:
+\begin{align*}
+    B 
+    &  \leq \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 
+    8g(T-t)^2\sms^2(\chi^2(q_t||p_t)+1)  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)}\\
+    &\quad + 8 \ba{\Mkh^2 + \Gkht  C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1).
+%    \fc{1}{2}g(T-kh)^2\sE_{p_t}\pf{q_t}{p_t} + \ba{8\Mkh^2 + \Tilde{B}_{t,kh}\cdot(t-kh)}g(T-kh)^2\cdot(\chi^2(q_t||p_t)+1),
+\end{align*}
+%where $\Tilde{B}_{t,kh}$ is defined in~\eqref{constant:b_t_kh}.
+\end{lem}
+\begin{proof}
+We first decompose the error:
+\begin{align*}
+     \E\ba{\an{\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}} 
+    & = \E\ba{\an{\score(z_{kh}, T-kh) -   \score(z_t, T-kh), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    &\ \ \ + \E\ba{\an{ \score(z_t, T-kh) - \nb\ln p_{kh}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    &\ \ \ + \E\ba{\an{ \nb\ln p_{kh}(z_t) - \nb\ln p_t(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & =: B_1 + B_2 + B_3.
+\end{align*}
+Now we bound these error terms separately. For $B_1$, by the Lipschitz assumption, we have by Lemma~\ref{l:inp-young}, for a constant $C_2>0$ to be chosen later,
+\begin{align*}
+    B_1 & \leq \E\ba{\sms\ve{z_{kh}-z_t}\cdot\ve{\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+    & \leq  4\sms^2\cdot\E_{p_t}\phi_t^2\cdot  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}\\
+    & = 4\sms^2(\chi^2(q_t||p_t)+1)  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+% Note that by Lemma~\ref{zt_zkh_difference},
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 \Gkht  \ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} },
+% \end{align*}
+% and hence by setting $C_2 = 4$, we get
+% \begin{align}
+% \label{e:B1}
+%     B_1 \leq 18\Gkht \sms^2\cdot\ba{\Tilde{R}_t\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh}(\chi^2(q_t||p_t) + 1) } + \fc{1}{16}\sE_{p_t}\pf{q_t}{p_t}.
+% \end{align}
+For $B_2$, recalling the assumption that $\ve{\score(x, T-kh)-\nb\ln p_{kh}(x)}\leq \Mkh$ for all $x$, we have 
+%the trivial bound that 
+% \begin{align*}
+%     \int \fc{q_t(x)}{p_t(x)}\ve{\score(x, T-kh) - \nb\ln p_{kh}(x)}^2 q_t(x)dx \leq \Mkh^2(\chi^2(q_t||p_t) + 1).
+% \end{align*}
+% Hence
+by Lemma~\ref{l:inp-young}
+\begin{align}
+\nonumber
+    B_2 & \leq 4\E\ba{\ve{\score(z_t, T-kh)-\nb\ln p_{kh}(z_t)}^2\psi_t(z_t)} \cdot \E_{p_t}[\phi_t^2] + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}\\
+    & \leq 4\Mkh^2(\chi^2(q_t||p_t) + 1) + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}.
+    \label{e:B2}
+\end{align}
+Now for the last error term $B_3$, we have by Lemma~\ref{l:inp-young} that
+\begin{align}
+\nonumber
+    B_3 
+    & \leq 4\E_{p_t}\phi_t^2\cdot \E\ba{\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_t(z_t)}^2\psi_t(z_t)} + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}\\
+    & \leq 4K_{t,kh}(\chi^2(q_t||p_t) + 1) + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}.
+    \label{e:B3}
+\end{align}
+Here $K_{t,kh}$ is the bound for $\E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}$ obtained in Lemma~\ref{l:perturb_error}:
+\begin{align*}
+    K_{t,kh} := \Gkht \ba{\fc{C_{t,L}}{\chi^2(q_t||p_t) + 1}\cdot\sE_{p_t}\pf{q_t}{p_t} + C_{d,L}}
+\end{align*}
+where $C_{t,L}$ and $C_{d, L}$ are constants defined in~\eqref{constant:ctl} and~\eqref{constant:cdl} respectively. Hence
+\begin{align*}
+    B_3 & \leq 4\Gkht \ba{C_{t,L}\sE_{p_t}\pf{q_t}{p_t} + C_{d,L}(\chi^2(q_t||p_t)+1)}+ \fc{1}{16}\sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+Combining all these results, we finally obtain the bound for error term $B$ in Lemma~\ref{d_chi2}: for $h\leq\fc{1}{64 C_{t,L} g(T-kh)^2}$,
+\begin{align*}
+    B & = 2g(T-t)^2 (B_1+B_2+B_3)\\
+    & \leq \fc{3}{8}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 
+    8g(T-t)^2\sms^2(\chi^2(q_t||p_t)+1)  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)}\\
+    &\quad + 8 C_{t,L} g(T-t)^2\Gkht  \sE_{p_t}\pf{q_t}{p_t}\\
+    &\quad + 8 \ba{\Mkh^2 + \Gkht  C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1)\\
+    &  \leq \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + 
+    8g(T-t)^2\sms^2(\chi^2(q_t||p_t)+1)  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)}\\
+    &\quad + 8 \ba{\Mkh^2 + \Gkht  C_{d,L}}g(T-t)^2(\chi^2(q_t||p_t)+1). \qedhere
+\end{align*}
+% where
+% \begin{align}\label{constant:b_t_kh}
+%     \Tilde{B}_{t,kh} = (8 C_{t,L}+36\sms^2\Tilde{R}_t)g(T-kh)^2.
+% \end{align}
+\end{proof}
+% In order to bound the error terms $A$ and $B$, we will use Lemma~\ref{l:inp-young}.
+% Let $\phi_t(x) = \fc{q_t(x)}{p_t(x)}$ and $\psi_t(x) = \phi_t(x)/\E_{p_t}\phi_t^2$. Then $\E\psi_t(z_t)=1$ and in fact the normalizing factor $\E_{p_t}\phi_t^2 = \chi^2(q_t||p_t)+1$. 
+% We first deal with error term $A$.
+% \begin{lem}\label{l:error_A}
+% %Theorem {t:p-iy}
+% In the setting of Lemma~\ref{d_chi2}, we have the following bound for term $A$:
+% \begin{align*}
+%   &\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & \leq 9(t-kh)g(T-t)^2g(T-kh)^2\ba{\Tilde{R}_t\sE_{p_t}\pf{q_t}{p_t} + \Rtkh \chi^2(q_t||p_t) + \Rtkh }  + \fc{1}{8}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t},
+% \end{align*}
+% where $\Tilde{R}_t$ and $\Rtkh $ are defined in~\eqref{R_t} and~\eqref{R_t_kh} respectively.
+% \end{lem}
+% \begin{proof}
+% In SMLD, $f(x,t)=0$ and hence $A=0$; while in DDPM, $f(x,t) = %-\fc12 (b+\alpha t)x
+% = -\fc12 g(t)^2x$. Therefore, for a constant $C_1>0$ to be chosen later, by Lemma~\ref{l:inp-young}
+% \begin{align*}
+%     &\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & = -\fc12 g(T-t)^2\E\ba{\an{z_t - z_{kh} ,\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & \leq \fc12 g(T-t)^2\ba{ C_1\cdot\E_{p_t}\phi_t^2\cdot  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{4C_1} \sE_{p_t}\pf{q_t}{p_t}}.
+% \end{align*}
+% Note that by Lemma~\ref{zt_zkh_difference},
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 (t-kh)g(T-kh)^2\ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} }.
+% \end{align*}
+% Now set $C_1=2$, then
+% \begin{align*}
+%   &\E\ba{\an{f(z_t, T-t) - f(z_{kh}, T-t) ,\nb\fc{q_t(z_t)}{p_t(z_t)}}} \\
+%   & \leq \fc12 g(T-t)^2\ba{2 \E_{p_t}\phi_t^2\cdot  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{8} \sE_{p_t}\pf{q_t}{p_t}}\\
+%   & \leq \fc{9}{2}(t-kh)g(T-t)^2g(T-kh)^2\ba{\Tilde{R}_t\sE_{p_t}\pf{q_t}{p_t} + \Rtkh \chi^2(q_t||p_t) + \Rtkh }+ \fc{1}{16}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t}.
+% \end{align*}
+% \end{proof}
+
+% Now we bound error term $B$.
+% \begin{lem}\label{l:error_B}
+% In the setting of Lemma~\ref{d_chi2}, we have the following bound for term $B$:
+% \begin{align*}
+%     B \leq \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + \ba{8\Mkh^2 + \Tilde{B}_{t,kh}\cdot(t-kh)}g(T-t)^2\cdot(\chi^2(q_t||p_t)+1),
+% \end{align*}
+% where $\Tilde{B}_{t,kh}$ is defined in~\eqref{constant:b_t_kh}.
+% \end{lem}
+% \begin{proof}
+% We first decompose the error:
+% \begin{align*}
+%      \E\ba{\an{\score(z_{kh}, T-kh) -  \nb\ln\Tilde{p}_{T-t}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}} 
+%     & = \E\ba{\an{\score(z_{kh}, T-kh) -   \score(z_t, T-kh), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     &\ \ \ + \E\ba{\an{ \score(z_t, T-kh) - \nb\ln p_{kh}(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     &\ \ \ + \E\ba{\an{ \nb\ln p_{kh}(z_t) - \nb\ln p_t(z_t), \nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & =: B_1 + B_2 + B_3.
+% \end{align*}
+% Now we bound these error terms separately. For $B_1$, by the Lipschitz assumption, we have by Lemma~\ref{l:inp-young}, for a constant $C_2>0$ to be chosen later,
+% \begin{align*}
+%     B_1 & \leq \E\ba{\sms\ve{z_{kh}-z_t}\cdot\ve{\nb\fc{q_t(z_t)}{p_t(z_t)}}}\\
+%     & \leq \ba{ C_2\sms^2\cdot\E_{p_t}\phi_t^2\cdot  \E\ba{\ve{z_t-z_{kh}}^2\psi_t(z_t)} + \fc{1}{4C_2} \sE_{p_t}\pf{q_t}{p_t}}.
+% \end{align*}
+% Note that by Lemma~\ref{zt_zkh_difference},
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 (t-kh)g(T-kh)^2\ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} },
+% \end{align*}
+% and hence by setting $C_2 = 4$, we get
+% \begin{align}
+% \label{e:B1}
+%     B_1 \leq 18(t-kh)g(T-kh)^2\sms^2\cdot\ba{\Tilde{R}_t\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh}(\chi^2(q_t||p_t) + 1) } + \fc{1}{16}\sE_{p_t}\pf{q_t}{p_t}.
+% \end{align}
+% For $B_2$, recalling the assumption that $\ve{\score(x, T-kh)-\nb\ln p_{kh}(x)}\leq \Mkh$ for all $x$, we have 
+% %the trivial bound that 
+% % \begin{align*}
+% %     \int \fc{q_t(x)}{p_t(x)}\ve{\score(x, T-kh) - \nb\ln p_{kh}(x)}^2 q_t(x)dx \leq \Mkh^2(\chi^2(q_t||p_t) + 1).
+% % \end{align*}
+% % Hence
+% by Lemma~\ref{l:inp-young}
+% \begin{align}
+% \nonumber
+%     B_2 & \leq 4\E\ba{\ve{\score(z_t, T-kh)-\nb\ln p_{kh}(z_t)}^2\psi_t(z_t)} \cdot \E_{p_t}[\phi_t^2] + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}\\
+%     & \leq 4\Mkh^2(\chi^2(q_t||p_t) + 1) + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}.
+%     \label{e:B2}
+% \end{align}
+% Now for the last error term $B_3$, we have by Lemma~\ref{l:inp-young} that
+% \begin{align}
+% \nonumber
+%     B_3 
+%     & \leq 4\E_{p_t}\phi_t^2\cdot \E\ba{\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_t(z_t)}^2\psi_t(z_t)} + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}\\
+%     & \leq 4K_{t,kh}(\chi^2(q_t||p_t) + 1) + \fc{1}{16} \sE_{p_t}\pf{q_t}{p_t}.
+%     \label{e:B3}
+% \end{align}
+% Here $K_{t,kh}$ is the bound for $\E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}$ obtained in Lemma~\ref{l:perturb_error}:
+% \begin{align*}
+%     K_{t,kh} := (t-kh)g(T-kh)^2\cdot\ba{\fc{C_{t,L}}{\chi^2(q_t||p_t) + 1}\cdot\sE_{p_t}\pf{q_t}{p_t} + C_{d,L}}
+% \end{align*}
+% where $C_{t,L}$ and $C_{d, L}$ are constants defined in~\eqref{constant:ctl} and~\eqref{constant:cdl} respectively. Hence
+% \begin{align*}
+%     B_3 & \leq 4(t-kh)g(T-kh)^2\cdot\ba{C_{t,L}\sE_{p_t}\pf{q_t}{p_t} + C_{d,L}\chi^2(q_t||p_t) + C_{d, L}}+ \fc{1}{16}\sE_{p_t}\pf{q_t}{p_t}.
+% \end{align*}
+% Combining all these results, we finally obtain the bound for error term $B$ in Lemma~\ref{d_chi2}: for $h\leq\fc{1}{(64 C_{t,L}+288\sms^2\Tilde{R}_t)g(T-kh)^2}$,
+% \begin{align*}
+%     B & \leq \fc{3}{8}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + (8 C_{t,L}+36\sms^2\Tilde{R}_t)(t-kh)g(T-kh)^2g(T-t)^2\sE_{p_t}\pf{q_t}{p_t}\\
+%     & \ \ \ + (t-kh)g(T-kh)^2g(T-t)^2\cdot\big(36\sms^2 \Rtkh  + 8C_{d,L}\big)\cdot(\chi^2(q_t||p_t)+1)\\
+%     &\ \ \ + 8\Mkh^2g(T-t)^2(\chi^2(q_t||p_t)+1)\\
+%     & \leq \fc{1}{2}g(T-t)^2\sE_{p_t}\pf{q_t}{p_t} + \ba{8\Mkh^2 + \Tilde{B}_{t,kh}\cdot(t-kh)}g(T-t)^2\cdot(\chi^2(q_t||p_t)+1),
+% \end{align*}
+% where
+% \begin{align}\label{constant:b_t_kh}
+%     \Tilde{B}_{t,kh} = (8 C_{t,L}+36\sms^2\Tilde{R}_t)g(T-kh)^2.
+% \end{align}
+% \end{proof}
+
+\subsection{Change of Measure}
+\label{ss:com}
+As shown in Lemma~\ref{l:error_A} and Lemma~\ref{l:error_B}, the key to the proof of Lemma~\ref{d_chi2} is bounding the discretization error $A$ and $B$. The difficulty is that these errors usually have the form of $\E_{\psi_t q_t}\ba{\ve{u(x)}^2}$ for some function $u:\mathbb R^d\rightarrow \mathbb R^d$, while it is usually easier to bound those expectations over the original probability measure or our target distribution $p_t$. Therefore, as discussed in \cite[Section 5.1]{chewi2021analysis}, our task is to bound these error terms under a complicated change of measure. We first state such a result with respect to the gradient of the potential.
+\begin{lem}~\cite[Lemma 16]{chewi2021analysis}\label{l:trivial_bound}
+Assume that $p(x)\propto e^{-V(x)}$ is a density in $\mathbb R^d$ and $\nb V(x)$ is $L$-Lipschitz. Then for any probability density $q$, it holds that
+\[
+\E_q\ba{\ve{\nb V}^2}\leq 4\E_p\ba{\ve{\nb \sqrt{\fc{q(x)}{p(x)}}}^2} + 2dL =\E_q\ba{\ve{\nb \ln{\fc{q(x)}{p(x)}}}^2} +2dL.
+\]
+\end{lem}
+\begin{proof}
+Define the Langevin diffusion w.r.t. $p(x)$:
+\begin{align*}
+    d x_t = -\nb V(x_t) \,dt + \sqrt{2}\,dw_t,
+\end{align*}
+where $B_t$ is a standard Brownian Motion in $\mathbb R^d$. Let $\mathcal{L}$ be the corresponding infinitesimal generator, i.e., $\mathcal{L}f =\an{\nb V, \nb f} - \Delta f$. Observe that $\mathcal{L}V = \ve{\nb V}^2 - \Delta V$ and $\E_p\mathcal{L}f = 0$ for any $f$, so
+\begin{align*}
+    \E_q\ba{\ve{\nb V}^2} & = \E_q\mathcal{L}V +  \E_q \Delta V \\
+    &\leq \int \mathcal{L}V\pa{\fc{q(x)}{p(x)} -1}p(x)dx + dL = \int\an{\nb V,\nb\fc{q(x)}{p(x)}}p(x)dx + dL\\
+    & = 2\int\an{\sqrt{\fc{q(x)}{p(x)}}\nb V, \nb \sqrt{\fc{q(x)}{p(x)}}}p(x)dx + dL \\
+    &\leq \fc12 \E_q\ba{\ve{\nb V}^2} + 2\E_p\ba{\ve{\nb \sqrt{\fc{q(x)}{p(x)}}}^2} + dL.
+\end{align*}
+Rearrange this inequality to obtain the desired result.
+\end{proof}
+Now applying this Lemma to $p = p_t$ and $q=\psi_t q_t$, we get immediately the following corollary. Note that $\psi_tq_t$ is a density function because $\int \psi_t(x)q_t(x)\dx = \int \fc{q_t(x)}{p_t(x)}q_t(x)\dx/\E_{p_t}\phi_t^2 = 1$ and $\psi_t(x) q_t(x)\geq 0$ for any $x\in \R^d$.
+\begin{cor}\label{l:DV_nb_ln_p}
+In the setting of Lemma~\ref{d_chi2}, it holds that
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{\nb \ln p_t(z_t)}^2} &\leq
+    \fc{4}{\chi^2(q_t||p_t)+1} \cdot\sE_{p_t}\pf{q_t}{p_t}+2dL.
+\end{align*}
+\end{cor}
+\begin{proof}
+Applying Lemma~\ref{l:trivial_bound} to the density $\psi_t q_t$ yields
+\begin{align*}
+    \E_{\psi_t q_t}\ba{\ve{\nb\ln p_t(x)}^2}\leq \E_{\psi_t q_t}\ba{\ve{\nb\ln\fc{\psi_t(x)q_t(x)}{p_t(x)}}^2} + 2dL = \fc{4}{\chi^2(q_t||p_t)+1} \cdot\sE_{p_t}\pf{q_t}{p_t}+2dL.
+\end{align*}
+\end{proof}
+Note that we cannot expect analogous results for a general $u(x)$ as in Lemma~\ref{l:trivial_bound}. In the general case, we apply the Donsker-Varadhan variational principle, which states that for probability measures $p$ and $q$,
+\begin{align*}
+    \E_q \ve{u(x)}^2 \leq \KL(q||p) + \ln\E_p\exp{\ve{u(x)}^2 }.
+\end{align*}
+Towards this end, we first need to analyze $\KL(\psi_t q_t ||p_t)$.
+\begin{lem}\label{KL_psi_q&p}
+Let $\phi_t(x) = \fc{q_t(x)}{p_t(x)}$ and $\psi_t(x) = \phi_t(x)/\E_{p_t}\phi_t^2$. %Then $\psi_t(x)q_t(x)$ is a density function. %already stated
+If $p_t$ satisfies a LSI with constant $C_t$, then
+\begin{align*}
+    \KL(\psi_t q_t||p_t) & \leq \fc{2C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t}.
+\end{align*}
+\end{lem}
+\begin{proof}
+% Directly compute that
+% \begin{align*}
+%     \int \psi_t(x)q_t(x)dx = \int \fc{q_t(x)}{p_t(x)}q_t(x)dx/\E_{p_t}\phi_t^2 = 1.
+% \end{align*}
+%Clearly, $\psi_t(x) q_t(x)\geq 0$ for any $x\in\mathbb R^d$. 
+%Hence $\psi_t(x)q_t(x)$ is a density function in $\mathbb R^d$. Now 
+Since $p_t$ satisfies LSI with constant $C_t$,
+\begin{align*}
+    \KL(\psi_t q_t||p_t) & \leq \fc{C_t}{2}\int \ve{\nb\ln\fc{\psi_t(x) q_t(x)}{p_t(x)}}^2\psi_t(x)q_t(x)dx\\
+    & = 2C_t\int \ve{\nb \ln\fc{q_t(x)}{p_t(x)}}^2\psi_t(x)q_t(x)dx\\
+    & = 2C_t\int \ve{\nb\fc{q_t(x)}{p_t(x)}}^2\fc{\psi_t(x)p_t(x)^2}{q_t(x)}dx\\
+    & = \fc{2C_t}{\chi^2(q_t||p_t)+1}\cdot \int\ve{\nb\fc{q_t(x)}{p_t(x)}}^2 p_t(x)dx\\
+    & = \fc{2C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t}.\qedhere
+\end{align*}
+\end{proof}
+With this in hand, we are ready to bound the second moment of $\psi_t q_t$ as well as the variance of a Gaussian random vector with respect to this measure:
+\begin{lem}\label{second_moment}
+With the setting of Lemma~\ref{d_chi2}, we have
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{z_t}^2} & \leq  \fc{2C_t^2}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + \fc12 \E_{p_t}\ba{\ve{x}^2} + \fc12 C_t,
+\end{align*}
+where $C_t$ is the LSI constant of $p_t$, which is bounded in Lemma~\ref{l:lsi-conv}, and the second moment of $p_t$ is bounded in Lemma~\ref{2ed_moment}.
+\end{lem}
+\begin{proof}
+Since $p_t$ has LSI constant $C_t$, by Donsker-Varadhan variational principle,
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{z_t}^2} & = \fc{2}{s}\E_{\psi_t q_t}\ba{\fc{s}{2}\ve{x}^2}\leq \fc{2}{s}\ba{\KL(\psi_t q_t||p_t) + \ln\E_{p_t}\ba{e^{\fc{s}{2}\ve{x}^2}}}
+\end{align*}
+for any $s>0$. By Lemma~\ref{l:herbst}, for any $s\in[0, \fc{1}{C_t})$, we have
+\begin{align*}
+    \E_{p_t}\ba{e^{\fc{s}{2}\ve{x}^2}} \leq \fc{1}{\sqrt{1-C_t\cdot s}}\exp{\ba{\fc{s}{2(1-C_t\cdot s)}(\E_{p_t}\ve{x})^2}}.
+\end{align*}
+Now choose $s=\fc{1}{2C_t}$, we have
+\begin{align*}
+   \E_{p_t}\ba{e^{\fc{s}{2}\ve{x}^2}}\leq \sqrt{2}\exp\ba{\fc{1}{2C_t}(\E_{p_t}\ve{x})^2}.
+\end{align*}
+Hence
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{z_t}^2} & \leq C_t\cdot\ba{\KL(\psi_t q_t||p_t) + \fc{1}{2C_t}\E_{p_t}\ba{\ve{x}^2} + \fc{\ln 2}{2}}.
+\end{align*}
+Now with the bound of $\KL(\psi_t q_t||p_t)$ in Lemma~\ref{KL_psi_q&p}, we obtain
+\begin{align*}
+   \E\ba{\psi_t(z_t)\ve{z_t}^2} & \leq  \fc{2C_t^2}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + \fc12 \E_{p_t}\ba{\ve{x}^2} + \fc12 C_t. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lem}\label{second_moment_diffusion}
+With the setting of Lemma~\ref{d_chi2},
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{\int_{kh}^t g(T-s)dw_s}^2} 
+    & \leq 2%(t-kh)g(T-kh)^2
+    \int_{kh}^t g(T-s)^2\,ds
+    \cdot\ba{\fc{8C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + d + 8\ln 2},
+\end{align*}
+where $C_t$ is the LSI constant of $p_t$.
+\end{lem}
+\begin{proof}
+Note that $\int_{kh}^t g(T-s)dw_s$ is a Gaussian random vector with variance $\int_{kh}^t g(T-s)^2 ds\cdot I_d$. Using the Donsker-Varadhan variational principle, for any random variable $X$,
+\begin{align*}
+    \Tilde{\mathbb E} X \leq \KL(\Tilde{\mathbb P}||\mathbb P) + \ln \mathbb E \exp X.
+\end{align*}
+Applying this to $X=c\bigg(\ve{\int_{kh}^t g(T-s)dw_s} - \E \ve{\int_{kh}^t g(T-s)dw_s}\bigg)^2$ for a constant $c>0$ to be chosen later, we can bound
+\begin{align*}
+    \Tilde{\mathbb E}\ve{\int_{kh}^t g(T-s)dw_s}^2 & \leq 2\E\ba{\ve{\int_{kh}^t g(T-s)dw_s}^2} \\
+    &\ \ \ + \fc2c\ba{\KL(\Tilde{\mathbb P}||\mathbb P) + \ln \mathbb E \exp\bigg(c\Big(\ve{\int_{kh}^t g(T-s)dw_s} - \E \ve{\int_{kh}^t g(T-s)dw_s}\Big)^2\bigg)},
+\end{align*}
+where $\fc{d\Tilde{\mathbb P}}{d \mathbb P} = \psi_t(z_t)$. Now following \cite[Theorem 4]{chewi2021analysis}, we set $c = \fc{1}{8\int_{kh}^t g(s)^2 ds}$, so that 
+\begin{align*}
+    \E \exp\ba{\fc{\pa{\ve{\int_{kh}^t g(T-s)dw_s} - \E \ve{\int_{kh}^t g(T-s)dw_s}}^2}{8\int_{kh}^t g(s)^2 ds}}\leq 2.
+\end{align*}
+Next, using the LSI for $p_t$, we have
+\begin{align*}
+    \KL(\Tilde{\mathbb P}||\mathbb P) & = \E_{\psi_t q_t}\ln \psi_t = \E_{\psi_t q_t}\ln \fc{\phi_t}{\E_{p_t}\phi_t^2} = \fc12\E_{\psi_t q_t}\ln \fc{\phi_t^2}{(\E_{p_t}\phi_t^2)^2}\\
+    &= \fc12 \ba{\E_{\psi_t q_t}\ln \fc{\phi_t^2}{\E_{p_t}\phi_t^2} - \ln\E_{p_t}\phi_t^2}
+    = \rc 2\ba{\E_{\psi_t q_t}\ln \fc{\psi_tq_t}{p_t} - \ln\E_{p_t}\phi_t^2}.
+\end{align*}
+Noting that $\E_{p_t}\phi_t^2 = \chi^2(q_t||p_t) + 1 \geq 1$, we have that
+\begin{align*}
+    \KL (\Tilde{\mathbb P}||\mathbb P) & \leq \fc12 \KL (\psi_t q_t||p_t)\leq \fc{C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t},
+\end{align*}
+where the last inequality is due to Lemma~\ref{KL_psi_q&p}. We have proved
+\begin{align}
+    &\E\ba{\psi_t(z_t)\ve{\int_{kh}^t g(T-s)\,dw_s}^2}\notag \\
+    & \leq 2d\int_{kh}^t g(T-s)^2\,ds + 16\int_{kh}^t g(T-s)^2 ds\cdot\ba{\fc{C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + \ln 2}\notag\\
+    & \leq 2%(t-kh)g(T-kh)^2
+    \int_{kh}^t g(T-s)^2\,ds
+    \cdot\ba{\fc{8C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + d + 8\ln 2}. \qedhere
+\end{align}
+%where the last inequality is due to the fact that $g(t)$ is an increasing function.
+\end{proof}
+
+
+\subsection{Perturbation Error}
+\label{ss:pert}
+In the previous section, we bound errors in the form of $\E_{\psi_t q_t}\ve{u(x)}^2$ with a change of measure technique, where $\ve{u(x)}^2$ is easy to bound with respect to the original measure or $p_t$. However, this is not always the case for the errors we are considering. In this section, we aim to bound $\E_{\psi_t q_t}\ba{\ve{\nb\ln p_{kh}(x) - \nb\ln p_{t}(x)}^2}$, where, as discussed in Lemma~\ref{l:perturb_error}, $p_{kh}$ can be regarded as a perturbed version of $p_t$ with some Gaussian noise. We first provide a point-wise bound for SMLD (Lemma~\ref{l:perturb_SMLD}) and DDMP (Lemma~\ref{l:perturb_DDPM}), respectively and then use them to bound the expectation with respect to $\psi_t q_t$.
+
+
+\begin{lem}\label{l:perturb_SMLD}
+Suppose that $p(x) \propto e^{-V(x)}$ is a probability density on $\R^d$, where $V(x)$ is $L$-smooth, and let $\ph_{\sigma^2}(x)$ be the density function of $N(0,\si^2I_d)$.  
+Then for $L\le \rc{2\si^2}$,
+\[
+\ve{\nb \ln \fc{p(x)}{(p*\ph_{\si^2})(x)}} \le 6L\si d^{1/2} + 2L\si^2 \ve{\nb V(x)}.
+\]
+\end{lem}
+\begin{proof}
+Note that 
+\begin{align*}
+    \nb \ln p*\ph_{\si^2}(x) = 
+   \fc{\int_{\R^d} - \nb V(y) e^{-V(y)}e^{-\fc{\ve{x-y}^2}{2\si^2}}\dy}{\int_{\R^d} e^{-V(y)}e^{-\fc{\ve{x-y}^2}{2\si^2}}\dy}
+   = -\E_{p_{x, \si^2}}\nb V(y),
+\end{align*}
+where $p_{x, \si^2}$ denotes the probability density
+\[
+p_{x, \si^2}(y) \propto p(y) e^{-\fc{\ve{y-x}^2}{2\si^2}} 
+\]
+so when $V$ is $L$-smooth,
+\begin{align*}
+    \ve{\nb \ln \fc{p(x)}{p*\ph_{\si^2}(x)}} & = \ve{\E_{p_{x, \si^2}}[\nb V(y)-\nb V(x)]}\\
+    &\le \E_{p_{x, \si^2}}[L\ve{y-x}]
+\end{align*}
+We now write
+\begin{align*}
+    \E_{p_{x, \si^2}}\ve{y-x}
+    &\le 
+    \E_{p_{x, \si^2}} \ve{y - \E_{p_{x, \si^2}}y} 
+    + \ve{\E_{p_{x, \si^2}}y - y^*}
+    + \ve{y^*-x},
+\end{align*}
+where $y^*\in \amax_{y}p_{x,\si^2}(y)$ is a mode of the distribution $p_{x,\si^2}$. 
+We now bound each of these terms.
+\begin{enumerate}
+    \item For the first term, note  that $p_{x,\si^2}$ is $\pa{\rc{\si^2}-L}$-strongly convex, so 
+    % by %Harg\'e's Theorem, 
+    % Lemma~\ref{t:bl}(1),
+    satisfies a Poincar\'e inequality with constant $\pa{\rc{\si^2}-L}^{-1}$. Thus 
+    \begin{align*}
+        \E_{p_{x, \si^2}}\ve{y-x}
+    &\le \E_{p_{x, \si^2}}[\|y-\E_{p_{x, \si^2}} y\|^2]^{1/2}\\
+    % &\le \E_{N\pa{0, \pa{\rc{\si^2}-L}^{-1}}} 
+    % [\|y-\E_{p_{x, \si^2}} y\|^2]^{1/2}\\
+    % &\le \pa{\rc{\si^2}-L}^{-1/2}d^{1/2}.
+    & = \pa{\sumo id \Var_{p_{x,\si^2}}(y_i)}^{1/2}
+    \le \pa{d\pa{\rc{\si^2}-L}^{-1}}^{1/2}.
+    \end{align*}
+    \item For the second term, by %Lemma~\ref{l:E-nbf}(2),
+    Lemma~\ref{l:mean-mode}, 
+    noting that $V(y) + \fc{\ve{x-y}^2}{2\si^2}$ is $\pa{\rc{\si^2}+L}$-smooth,
+    \begin{align*}
+        \ve{\E_{p_{x, \si^2}}y - y^*} &\le \pa{\rc{\si^2}-L}^{-1/2} d^{1/2}\pa{5+\ln \pa{\pa{\rc{\si^2}-L}^{-1}\pa{\rc{\si^2}+L}}}^{1/2}\\
+        &\le \pa{\rc{\si^2}-L}^{-1/2}d^{1/2} \pa{5+\ln \fc{1+L\si^2}{1-L\si^2}}^{1/2}\\
+        &\le\sqrt 7 \pa{\rc{\si^2}-L}^{-1/2}d^{1/2},
+    \end{align*}
+    where the last inequality uses $\si^2\le \rc{2L}$. 
+    \item For the third term, we note that the mode satisfies
+    \begin{align*}
+        \nb V(y^*) + \fc{y^*-x}{\si^2} & = 0\\
+        %\implies 
+        -\fc{y^*-x}{\si^2} &= \nb V(y^*) = (\nb V(y^*)-\nb V(x)) + \nb V(x)\\
+        \rc{\si^2}\ve{y^*-x} &\le \ve{\nb V(x)}+L\ve{y^*-x}\\
+        \ve{y^*-x} &\le \pa{\rc{\si^2}-L}^{-1} \ve{\nb V(x)}.
+    \end{align*}
+\end{enumerate}
+Putting these together and using $\pa{\rc{\si^2}-L}^{-1}\le 2$, we obtain
+\begin{align*}
+    \ve{\nb \ln \fc{p(x)}{p*\ph_{\si^2}(x)}}
+    &\le (\sqrt 7+1)L\pa{\rc{\si^2}-L}^{-1/2}d^{1/2} + L \pa{\rc{\si^2}-L}^{-1} \ve{\nb V(x)}\\
+    &\le 
+    6L\si d^{1/2} + 2L\si^2 \ve{\nb V(x)}. \qedhere
+\end{align*} 
+\end{proof}
+
+%\hlnote{Added factors of 2. TODO: propagate this.}
+\begin{lem}\label{l:perturb_DDPM}
+With the setting in Lemma~\ref{l:perturb_SMLD} and the notation $p_\alpha(x) = \alpha^d p(\alpha x)$ for $\alpha\geq 1$, we have that for $L\leq \fc{1}{2\al^2\sigma^2}$,
+\[
+\ve{\nb \ln \fc{p(x)}{(p_\alpha *\ph_{\si^2})(x)}} \le 6\alpha^2 L\sigma d^{1/2} + (\alpha+2\alpha^3 L\sigma^2)(\alpha -1) L\ve{x} + (\alpha-1 + 2\alpha^3 L\sigma^2)\ve{\nb V(x)}.
+\]
+\end{lem}
+\begin{proof}
+Note $p_\alpha(x)$ is also a probability density in $\mathbb R^d$. By the triangle inequality,
+\[
+\ve{\nb \ln \fc{p(x)}{(p_\alpha *\ph_{\si^2})(x)}} \leq \ve{\nb \ln \fc{p(x)}{p_\alpha (x)}} + \ve{\nb \ln \fc{p_\alpha (x)}{(p_\alpha *\ph_{\si^2})(x)}}.
+\]
+Without loss of generality, we can assume that $p(x) = e^{-V(x)}$; then $p_\alpha(x) = \alpha^d e^{-V(\alpha x)}$. Hence
+\begin{align*}
+   \ve{\nb \ln \fc{p(x)}{p_\alpha (x)}} & = \ve{\alpha\nb V(\alpha x) - \nb V(x)} \\
+   & \leq \ve{\alpha\nb V(\alpha x) - \alpha \nb V(x)} + \ve{\alpha \nb V(x) -  \nb V(x)}\\
+   & \leq \alpha(\alpha-1) L\ve{x} + (\alpha-1)\ve{\nb V(x)}.
+\end{align*}
+Since $\alpha\nb V(\alpha x)$ is $\alpha^2L$-Lipschitz, by Lemma~\ref{l:perturb_SMLD}, %there is a constant $C$ such that
+\begin{align*}
+    \ve{\nb \ln \fc{p_\alpha (x)}{(p_\alpha *\ph_{\si^2})(x)}}\leq 6\alpha^2 L\sigma d^{1/2} + 2\alpha^3L\sigma^2\ve{\nb V(\alpha x)}.
+\end{align*}
+By the Lipschitz assumption,
+\begin{align*}
+    \ve{\nb V(\alpha x)} & \leq \ve{\nb V(\alpha x) - \nb V(x)} + \ve{\nb V(x)} \leq (\alpha - 1)L\ve{x} + \ve{\nb V(x)}.
+\end{align*}
+The result follows from combining the three inequalities above.
+\end{proof}
+
+%\hlnote{Simplified bounds.}
+\begin{lem}\label{l:perturb_error}
+In the setting of Lemma~\ref{d_chi2}, we have for $t\in[kh, (k+1)h]$,
+\begin{align*}
+    &\E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}\\
+    &\leq %(t-kh)g(T-kh)^2
+    \Gkht 
+    \cdot\ba{\fc{C_{t,L}}{\chi^2(q_t||p_t) + 1}
+    \Gkht 
+    \sE_{p_t}\pf{q_t}{p_t} + C_{d,L}},
+\end{align*}
+where
+\begin{align}\label{constant:ctl}
+\CtLeq 
+\end{align}
+and 
+\begin{align}\label{constant:cdl}
+\CdLeq.
+\end{align}
+\end{lem}
+\begin{proof}
+In both SMLD and DDPM models, we have the following relationship for $t\in[kh, (k+1)h]$:
+\begin{align*}
+    p_{kh} = (p_t)_\al* \ph_{\sigma^2}.
+\end{align*}
+where $p_\al(x)=\al^d p(\al x)$.
+In SMLD, $\alpha=1$ and $\sigma^2 =\int_{kh}^t g(T-s)^2\, ds$, while in DDPM, $\alpha = e^{\fc12\int_{kh}^t g(T-s)^2\,ds}$ and $\sigma^2 = 1 - e^{-\int_{kh}^t g(T-s)^2\,ds}$. %In both cases, if $h\leq \fc{1}{2g(T)^2}$, then $\sigma^2\leq \fc12$.
+Now for SMLD, 
+%by Lemma~\ref{l:perturb_SMLD}, 
+\begin{align*}
+    &\E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}\\
+    & \leq 72L^2\sigma^2d + 8L^2\sigma^4 \E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2} & \text{by Lemma~\ref{l:perturb_SMLD}}\\
+    & \leq 72\sigma^2L^2d +
+    \fc{32L^2\sigma^4}{\chi^2(q_t||p_t) + 1}\cdot
+    \sE_{p_t}\pf{q_t}{p_t} +
+    16\sigma^4L^3d& \text{by Corollary~\ref{l:DV_nb_ln_p}}\\
+    & \leq
+    %(t-kh)g(T-kh)^2
+    % \cdot\ba{ \fc{4L^2}{\chi^2(q_t||p_t) + 1}
+    % \cdot\sE_{p_t}\pf{q_t}{p_t} + 2dL^2(L +C^2)}.
+    \Gkht^2 
+    \pa{\fc{32L^2}{\chi^2(q_t||p_t)+1} + 16 L^3d}
+    + \Gkht \cdot 72L^2d\\
+    &\le 
+    \Gkht^2 
+    \fc{32L^2}{\chi^2(q_t||p_t)+1}
+    + \Gkht \cdot 76L^2d,
+\end{align*}
+% where the second inequality is due to Corollary~\ref{l:DV_nb_ln_p} and for the last inequality we use the fact that $g(t)$ is increasing. 
+where in the last inequality we use the fact that $g$ is increasing, so that for $h\le\rc{4Lg(T-kh)^2}$,
+\[
+\Gkht \smf = \int_{kh}^t g(T-s)^2\,ds\cdot  \smf \le
+h \cdot g(T-kh)^2 \cdot \smf \le \rc 4.
+\]
+Recall that to use Lemma~\ref{l:perturb_SMLD}, it suffices that $L\leq \rc{2\al^2\sigma^2}$, and so it suffices that $h\leq\fc{1}{4Lg(T-kh)^2}$ in SMLD.
+%2L
+
+For DDPM, 
+observe that for $h\leq\fc{1}{4g(T-kh)^2}$,
+\begin{align*}
+    \alpha &\leq 1+\int_{kh}^t g(T-s)^2ds \leq 1+(t-kh)g(T-kh)^2\leq 1+\rc 4\\
+    \sigma^2 &= 1 - e^{-\int_{kh}^t g(T-s)^2ds} \leq \int_{kh}^t g(T-s)^2ds \leq (t-kh)g(T-kh)^2 \le  \fc14.
+\end{align*}
+By Lemma~\ref{l:perturb_DDPM}, using the assumption that $L\geq 1$, we obtain
+\begin{align*}
+    &\ \ \ \E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2} \\
+    & \leq 72\alpha^4L^2\sigma^2d + 4(\alpha + 2\alpha^3L\sigma^2)^2(\al-1)^2L^2\E\ba{\psi(z_t)\ve{z_t}^2} \\
+    &\ \ \ + 4(\alpha - 1 + 2\alpha^3L\sigma^2)^2\E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}\\
+    &\le 
+    72\alpha^4L^2\sigma^2d + 44L^2 \Gkht^2 \E\ba{\psi(z_t)\ve{z_t}^2}\\
+    &\quad + 
+    100L^2 \Gkht^2\E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}
+    \\
+    & \le 44 L^2 d \Gkht\\
+    &\quad + 44 L^2 \ba{\fc{2C_t^2}{\chi^2(q_t||p_t)+1}\sE_{p_t}\pf{q_t}{p_t} + \rc 2 \E_{p_t}\ve{x}^2 + \rc 2 C_t} \Gkht^2\\
+    &\quad + 100L^2 \ba{\fc{4}{\chi^2(q_t||p_t)+1}\sE_{p_t}\pf{q_t}{p_t} + 2dL} \Gkht^2\\
+    & \le 
+    L^2 \Gkht
+    \Bigg[
+        \Gkht\pf{88C_t^2+400}{\chi^2(q_t||p_t)+1} \sE_{p_t}\pf{q_t}{p_t}\\ 
+        &\quad 
+        + 44d + 
+        \Gkht
+        \pa{
+        22(\E_{p_t}\ve{x}^2 + C_t) + 200Ld
+        }
+    \Bigg]  \\
+    &\le 
+    \Gkht\ba{
+    \Gkht \fc{88C_t^2+400}{\chi^2(q_t||p_t)+1} \sE_{p_t}\pf{q_t}{p_t} + 6+94L^2d
+    },
+    % & \leq 2C^2\alpha^4L^2\sigma^2d + 16L^4(t-kh)g(T-kh)^2\E\ba{\psi(z_t)\ve{z_t}^2}\\
+    % &\ \ \ + 18L(t-kh)g(T-kh)^2\E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}\\
+    % & \leq 11dC^2L^2(t-kh)g(T-kh)^2 \\
+    % & \ \ \ + (t-kh)g(T-kh)^2\cdot\ba{\fc{32C_t^2 L^4}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + 8L^4(\E_{p_t}\ve{x}^2 + C_t)}\\
+    % &\ \ \ + (t-kh)g(T-kh)^2\ba{\fc{72L}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + 18dL^2}\\
+    % & =(t-kh)g(T-kh)^2\ba{\fc{8L(4C_t^2L^3 + 9)}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + \ba{(11C^2 + 18)d + 8L^2(\E_{p_t}\ve{x}^2 + C_t)}\cdot L^2},
+\end{align*}
+where % the last inequality is based on
+we used 
+Lemma~\ref{second_moment} and Corollary~\ref{l:DV_nb_ln_p}.
+Here, we use the assumption that $h\le \rc{4g(T-kh)^2(\E_{p_t}\ve{x}^2 + C_t)}$.
+%Likewise we require that $h\leq \fc{1}{Lg(T-kh)^2}$ in DDPM.
+\end{proof}
+
+% \begin{lem}\label{l:perturb_error}
+% In the setting of Lemma~\ref{d_chi2}, we have for $t\in[kh, (k+1)h]$,
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}\leq (t-kh)g(T-kh)^2\cdot\ba{\fc{C_{t,L}}{\chi^2(q_t||p_t) + 1}\cdot\sE_{p_t}\pf{q_t}{p_t} + C_{d,L}},
+% \end{align*}
+% where
+% \begin{align}\label{constant:ctl}
+% \CtLeq 
+% \end{align}
+% and 
+% \begin{align}\label{constant:cdl}
+% \CdLeq
+% \end{align}
+% \end{lem}
+% \begin{proof}
+% In both SMLD and DDPM models, we have the following relationship for $t\in[kh, (k+1)h]$:
+% \hlnote{$p_\al$ was used for something else, changed notation}
+% \begin{align*}
+%     p_{kh} = M_{\alpha\#}(p_t)* \ph_{\sigma^2}.
+% \end{align*}
+% where $M_\alpha(x)=\alpha x$ and $f_\#p$ denotes the pushforward of $p$ by $f$, that is, the distribution of $f(x)$ when $x\sim p$.
+% In SMLD, $\alpha=1$ and $\sigma^2 =\int_{kh}^t g(T-s)^2ds$; while in DDPM, $\alpha = e^{\fc12\int_{kh}^t g(T-s)^2ds}$ and $\sigma^2 = 1 - e^{-\int_{kh}^t g(T-s)^2ds}$. And in both case, if $h\leq \fc{1}{2g(T)^2}$, then $\sigma^2\leq \fc12$. Now for SMLD, by Lemma~\ref{l:perturb_SMLD}, 
+% \begin{align*}
+%     &\E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}\\
+%     & \leq 2C^2L^2\sigma^2d + 2L^2\sigma^4 \E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}\\
+%     & \leq 2\sigma^2C^2L^2d +
+%     \fc{8L^2\sigma^4}{\chi^2(q_t||p_t) + 1}\cdot
+%     \sE_{p_t}\pf{q_t}{p_t} +
+%     4\sigma^4L^3d\\
+%     & \leq(t-kh)g(T-kh)^2\cdot\ba{ \fc{4L^2}{\chi^2(q_t||p_t) + 1}
+%     \cdot\sE_{p_t}\pf{q_t}{p_t} + 2dL^2(L +C^2)}.
+% \end{align*}
+% where the second inequality is due to Corollary~\ref{l:DV_nb_ln_p} and for the last inequality we use the fact that $g(t)$ is increasing. Recall that in Lemma~\ref{l:perturb_SMLD}, we require that $L\leq 1/2\sigma^2$, and so we require that $h\leq\fc{1}{2Lg(T-kh)^2}$ in SMLD. Now for DDPM, observe that for $h\leq\fc{1}{2g(T-kh)^2}$,
+% \begin{align*}
+%     \alpha \leq 1+\int_{kh}^t g(T-s)^2ds \leq 1+(t-kh)g(T-kh)^2\leq \fc32
+% \end{align*}
+% and for $h\leq\fc{1}{3g(T-kh)^2}$,
+% \begin{align*}
+%     \sigma^2 = 1 - e^{-\int_{kh}^t g(T-s)^2ds} \leq \int_{kh}^t g(T-s)^2ds \leq (t-kh)g(T-kh)^2 < \fc13.
+% \end{align*}
+% Then by Lemma~\ref{l:perturb_DDPM}, using the assumption that $L\geq 1$, we obtain
+% \begin{align*}
+%     &\ \ \ \E\ba{\psi_t(z_t)\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2} \\
+%     & \leq 2C^2\alpha^4L^2\sigma^2d + 4(\alpha + \alpha^3L\sigma^2)^2L^2\sigma^2\E\ba{\psi(z_t)\ve{z_t}^2} \\
+%     &\ \ \ + 4(\alpha - 1 + \alpha^3L\sigma^2)\E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}\\
+%     & \leq 2C^2\alpha^4L^2\sigma^2d + 16L^4(t-kh)g(T-kh)^2\E\ba{\psi(z_t)\ve{z_t}^2}\\
+%     &\ \ \ + 18L(t-kh)g(T-kh)^2\E\ba{\psi_t(z_t)\ve{\nb\ln p_t(z_t)}^2}\\
+%     & \leq 11dC^2L^2(t-kh)g(T-kh)^2 \\
+%     & \ \ \ + (t-kh)g(T-kh)^2\cdot\ba{\fc{32C_t^2 L^4}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + 8L^4(\E_{p_t}\ve{x}^2 + C_t)}\\
+%     &\ \ \ + (t-kh)g(T-kh)^2\ba{\fc{72L}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + 18dL^2}\\
+%     & =(t-kh)g(T-kh)^2\ba{\fc{8L(4C_t^2L^3 + 9)}{\chi^2(q_t||p_t)+ 1}\cdot \sE_{p_t}\pf{q_t}{p_t} + \ba{(11C^2 + 18)d + 8L^2(\E_{p_t}\ve{x}^2 + C_t)}\cdot L^2},
+% \end{align*}
+% where the last inequality is based on Lemma~\ref{second_moment} and Corollary~\ref{l:DV_nb_ln_p}. And likewise we require that $h\leq \fc{1}{Lg(T-kh)^2}$ in DDPM.
+% \end{proof}
+
+\subsection{Auxiliary Lemmas}
+\label{ss:aux}
+In this section, we continue with bounding errors in the form of $\E_{\psi_t q_t}\ve{u(x)}^2$. However, we only decompose them into errors which we have already bounded in the previous two sections. The following two lemmas will be directly applied in the proof of Lemma~\ref{l:error_A} and Lemma~\ref{l:error_B}.
+
+\begin{lem}\label{second_moment_s_theta}
+With the setting of Lemma~\ref{d_chi2}, we have the following bound of the second moment of estimated score function with respect to $\psi_t q_t$:
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{\score(z_t, T-kh)}^2} & \leq \fc{4C_{t,L}\Gkht + 8}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + 4(\Mkh^2 + C_{d,L} +dL),
+\end{align*}
+where $C_{t, L}$ and $C_{d,L}$ are constants defined in Lemma~\ref{l:perturb_error}.
+\end{lem}
+\begin{proof}
+Note that by the triangle inequality,
+\begin{align*}
+    \ve{\score(x, T-kh)} & \leq \ve{\score(x, T-kh) - \nb\ln \Tilde{p}_{T-kh}(x)} \\ & + \ve{\nb\ln \Tilde{p}_{T-kh}(x) - \nb\ln \Tilde{p}_{T-t}(x)} + \ve{\nb\ln \Tilde{p}_{T-t}(x)},
+\end{align*}
+and hence,
+\begin{align*}
+   \ve{\score(x, T-kh)}^2 & \leq 4\ve{\score(x, T-kh) - \nb\ln \Tilde{p}_{T-kh}(x)}^2 
+   \\ & + 4\ve{\nb\ln \Tilde{p}_{T-kh}(x) - \nb\ln \Tilde{p}_{T-t}(x)}^2 + 2\ve{\nb\ln \Tilde{p}_{T-t}(x)}^2.
+\end{align*}
+Recall that we need to bound this second moment of estimated score function with respect to $\psi_t q_T$. For the first term, as $\ve{\score(x. T-kh) -\nb\ln p_{kh}(x)} $ is $\Mkh$-bounded, we have trivial bound that 
+\begin{align*}
+    \E_{\psi_t q_t}\ve{\score(x, T-kh) - \nb\ln \Tilde{p}_{T-kh}(x)}^2\leq \Mkh^2.
+\end{align*}
+By Lemma~\ref{l:perturb_error}, the second term is bounded by
+\begin{align*}
+    &\E_{\psi_t q_t}\ba{\ve{\nb\ln p_{kh}(z_t) - \nb\ln p_{t}(z_t)}^2}\\
+    &\leq %(t-kh)g(T-kh)^2
+    \Gkht
+    \cdot\ba{\fc{C_{t,L}}{\chi^2(q_t||p_t) + 1}
+    \Gkht
+    \sE_{p_t}\pf{q_t}{p_t} + C_{d,L}}
+\end{align*}
+for constant $C_{t,L}$ and $C_{d, L}$ defined in~\eqref{constant:ctl} and~\eqref{constant:cdl} respectively. The last term is bounded in Corollary~\ref{l:DV_nb_ln_p} by
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{\nb \ln p_t(z_t)}^2} &\leq
+    \fc{4}{\chi^2(q_t||p_t)+1} \sE_{p_t}\pf{q_t}{p_t}+2dL.
+\end{align*}
+Combining these three inequalities, we obtain that for $h\leq \fc{1}{g(T-kh)^2}$,
+\begin{align*}
+    &\E\ba{\psi_t(z_t)\ve{\score(z_t, T-kh)}^2} \\
+    & \leq \fc{4C_{t,L} + 8}{\chi^2(q_t||p_t)+1}
+    \Gkht
+    \sE_{p_t}\pf{q_t}{p_t} + 4(\Mkh^2 + C_{d,L} +dL). \qedhere
+\end{align*}
+\end{proof}
+
+%\yt{Now we are ready to bound $\E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2}$:}
+
+%%%%%%%%%%%
+Now we bound $\E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2}$.
+\begin{lem}\label{zt_zkh_difference}
+In the setting of Lemma~\ref{d_chi2}, if 
+\[h\le 
+\rc{g(T-kh)^2(8L^2+20L+3L_s+10C_t + \E_{p_t}\ve{x}^2)},\] then
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 %(t-kh)g(T-kh)^2
+    \Gkht
+    \ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} },
+\end{align*}
+where $\Tilde{R}_t$ and $\Rtkh $ are defined in~\eqref{R_t} and~\eqref{R_t_kh} respectively.
+\end{lem}
+\begin{proof}
+Note that 
+\begin{align*}
+    &\ve{z_t-z_{kh}}\\
+    & =\ve{\Gkht \score(z_{kh}, T-kh) - \int_{kh}^t f(z_{kh}, T-s)ds + \int_{kh}^t g(T-s)dw_s}\\
+    & \leq
+    \Gkht\ve{\score(z_{kh}, T-kh)} +  \fc12\ve{z_{kh}\int_{kh}^t g(T-s)^2ds} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+    & \leq \Gkht\ba{\ve{\score(z_{kh}, T-kh)} +\fc12  \ve{z_{kh}}} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+    & \leq \Gkht\ba{\ve{\score(z_t, T-kh)} + \sms\ve{z_t-z_{kh}} +\fc12 \ve{z_t} +\fc12 \ve{z_t - z_{kh}}} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+    & = \Gkht\ba{\ve{\score(z_t, T-kh)}  +\fc12 \ve{z_t}} + \bigg(\sms+\fc12\bigg) g(T-kh)^2\cdot h \ve{z_t-z_{kh}}+ \ve{\int_{kh}^t g(T-s)dw_s},
+\end{align*}
+where the next-to-last line is due to the fact that the estimated score function is $\sms$-Lipschitz. We also use the fact that $g(t)$ is an increasing function and hence $g(T-t)\leq g(T-kh)$ for any $t\in[kh, (k+1)h]$. Hence if $h\le  \fc{1}{3(\sms+1/2)g(T-kh)^2}$, then
+\begin{align*}
+    \ve{z_t-z_{kh}}\leq \fc32 %(t-kh)g(T-kh)^2
+    \Gkht
+    \ba{\ve{\score(z_t, T-kh)} + \fc12\ve{z_t}} + \fc32 \ve{\int_{kh}^t g(T-s)dw_s}.
+\end{align*}
+Therefore, by the fact that $(a+b)^2 \leq 2a^2 + 2b^2$ for any $a,b>0$,
+\begin{align}\label{zt_zkh_diff}
+   \ve{z_t-z_{kh}}^2 & \leq \fc92 %(t-kh)^2g(T-kh)^4
+   \Gkht^2
+   \ba{2\ve{\score(z_t, T-kh)}^2 + \fc12\ve{z_t}^2} + \fc92 \ve{\int_{kh}^t g(T-s)dw_s}^2. 
+\end{align}
+With the results of Lemma~\ref{second_moment_s_theta} and Lemma~\ref{second_moment}, we have
+\begin{align*}
+    &2\E\ba{\psi_t(z_t)\ve{\score(z_t, T-kh)}^2} + \fc12\E\ba{\psi_t(z_t)\ve{z_t}^2} \\
+    & \leq \fc{ 8C_{t,L}\Gkht+C_t^2 +16}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + 8(\Mkh^2 + C_{d,L} +dL) + \fc14 \E_{p_t}\ve{x}^2 + \fc14 C_t.
+\end{align*}
+Now plugging this and the result of Lemma~\ref{second_moment_diffusion} into~\eqref{zt_zkh_diff}, we get that
+\begin{align*}
+    &\E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2}  \leq \fc{9}{2}\Gkht^2\cdot 8(\Mkh^2 + C_{d,L} +dL) \\ &\ \ \ + \fc{9}{2}\Gkht^2\cdot\ba{\fc{8C_{t,L}\Gkht+C_t^2 +16}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + \fc14 \E_{p_t}\ve{x}^2 + \fc14 C_t}\\
+    &\ \ \ + 9\Gkht \cdot\ba{\fc{8C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + d + 8\ln 2}.
+\end{align*}
+Hence, using the assumption on $h$, % if $h<\fc{1}{g(T-kh)^2}$, then
+\begin{align*}
+    \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 \Gkht\ba{\fc{%\Tilde{R}_{t}
+    K_1
+    }{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + 
+    %R_{t, kh} 
+    K_2},
+\end{align*}
+where 
+\begin{align*}
+    K_1 :&= 8C_{t,L} \Gkht^2
+    +(C_t^2+16) \Gkht + 16C_t\\
+    &\le 
+    8(88C_t^2 + 400L^2) 
+    \rc{400L+100C_t^2}
+    + (C_t^2+16) \rc{20L+10C_t} + 8C_t\\
+    &\le 8+C_t+1+8C_t = 9(C_t+1)
+\end{align*}
+%using the fact that $2C_t\le C_t^2+1$, 
+and
+\begin{align*}
+    K_2 :&= \ba{\fc14(\E_{p_t}\ve{x}^2 +C_t)+ 8(\Mkh^2 + C_{d,L}+dL)}\Gkht  + 2d + 16\ln 2\\
+    &\le \ba{\fc14(\E_{p_t}\ve{x}^2 +C_t)+ 8(\Mkh^2 + 256L^2d+dL)}
+    \pa{\rc{\E_{p_t}\ve{x}^2 +C_t+8L^2}} 
+    + 2d + 16\ln 2\\
+    &\le \rc 4 + 300d + 16\ln 2
+    \le 300d + 12.
+\end{align*}
+Hence the lemma holds by setting
+%\fixme{$\Gkht$ factor multiplying $C_{t,L}$ (can be bounded trivially by 1, but better to have it cancel a factor of $L$ in $C_{t,L}$.}
+\begin{align}
+%     \Tilde{R}_{t} &= 8C_{t,L} + 5C_t^2 + 20,
+\tildeRteq,\label{R_t}\\
+%    R_{t, kh} &= \fc14(\E_{p_t}\ve{x}^2 +C_t)+ 8(\Mkh^2 + C_{d,L}+2dL)  + 2d + 16\ln 2
+\Rtkheq \label{R_t_kh}.
+\end{align}
+%and we use the fact that $2C_t \leq C_t^2 + 1$.
+\end{proof}
+%%%%%%%%%%%
+
+% Now we bound $\E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2}$.
+% \begin{lem}\label{zt_zkh_difference}
+% With the setting in Lemma~\ref{d_chi2}, if $h<\fc{1}{3(\sms+1/2)g(T-kh)^2}$, then
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 (t-kh)g(T-kh)^2\ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} },
+% \end{align*}
+% where $\Tilde{R}_t$ and $\Rtkh $ are defined in~\eqref{R_t} and~\eqref{R_t_kh} respectively.
+% \end{lem}
+% \begin{proof}
+% Note that 
+% \begin{align*}
+%     &\ve{z_t-z_{kh}}\\
+%     & =\ve{\Gkht \score(z_{kh}, T-kh) - \int_{kh}^t f(z_{kh}, T-s)ds + \int_{kh}^t g(T-s)dw_s}\\
+%     & \leq
+%     \Gkht\ve{\score(z_{kh}, T-kh)} +  \fc12\ve{z_{kh}\int_{kh}^t g(T-s)^2ds} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+%     & \leq \Gkht\ba{\ve{\score(z_{kh}, T-kh)} +\fc12  \ve{z_{kh}}} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+%     & \leq \Gkht\ba{\ve{\score(z_t, T-kh)} + \sms\ve{z_t-z_{kh}} +\fc12 \ve{z_t} +\fc12 \ve{z_t - z_{kh}}} + \ve{\int_{kh}^t g(T-s)dw_s}\\
+%     & = \Gkht\ba{\ve{\score(z_t, T-kh)}  +\fc12 \ve{z_t}} + \bigg(\sms+\fc12\bigg) g(T-kh)^2\cdot h \ve{z_t-z_{kh}}+ \ve{\int_{kh}^t g(T-s)dw_s},
+% \end{align*}
+% where the next-to-last line is due to the fact that the estimated score function is $\sms$-Lipschitz. We also use the fact that $g(t)$ is an increasing function and hence $g(T-t)\leq g(T-kh)$ for any $t\in[kh, (k+1)h]$. Hence if $h< \fc{1}{3(\sms+1/2)g(T-kh)^2}$, then
+% \begin{align*}
+%     \ve{z_t-z_{kh}}\leq \fc32 %(t-kh)g(T-kh)^2
+%     \Gkht
+%     \ba{\ve{\score(z_t, T-kh)} + \fc12\ve{z_t}} + \fc32 \ve{\int_{kh}^t g(T-s)dw_s}.
+% \end{align*}
+% Therefore, by the fact that $(a+b)^2 \leq 2a^2 + 2b^2$ for any $a,b>0$,
+% \begin{align}\label{zt_zkh_diff}
+%   \ve{z_t-z_{kh}}^2 & \leq \fc92 %(t-kh)^2g(T-kh)^4
+%   \Gkht^2
+%   \ba{2\ve{\score(z_t, T-kh)}^2 + \fc12\ve{z_t}^2} + \fc92 \ve{\int_{kh}^t g(T-s)dw_s}^2. 
+% \end{align}
+% With the results of Lemma~\ref{second_moment_s_theta} and Lemma~\ref{second_moment}, we have
+% \begin{align*}
+%     &2\E\ba{\psi_t(z_t)\ve{\score(z_t, T-kh)}^2} + \fc12\E\ba{\psi_t(z_t)\ve{z_t}^2} \\
+%     & \leq \fc{ 8C_{t,L}\Gkht+C_t^2 +16}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + 8(\Mkh^2 + C_{d,L} +2dL) + \fc14 \E_{p_t}\ve{x}^2 + \fc14 C_t.
+% \end{align*}
+% Now plugging this and the result in Lemma~\ref{second_moment_diffusion} into~\eqref{zt_zkh_diff}, we get that
+% \begin{align*}
+%     &\E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2}  \leq \fc{9}{2}(t-kh)^2g(T-kh)^4\cdot 8(\Mkh^2 + C_{d,L} +2dL) \\ &\ \ \ + \fc{9}{2}(t-kh)^2g(T-kh)^4\cdot\ba{\fc{8C_{t,L}\Gkht+C_t^2 +16}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + \fc14 \E_{p_t}\ve{x}^2 + \fc14 C_t}\\
+%     &\ \ \ + 9(t-kh)g(T-kh)^2 \cdot\ba{\fc{8C_t}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + d + 8\ln 2}.
+% \end{align*}
+% Hence if $h<\fc{1}{g(T-kh)^2}$, then
+% \begin{align*}
+%     \E\ba{\psi_t(z_t)\ve{z_t-z_{kh}}^2} & \leq \fc92 (t-kh)g(T-kh)^2\ba{\fc{\Tilde{R}_{t}}{\chi^2(q_t||p_t)+1}\cdot\sE_{p_t}\pf{q_t}{p_t} + R_{t, kh} },
+% \end{align*}
+% where \fixme{$\Gkht$ factor multiplying $C_{t,L}$ (can be bounded trivially by 1, but better to have it cancel a factor of $L$ in $C_{t,L}$.}
+% \begin{align}
+% %     \Tilde{R}_{t} &= 8C_{t,L} + 5C_t^2 + 20,
+% \tildeRteq,\label{R_t}\\
+% %    R_{t, kh} &= \fc14(\E_{p_t}\ve{x}^2 +C_t)+ 8(\Mkh^2 + C_{d,L}+2dL)  + 2d + 16\ln 2
+% \Rtkheq \label{R_t_kh},
+% \end{align}
+% and we use the fact that $2C_t \leq C_t^2 + 1$.
+% \end{proof}
+
+\subsection{Proof of Theorem~\ref{t:p}}
+\label{ss:p-pf}
+
+We state a more precise version of Theorem~\ref{t:p}. The structure of the proof is similar to that of Theorem~\ref{t:corrector-tv-chi2}.
+
+\begin{thm}[Predictor with $L^2$-accurate score estimate, DDPM]
+\label{t:p-precise}
+Let $p_{\textup{data}}:\R^d\to \R$ be a  probability density satisfying Assumption~\ref{a:p} with $M_2=O(d)$, 
+and let $\wt p_t$ be the distribution resulting from evolving the forward SDE according to
+%~\hyperref[i:SMLD]{SMLD} or
+\hyperref[i:DDPM]{DDPM} with $g\equiv 1$.
+%SMLD or DDPM.
+Suppose furthermore that %$\ve{\E_{y\sim p}y}=O(1)$, 
+$\nb\ln \wt p_t$ is $L$-Lipschitz for every $t\ge 0$, and that each $s(\cdot, t)$ satisfies Assumption~\ref{a:score}. %Suppose $L=O(1)$. %Let $q_{t}$ be the distribution of $z_t$. 
+Then if
+\[
+\ep = O\pf{\etv\echi^3}{(\CLS+d)\CLS^{5/2}(\smf\vee \sms)^2 %(C_T\ln (2K_\chi/\ep_\chi^2)\vee K_\chi)
+(\ln(\CLS d) \vee \CLS \ln(1/\etv^2))
+},
+\]
+running~\eqref{e:P} starting from $\ppr$ for time $T=\Te\pa{\ln(\CLS d) \vee \CLS \ln\prc{\etv}}$
+%\pa{\CLS \ln \pf{2K_\chi}{\ep_\chi^2}}$
+and step size $h=\Te\pf{\ep_\chi^2}{\CLS(\CLS+d)(\smf\vee \sms)^2}$ 
+results in a distribution $q_T$ such that $q_T$ is $\etv$-far in TV distance from a distribution $\ol q_T$, where $\ol q_T$ satisfies $\chi^2(\ol q_T||p_{\textup{data}})\le\echi^2$. In particular, taking $\echi=\etv$, we have $\TV(q_T||\pdata)\le 2\etv$. 
+%Here, the $O(\cdot)$ omits polynomial dependence on $\smf$ and $\sms$.
+\end{thm}
+
+\begin{proof}[Proof of Theorem~\ref{t:p-precise}]
+We first define the bad sets where the error in the score estimate is large,
+\begin{align}
+B_t:&=\bc{\ve{\nb \ln p_{t}(x)-s(x, T-t)}>\ep_1}
+\end{align}
+for some $\ep_1$ to be chosen. 
+
+Given $t\ge 0$, let $t_- = h\ff th$. Given a bad set $B$, define the interpolated process by
+\begin{align}
+\label{e:interp-c}
+    d\ol z_t &= 
+    -\ba{
+        f(z_{t_-}, T-t) - g(T-t)^2 b(z_{kh}, T-kh)
+    }\,dt + g(T-t)\,dw_t,\\
+    \nonumber
+    \text{where }
+    b(z,t) &= \begin{cases}
+    s(z,t),& z\nin B_t\\
+    \nb \ln p_t(z), &z\in B_t
+    \end{cases}.
+\end{align}
+In other words, simulate the reverse SDE using the score estimate as long as the point is in the
+%asymp good
+good set (for the current $p_t$) at the previous discretization step, and otherwise use the actual gradient $\nb \ln p_t$. Let $\ol q_t$ denote the distribution of $\ol z_t$ when $\ol z_0\sim q_0$; note that $q_{nh}$ is the distribution resulting from running LMC with estimate $b$ for $n$ steps and step size $h$. Note that this process is defined only for purposes of analysis, as we do not have access to $\nb \ln p_t$.
+
+We can couple this process with the predictor algorithm using $s$ so that as long as $x_{mh}\nin B_{mh}$, the processes agree, thus satisfying condition~\ref{i:couple} of Theorem~\ref{t:framework}.
+
+Then by Chebyshev's inequality,
+\begin{align*}
+    P(B_t) \le \pf{\ep}{\ep_1}^2=:\de.
+\end{align*}
+Let $T=Nh$, and let $K_\chi = \chi^2(q_0||p_0)$.
+Then by Theorem~\ref{t:p-iy-simple}, %for appropriate choice of constants,
+\begin{align*}
+\chi^2(\ol q_{kh}||p_{kh}) &= \exp\pa{-\fc{kh}{16\CLS}}\chi^2(q_0||p_0) + 
+    O\pa{\CLS(\ep_1^2 + (\sms^2+\smf^2d)h)}\\
+    &=\exp\pa{-\fc{kh}{4\CLS}}\chi^2(\mu_0||p) + O(1).
+\end{align*}
+%\hlnote{Optional: work out with dependences on $L,L_s$.}
+For this to be bounded by $\ep_\chi^2$, it suffices for the terms to be bounded by  $\fc{\ep_\chi^2}2, \fc{\ep_\chi^2}4, \fc{\ep_\chi^2}4$; this is implied by
+\begin{align*}
+    T &\ge 32\CLS \ln\pf{2K_\chi}{\echi^2} =:T_{\min}
+    \\
+    h &= O\pf{\ep_\chi^2}{\CLS(\CLS+d)(\smf\vee \sms)^2}\\
+    \ep_1 &= O\pf{\ep_\chi}{\sqrt{\CLS}}.
+\end{align*}
+(We choose $h$ so that the condition in Theorem~\ref{t:p-iy-simple} is satisfied; note $\ep_\chi\le 1$.)
+By Theorem~\ref{t:framework}, %\hlnote{+1 should be +2 here}
+\begin{align*}
+\nonumber
+\TV(q_{nh},\ol q_{nh}) 
+&\le 
+\sum_{k=0}^{n-1} (1+\chi^2(q_{kh}||p))^{1/2}P(B_{kh})^{1/2}\\
+\nonumber
+&\le 
+\pa{\sumz k{n-1} \exp\pa{-\fc{kh}{32\CLS}}\chi^2(q_0||p)^{1/2} + O(1)} \de^{1/2}\\
+&\le 
+\pa{\pa{\sumz k{\iy} \exp\pa{-\fc{kh}{32\CLS}}K_\chi} + O(n)}\fc{\ep}{\ep_1}\\
+&\le 
+\fc{\ep}{\ep_1}\pa{\fc{64\CLS}hK_\chi + O(n)}.
+\end{align*}
+In order for this to be $\le \ep_{\TV}$, it suffices for
+\begin{align*}
+    \ep &\le \ep_1\ep_{\TV}\cdot 
+    O\pa{\rc{n} \wedge \fc{h}{\CLS K_\chi}
+    }.
+    %\pa{\rc{2n} \wedge \fc{h}{32\CLS K_\chi}}. 
+\end{align*}
+Supposing that we run for time $T = \Te(T_{\min})$, we have that $n=\fc{T}h= O\pf{C_TT_{\min}}h$. Thus it suffices for 
+\begin{align*}
+    \ep &= \ep_1\ep_{\TV}\cdot O \pa{\fc{h}{T_{\min}}\wedge \fc{h}{32\CLS K_\chi}}\\
+    &= 
+    O\pa{\fc{\echi}{\sqrt{\CLS}} \cdot \etv \cdot \fc{\echi^2}{\CLS(\CLS+d)(\smf\vee \sms)^2} \pa{\rc{\CLS \ln (2K_\chi/\ep_\chi^2)}\wedge \rc{\CLS K_\chi} }
+    }  \\
+    &= 
+    O\pf{\ep_{\TV}\ep_\chi^3}{\CLS^{5/2}(\CLS+d)(\smf\vee \sms)^2 (\ln (2K_\chi/\ep_\chi^2)\vee K_\chi) }.
+\end{align*}
+Finally, note that for $T=\Om( \ln (\CLS d))$, we have $K_\chi=O(1)$ by Lemma~\ref{l:warm}. Substituting $K_\chi=O(1)$ then gives the desired bound. 
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{t:pc}}
+\label{ss:pc-pf}
+
+We now prove the main theorem on the predictor-corrector algorithm with $L^2$-accurate score estimate.
+
+%\hlnote{The analysis is for a decoupled PC algorithm rather than interleaved (interleaving doesn't help in the setting of the theorem, but see note at end).}
+
+\pctheorem*
+
+For simplicity, we consider the predictor-corrector algorithm in the case where all the corrector steps are at the end (but see the discussion following the proof for the general case).
+The result will follow from chaining together the guarantee on the predictor algorithm (Theorem~\ref{t:p-precise}) and LMC (Theorem~\ref{t:corrector-tv-chi2}).
+\begin{proof}[Proof of Theorem~\ref{t:pc}]
+Let $M=T/h$. 
+We take 
+$h=\Te \prc{(\smf\vee \sms)^2\CLS (\CLS+d)}$, number of corrector steps 
+$N_0= \cdots = N_{T/h-1} = 0$ and $N_{M}=T_{\text{c}}/h_M$, where $T_{\text{c}}=\Te\pa{\CLS \ln \pf{2}{\echi^2}}$ and $h_M = \Te\pf{\echi^2}{dL^2\CLS}$. 
+Let the distribution of $z_{T,0}$ be $q_{T,0}$. 
+By Theorem~\ref{t:p-precise}, if $T=\Te(\ln(\CLS d) \vee \CLS \ln (1/\etv))$, then 
+\[
+\ep = O\pf{\etv}{(\smf\vee \sms)^2(\CLS+d)\CLS^{5/2}(\ln (\CLS d) \vee \CLS \ln (1/\etv))},  
+\]
+then there exists $\ol q_{T,0}$ such that $\TV(q_{T,0}, \ol q_{T,0}) = \etv/2$ and $\chi^2(\ol q_{T,0}||\pdata)=1$. Then using Theorem~\ref{t:corrector-tv-chi2} with $\etv\leftarrow \etv/2$ and $K_\chi = 1$, plus the triangle inequality gives that if 
+\[
+\ep = O\pf{\etv\echi^3}{dL^2\CLS^{5/2}\ln (1/\etv)},
+\]
+then there is $\ol q_T$ such that $\TV(q_T, \ol q_T)=\etv$ and $\chi^2(\ol q_T||\pdata) = \echi^2$. Finally, setting $\etv, \echi \leftarrow \etv/2$ gives $\TV(q_T,\pdata)\le \etv$. 
+
+We note that for $\etv^3 = O\pf{1}{(1+\sms/\smf)^2(1+\CLS/d)(\ln (\CLS d)\vee \CLS)}$, the second condition on $\ep$ is more constraining, giving the theorem.
+\end{proof}
+%We note that 
+\begin{rem*}
+We can also analyze a setting where predictor and corrector steps are interleaved; for instance, if $N=1$, then interleaving the one-step inequalities in Theorem~\ref{t:lmc-iy} and~\ref{t:p-iy-simple} gives a recurrence
+\begin{align*}
+    \chi^2(q_{(k+1)h,0}||p_{(k+1)h}) &\le \exp\pa{-\fc{h_{\textup{pred}}}{16\CLS}}  
+    \chi^2(q_{kh,1}||p_{kh}) + O(dL^2h^2 + \ep_1^2h)\\
+    \chi^2(q_{(k+1)h,1} || p_{(k+1)h)}) &\le \exp\pa{-\fc{h_{\textup{corr}}}{4\CLS}} \chi^2(q_{(k+1)h,0}||p_{(k+1)h}) + O (\ep_1^2h + (\sms^2+\smf^2d)h^2);
+\end{align*}
+we can then follow the proof of Theorem~\ref{t:p}. While this does not improve the parameter dependence under the assumptions of  Theorem~\ref{t:pc}, it can potentially allow for larger step sizes (beyond what is allowed by Theorem~\ref{t:p}), as error accrued in the predictor step can be exponentially damped by the corrector step.
+\end{rem*}

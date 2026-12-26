@@ -1,0 +1,42 @@
+\label{sec:proof_sm_bounds}
+We now provide provide the proof of theorem \ref{thm:dsm_stability} that bound the generalisation gap under score stability guarantees. For the sake of brevity, throughout this section we suppress the notation for the time weighting, for example, using the shorthand \(\hat{\ell}_\sm(s; S)\) in place of \(\hat{\ell}_\sm(s; S, \tau)\).
+
+\pasteenv{theorem}{thm:dsm_stability}
+\begin{proof}
+Setting \(\hat{s} = A_\sm(S)\) and \(\hat{s}^i = A_\sm(S^i)\), we use the property that \((\hat{s}, \tilde{x})\) and \((\hat{s}^i, x_i)\) are distributed identically to obtain that,
+\begin{align*}
+    \E [\ell_{\dsm}(\hat{s}; \tau)] &= \E[\hat{\ell}_\dsm(\hat{s}; \{\tilde{x}\})]\\
+    &= \E \Big [ \frac{1}{N} \sum_{i=1}^N \hat{\ell}_\dsm(\hat{s}^i; \{x_i\}) \Big ]\\
+    &= \E \Big [ \frac{1}{N} \sum_{i=1}^N \int \E_{X_t} [\|\hat{s}^i(X_t, t, \omega) - \nabla \log p_{t|0}(X_t|x_i)\|^2 | X_0 = x_i, S] \, \tau(dt) \, \bigg ].
+\end{align*}
+Therefore, it follows from the triangle inequality in \(L^2\)-norm that
+\begin{align*}
+    \Big | \E [\ell_{\dsm}(\hat{s}; \tau)]^{1/2} - \E [\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} \Big | &\leq \E \bigg [ \frac{1}{N} \sum_{i=1}^N \int \E [\|\hat{s}(X_t, t) - \hat{s}^i(X_t, t)\|^2 | X_0 = x_i, S] \, \tau(dt) \, \bigg ]^{1/2}
+\end{align*}
+Note that if the algorithm \(A_\sm\) is stochastic, the right-hand side would hold regardless of how \(\hat{s}|S, \tilde{x}\) and \(\hat{s}^i|S, \tilde{x}\) were coupled. Therefore the most efficient coupling can be chosen, leading to the bound,
+\begin{align}
+    \Big | \E [\ell_{\dsm}(\hat{s}; \tau)]^{1/2} - \E [\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} \Big | &\leq \E \bigg [ \inf_{(\hat{s}, \hat{s}^i) \in \Gamma_i} \frac{1}{N} \sum_{i=1}^N \int \E [\|\hat{s}(X_t, t) - \hat{s}^i(X_t, t)\|^2 | X_0 = x_i, S] \, \tau(dt) \, \bigg ]^{1/2} \nonumber\\
+    &\leq \stab, \label{eq:dsm_stability_4}
+\end{align}
+completing the proof of the bound in \eqref{eq:dsm_stability_0}.
+
+To obtain the bound in \eqref{eq:dsm_stability_1}, we use Lemma \ref{lem:dsm_decomposition} to derive
+\begin{align}
+    \E[\ell_{\sm}(\hat{s}; \tau)] &= \E[\hat{\ell}_{\sm}(\hat{s}; S)] + \E[\ell_{\dsm}(\hat{s}; \tau) - \hat{\ell}_{\dsm}(\hat{s}; S)] + \E \big [ \hat{\ell}_{\dsm}(\nabla \log \hat{p}_t; S) \big ]\nonumber\\
+    & \qquad - \ell_{\dsm}(\nabla \log p_t; \tau).\label{eq:dsm_stability_7}
+\end{align}
+Since \(\hat{\ell}_\dsm(\cdot; S)\) is a unbiased estimator of \(\ell_\sm(\cdot; \tau)\), we have that
+\begin{equation}\label{eq:dsm_stability_5}
+    \ell_{\dsm}(\nabla \log p_t; \tau) = \E[\hat{\ell}_{\dsm}(\nabla \log p_t; S)] \geq \E[\hat{\ell}_{\dsm}(\nabla \log \hat{p}_t; S)],
+\end{equation}
+where the inequality follows from the fact that \(\nabla \log \hat{p}_t\) minimises \(\hat{\ell}_\dsm\). Furthermore, using \eqref{eq:dsm_stability_4}, we deduce the bound,
+\begin{align}
+    |\E[\ell_{\dsm}(\hat{s}; \tau)& - \hat{\ell}_{\dsm}(\hat{s}; S)]| \nonumber\\
+    &= \Big ( \E[\ell_{\dsm}(\hat{s}; \tau)]^{1/2} + \E[\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} \Big ) \Big | \E[\ell_{\dsm}(\hat{s}; S)]^{1/2} - \E[\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} \Big | \nonumber\\
+    &\leq \Big ( 2 \E[\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} + \stab \Big ) \stab \nonumber\\
+    &= 2 \stab \E[\hat{\ell}_{\dsm}(\hat{s}; S)]^{1/2} + \stab^2.\label{eq:dsm_stability_6}
+\end{align}
+Thus, substituting \eqref{eq:dsm_stability_5} and \eqref{eq:dsm_stability_6} in to \eqref{eq:dsm_stability_7} recovers the bound in \eqref{eq:dsm_stability_1} in the statement.
+\end{proof}
+
+We obtain upper bounds relying on the fact that the constant separating the score matching loss from the denoising score matching loss is larger on average in the empirical case. One could obtain lower bounds through our techniques but this would require an analysis of the rate of convergence of this constant which is beyond the scope of this paper.

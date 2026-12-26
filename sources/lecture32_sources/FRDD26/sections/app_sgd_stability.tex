@@ -1,0 +1,98 @@
+In this section, we analyse the stochastic optimisation scheme in \eqref{eq:sgd_iter}, deriving the score stability bounds given in Proposition \ref{prop:sgd_stability}. We begin with a basic lemma that follows from weight decay and gradient clipping.
+
+\begin{lemma}\label{lem:sgd_compact_support}
+Suppose that \(\eta_k < \lambda^{-1}\) for all \(k \in \N\), then for any \(K \in \N\), it holds that
+\begin{equation*}
+    \|\theta_K\| \leq \frac{C e}{\lambda} \vee \|\theta_0\|.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+We begin with the bound,
+\begin{align*}
+    \|\theta_{k+1}\| &\leq (1 - \eta_k \lambda) \|\theta_k\| + \eta_k \|\clip_C(G_k(\theta_k, \{x_i\}_{i \in B_k}))\|\\
+    &\leq (1 - \eta_k \lambda) \|\theta_k\| + \eta_k C.
+\end{align*}
+By comparison, this leads to the bound
+\begin{align*}
+    \|\theta_k\| &\leq C \sum_{k=0}^{K-1} \eta_k \prod_{i=k+1}^{K-1} (1 - \eta_k \lambda) + \prod_{k=0}^{K-1} (1 - \eta_k \lambda) \|\theta_0\|\\
+    &\leq C \sum_{k=0}^{K-1} \eta_k \exp \bigg ( \lambda \sum_{i=0}^k \eta_k \bigg ) + \exp \bigg ( -\lambda \sum_{i=0}^{K-1} \eta_k \bigg ) \|\theta_0\|\\
+    &\leq C \exp \bigg ( - \lambda \sum_{i=0}^{K-1} \eta_k + \lambda \max_k \eta_k \bigg ) \sum_{k=0}^{K-1} \eta_k \exp \bigg ( \lambda \sum_{i=0}^{k-1} \eta_k \bigg ) + \exp \bigg ( -\lambda \sum_{i=0}^{K-1} \eta_k \bigg ) \|\theta_0\|
+\end{align*}
+Since the sum forms a left Riemann sum, approximating an integral of an increasing function, we can upper bound it by the integral over \(\exp(\lambda t)\). Furthermore, we have that \(\lambda \max_k \eta_k \leq 1\), which leads to the bound,
+\begin{align*}
+    \|\theta_k\| &\leq C e \exp \bigg ( - \lambda \sum_{i=0}^{K-1} \eta_k \bigg ) \int_0^{\sum_{k=0}^{K-1} \eta_k} \exp ( \lambda t ) dt + \exp \bigg ( -\lambda \sum_{i=0}^{K-1} \eta_k \bigg ) \|\theta_0\|\\
+    &\leq \frac{C e}{\lambda} \bigg ( 1 - \exp \Big ( -\lambda \sum_{k=0}^{K-1} \eta_k \Big ) \bigg ) + \exp \Big ( -\lambda \sum_{k=0}^{K-1} \eta_k \Big ) \|\theta_0\|\\
+    &\leq \frac{C e}{\lambda} \vee \|\theta_0\|.
+\end{align*}
+\end{proof}
+
+We are now ready to prove Proposition \ref{prop:sgd_stability}.
+\pasteenv{proposition}{prop:sgd_stability}
+\begin{proof}
+Since the stochastic mini-batch scheme, and therefore the resulting score matching algorithm, is symmetric to dataset permutations, we consider stability under changes in the \(N^{th}\) entry of the dataset, without loss of generality. Let \(\theta_k\) be the process given in \eqref{eq:sgd_iter}, using the dataset \(S\) and let \(\tilde{\theta}_k\) be the same process using \(S^{N}\) instead of \(S\):
+\begin{equation*}
+    \tilde{\theta}_{k+1} = (1 - \eta \lambda) \tilde{\theta}_k - \eta_k \, \clip_C(G_k(\tilde{\theta}_p, \{\tilde{x}_i\}_{i \in B_k})), \qquad \tilde{\theta}_0 = \theta_0,
+\end{equation*}
+where \(\tilde{x}_i = x_i\) for \(i \neq N\), \(\tilde{x}_N = \tilde{x}\). By having the processes share the same mini-batch indices \(B_k\) and gradient approximation \(G_k\) (i.e. sharing the same random time variables \(t_{i, j}\) and noise \(\xi_{i, j}\)), we couple the processes \(\theta_k\) and \(\tilde{\theta}_k\).
+
+We proceed by first controlling the stability of the gradient estimator, computing the bound,
+\begin{align*}
+    \|G_k(\theta_k, &(x_i)_{i \in B_k}) - G_k(\tilde{\theta}_k, (x_i)_{i \in B_k})\|\\
+    &\leq \frac{1}{N_B P} \sum_{i \in B_k} \sum_{j=1}^P w_{t_{i, j}} \| \nabla s_{\theta_k}(X_{i, j}, t_{i, j})^T (s_{\theta_k}(X_{i, j}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{t_{i, j}}|x_i)) \\
+    & \qquad \qquad - \nabla s_{\tilde{\theta}_k}(X_{t_{i, j}}, t_{i, j})^T (s_{\tilde{\theta}_k}(X_{t_{i, j}}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{t_{i, j}}|x_i)))\|\\
+    %
+    &\leq \frac{1}{N_P P} \sum_{i \in B_k} \sum_{j=1}^P w_{t_{i, j}} \Big ( \| \nabla s_{\theta_k}(X_{t_{i, j}}, t_{i, j}) - \nabla s_{\tilde{\theta}_k}(X_{t_{i, j}}, t_{i, j}) \| \| s_{\theta_k}(X_{t_{i, j}}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{t_{i, j}}|x_i)\| \\
+    & \qquad \qquad + \| \nabla s_{\tilde{\theta}_k}(X_{t_{i, j}}, t_{i, j}) \| \| s_{\theta_k}(X_{t_{i, j}}, t_{i, j}) - s_{\tilde{\theta}_k}(X_{t_{i, j}}, t_{i, j}) \| \Big ) \\
+    &\leq \frac{1}{N_P P} \sum_{i \in B_k} \sum_{j=1}^P w_{t_{i, j}} \Big ( M(X_{t_{i, j}}, t_{i, j}) \|s_{\theta_k}(X_{t_{i, j}}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{t_{i, j}}|x_j)\|\\
+    & \qquad \qquad + L(X_{t_{i, j}}, t_{i, j})^2 \Big ) \| \theta_k - \tilde{\theta}_k \|.
+\end{align*}
+We control the expectation of this by first noting that,
+\begin{align*}
+    &\E \Big [ w_{t_{i, j}} \Big ( M(X_{t_{i, j}}, t_{i, j}) \|s_{\theta_k}(X_{t_{i, j}}, t_{i, j}) - \nabla \log p_{t_{i, j}|0}(X_{t_{i, j}}|x_j)\|  + L(X_{t_{i, j}}, t_{i, j})^2 \Big ) \Big | \theta_k, \tilde{\theta}_k, S, \tilde{x} \Big ]\\
+    & \qquad \leq \bigg ( \int \E[M(X_t, t)^2|X_0=x_i] \tau(dt) \bigg )^{1/2} \bigg ( \int \hat{\ell}_\dsm(s_{\theta_k};\{x_i\}, \delta_{t}) \tau(dt) \bigg )^{1/2}\\
+    & \qquad\qquad + \int \E[L(X_t, t)^2|X_0=x_i] \tau(dt)\\
+    & \qquad \leq \overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2,
+\end{align*}
+where we define the quantity \(C_\tau := \int \sigma_t^{-4} \tau(dt)\). From this, it follows that
+\begin{align*}
+    \E \Big [ \|G_k(\theta_k, (x_i)_{i \in B_k}) - G_k(\tilde{\theta}_k, (x_i)_{i \in B_k})\| \Big | \theta_k, \tilde{\theta}_k, S, \tilde{x} \Big ] &\leq \Big ( \overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2 \Big ) \, \| \theta_k - \tilde{\theta}_k \|.
+\end{align*}
+Furthermore, we can control the difference between \(G_k(\tilde{\theta}_k, (x_i)_{i \in B_k})\) and \(G_k(\tilde{\theta}_k, (\tilde{x}_i)_{i \in B_k})\), using the fact that they are identical whenever \(N \not \in B_k\). Thus, obtaining,
+\begin{align*}
+    \E \Big [ \|\clip_C(G(\theta_k, &(x_i)_{i \in B_k})) - \clip_C(G(\tilde{\theta}_k, (\tilde{x}_i)_{i \in B_k}))\| \Big | \theta_k, \tilde{\theta}_k, S, \tilde{x} \Big ]\\
+    & \qquad \leq \E \Big [ \|G(\theta_k, (x_i)_{i \in B_k}) - G(\tilde{\theta}_k, (x_i)_{i \in B_k})\| \Big | \theta_k, \tilde{\theta}_k, S, \tilde{x} \Big ] \\
+    & \qquad \qquad + \E \Big [ \| \clip_C(G(\tilde{\theta}_k, (x_i)_{i \in B_k})) - \clip_C(G(\tilde{\theta}_k, (\tilde{x}_i)_{i \in B_k}))\| \Big | \theta_k, \tilde{\theta}_k, S, \tilde{x} \Big ]\\
+    &\qquad \leq \Big ( \overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2 \Big ) \, \| \theta_k - \tilde{\theta}_k \| + 2C\frac{N_B}{N},
+\end{align*}
+where we have used the fact that \(\prob(N \in B_k) = \frac{N_B}{N}\). Thus, using \eqref{eq:sgd_iter}, we obtain that for any \(k_0 \leq k\),
+\begin{align*}
+    \E \Big [ \| \theta_{k+1} - \tilde{\theta}_{k+1} \| \Big | \theta_{k_0}, \tilde{\theta}_{k_0}, S, \tilde{x} \Big ] &\leq \Big ( 1 + \eta_k \Big ( \overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2 - \lambda \Big ) \Big ) \, \E \Big [ \| \theta_k - \tilde{\theta}_k \| \Big | \theta_{k_0}, \tilde{\theta}_{k_0}, S, \tilde{x} \Big ] + 2 \eta_k C \frac{N_B}{N}.\\
+    &\leq (1 + \eta_k \upsilon ) \, \E \Big [ \| \theta_k - \tilde{\theta}_k \| \Big | \theta_{k_0}, \tilde{\theta}_{k_0}, S, \tilde{x} \Big ] + 2 \eta_k C \frac{N_B}{N},
+\end{align*}
+where \(\upsilon = \overline{M} B_\ell C_\tau^{1/2} + \overline{L}^2 - \lambda\). Thus, by comparison, we obtain,
+\begin{align*}
+     \E \Big [ \| \theta_K - \tilde{\theta}_K \| \Big | \theta_{k_0}, \tilde{\theta}_{k_0}, S, \tilde{x} \Big ] &\leq \sum_{i=k_0}^{K-1} 2 \eta_i C \frac{N_B}{N} \prod_{j=i+1}^{K-1} (1 + \eta_j \upsilon ) + \| \theta_{k_0} - \tilde{\theta}_{k_0}\| \prod_{j=k_0}^{K-1} (1 + \eta_j \upsilon ).
+\end{align*}
+From this we obtain the following:
+\begin{align*}
+    \E [\| \theta_K - \tilde{\theta}_K \| | \theta_{k_0} = \tilde{\theta}_{k_0}, S, \tilde{x}] &\leq 2C\frac{N_B}{N} \sum_{i=k_0}^{K-1} \eta_i \exp \bigg ( \sum_{j=i+1}^{K-1} \eta_j \upsilon \bigg )\\
+    &\leq \frac{2 C N_B \bar{\eta}}{N} \sum_{i=k_0}^{K-1} \frac{1}{i} \bigg ( \frac{K}{i} \bigg )^{\bar{\eta}\upsilon}\\
+    &\lesssim \frac{C N_B}{N \upsilon} \bigg ( \frac{K}{k_0} \bigg )^{\bar{\eta} \upsilon},
+\end{align*}
+where we use the fact that \(\sum_{j=i+1}^{K-1} \frac{1}{j} \leq \log(K) - \log(i)\). By the law of total probability, we have
+\begin{align*}
+    \E [\| \theta_{K} - \tilde{\theta}_{K} \| |\theta_0 ] &= \E [\| \theta_K - \tilde{\theta}_K \| | \theta_{k_0} = \tilde{\theta}_{k_0}] \prob(\theta_{k_0} = \tilde{\theta}_{k_0}|\theta_0) + \E [\| \theta_K - \tilde{\theta}_K \| | \theta_{k_0} \neq \tilde{\theta}_{k_0}, \theta_0] \prob(\theta_{k_0} \neq \tilde{\theta}_{k_0}|\theta_0)\\
+    &\lesssim \frac{C N_B}{N \upsilon} \bigg ( \frac{K}{k_0} \bigg )^{\bar{\eta} \upsilon} + \bigg ( \frac{Ce}{\lambda} \vee \|\theta_0\| \bigg ) \frac{k_0 N_B}{N},
+\end{align*}
+where in the second inequality, we use Lemma \ref{lem:sgd_compact_support}. Thus, optimising \(k_0\) leads to the bound,
+\begin{equation*}
+    \E [\| \theta_{K} - \tilde{\theta}_{K} \| | \theta_0 ] \lesssim \bigg ( \frac{C}{c} \bigg )^{\frac{1}{\upsilon + 1}} (1 + 1/c\upsilon) \bigg ( \frac{Ce}{\lambda} \vee \|\theta_0\| \bigg )^{\frac{c\upsilon}{c\upsilon + 1}} \frac{N_B}{N} K^{\frac{c\upsilon}{c\upsilon + 1}}.
+\end{equation*}
+Finally, we obtain score stability using the fact that
+\begin{align*}
+    \int \E[\|s_{\theta_K}(X_t, t) - s_{\tilde{\theta}_K}(X_t, t) \|^2|X_0=\tilde{x}, S] \tau(dt) &\leq \E \Big [ \bar{L}^2 \| \theta_K -\tilde{\theta}_K\|^2 \Big ]\\
+    &\leq 2 \E \Big [ \bar{L}^2 \bigg ( \frac{Ce}{\lambda} \vee \|\theta_0\| \bigg )  \| \theta_K -\tilde{\theta}_K\| \Big ]\\
+    &\lesssim \bar{L}^2 \bigg ( \frac{Ce}{\lambda} \vee R \bigg )^{1 + \frac{c\upsilon}{c\upsilon + 1}} \bigg ( \frac{C}{c} \bigg )^{\frac{1}{c\upsilon + 1}} (1 + 1/c\upsilon)\frac{N_B}{N} K^{\frac{c\upsilon}{c\upsilon + 1}},
+\end{align*}
+where \(R^2 = \E\|\theta_0\|^2\).
+\end{proof}

@@ -1,0 +1,1459 @@
+
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2023_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage{adjustbox}
+\usepackage[raggedright]{sidecap}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+%%%%% For line breaks in tables
+% \usepackage{fourier} 
+\usepackage{array}
+\usepackage{makecell}
+
+\renewcommand\theadalign{bc}
+\renewcommand\theadfont{\bfseries}
+\renewcommand\theadgape{\Gape[4pt]}
+\renewcommand\cellgape{\Gape[4pt]}
+%%%%
+
+\usepackage{amsthm}
+\usepackage{thmtools}
+ 
+\sidecaptionvpos{figure}{t} 
+
+
+% \newcommand{\draftnote}[1]{{\color{red} #1}}
+% \newcommand{\todo}[1]{{\color{red} [todo: #1]}}
+\newcommand{\eric}[1]{{\color{orange}  #1}}
+\newcommand{\michael}[1]{{\color{blue} [Michael: #1]}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}{Example}
+\newtheorem{ansatz}{Ansatz}
+
+
+\title{Building Normalizing Flows with Stochastic Interpolants}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+\author{Michael S.~Albergo \\
+Center for Cosmology and Particle Physics\\
+New York University\\
+New York, NY 10003, USA \\
+\texttt{albergo@nyu.edu} \\
+\And
+Eric Vanden-Eijnden  \\
+Courant Institute of Mathematical Sciences \\
+New York University \\
+New York, NY 10012, USA \\
+\texttt{eve2@cims.nyu.edu} \\
+}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to \LaTeX{} to determine where to break
+% the lines. Using \AND forces a linebreak at that point. So, if \LaTeX{}
+% puts 3 of 4 authors names on the first line, and the last on the second
+% line, try using \AND instead of \And before the third author name.
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\definecolor{amaranth}{rgb}{0.9, 0.17, 0.31}
+\newcommand{\revise}[1]{{\color{amaranth}#1}}
+
+\definecolor{airforceblue}{rgb}{0.36, 0.54, 0.66}
+\newcommand{\reviseb}[1]  {{\color{airforceblue}   {#1}}}
+
+\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+
+
+\maketitle
+
+% \begin{abstract}
+% A generative model based on a continuous-time normalizing flow between any pair of base and target probability densities is proposed. The velocity field of this flow is inferred from the probability current of a time-dependent density that interpolates between the base and the target in finite time. Unlike conventional normalizing flow inference methods based the maximum likelihood principle, which require costly backpropagation through ODE solvers, our interpolant approach leads to a simple quadratic loss for the velocity itself which is expressed in terms of expectations that are readily amenable to empirical estimation. The flow can be used to generate samples from either the base or target, and to estimate the likelihood at any time along the interpolant. In addition, the flow can be optimized to minimize the path length of the interpolant density, thereby paving the way for building optimal transport maps. 
+% % The approach is also contextualized in its relation to diffusions. In particular, 
+% In situations where the base is a Gaussian density, we also show that the velocity of our normalizing flow can also be used to construct a diffusion model to sample the target as well as estimate its score. However, our approach shows that we can bypass this diffusion completely and work at the level of the probability flow with greater simplicity, opening an avenue for methods based solely on ordinary differential equations as an alternative to those based on stochastic differential equations.
+% Benchmarking on density estimation tasks illustrates that the learned flow can match and surpass maximum likelihood continuous flows at a fraction of the conventional ODE training costs, and compares with diffusions on image generation on CIFAR-10 and ImageNet 32x32. The method scales ab-initio ODE flows to previously unreachable image resolutions.
+% \end{abstract}
+\begin{abstract}
+A generative model based on a continuous-time normalizing flow between any pair of base and target probability densities is proposed. The velocity field of this flow is inferred from the probability current of a time-dependent density that interpolates between the base and the target in finite time. Unlike conventional normalizing flow inference methods based the maximum likelihood principle, which require costly backpropagation through ODE solvers, our interpolant approach leads to a simple quadratic loss for the velocity itself which is expressed in terms of expectations that are readily amenable to empirical estimation. The flow can be used to generate samples from either the base or target, and to estimate the likelihood at any time along the interpolant. In addition, the flow can be optimized to minimize the path length of the interpolant density, thereby paving the way for building optimal transport maps. 
+% The approach is also contextualized in its relation to diffusions. In particular, 
+In situations where the base is a Gaussian density, we also show that the velocity of our normalizing flow can also be used to construct a diffusion model to sample the target as well as estimate its score. However, our approach shows that we can bypass this diffusion completely and work at the level of the probability flow with greater simplicity, opening an avenue for methods based solely on ordinary differential equations as an alternative to those based on stochastic differential equations.
+Benchmarking on density estimation tasks illustrates that the learned flow can match and surpass conventional continuous flows at a fraction of the cost, and compares well with diffusions on image generation on CIFAR-10 and ImageNet $32\times32$. The method scales ab-initio ODE flows to previously unreachable image resolutions, demonstrated up to $128\times128$.
+\end{abstract}
+%
+\section{Introduction}
+\label{sec:intro}
+%
+Contemporary generative models have primarily been designed around the construction of a map between two probability distributions that transform samples from the first into samples from the second. While progress has been from various angles with tools such as implicit maps \citep{goodfellow2014generative, brock2018large}, and autoregressive maps \citep{menick2018generating, razavi2019, lee2022}, we focus on the case where the map has a clear associated \textit{probability flow.}  Advances in this domain, namely from flow and diffusion models, have arisen through  the introduction of algorithms or inductive biases that make learning this map, and the Jacobian of the associated change of variables, more tractable.  The challenge is to choose what structure to impose on the transport to best reach a complex target distribution from a simple one used as base, while maintaining computational efficiency. 
+
+In the continuous time perspective, this problem can be framed as the design of a time-dependent map, $X_t(x)$ with $t \in [0,1]$, which functions as the push-forward of the base distribution at time $t=0$ onto some time-dependent distribution that reaches the target at time $t=1$. Assuming that these distributions have densities supported on $\Omega\subseteq\R^d$, say $\rho_0$ for the base and $\rho_1$ for the target, this amounts to constructing $X_t: \Omega \to \Omega$ such that 
+\begin{align}
+\label{eq:pushforward}
+    \text{if \  $x \sim \rho_0$ \   then \  $X_t(x) \sim \rho_t$ \  for some density \  $ \rho_t$ \ such that \  $\rho_{t=0} = \rho_0$ \  and \  $\rho_{t=1} = \rho_1$. }
+\end{align}
+One convenient way to represent this time-continuous map is to define it as the flow associated with the ordinary differential equation (ODE) 
+\begin{equation}
+\label{eq:probflow}
+    \dot X_t(x) = v_t(X_t(x)), \qquad X_{t=0}(x) = x
+\end{equation}
+where the dot denotes derivative with respect to $t$ and $v_t(x)$ is the \textit{velocity field} governing the transport.  This is equivalent to saying that the probability density function $\rho_t(x)$ defined as the pushforward of the base $\rho_0(x)$ by the map $X_t$ satisfies the continuity equation (see e.g. \citep{villani2009optimal,santambrogio2015optimal} and Appendix~\ref{sec:background})
+\begin{align}
+\label{eq:continuity}
+\partial_t\rho_t + \nabla\cdot( v_t\rho_t ) = 0 \qquad  \text{with}\ \   \rho_{t=0} = \rho_0 \ \ \text{and} \ \  \rho_{t=1} = \rho_1,
+\end{align}
+and the inference problem becomes to estimate a velocity field such that~\eqref{eq:continuity} holds. 
+
+Here we propose a  solution to this problem based on introducing a time-differentiable interpolant \begin{equation}
+\label{eq:interp}
+    \text{$I_t:\Omega\times\Omega\to \Omega$ \ \  such that \ \ $I_{t=0}(x_0,x_1) = x_0$ \ \ and \ \ $I_{t=1}(x_0,x_1) = x_1$}
+\end{equation}
+A useful instance of such an interpolant that we will employ is 
+\begin{equation}
+    \label{eq:trig:inter}
+    I_t(x_0,x_1) = \cos(\tfrac12 \pi t)  x_0 + \sin(\tfrac12 \pi t) x_1,
+\end{equation}
+though we stress the framework we propose applies to any $I_t(x_0,x_1)$ satisfying~\eqref{eq:interp} under mild additional assumptions on $\rho_0$, $\rho_1$, and $I_t$ specified below. Given this interpolant, we then construct the stochastic process $x_t$ by sampling independently $x_0$ from $\rho_0$ and $x_1$ from $\rho_1$, and passing them through $I_t$:
+\begin{equation}
+    \label{eq:stochinterpolant}
+    x_t = I_t(x_0,x_1), \qquad x_0 \sim \rho_0, \quad x_1\sim \rho_1 \quad \text{independent}.
+\end{equation}
+We refer to the process $x_t$ as a \textit{stochastic interpolant}.
+\begin{SCfigure}
+ \vspace{-0.5cm}
+  \caption{The density $\rho_t(x)$ produced by the stochastic interpolant based on \eqref{eq:trig:inter} between a standard Gaussian density and a Gaussian mixture density with three modes. Also shows in white are the flow lines of the map $X_t(x)$ our method produces.}
+  \includegraphics[width=0.50\textwidth]{figs/probflow6}
+\end{SCfigure}
+Under this paradigm, we make the following key observations as our \textbf{main contributions} in this work:
+
+\begin{itemize}[leftmargin=0.15in]
+    \item The probability density  $\rho_t(x)$ of $x_t$ connecting the two densities, henceforth referred to as the \textit{interpolant density}, satisfies \eqref{eq:continuity} with a velocity $v_t(x)$  which is the unique minimizer of a simple quadratic objective.
+    This result is the content of Proposition~\ref{th:var} below, and it can be leveraged to estimate $v_t(x)$ in a parametric class (e.g. using deep neural networks) to construct a generative model through the solution of the probability flow equation~\eqref{eq:probflow}, which we call InterFlow.
+    \item By specifying an interpolant density, the method therefore separates the tasks of minimizing the objective from discovering a path between the base and target densities. This is in contrast with conventional maximum likelihood (MLE) training of flows where one is forced to couple the choice of path in the space of measures to maximizing the objective.
+    \item We show that the Wasserstein-2 ($W_2$) distance between the target density $\rho_1$ and the density $\hat \rho_1$ obtained by transporting $\rho_0$ using an approximate velocity $\hat v_t$ in~\eqref{eq:probflow} is controlled by our objective function. We also show that the value of the objective on $\hat v_t$ during training can be used to check convergence of this learned velocity field towards the exact $v_t$.
+    \item We show that our approach can be generalized to shorten the path length of the interpolant density and optimize the transport by additionally maximizing our objective over the interpolant $I_t(x_0,x_1)$ and/or adjustable parameters in the base density $\rho_0$.
+    \item By choosing $\rho_0$ to be a Gaussian density and using \eqref{eq:trig:inter} as interpolant, we show that the score of the interpolant density, $\nabla \log \rho_t$, can be explicitly related to the velocity field $v_t$. This allows us to draw connection between our approach and score-based diffusion models, providing theoretical groundwork for future exploration of this duality.
+    \item We demonstrate the feasibility of the method on toy and high dimensional tabular datasets, and show that the method matches or supersedes conventional ODE flows at lower cost, as it avoids the need to backpropagate through ODE solves. We demonstrate our approach on image generation for CIFAR-10 and ImageNet 32x32 and show that it scales well to larger sizes, e.g.~on the 128$\times$128 Oxford flower dataset.
+\end{itemize}
+
+\subsection{Related works}
+\label{sec:related}
+
+
+
+\begin{wraptable}[3]{r}{9.2cm}
+\tiny
+\vspace{-6\intextsep}
+% \begin{center}
+\begin{tabular}{c|ccccc} 
+Methods & \thead{Map \\ Type}  & \thead{Finite Time \\ Integration} & \thead{Simulation- \\Free Training}  & \thead{Computable \\ Likelihood} & \thead{Optimizable\\ Transport} \\
+\hline FFJORD & D & $\checkmark$ & $x$  & $\checkmark$ & $\checkmark$ \\
+ScoreFlows & S/D & $x$  & $\checkmark$ & $\checkmark$ & $x$ \\
+Schrödinger Bridge & S &  $\checkmark$ & $x$  & $x$ &$\checkmark$ \\
+InterFlow (Ours) & D &  $\checkmark$ & $\checkmark$  &$\checkmark$ & $\checkmark$\\
+\hline
+\end{tabular}
+% \end{center}
+\caption{Description of the qualities of continuous time transport methods defined by a stochastic or deterministic process. }
+\end{wraptable}
+Early works on exploiting transport maps for generative modeling go back at least to \citet{Chen2000}, which focuses on normalizing a dataset to infer its likelihood. This idea was brought closer to contemporary use cases through the work of \citet{tabak2010} and \citet{tabak2013}, which devised to expressly map between densities using simple transport functions inferred through maximum likelihood estimation (MLE). These transformations were learned in sequence via a greedy procedure.  We detail below how this paradigm has evolved in the case where the map is represented by a neural network and optimized accordingly.
+
+
+
+\textbf{Discrete and continuous time flows.} The first success of normalizing flows with neural network parametrizations follow the work of \citet{tabak2013} with a finite set of steps along the map. By imposing structure on the transformation so that it remains an efficiently invertible diffeomorphism, the models of \citet{rezende2015,dinh2017density, huang2018, durkan2019} can be optimized through maximum likelihood estimation at the cost of limiting the expressive power of the representation, as the Jacobian of the map must be kept simple to calculate the likelihood. Extending this to the continuous case allowed the Jacobian to be unstructured yet still estimable through trace estimation techniques \citep{chen2018,grathwohl2018scalable, hutchinson1989}. Yet, learning this map through MLE requires costly backpropagation through numerical integration. Regulating the path can reduce the number of solver calls \citep{finlay2020,wu2021}, though this does not alleviate the main structural challenge of the optimization. Our work uses a continuous map $X_t$ as well but allows for direct estimation of the underlying velocity. While recent work has also considered simulation-free training by fitting a velocity field, these works present scalability issues \citep{rozen2021moser} and biased optimization \citep{benhamu2022}, and are limited to manifolds. Moreover, \citep{rozen2021moser} relies on interpolating directly the probability measures, which can lead to unstable velocities.
+
+
+
+\textbf{Score-based flows.} Adjacent research has made use of diffusion processes, commonly the Ornstein-Uhlenbeck (OU) process, to connect the target $\rho_1$ to the base $\rho_0$. In this case the transport is governed by a stochastic differential equation (SDE) that is evolved for infinite time, and the challenge of learning a generative model can be framed as fitting the reverse time evolution of the SDE from Gaussian noise back to $\rho_1$ \citep{dickstein2015,ho2020,song2021scorebased}. Doing so indirectly learns the velocity field by means of learning the \textit{score function} $\nabla \log \rho_t(x)$, using the Fischer divergence instead of the MLE objective.  While this approach has shown great promise to model high dimensional distributions \citep{rombach2022,hoogeboom22a}, particularly in the case of text-to-image generation \citep{ramesh2022, saharia2022}, there is an absence of theoretical motivation for the SDE-flow framework and the complexity it induces. Namely, the SDE must evolve for infinite time to connect the distributions, the parameterization of the time steps remains heuristic \citep{xiao2022tackling}, and the criticality of noise, as well as the score, is not absolutely apparent \citep{bansal2022,lu2022higherorder}. In particular, while the objective used in score-based diffusion models was shown to bound the Kullback-Leibler divergence~\citep{song2021mle}, actual calculation of the likelihood requires one to work with the ODE probability flow associated with the SDE. This motivates further research into effective, ODE-driven, approaches to learning the map. Our approach can be viewed as an alternative to score-based diffusion models in which the ODE velocity is learned through the interpolant $x_t$ rather than an OU process, leading to greater simplicity and flexibility (as we can connect any two densities exactly over a finite time interval).
+
+
+\textbf{Bridge-based methods.} \citet{heng2021simulating} propose to learn Schroedinger bridges, which are a entropic regularized version of the optimal transportation plan connecting two densities in finite time, using the framework of score-based diffusion. Similarly, \citet{peluchetti2022nondenoising} investigates the use of bridge processes, i.e. SDE whose position is constrained both at the initial and final times, to perform exact density interpolation in finite time. A key difference between these approaches and ours is that they give diffusion-based models, whereas our method builds a probability flow ODE directly using a quadratic loss for its velocity, which is simpler and shown here to be scalable.
+
+
+\textbf{Interpolants.} 
+Co-incident works by \citet{liu2022,lipman2022} derive an analogous optimization to us, with a focus on straight interpolants, also contrasting it with score-based methods. \citet{liu2022} describe an iterative way of rectifying the interpolant path, which can be shown to arrive at an optimal transport map when the procedure is repeated \textit{ad~infinitum} \citep{liu2022-ot}. 
+We also propose a solution to the problem of optimal transport that involves optimizing our objective over the stochastic interpolant. 
+
+
+\subsection{Notations and assumptions}
+\label{sec:assumption}
+%
+We assume that the base and the target distribution are both absolutely continuous with respect to the Lebesgue measure on $\R^d$, with densities $\rho_0$ and $\rho_1$, respectively. We do not require these densities to be positive everywhere on $\R^d$, but we assume that  $\rho_0(x)$ and $\rho_1(x)$ are continuously differentiable in $x$. Regarding  the interpolant $I_t:\R^d\times \R^d\to \R^d$, we assume that  it is surjective for all $t\in[0,1]$ and satisfies \eqref{eq:interp}. We also assume that $I_t(x_0,x_1)$ is continuously differentiable in $(t,x_0,x_1)$, and that it is such that 
+\begin{equation}
+    \label{eq:Dt:bound}
+    \E \big[|\partial_t I_t(x_0,x_1)|^2\big] < \infty
+\end{equation}
+A few additional technical assumptions on $\rho_0$, $\rho_1$ and $I_t$  are listed in Appendix~\ref{sec:proof:prop}. Given any function $f_t(x_0,x_1)$ we  denote 
+\begin{equation}
+    \label{eq:E:def}
+    \E [f_t(x_0,x_1)] = \int_0^1 \int_{\R^d\times \R^d} f_t(x_0,x_1) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 dt
+\end{equation}
+its expectation over $t$, $x_0$, and $x_1$ drawn independently from the uniform density on $[0,1]$, $\rho_0$, and~$\rho_1$, respectively. We use $\nabla$ to denote the gradient operator.
+%and the dot to denote the derivative with respect to time $t$.
+
+%
+\section{Stochastic Interpolants and Associated Flows}
+\label{sec:stochinterp}
+%
+Our first main theoretical result  can be phrased as follows:
+\begin{proposition}
+\label{th:var} The stochastic interpolant $x_t$ defined in~\eqref{eq:stochinterpolant} with $I_t(x_0,x_1)$ satisfying~\eqref{eq:interp} has a probability density $\rho_t(x)$ that satisfies the continuity equation~\eqref{eq:continuity} with a velocity $v_t(x)$ which is the unique minimizer over $\hat v_t(x)$ of the objective
+\begin{equation}
+    \label{eq:of}
+    \begin{aligned} 
+    G(\hat v) = \E \left[ |\hat v_t(I_t(x_0,x_1))|^2 - 2 \partial_t I_t(x_0,x_1) \cdot \hat v_t(I_t(x_0,x_1))\right]
+    \end{aligned}
+\end{equation}
+In addition the minimum value of this objective is given by
+\begin{equation}
+\label{eq:minvalue:G}
+\begin{aligned}
+    G(v) &= - \E \big[|v_t(I_t(x_0,x_1))|^2 \big] = - \int_0^1 \int_{\R^d} |v_t(x)|^2 \rho_t(x) dx dt > - \infty
+    \end{aligned}
+\end{equation}
+\end{proposition}
+ Proposition~\ref{th:var} is proven in Appendix~\ref{sec:proof:prop} under Assumption~\ref{as:integrable}. As this proof shows, the  first statement of the proposition  remains true if the expectation over $t$ is performed using any probability density $\omega(t)>0$, which may prove useful in practice. 
+%  A similar result is stated in in \citet{liu2022} using the linear interpolant $x_t = x_0(1-t) +x_1 t$. 
+ We now describe some primary facts resulting from this proposition, itemized for clarity:
+\begin{itemize}[leftmargin=0.15in]
+    \item The objective $G(\hat v)$ is given in terms of an expectation that is amenable to empirical estimation given samples $t$, $x_0$, and $x_1$ drawn from $\rho_0$, $\rho_1$ and $U([0,1])$. Below, we will exploit this  property to propose a numerical scheme to perform the minimization of $G(\hat v)$. 
+    \item While the minimizer of  the objective $G(\hat v)$ is not available analytically in general, a notable exception is when $\rho_0$ and $\rho_1$ are Gaussian mixture densities and we use the trigonometric interpolant~\eqref{eq:trig:inter} or generalization thereof, as discussed in Appendix~\ref{sec:Gauss:mixt}.
+    \item The minimal value in~\eqref{eq:minvalue:G} achieved by the objective implies that a necessary (albeit not sufficient) condition for $\hat v = v$ is
+\begin{equation}
+    \label{eq:minvalue:G:2}
+   \tilde{G}(\hat v) =  G(\hat v) + \E \big[|\hat v_t(I_t(x_0,x_1))|^2\big] =0.
+\end{equation}
+In our numerical experiments we will monitor this quantity. This minimal value also suggests to maximize $G(v) = \min_{\hat v} G(\hat v)$ with respect to additional control parameters (e.g. the interpolant) to shorten the $W_2$ length of the path $\{\rho_t(x):t\in[0,1]\}$. In Appendix~\ref{sec:OT-details}, we show that this procedure achieves optimal transport under minimal assumptions.
+\item The last bound in~\eqref{eq:minvalue:G}, which is proven in in Lemma~\ref{th:finite}, implies that the path length is always finite, even if it is not the shortest possible.  
+\end{itemize}
+
+Let us now provide some intuitive derivation of the statements of Proposition~\ref{th:var}:
+
+\textbf{Continuity equation.} By definition of the stochastic interpolant $x_t$ we can express its density $\rho_t(x)$ using the Dirac delta distribution as
+\begin{equation}
+    \label{eq:rhot:Dirac}
+    \rho_t(x) = \int_{\R^d\times \R^d} \delta\left(x-I_t(x_0,x_1)\right) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1.
+\end{equation}
+Since $I_{t=0}(x_0,x_1) = x_0$ and $I_{t=1}(x_0,x_1) = x_1$ by definition, we have $\rho_{t=0} = \rho_0$ and $\rho_{t=1}=\rho_1$, which means that $\rho_t(x)$ satisfies the boundary conditions at $t=0,1$ in~\eqref{eq:continuity}.  Differentiating \eqref{eq:rhot:Dirac} in time using the chain rule gives
+\begin{equation}
+    \label{eq:rhot:Dirac:dt}
+    \begin{aligned}
+    \partial_t \rho_t(x) = - \int_{\R^d\times \R^d} \partial_t I_t(x_0,x_1) \cdot \nabla \delta\left(x-I_t(x_0,x_1)\right) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1
+     \equiv - \nabla \cdot j_t(x)
+    \end{aligned}
+\end{equation}
+where we defined the probability current 
+\begin{equation}
+    \label{eq:jt:Dirac}
+    j_t(x) = \int_{\R^d\times \R^d} \partial_t I_t(x_0,x_1) \delta\left(x-I_t(x_0,x_1)\right) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1.
+\end{equation}
+Therefore if we introduce the velocity $v_t(x) $ via
+\begin{equation}
+    \label{eq:vt}
+    v_t(x) = \left\{ \begin{aligned}
+    &j_t(x) / \rho_t(x) \qquad && \text{if } \ \rho_t(x)>0,\\
+    &0 && \text{else}
+    \end{aligned}\right.
+\end{equation}
+we see that we can write \eqref{eq:rhot:Dirac:dt} as the continuity equation in~\eqref{eq:continuity}.
+
+\textbf{Variational formulation.} 
+Using the expressions in~\eqref{eq:rhot:Dirac} and \eqref{eq:jt:Dirac} for $\rho_t(x)$ and $j_t(x)$ shows that we can write the objective~\eqref{eq:of} as 
+\begin{equation}
+    \label{eq:variational}
+     G(\hat v) = \int_0^1 \int_{\R^d} \left( | \hat v_t(x)|^2 \rho_t(x) - 2 \hat v_t(x) \cdot j_t(x) \right) dx dt
+\end{equation}
+Since $\rho_t(x)$ and $j_t(x)$ have the same support, the minimizer of this quadratic objective is unique for all $(t,x)$ where $\rho_t(x)>0$ and given by~\eqref{eq:vt}. 
+
+\textbf{Minimum value of the objective.} Let $v_t(x)$ be given by~\eqref{eq:vt} and consider the alternative objective
+\begin{equation}
+    \label{eq:quadra:loss}
+     \begin{aligned}
+    H(\hat v) & = \int_0^1 \int_{\R^d} \left| \hat v_t(x) - v_t(x)\right |^2 \rho_t(x) dx dt\\
+    & = \int_0^1 \int_{\R^d} \left( | \hat v_t(x)|^2 \rho_t(x) - 2 \hat v_t(x) \cdot j_t(x) + | v_t(x)|^2 \rho_t(x)  \right )dx dt
+    \end{aligned}
+\end{equation}
+where we expanded the square and used the identity $v_t(x) \rho_t(x) = j_t(x)$ to get the second equality. The objective $G(\hat v)$ given in~\eqref{eq:variational} can be written in term of $H(\hat v)$ as 
+\begin{equation}
+    \label{eq:quadra:loss:3}
+    G(\hat v)  =   H(\hat v) - \int_0^1 \int_{\R^d}  | v_t(x)|^2 \rho_t(x) dx dt
+    =   H(\hat v) - \E  \big[| v_t(I_t(x_0,x_1))|^2\big]
+\end{equation}
+The equality in~\eqref{eq:minvalue:G} follows by evaluating \eqref{eq:quadra:loss:3} at $\hat v_t(x)= v_t(x)$ using $H(v)=0$.
+
+
+\textbf{Optimality gap.} The argument above shows that we can use $\E\big[|\hat v_t(I_t(x_0,x_1)) -\partial_t I_t(x_0,x_1)|^2\big]$ as alternative objective to $G(\hat v)$ since their first variations coincide. However, it should be stressed that this quadratic objective remains strictly positive at $\hat v= v$ in general so it offers no baseline measure of convergence. To see why,  complete the square in~$G(\hat v)$ to  write~\eqref{eq:quadra:loss:3}  as
+\begin{equation}
+    \label{eq:quadra:loss:4}
+    \begin{aligned}
+    H(\hat v) &=   \E \big [|\hat v_t(I_t) -\partial_t I_t|^2 \big] - \E \big[|\partial_t I_t|^2 \big] + \E  \big[ | v_t(I_t)|^2 \big] \ge - \E \big [|\partial_t I_t|^2 \big] + \E \big[ | v_t(I_t)|^2 \big ]
+    \end{aligned}
+\end{equation}
+where we used the shorthand notation $I_t=I_t(x_0,x_1)$ and $\partial_t I_t =\partial_t I_t(x_0,x_1)$.
+Evaluating this inequality at $\hat v= v$ using $H(v)=0$ we deduce
+\begin{equation}
+    \label{eq:quadra:loss:5}
+    \begin{aligned}
+    \E \big [|\partial_t I_t|^2 \big]   \ge \E  \big [| v_t(I_t)|^2 \big]  
+    \end{aligned}
+\end{equation}
+However we stress that this inequality is not saturated, i.e. $\E \big[| v_t(I_t)|^2\big] \not = \E\big[|\partial_t I_t|^2\big]$, in general (see Remark~\ref{rem:1}). Hence 
+\begin{equation}
+    \label{eq:minquadra}
+    \begin{aligned}
+    \E\big[|v_t(I_t) -\partial_t I_t|^2\big] &= \min_{\hat v} \E\big[|\hat v_t(I_t) -\partial_t I_t|^2\big] \\
+    &= \min_{\hat v} G(\hat v) +  \E \big [|\partial_t I_t|^2 \big] =  - \E \big [| v_t(I_t)|^2 \big] + \E \big [|\partial_t I_t|^2 \big]  \ge0.
+    \end{aligned}
+\end{equation}
+
+
+
+
+\textbf{Optimizing the transport.} It is natural to ask whether our stochastic interpolant construction can be amended or generalized to derive optimal maps. Here, we state a positive answer to this question by showing that the maximizing the objective $G(\hat v)$ in \eqref{eq:of} with respect to the interpolant yields a solution to the optimal transport problem in the framework of \cite{benamou2000computational}. This is proven in Appendix~\ref{sec:OT-details}, where we also discuss how to shorten the path length in density space by optimizing adjustable parameters in the base density $\rho_0$. Experiments are given in Appendix~\ref{sec:exp:ot}. Since our primary aim here is to construct a map $T=X_{t=1}$ that pushes forward $\rho_0$ onto $\rho_1$, but not necessarily to identify the optimal one, we leave the full investigation of the consequences of these results for future work, but state the proposition explicitly here. In their seminal paper, \citet{benamou2000computational} showed that finding the optimal map requires solving the minimization problem
+\begin{equation}
+    \label{eq:OT:BB:1-main}
+    \begin{aligned}
+    & \min_{(\hat v,\hat \rho)} \int_0^1 \int_{\R^d} | \hat v_t(x)|^2  \hat \rho_t(x) dx dt \\
+    \text{subject to:} \quad &\partial_t\hat \rho_t + \nabla \cdot \big( \hat v_t \hat \rho_t\big) = 0, \quad \hat \rho_{t=0} = \rho_0, \quad \hat \rho_{t=1} = \rho_1.
+    \end{aligned}
+\end{equation}
+The minimizing coupling $(\rho_t^*, \phi_t^*)$ for gradient field $v_t^*(x)=\nabla\phi_t^*(x)$ is unique and satisfies:
+\begin{equation}
+    \label{eq:OT:BB:2-main}
+    \begin{aligned}
+    &\partial_t\rho^*_t + \nabla \cdot \big( \nabla \phi^*_t\rho^*_t\big) = 0, \quad \rho^*_{t=0} = \rho_0, \quad \rho^*_{t=1} = \rho_1, \quad \partial_t\phi^*_t + \tfrac12 |\nabla \phi^*_t |^2 = 0.
+    \end{aligned}
+\end{equation}
+In the interpolant flow picture, $\rho_t(x)$ is fixed by the choice of interpolant $I_t(x_0,x_1)$, and in general $\rho_t(x) \neq \rho_t^*(x)$. Because the value of the objective in ~\eqref{eq:OT:BB:1-main} is equal to the minimum of $G(\hat v)$ given in \eqref{eq:minvalue:G}, a natural suggestion to optimize the transport is to maximize this minimum over the interpolant. Under some assumption on the Benamou-Brenier density $\rho^*_t(x)$ solution of~\eqref{eq:OT:BB:2-main}, this procedure works. We show this through the use of \textit{interpolable densities} as discussed in \cite{mikulincer2022probability} and defined in \ref{def:interp}.
+
+\begin{proposition}
+\label{th:optimal:interpolant-main}
+Assume that (i) the optimal density function $\rho_t^*(x)$ minimizing~\eqref{eq:OT:BB:1-main} is interpolable and (ii) \eqref{eq:OT:BB:2-main} has a classical solution. Consider the max-min problem 
+\begin{equation}
+    \label{eq:minmax:OT-main}
+    \max_{\hat I} \min_{\hat v} G(\hat v)
+\end{equation}
+where $G(\hat v)$ is the objective in~\eqref{eq:of} and the maximum is taken over  interpolants  satisfying~\eqref{eq:interp}. Then a maximizer of~\eqref{eq:minmax:OT-main} exists, and any maximizer $I_t^*(x_0,x_1)$  is such that the probability density function of $x^*_t = I_t^*(x_0,x_1)$, with $x_0\sim \rho_0$ and $x_1\sim \rho_1$ independent, is the optimal $\rho_t^*(x)$, the mimimizing velocity is $v_t^*(x) = \nabla \phi_t^*(x)$, and the pair $(\rho_t^*(x),\phi_t^*(x))$ satisfies~\eqref{eq:OT:BB:2-main}. 
+\end{proposition}
+%
+The proof of Proposition~\ref{th:optimal:interpolant-main} is given in Appendix~\ref{sec:OT-details}, along with further discussion. Proposition~\ref{th:optimal:interpolant-main} relies on Lemma~\ref{th:OT:BB} that reformulates \eqref{eq:OT:BB:1-main} in a way which shows this problem is equivalent to the max-min problem in~\eqref{eq:minmax:OT-main} for interpolable densities.
+
+
+
+
+
+
+
+\subsection{Wasserstein bounds}
+\label{sec:wass}
+
+The following result shows that the objective in~\eqref{eq:quadra:loss} controls the Wasserstein distance between the target density $\rho_1$ and the the density $\hat \rho_1$ obtained as the pushforward of the base density $\rho_0$  by the map $\hat X_{t=1}$ associated with the velocity $\hat v_t$:
+\begin{proposition}
+\label{th:wass}
+Let $\rho_t(x)$ be the exact interpolant density defined in~\eqref{eq:rhot:Dirac} and, given a velocity field $\hat v_t(x)$, let us define $\hat \rho_t(x)$ as the solution of the initial value problem
+\begin{equation}
+    \label{eq:hatrho}
+    \partial_t \hat \rho_t + \nabla \cdot ( \hat v_t \hat \rho_t) = 0, \qquad \hat \rho_{t=0} = \rho_0
+\end{equation}
+Assume that $\hat v_t(x) $ is continuously differentiable in $(t,x)$ and Lipschitz in $x$ uniformily on $(t,x) \in [0,1]\times \R^d$ with Lipschitz constant $\hat K$.
+Then the square of the $W_2$ distance between $\rho_1$ and $\hat \rho_1$ is  bounded by
+\begin{equation}
+    \label{eq:bound:wass}
+    W^2_2(\rho_1,\hat \rho_1) \le  e^{1+2\hat K}H(\hat v)
+\end{equation}
+where $H(\hat v)$ is the objective function defined in~\eqref{eq:quadra:loss}.
+
+\end{proposition}
+The proof of Proposition~\ref{th:wass} is given in Appendix~\ref{sec:wass:a}: it leverages the following bound on the square of  W-2 distance
+\begin{equation}
+    \label{eq:bound}
+    W^2_2(\rho_1,\hat \rho_1) \le \int_0^1 \int_{\R^d} |X_{t=1}(x) - \hat X_{t=1}(x)|^2 \rho_0(x) dx dt
+\end{equation}
+where $X_t$ is the flow map solution of~\eqref{eq:probflow} with the exact $v_t(x)$ defined in~\eqref{eq:vt} and $\hat X_t$ is the flow map obtained by solving~\eqref{eq:probflow} with $v_t(x)$ replaced by $\hat v_t(x)$.  
+
+
+
+\subsection{Link with score-based generative models}
+\label{sec:linkgen}
+
+The following result shows that if $\rho_0$ is a Gaussian density, the velocity $v_t(x)$ can be related to the score of the density $\rho_t(x)$:
+
+\begin{proposition}
+\label{th:sbgm}
+Assume that the base density $\rho_0(x)$ is a standard Gaussian density $N(0,\text{Id})$ and suppose that the interpolant $I_t(x_0,x_1)$ is given by~\eqref{eq:trig:inter}. Then the score $\nabla \log \rho_t(x)$ is related to velocity $v_t(x)$ as
+\begin{equation}
+    \label{eq:v:score}
+    \nabla \log \rho_t(x) = 
+    \left\{\begin{aligned} 
+    &- x - \frac2\pi \tan(\tfrac12 \pi t) v_t(x) \qquad && \text{if} \ \ t\in [0,1)\\
+    & - x - \frac4{\pi^2} \partial_t v_t(x)|_{t=1} && \text{if} \ \ t=1.
+    \end{aligned}
+    \right.
+\end{equation}
+\end{proposition}
+The proof of this proposition is given in Appendix~\ref{sec:linkgen:a}. The first formula for $t\in[0,1)$ is based on a direct calculation using Gaussian integration by parts; the second formula at $t=1$ is obtained by taking the limit of the first using $v_{t=1}(x)=0$ from~\eqref{eq:vt01} and l'H\^opital's rule.  It shows that we can in principle resample $\rho_t$ at any $t\in[0,1]$ using  the stochastic differential equation in artificial time $\tau$ whose drift is the score $\hat s_t(x)$ obtained by evaluating \eqref{eq:v:score} on the estimated $\hat v_t(x)$:
+\begin{equation}
+    \label{eq:artificial:sde}
+    dx_\tau = - \hat s_t(x_\tau) d\tau + \sqrt{2} dW_\tau.
+\end{equation}
+Similarly, the score $\hat s_t(x)$ could in principle be used in score-based diffusion models, as explained in~Appendix~\ref{sec:linkgen:a}.   We stress however that while our velocity is well-behaved for all times in $[0,1]$, as shown in~\eqref{eq:vt01}, the drift and diffusion coefficient in the associated SDE are singular at $t=0,1$.
+
+
+
+\section{Practical Implementation and Numerical Experiments}
+\label{sec:experiments}
+
+
+The objective detailed in Section \ref{sec:stochinterp} is amenable to efficient empirical estimation, see~\eqref{eq:emp-obj}, which we utilize to experimentally validate the method.  Moreover, it is appealing to consider a neural network parameterization of the velocity field. In this case, the parameters of the model $\hat v$ can be optimized through stochastic gradient descent (SGD) or its variants, like Adam \citep{kingma:adam}. Following the recent literature regarding density estimation, we benchmark the method on visualizable yet complicated densities that display multimodality, as well as higher dimensional tabular data initially provided in \citet{papamakarios2017} and tested in other works such as  \citet{grathwohl2018scalable}. The 2D test cases demonstrate the ability to flow between empirical densities with \textit{no known analytic} form. In all cases, numerical integration for sampling is done with the Dormand–Prince, explicit Runge-Kutta of order (4)5 \citep{dormand1980}. In Sections~\ref{sec:exp-2d}-\ref{exp:img} the choice of interpolant for experimentation was selected to be that of \eqref{eq:trig:inter}, as it is the one used to draw connections to the technique of score based diffusions in Proposition~\ref{th:sbgm}. In Section~\ref{sec:exp:ot} we use the interpolant~\eqref{eq:lin:interp} and optimize $a_t$ and $b_t$ to investigate the possibility and impact of shortening the path length. 
+%
+
+\begin{SCfigure}[][b]
+    % \rule{12.8cm}{7.2cm}
+    \centering
+    \begin{tabular}{cc}
+    \adjustbox{valign=b}{\subfloat{%
+          \includegraphics[width=.15\linewidth]{figs/grid.pdf}}}
+    &      
+    \adjustbox{valign=b}{\begin{tabular}{@{}c@{}}
+    \subfloat{%
+          \includegraphics[width=.54\linewidth]{figs/swirls-to-checker-final.pdf}} \\
+    \end{tabular}}
+    \end{tabular}
+    \caption{\textit{Left}: 2-D density estimation. \textit{Right}:  Learning a flow map between densities when \textit{neither} are analytically known.}\label{fig:dummy}
+    \label{fig:2d-density}
+  \end{SCfigure}
+  
+\subsection{2D density estimation}
+\label{sec:exp-2d}
+%
+An intuitive first test to benchmark the validity of the method is sampling a target density whose analytic form is known or whose density can be visualized for comparison. To this end, we follow the practice of choosing a few complicated 2-dimensional toy datasets, namely those from \citep{grathwohl2018scalable}, which were selected to differentiate the flexibility of continuous flows from discrete time flows, which cannot fully separate the modes. We consider anisotropic curved densities, a mixture of 8 separated Gaussians, and a checkerboard density. 
+% \begin{wrapfigure}[18]{r}{0.29\textwidth}
+% \vspace{-\intextsep}
+% \centering
+%     \includegraphics[width=0.25\textwidth]{figs/grid.pdf}
+%   \caption{Comparison of density estimation on highly multimodal, structured 2-D distributions.  }
+%   \label{fig:2d-density}
+% \end{wrapfigure}
+The velocity field of the interpolant flow is parameterized by a simple feed forward neural network with ReLU \cite{vinod2010} activation functions. The network for each model has 3 layers, each of width equal to 256 hidden units. Optimizer is performed on $G(\hat v)$ for 10k epochs. 
+We plot a kernel density estimate over 80k samples from both the flow and true distribution in Figure \ref{fig:2d-density}. The interpolant flow  captures all the modes of the target density without artificial stretching or smearing, evincing a smooth map.
+\subsection{Dataset Interpolation}
+%
+% \subsection{Dataset Interpolation}
+% \begin{wrapfigure}[16]{r}{0.29\textwidth}
+% \vspace{-\intextsep}
+% \centering
+%     \includegraphics[width=0.25\textwidth]{figs/grid.pdf}
+%   \caption{Comparison of density estimation on highly multimodal, structured 2-D distributions.  }
+%   \label{fig:2d-density}
+% \end{wrapfigure}
+As described in Section \ref{sec:stochinterp}, the velocity field associated to the flow can be inferred from arbitrary densities $\rho_0,\rho_1$ -- this deviates from the score-based diffusion perspective, in which one distribution must be taken to be Gaussian for the training paradigm to be tractable. 
+
+In Figure~\ref{fig:2d-density}, we illustrate this capacity by learning the velocity field connecting the  anisotropic swirls distribution to that of the checkerboard. The interpolant formulation allows us to draw samples from $\rho_t$ at any time $t \in [0,1]$, which we exploit to check that the velocity field is empirically correct at all times on the interval, rather than just at the end points. This aspect of interpolants is also noted in \citep{ChoiM0E22}, but for the purpose of density ratio estimation. The above observation highlights an \textit{intrinsic difference} of the proposed method compared to MLE training of flows, where the map that is the minimizer of $G(\hat v)$ is not empirically known.  We stress that query access to $\rho_0$ or $\rho_1$ is not needed to use our interpolation procedure since it only uses samples from these densities.
+\begin{table}[t]
+\vspace{-\intextsep}
+\tiny
+\centering
+\begin{tabular}{l|ccccc|ccc} 
+& POWER & GAS & HEPMASS & \makecell{MINI- \\BOONE} & BSDS300  \\
+\hline 
+MADE & 3.08 & -3.56 & 20.98 & 15.59 & -148.85 \\
+Real NVP & -0.17 & -8.33 & 18.71 & 13.55 & -153.28  \\
+Glow & -0.17 & -8.15 & 18.92 & 11.35 & -155.07  \\
+CPF &  -0.52 & -10.36 & 16.93 & 10.58 & -154.99  \\
+NSP &  -0.64 & -13.09 & 14.75 & 9.67 & -157.54  \\
+% \hline
+FFJORD & -0.46 & -8.59 & 14.92 & 10.43 & -157.40 \\
+OT-Flow & -0.30 & -9.20 & 17.32 & 10.55 & -154.20 \\
+\hline
+\textbf{Ours} & -0.57  & -12.35 &  14.85 &  10.42 & -156.22 \\
+\end{tabular}
+%
+\hfill{}
+\begin{tabular}{c@{\qquad}cc|@{\qquad}cc}
+%   \toprule
+  \multirow{2}{*}{\raisebox{-\heavyrulewidth}{Method}} & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{ImageNet-32x32} \\
+  \cmidrule{2-5}
+  & \textbf{NLL} & \textbf{FID}  & \textbf{NLL} &\textbf{FID}  \\
+  \midrule
+%   PixelCNN  & 3.14 & 65.90  & 3.83  &   \\
+%   IT        & 2.90 &   & 3.77  &   \\
+  FFJORD    & 3.40 &   &  &   \\
+  Glow      & 3.35 &  & 4.09 &   \\
+  DDPM      & $\leq$ 3.75 & 3.17 &  &  \\
+  DDPM++    & $\leq$ 3.37 & 2.90 &  & \\
+  ScoreSDE  & 2.99 & 2.92 &  & \\
+  VDM       & $\leq$ 2.65 & 7.41  & $\leq$3.72 &   \\
+  Soft Truncation & 2.88 & 3.45 & 3.85 & 8.42 \\
+  ScoreFlow & 2.81 & 5.40 & 3.76 & 10.18 \\
+  \midrule
+  \textbf{Ours} & 2.99 & 10.27 & 3.48 & 8.49 \\
+%   \bottomrule
+\end{tabular}
+%
+\caption{\textit{Left:} Negative log likelihoods (NLL) computed on test data unseen during training (lower is better). Values of MADE, Real NVP, and Glow quoted from the FFJORD paper. Values of OT-Flow, CPF, and NSP quoted from their respective publications.  \textit{Right:} NLL and FID scores on unconditional image generation tasks for recent advanced models that emit a likelihood. }
+\label{tab:results}
+\end{table}
+\subsection{Tabular data for higher dimensional testing}
+\label{sec:high-d:test}
+
+A set of tabular datasets introduced by \citep{papamakarios2017} has served as a consistent test bed for demonstrating flow-based sampling and its associated density estimation capabilities. We continue that practice here to provide a benchmark of the method on models which provide an exact likelihood, separating and comparing to exemplary discrete and continuous flows: MADE \citep{germain15}, Real NVP \citep{dinh2017density}, Convex Potential Flows (CPF) \citep{huang2021convex}, Neural Spline Flows (NSP) \cite{durkan2019}, Free-form continuous flows (FFJORD) \citep{grathwohl2018scalable}, and OT-Flow \citep{finlay2020}. Our primary point of comparison is to other continuous time models, so we sequester them in benchmarking.
+
+
+We train the interpolant flow model on each target dataset listed in Table \ref{tab:results}, choosing the reference distribution of the interpolant $\rho_0$ to be a Gaussian density with mean zero and variance $I_{d}$, where $d$ is the data dimension. The architectures and hyperparameters are given in Appendix \ref{sec:exp-details}. We highlight some of the main characteristics of the models here. In each case, sampling of the time $t$ was reweighted according to a beta distribution, with parameters $\alpha, \beta$ provided in the same appendix.
+
+Results from the tabular experiments are displayed in Table \ref{tab:results}, in which the negative log-likelihood averaged over a test set of held out data is computed. We note that the interpolant flow achieves better or equivalent held out likelihoods on all ODE based models, except BSDS300, in which the FFJORD outperforms the interpolant by $\sim 0.6\%$. We note upwards of $30\%$ improvements compared to baselines. Note that these likelihoods are achieved \textit{without} direct optimization of it. 
+%
+\subsection{Unconditional Image Generation}
+\label{exp:img}
+To compare with recent advances in continuous time generative models such as DDPM \citep{ho2020}, Score SDE\citep{song2021scorebased}, and ScoreFlow \citep{song2021mle}, we provide a demonstration of the interpolant flow method on learning to unconditionally generate images trained from the CIFAR-10 \citep{cifar10} and ImageNet 32$\times$32 datasets \citep{imagenet, oord2016}, which follows suit with ScoreFlow and Variational Diffusion Models (VDM) \citep{kingma2021on}. We train an interpolant flow built from the U-Net architecture from DDPM \citep{ho2020} on \textit{a single} NVIDIA A100 GPU, which was previously impossible under maximum likelihood training of continuous time flows. Experimental details can be found in Appendix \ref{sec:exp-details}. Note that we used a beta distribution reweighting of the time sampling as in the tabular experiments.  Table \ref{tab:results} provides a comparison of the negative log likelihoods (NLL), measured in bits per dim (BPD) and Frechet Inception Distance (FID), of our method compared to past flows and state of the art diffusions. We focus our comparison against models which emit a likelihood, as this is necessary to compare NLL. 
+%
+\begin{wrapfigure}[15]{r}{0.6\textwidth}
+\vspace{-0.25cm}
+\centering
+  \includegraphics[width=1.0\linewidth]{figs/for-paper-camera.pdf}
+  \caption{\textit{Left:} InterFlow samples training on 128$\times$128 flowers dataset. \textit{Right:} Samples from flow trained on ImageNet-32$\times$32 (top) and CIFAR-10 (bottom).}
+  \label{fig:imgs}
+\end{wrapfigure}
+%
+We compare to other flows FFJORD and Glow \citep{grathwohl2018scalable,kingma2018}, as well as to recent advances in score based diffusion in DDPM, DDPM++, VDM, Score SDE, ScoreFlow, and Soft Truncation \citep{ho2020, nichol2021, kingma2021on,song2021scorebased,song2021mle,kim2022}. 
+We present results \textit{without} data augmentation. Our models emit likelihoods, measured in bits per dim, that are competitive with diffusions on both datasets with a NLL of $2.99$ and $3.45$. Measures of FID are proximal to those from diffusions, though slightly behind the best results. We note however that this is a first example of this type of model, and has not been optimized with the training tricks that appear in many of the recent works on diffusions, like exponential moving averages, truncations, learning rate warm-ups, and the like. To demonstrate efficiency on larger domains, we train on the Oxford flowers dataset \citep{Nilsback06}, which are images of resolution 128$\times$128. We show example generated images in Figure \ref{fig:imgs}. 
+
+
+\section{Discussion, Challenges, and Future work}
+%
+We introduced a continuous time flow method that can be efficiently trained. The approach has a number of intriguing and appealing characteristics. The training circumvents any backpropagation through ODE solves, and emits a stable and interpretable quadratic objective function. This objective has an easily accessible diagnostic which can verify whether a proposed minimizer of the loss is a valid minimizer, and controls the Wasserstein-2 distance between the model and the target.
+
+One salient feature of the proposed method is that choosing an interpolant $I_t(x_0,x_1)$ decouples the optimization problem from that of also choosing a transport path. This separation is also exploited by score-based diffusion models, but our approach offers better explicit control on both.   In particular we can interpolate between any two densities in finite time and directly obtain the probability flow needed to calculate the likelihood. Moreover, we showed in Section~\ref{sec:stochinterp} and Appendices~\ref{sec:OT-details} and~\ref{sec:general:interp} that the interpolant can be optimized to achieve optimal transport, a feature which can reduce the cost of solving the ODE to draw samples. In future work, we will investigate more thoroughly realizations of this procedure by learning the interpolant $I_t$ in a wider class of functions, in addition to minimizing $G(\hat v)$.
+
+The intrinsic connection to score-based diffusion presented in Proposition \ref{th:sbgm} may be fruitful ground for understanding the benefits and tradeoffs of SDE vs ODE approaches to generative modeling. Exploring this relation is already underway \citep{lu2022higherorder, boffi2022}, and can hopefully provide theoretical insight into designing more effective models.
+
+
+\subsubsection*{Acknowledgments}
+We thank G\'erard Ben Arous, Nick Boffi, Kyle Cranmer, Michael Lindsey, Jonathan Niles-Weed, Esteban Tabak for helpful discussions about transport. MSA is supported by the National Science Foundation under the award PHY-2141336. MSA is grateful for the hospitality of the Center for Computational Quantum Physics at the Flatiron Institute. The Flatiron Institute is a division of the Simons Foundation. EVE is supported by the National Science Foundation  under awards DMR-1420073, DMS-2012510, and DMS-2134216, by the Simons Collaboration on Wave Turbulence, Grant No. 617006, and by a Vannevar Bush Faculty Fellowship.
+
+\bibliography{main}
+\bibliographystyle{main}
+
+\appendix
+
+\counterwithin{figure}{section}
+\counterwithin{equation}{section}
+\counterwithin{theorem}{section}
+\counterwithin{proposition}{section}
+\counterwithin{lemma}{section}
+\counterwithin{remark}{section}
+\counterwithin{assumption}{section}
+\counterwithin{definition}{section}
+
+
+\section{Background on transport maps and the continuity equation}
+\label{sec:background}
+
+
+The following result is standard and can be found e.g. in~\citep{villani2009optimal,santambrogio2015optimal}
+\begin{proposition}
+\label{th:pdf}
+Let $\rho_t(x)$ satisfy the continuity equation
+\begin{equation}
+    \label{eq:transp:fpe:a}
+    \partial_t \rho_t + \nabla \cdot (v_t \rho_t) = 0.
+\end{equation}
+Assume that $v_t(x)$ is $C^1$ in both $t$ and $x$  for $t\ge0$ and globally Lipschitz in $x$. Then, given any $t,t' \ge 0$, the solution of \eqref{eq:transp:fpe:a} satisfies
+\begin{equation}
+    \label{eq:pdf:local:a}
+    \rho_t(x) =  \rho_{t'}(X_{t,t'}(x)) \exp\left( -\int_{t'}^t \nabla \cdot v_s(X_{t,s}(x)) ds\right)
+\end{equation}
+where $X_{s,t}$ is the probability flow solution to
+\begin{equation}
+    \label{eq:probflow:a}
+    \frac{d}{dt} X_{s,t}(x) = v_t(X_{s,t}(x)), \qquad X_{s,s}(x) = x.
+\end{equation}
+In addition, given any test function $\phi: \Omega \to \R$, we have
+\begin{equation}
+    \label{eq:expedct:a}
+    \int_\Omega \phi(x) \rho_t(x) dx = \int_\Omega \phi(X_{t',t}(x)) \rho_{t'}(x) dx.
+\end{equation}
+\end{proposition}
+In words, Lemma~\ref{th:pdf} states that an evaluation of the PDF $\rho_t$ at a given point $x$ may be obtained by evolving the probability flow equation \eqref{eq:probflow} backwards to some earlier time $t'$ to find the point $x'$ that evolves to $x$ at time $t$, assuming that $\rho_{t'}(x')$ is available. In particular, for $t'=0$, we obtain
+\begin{equation}
+    \label{eq:pdf:local:aa}
+    \rho_t(x) =  \rho_0(X_{t,0}(x)) \exp\left( -\int_{0}^t \nabla \cdot v_s(X_{t,s}(x)) ds\right),
+\end{equation}
+and
+\begin{equation}
+    \label{eq:expedct:aa}
+    \int_\Omega \phi(x) \rho_t(x) dx = \int_\Omega \phi(X_{0,t}(x)) \rho_{0}(x) dx.
+\end{equation}
+
+
+\begin{proof}
+The assumed $C^1$ and globally Lipschitz conditions on $v_t$ guarantee global existence (on $t\ge0$) and uniqueness of the solution to~\eqref{eq:probflow}. Differentiating $\rho_t(X_{t',t}(x))$ with respect to $t$ and using \eqref{eq:probflow} and \eqref{eq:transp:fpe:a} we deduce
+\begin{equation}
+    \label{eq:diff:a}
+    \begin{aligned}
+    \frac{d}{dt} \rho_t(X_{t',t}(x)) &= \partial_t \rho_t(X_{t',t}(x)) + \frac{d}{dt}X_{t',t}(x) \cdot \nabla \rho_t(X_{t',t}(x)) \\
+    &= \partial_t \rho_t(X_{t',t}(x)) + v_t(X_{t',t}(x)) \cdot \nabla \rho_t(X_{t',t}(x))\\
+    & = - \nabla \cdot v_t(X_{t',t}(x)) \, \rho_t(X_{t',t}(x))
+    \end{aligned}
+\end{equation}
+Integrating this equation in $t$ from $t=t'$ to $t=t$ gives
+\begin{equation}
+    \label{eq:diff:b}
+    \begin{aligned}
+    \rho_t(X_{t',t}(x)) &= \rho_{t'}(x) \exp\left( - \int_{t'}^t \nabla \cdot v_s(X_{t',s}(x)) ds\right)
+    \end{aligned}
+\end{equation}
+Evaluating this expression at $x= X_{t,t'}(x)$ and using the group properties (i) $X_{t',t}(X_{t,t'}(x)) = x$ and (ii) $X_{t',s}(X_{t,t'}(x)) = X_{t,s}(x)$ gives~\eqref{eq:pdf:local:a}. Equation~\eqref{eq:expedct:a} can be derived by using~\eqref{eq:pdf:local:a} to express $\rho_t(x)$ in the integral at the left hand-side, changing integration variable $x\to X_{t',t}(x)$ and noting that the factor $ \exp\left( -\int_{t'}^t \nabla \cdot v_s(X_{t,s}(x))ds\right)$ is precisely the Jacobian of this change of variable. The result is the integral at the right hand-side of~\eqref{eq:expedct:a}.
+\end{proof}
+
+
+
+\section{Proof of Proposition~\ref{th:var}}
+\label{sec:proof:prop}
+
+
+We will work under the following assumption:
+
+\begin{assumption}
+\label{as:integrable}
+The densities $\rho_0(x)$ and $\rho_1(x)$ are continuously differentiable in $x$; $I_t(x_0,x_1)$ is continuously differentiable in $(t,x_0,x_1)$ and satisfies~\eqref{eq:interp} and~\eqref{eq:Dt:bound}; and for all $t\in [0,1]$ we have
+\begin{equation}
+    \label{eq:integrable}
+    \begin{aligned}
+     &\int_{\R^d} \left| \int_{\R^d\times \R^d} e^{i k\cdot I_t(x_0,x_1)}\rho_0(x_0) \rho_1(x_1) dx_0 dx_1\right| dk < \infty\\
+     &\int_{\R^d} \left| \int_{\R^d\times \R^d} \partial_t I_t(x_0,x_1) e^{i k\cdot I_t(x_0,x_1)} \rho_0(x_0) \rho_1(x_1) dx_0 dx_1\right| dk < \infty
+    \end{aligned}
+\end{equation}
+\end{assumption}
+This structural assumption guarantees that the stochastic interpolant $x_t$ has a probability density and a probability current. As shown in Appendix~\ref{sec:Gauss:mixt} it is satisfied e.g. if $\rho_0$ and $\rho_1$ are Gaussian mixture densities and 
+\begin{align}
+\label{eq:lin:interp}
+I_t(x_0,x_1) = a_t x_0 + b_t x_1,
+\end{align}
+where $a_t$ and $b_t$ are $C^1$ function of $t\in[0,1]$ satisfying
+\begin{align}
+\label{eq:abt}
+\begin{aligned}
+&\dot a_t \le 0, \quad \dot b_t \ge 0, \quad a_0 = 1, \quad a_1= 0, \quad b_0 = 0, \quad b_1 = 1,\\
+& a_t>0 \ \ \text{on \ $t\in[0,1)$}, \quad b_t>0 \ \ \text{on \ $t\in(0,1]$}.
+\end{aligned}
+\end{align}
+The interpolant~\eqref{eq:interp} is in this class for the choice
+\begin{equation}
+    \label{eq:trig}
+    a_t = \cos(\tfrac12\pi t), \qquad b_t = \sin(\tfrac12\pi t)
+\end{equation}
+
+Our proof of Proposition~\ref{th:var} will rely on the following result that quantifies the probability density and the probability current of the stochastic interpolant $x_t$ defined in~\eqref{eq:stochinterpolant}:
+
+\begin{lemma}
+\label{th:1}
+If Assumption~\ref{as:integrable} holds, then the stochastic interpolant $x_t$ defined in~\eqref{eq:stochinterpolant} has a probability density function $\rho_t(x)$ given by 
+\begin{equation}
+\label{eq:rhot}
+\rho_t(x) = (2\pi)^{-d} \int_{\mathbb{R}^d\times \mathbb{R}^d\times\mathbb{R}^d} e^{-ik\cdot(x- I_t(x_0,x_1))} \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 dk
+\end{equation}
+and it satisfies the continuity equation
+\begin{equation}
+\label{eq:rhoteq}
+\partial_t \rho_t(x) + \nabla \cdot j_t(x)  = 0, \qquad \rho_{t=0} (x)= \rho_0(x), \quad \rho_{t=1}(x) = \rho_1(x) 
+\end{equation}
+withe the probability current $j_t(x)$ given by
+\begin{equation}
+\label{eq:jt}
+j_t(x) = (2\pi)^{-d} \int_{\mathbb{R}^d\times \mathbb{R}^d\times\mathbb{R}^d} \partial_t I_t(x_0,x_1) e^{-ik\cdot (x-I_t(x_0,x_1))} \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 dk
+\end{equation}
+In addition the action of $\rho_t(x)$ and $j_t(x)$  against any test function $\phi:\R^d \to \R$ can be expressed as
+\begin{equation}
+\label{eq:rhot:test}
+\int_{\R^d} \phi(x) \rho_t(x) dx = \int_{ \mathbb{R}^d\times\mathbb{R}^d} \phi(I_t(x_0,x_1)) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 
+\end{equation}
+\begin{equation}
+\label{eq:jt:test}
+\int_{\R^d} \phi(x) j_t(x) dx =  \int_{\mathbb{R}^d\times \mathbb{R}^d\times\mathbb{R}^d} \partial_t I_t(x_0,x_1) \phi(I_t(x_0,x_1))\rho_0(x_0) \rho_1(x_1) dx_0 dx_1
+\end{equation}
+\end{lemma}
+
+Note that~\eqref{eq:rhot:test} and \eqref{eq:jt:test} can be formally rewritten as~\eqref{eq:rhot:Dirac} and \eqref{eq:jt:Dirac} using the Dirac delta distribution.
+
+\begin{proof} By definition of $x_t$ in~\eqref{eq:stochinterpolant}, the characteristic function of this random variable is 
+\begin{align}
+\label{eq:rhotfourier}
+    \mathbb{E} \big [\exp(ik\cdot x_t)\big ] = \int_{\mathbb{R}^d\times \mathbb{R}^d}  e^{ik\cdot I_t(x_0,x_1)} \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 
+\end{align} 
+Under Assumption~\ref{as:integrable}, the Fourier inversion theorem implies that $x_t$ has a density $\rho_t(x)$ given by~\eqref{eq:rhot}. Taking the time derivative of this density gives
+\begin{equation}
+\label{eq:rhotfouriereq}
+\begin{aligned}
+    \partial_t \rho_t(x)  &= (2\pi)^{-d} \int_{\mathbb{R}^d\times \mathbb{R}^d\times\mathbb{R}^d} ik\cdot \partial_t I_t(x_0,x_1) e^{-ik\cdot (x-I_t(x_0,x_1))} \rho_0(x_0) \rho_1(x_1) dx_0 dx_1 dk \\
+    & =  -\nabla \cdot j_t(x)
+    \end{aligned}
+\end{equation}
+with $j_t(x)$ given by \eqref{eq:jt}. 
+\end{proof}
+
+Lemma~\ref{th:1} shows that $\rho_t(x)$ satisfies the continuity equation~\eqref{eq:continuity} with the velocity field $v_t(x)$ defined in \eqref{eq:vt}.  It also show that the objective function $G(\hat v)$ in~\eqref{eq:of} is well-defined, which implies the first part Proposition~\ref{th:var}.
+
+For the second part, we will need
+
+\begin{lemma}
+\label{th:finite}
+If Assumption~\ref{as:integrable} holds, then  
+\begin{equation}
+\label{eq:boind:vt:dIt}
+\int_0^1 \int_{\R^d} |v_t(x)|^2 \rho_t(x) dx dt = \E \big[ |v_t(I_t(x_0,x_1))|^2\big] \le \E \big[ |\partial_t I_t(x_0,x_1)|^2\big] < \infty
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $K < \infty$, define
+\begin{equation}
+    \label{eq:twoboiunds}
+    \phi^K_t(x) = \left\{
+    \begin{aligned}
+    &1 \qquad &&\text{if} \ \ |v_t(x)|\le K\\
+    &0 &&\text{else}
+    \end{aligned}
+    \right.
+\end{equation}
+Then, using the pointwise identity $v_t(x) \rho_t(x) = j_t(x)$ as well as~\eqref{eq:rhot:test} and \eqref{eq:jt:test}, we can write
+\begin{equation}
+    \label{eq:expand:1}
+    \begin{aligned}
+    0  &= \int_0^1 \int_{\R^d} \phi^K_t(x) \left( 2 | v_t(x)|^2 \rho_t(x) -2  v_t(x)\cdot j_t(x) \right) dx dt\\
+    & = 2 \E \big[\phi^K_t(I_t)|v_t(I_t)|^2\big] - 2 \E \big[\phi^K_t(I_t)\partial_tI_t\cdot  v_t(I_t)\big] \\
+    & = \E \big[\phi^K_t(I_t)|v_t(I_t)|^2\big]+ \E \big[\phi^K_t(I_t)|v_t(I_t)-\partial_t I_t|^2\big]  
+    - \E \big[\phi^K_t(I_t)|\partial_t I_t|^2\big]
+    \\
+    & \ge  \E \big[\phi^K_t(I_t)|v_t(I_t)|^2\big]- \E \big[\phi^K_t(I_t)|\partial_t I_t|^2\big].
+    \end{aligned} 
+\end{equation}
+where we use the shorthand $I_t= I_t(x_0,x_1)$ and $\partial_t I_t= \partial_t I_t(x_0,x_1)$. Therefore
+\begin{equation}
+    \label{eq:expand:2}
+    \begin{aligned}
+    0  \le  \E \big[\phi^K_t(I_t)|v_t(I_t)|^2\big] \le \E \big[\phi^K_t(I_t)|\partial_t I_t|^2\big].
+    \end{aligned} 
+\end{equation}
+Since $\lim_{K\to\infty} \E \big[\phi^K_t(I_t)|\partial_t I_t|^2\big] = \E \big[|\partial_t I_t|^2\big]$ and this quantity is finite by assumption we deduce that $\lim_{K\to\infty} \E \big[\phi^K_t(I_t)|v_t(I_t)|^2\big]$ exists and is bounded by $\E \big[|\partial_t I_t|^2\big]$. \end{proof}
+
+Lemma~\ref{th:finite}  implies that the objective $H(\hat v)$ in~\eqref{eq:quadra:loss} is well-defined, and the second part of statement of Proposition~\ref{th:var} follows from the argument given after~\eqref{eq:quadra:loss}. For the third part of the proposition we can then proceed as explained in main text, starting from the Poisson equation~\eqref{eq:EL:phi}.
+
+\begin{remark}
+\label{rem:1} 
+Let us show on a simple example that the inequality $\E \big[ |v_t(I_t(x_0,x_1))|^2\big] \le \E \big[ |\partial_t I_t(x_0,x_1)|^2\big]$ is not saturated in general. Assume that $\rho_0(x)$ is a Gaussian density of mean zero and variance one, and $\rho_1(x)$ a Gaussian density of mean $m\in \sR$ and variance one. In this case, if we use the trigonometric interpolant~\eqref{eq:trig:inter}, \eqref{eq:rhot:Gaussmixt} indicates that $\rho_t(x)$ is a Gaussian density with mean $\sin(\frac12 \pi t) m$ and variance one, and \eqref{eq:vt:Gausmixt} simplifies to $v_t(x) = \frac14 \pi^2 m^2 \cos^2(\frac12 \pi t)$ , so that
+\begin{equation}
+    \label{eq:vt:square}
+    \int_\R |v_t(x)|^2 \rho_t(x)dx = \tfrac14 \pi^2 m^2 \cos^2(\tfrac12 \pi t)
+\end{equation}
+At the same time
+\begin{equation}
+    \label{eq:It:square}
+    \begin{aligned}
+    & \int_{\R\times\R} |\partial_t I_t(x_0,x_1)|^2 \rho_0(x_0)\rho_1(x_1)dx_0dx_1 \\
+    & = \tfrac14 \pi^2 \int_{\R\times\R} \big|-\sin(\tfrac12 \pi t) x_0 + \cos(\tfrac12 \pi t)  x_1\big|^2 \rho_0(x_0)\rho_1(x_1)dx_0dx_1\\
+    & = \tfrac14 \pi^2 \left( \sin^2(\tfrac12 \pi t) + \cos^2(\tfrac12 \pi t)  (1+m^2) \right)\\
+    & = \frac14 \pi^2 \left(1+ m^2 \cos^2(\tfrac12 \pi t)\right)
+    \end{aligned}
+\end{equation}
+and so $\E \big[ |v_t(I_t(x_0,x_1))|^2\big] = \E \big[ |\partial_t I_t(x_0,x_1))|^2\big] - \frac14 \pi^2 < \E \big[ |\partial_t I_t((x_0,x_1))|^2\big]$.
+\end{remark}
+
+The interpolant density $\rho_t(x)$ and the current $j_t(x)$ are given explicitly in Appendix~\ref{sec:Gauss:mixt} in the case where $\rho_0$ and $\rho_1$ are both Gaussian mixture densities and we use the linear interpolant~\eqref{eq:lin:interp}.
+
+
+
+Notice that we can evaluate $v_{t=0}(x)$ and $v_{t=1}(x)$ more explicitly. For example, with the linear interpolant~\eqref{eq:lin:interp} we have 
+\begin{equation}
+    \label{eq:jt01}
+    \begin{aligned}
+    j_{t=0}(x) &=  \dot a_0 x \rho_0(x) + \dot b_0 \rho_0(x) \int_{\R^d} x_1 \rho_1(x_1) dx_1, \\
+    j_{t=1}(x) & = \dot b_1 x \rho_1(x) + \dot a_1 \rho_1(x)\int_{\R^d} x_0 \rho_0(x_0) dx_0.
+    \end{aligned}
+\end{equation}
+From~\eqref{eq:rhot:Dirac}, this implies
+\begin{equation}
+    \label{eq:vel:endpoint}
+    v_{0}(x) = \dot a_0 x + \dot b_0 \int_{\R^d} x_1 \rho_1(x_1) dx_1, \qquad v_1(x) = \dot b_1 x + \dot a_1 \int_{\R^d} x_0 \rho_0(x_0) dx_0
+\end{equation}
+For the trigonometric interpolant that uses~\eqref{eq:trig} these reduce to
+\begin{equation}
+    \label{eq:vt01}
+   v_{t=0}(x) = \tfrac12 \pi \int_{\R^d} x_1 \rho_1(x_1) dx_1,  \qquad v_{t=1}(x) = -\tfrac12 \pi \int_{\R^d} x_0 \rho_0(x_0) dx_0.
+\end{equation}
+
+Finally, we note that the result of Proposition~\ref{th:var} remains valid if we work with velocities that are gradient fields. We state this result as:
+
+
+\begin{proposition}
+\label{th:var:grad} 
+The  statements of Proposition~\ref{th:var}  hold if  $G(\hat v)$ is minimized over velocities that are gradient fields, in which case the minimizer is of the form $v_t(x)= \nabla \phi_t(x)$ for some potential $\phi_t:\R^d\to\R$ uniquely defined up to a constant.
+\end{proposition}
+
+Minimizing $G(\hat v)$ over gradient fields $\hat v_t(x) = \nabla \hat \phi_t(x)$ guarantees that the minimizer does not contain any component $\tilde v_t(x) $ such that $\nabla \cdot\left(\tilde v_t(x) \rho_t(x)\right) = 0 $. Such a component of the velocity has no effect on the evolution of $\rho_t(x)$ but affects the map $X_t$, the  solution of~\eqref{eq:probflow}. We stress however that: \textit{even if we minimize $G(\hat v)$ over velocities that are not gradient fields, the minimizer $v_t(x)$ produces a map $X_t$ via~\eqref{eq:probflow} that satisfies the pushforward condition in~\eqref{eq:pushforward}.}
+
+\begin{proof}
+Define the potential $\phi_t : \R^d \to \R$ as the solution to
+\begin{equation}
+    \label{eq:EL:phi}
+    \nabla \cdot \left(\rho_t \nabla \phi_t\right) =  \nabla \cdot j_t
+\end{equation}
+with $\rho_t(x)$ and $j_t(x)$ given by \eqref{eq:rhot:Dirac} and \eqref{eq:jt:Dirac}, respectively.
+This is a Poisson equation for $\phi_t(x)$ which has a unique (up to a constant) solution by the Fredholm alternative since $\rho_t(x)$ and $j_t(x)$ have the same support  and  $\int_{\R^d} \nabla \cdot j_t(x) dx= 0$. In terms of $\phi_t(x)$, \eqref{eq:rhot:Dirac:dt} can therefore be written as
+\begin{equation}
+    \label{eq:EL:phi:2}
+    \partial_t \rho_t + \nabla \cdot \left(\rho_t \nabla \phi_t\right) =0
+\end{equation}
+The velocity $\nabla\phi_t(x)$ is also the unique minimizer of the objective~\eqref{eq:of} over gradient fields since if we set $\hat v_t(x)= \nabla \hat \phi_t(x)$ and optimize $G(\nabla \hat \phi)$ over $\hat\phi$, the Euler-Lagrange equation for the minimizer is precisely the Poisson equation~\eqref{eq:EL:phi}. The lower bound on the objective evaluated at $\nabla \phi_t(x)$ still holds since in the argument above involving  \eqref{eq:quadra:loss} and \eqref{eq:quadra:loss:3} can  be made by replacing the identity $v_t(x) \rho_t(x) = j_t(x)$ with $ \int_{\R^d} \nabla \hat \phi_t(x) \cdot \nabla \phi_t(x)\rho_t(x) dx=  \int_{\R^d}  \nabla \hat \phi_t(x) \cdot j_t(x) dx$, which is~\eqref{eq:EL:phi} written in weak form. 
+\end{proof}
+
+Interestingly, with $v_t(x)$ defined in~\eqref{eq:vt} and $\phi_t(x)$ defined as the solution to~\eqref{eq:EL:phi}, we have
+\begin{equation}
+    \label{eq:bound:2}
+    \int_{\R^d} |v_t(x)|^2 \rho_t(x) dx \ge \int_{\R^d} |\nabla \phi_t(x)|^2 \rho_t(x) dx
+\end{equation}
+consistent with the fact that the gradient field $\nabla \phi_t(x)$ is the velocity that minimizes $\int_{\R^d} |\hat v_t(x)|^2 \rho_t(x) dx$ over all $\hat v_t(x)$ such that $\partial_t \rho_t + \nabla \cdot \left(\hat v_t \rho_t\right)=0$ with $\rho_t(x)$ given by \eqref{eq:rhot:Dirac}. We stress however that, even if we work we gradient fields, the inequality~\eqref{eq:minquadra} is not saturated in general.
+
+
+\begin{remark}
+\label{rem:matching}
+If we assume that $\hat v_t(x)= \nabla \hat\phi_t(x)$, we can write the objective in~\eqref{eq:variational} as
+\begin{equation}
+    \label{eq:variational:matching}
+    \begin{aligned}
+    G(\nabla \hat \phi) &= \int_0^1 \int_{\R^d} \left( | \nabla \hat \phi_t(x)|^2 \rho_t(x) - 2 \nabla\hat \phi_t(x) \cdot j_t(x) \right) dx dt\\
+    &= \int_0^1 \int_{\R^d} \left( | \nabla \hat \phi_t(x)|^2 \rho_t(x) + 2 \hat \phi_t(x) \nabla \cdot j_t(x) \right) dx dt\\
+    &= \int_0^1 \int_{\R^d} \left( | \nabla \hat \phi_t(x)|^2 \rho_t(x) - 2 \hat \phi_t(x) \partial_t\rho_t(x) \right) dx dt
+    \\
+    &= \int_0^1 \int_{\R^d} \left( | \nabla \hat \phi_t(x)|^2 \rho_t(x) + 2 \partial_t \hat \phi_t(x) \rho_t(x) \right) dx dt\\
+    &\quad + 2\int_{\R^d} \left( \hat \phi_{t=0}(x) \rho_0(x) - \hat \phi_{t=1}(x) \rho_1(x) \right) dx,
+    \end{aligned}
+\end{equation}
+where we integrated by parts in $x$ to get the second equality, we used the continuity equation~\eqref{eq:rhot:Dirac:dt} to get the second, and integrated by parts in $t$ to get the third using $\rho_{t=0}=\rho_0$ and $\rho_{t=1}=\rho_1$. Since the objective in the last expression is an expectation with respect to $\rho_t$, we can evaluate it as
+\begin{equation}
+    \label{eq:variational:matching:2}
+    \begin{aligned}
+    G(\nabla \hat \phi) &= \E \left( | \nabla \hat \phi_t(I_t)|^2 + 2 \partial_t \hat \phi_t(I_t) \right) + 2\E_0\hat \phi_{t=0} - 2\E_1\hat \phi_{t=1}, 
+    \end{aligned}
+\end{equation}
+where $\E_1$ and $\E_0$ denote expectations with respect to $\rho_1$ and $\rho_0$, respectively. Therefore, we could use~\eqref{eq:variational:matching:2} as alternative objective to obtain $v_t(x)=\nabla \phi_t(x)$  by minimization. This objective is, up to a sign and a factor 2, the KILBO objective introduced in~\citet{neklyudov2022action}. Notice that using the original objective in \eqref{eq:of} avoids the computation of derivatives in $x$ and $t$, and allows one to work with $\hat v_t(x)$ directly. 
+\end{remark}
+
+
+\section{The case of Gaussian mixture densities}
+\label{sec:Gauss:mixt}
+
+Here we consider the case where $\rho_0$ and $\rho_1$ are both Gaussian mixture densities. We denote
+\begin{equation}
+\label{eq:NmC}
+\begin{aligned}
+    N(x|m,C) &= (2\pi)^{-d/2} [\det C]^{-1/2} \exp\left(-\tfrac12 (x-m)^T C^{-1} (x-m)\right)\\
+    & = (2\pi)^{-d} \int_{\R^d} e^{ik\cdot (x-m) -\frac12 k^T C k} dk
+\end{aligned}
+\end{equation}
+the Gaussian probability density with mean vector $m \in \R^d$ and positive-definite symmetric covariance matrix $C=C^T\in \sR^d\times \sR^d$. We assume that
+\begin{equation}
+    \label{eq:rho0:mixt}
+    \rho_0(x) = \sum_{i=1}^{N_0} p^0_i N(x|m^0_i,C^0_i), \qquad
+    \rho_1(x) = \sum_{i=1}^{N_1} p^1_i N(x|m^1_i,C^1_i)
+\end{equation}
+where $N_0,N_1\in \sN$,  $p^0_i>0$ with $\sum_{i=1}^{N_0} p_i^0 = 1$, $m_i^0\in \sR^d$, $C_i^0= (C_i^0)^T \in \sR^d\times \sR^d$, positive-definite, and similarly for $p_i^1$, $m_i^1$, and $C_i^1$. We assume that the interpolant is of the form~\eqref{eq:lin:interp} and we denote
+\begin{equation}
+    \label{eq:mij:Cij}
+    m_t^{ij} = a_t m^0_i+b_t m^1_j, \qquad C_t^{ij} = a^2_t C^0_i+b^2_t C^1_j, \qquad i=1,\ldots, N_0, \quad j=1,\ldots, N_1
+\end{equation}
+Note that if all the covariance matrices are the same, $C_{i}^0=C_{j}^1= C$, with the trigonometric interpolant in~\eqref{eq:trig:inter} we have $C_t^{ij} = C$, which justifies this choice of interpolant.
+
+We have:
+\begin{proposition}
+\label{th:Gauss:mixt}
+The interpolant density $\rho_t(x)$ obtained by connecting the probability densities in~\eqref{eq:rho0:mixt} using the linear interpolant~\eqref{eq:lin:interp} is given by
+\begin{equation}
+    \label{eq:rhot:Gaussmixt}
+    \rho_t(x) = \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j N(x| m_t^{ij},C_t^{ij})
+\end{equation}
+and it satisfies the continuity equation $\partial_t \rho_t(x) + \nabla \cdot j_t(x)=0$ with the current 
+\begin{equation}
+    \label{eq:jt:Gaussmixt}
+    j_t(x) = \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j \left(\dot m_t^{ij} + \tfrac12\dot C_t^{ij} (C_t^{ij})^{-1}(x-m_t^{ij})  \right) N(x| m_t^{ij},C_t^{ij})
+\end{equation}
+\end{proposition}
+This proposition implies that 
+\begin{equation}
+    \label{eq:vt:Gausmixt}
+    v_t(x) = \frac{\sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j \left(\dot m_t^{ij} +  \tfrac12\dot C_t^{ij} (C_t^{ij})^{-1}(x-m_t^{ij})  \right) N(x| m_t^{ij},C_t^{ij})}{\sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j N(x| m_t^{ij},C_t^{ij})} 
+\end{equation}
+This velocity field is growing at most linearly in $x$, and when the mode of the Gaussian are well separated, in each mode it approximately reduces to 
+\begin{equation}
+    \label{eq:vt:mode:Gaussmixt}
+    \dot m_t^{ij} +  \tfrac12\dot C_t^{ij} (C_t^{ij})^{-1}(x-m_t^{ij})  
+\end{equation}
+
+\begin{proof} Using the Fourier representation in~\eqref{eq:NmC} and proceeding as in the proof of Lemma~\ref{th:1},  we deduce that $\rho_t(x)$ is given by
+\begin{equation}
+    \label{eq:rhot:Gaussmixt:k}
+    \rho_t(x) = (2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \int_{\R^d} e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk.
+\end{equation}
+Performing the integral over $k$ gives~\eqref{eq:rhot:Gaussmixt}.
+Taking the time derivative of this density gives
+\begin{equation}
+    \label{eq:rhot:Gaussmixt:dt}
+    \begin{aligned}
+    \partial_t \rho_t(x) &= -(2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \int_{\R^d} \big(i k\cdot \dot m_t^{ij} +  \tfrac12 k^T \dot C_t^{ij} k\big) e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk\\
+    &= -(2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \int_{\R^d} ik \cdot \big(\dot m_t^{ij} -  \tfrac12 i\dot C_t^{ij} k\big) e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk\\
+    &= -\nabla \cdot j_t(x) 
+    \end{aligned}
+\end{equation}
+with
+\begin{equation}
+    \label{eq:jt:Gaussmixt:k}
+    \begin{aligned}
+    j_t(x) &= (2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \int_{\R^d} (\dot m_t^{ij}-\tfrac12 i \dot C_t^{ij} k) e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk \\
+    &= (2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \dot m_t^{ij} \int_{\R^d} e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk \\
+    &- \tfrac12 (2\pi)^{-d} \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j \dot C_t^{ij} \nabla \int_{\R^d}  e^{ik\cdot (x-m_t^{ij}) - \tfrac12 k^T C_t^{ij} k } dk   \\
+    &=  \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \left(\dot m_t^{ij}-\tfrac12 \dot C_t^{ij} \nabla  \right) N(x|m_t^{ij},C_t^{ij} )\\
+    &=  \sum_{i=1}^{N_0}\sum_{j=1}^{N_1}
+    p^0_ip^1_j  \left(\dot m_t^{ij}+ \tfrac12\dot C_t^{ij} (C_t^{ij})^{-1}(x-m_t^{ij})   \right) N(x|m_t^{ij},C_t^{ij} )
+    \end{aligned}
+\end{equation}
+\end{proof}
+
+
+
+\section{Optimizing transport through stochastic interpolants}
+\label{sec:OT-details}
+
+Using the velocity $v_t(x)$ in~\eqref{eq:vt} that minimizes the objective~\eqref{eq:of} in the ODE~\eqref{eq:probflow} gives an exact transport map $T = X_{t=1}$ from $\rho_0$ to $\rho_1$. However, this map is not optimal in general, in the sense that it does not minimize
+\begin{equation}
+    \label{eq:OT:map}
+    \int_{\R^d} |\hat T(x) - x|^2 \rho_0(x) dx
+\end{equation}
+over all $\hat T$ such that $\hat T \sharp \rho_0 = \rho_1$. It is easy to understand why: In their seminal paper \citet{benamou2000computational} showed that finding the optimal map requires solving the minimization problem
+\begin{equation}
+    \label{eq:OT:BB:1}
+    \begin{aligned}
+    & \min_{(\hat v,\hat \rho)} \int_0^1 \int_{\R^d} | \hat v_t(x)|^2  \hat \rho_t(x) dx dt \\
+    \text{subject to:} \quad &\partial_t\hat \rho_t + \nabla \cdot \big( \hat v_t \hat \rho_t\big) = 0, \quad \hat \rho_{t=0} = \rho_0, \quad \hat \rho_{t=1} = \rho_1.
+    \end{aligned}
+\end{equation}
+As also shown in~\citep{benamou2000computational}, the velocity minimizing~\eqref{eq:OT:BB:1}  is a gradient field, $v^*_t(x) = \nabla \phi^*_t(x)$, and the minimizing couple $(\rho^*_t, \phi^*_t)$ is unique and satisfies
+\begin{equation}
+    \label{eq:OT:BB:2}
+    \begin{aligned}
+    &\partial_t\rho^*_t + \nabla \cdot \big( \nabla \phi^*_t\rho^*_t\big) = 0, \quad \rho^*_{t=0} = \rho_0, \quad \rho^*_{t=1} = \rho_1\\
+    &\partial_t\phi^*_t + \tfrac12 |\nabla \phi^*_t |^2 = 0.
+    \end{aligned}
+\end{equation}
+In contrast, in our construction the interpolant density~$\rho_t(x)$ is fixed by the choice of interpolant $I_t(x_0,x_1)$, and $\rho_t(x) \not = \rho_t^*(x)$ in general. As a result, the value of  $\int_0^1\int_{\R^d} |v_t(x)|^2\rho_t(x) dx dt = \E[ |v_t(I_t)|^2]$ for the velocity $v_t(x)$ minimizing~\eqref{eq:of} is not the minimum in~\eqref{eq:OT:BB:1}.
+
+Minimizing~\eqref{eq:of} over gradient fields reduces the value of the objective in~\eqref{eq:OT:BB:1}, but it does not yield an optimal map either---indeed the gradient velocity $\nabla \phi_t(x)$ with the potential $\phi_t(x)$ solution to~\eqref{eq:EL:phi} only minimizes the objective in~\eqref{eq:OT:BB:1} over all $\hat v_t(x)$ with $\hat \rho_t(x) = \rho_t(x)$ fixed, as explained after~\eqref{eq:bound:2}. 
+
+It is natural to ask whether our stochastic interpolant construction can be amended or generalized to derive optimal maps. This question is discussed next, from two complementary perspectives: via optimization of the interpolant $I_t(x_0,x_1)$, and/or via optimization of the base density $\rho_0$, assuming that  we have some leeway to choose this density. 
+
+
+\subsection{Optimal transport with optimal interpolants} Since \eqref{eq:minvalue:G} indicates that the minimum of $G(\hat v)$ is lower bounded by minus the value of the objective in~\eqref{eq:OT:BB:1}, one way to optimize the transport is to maximize this minimum over the interpolant. Under some assumption on the Benamou-Brenier density $\rho^*_t(x)$ solution of~\eqref{eq:OT:BB:2}, this procedure works, as we show now. Let us begin with a definition:
+
+\begin{definition}[Interpolable density]
+\label{def:interp}
+We say that one-parameter family of probability densities $\rho_t(x)$ with $t\in[0,1]$ is \textit{interpolable} (in short: $\rho_t(x)$ is interpolable) if there exists a one-parameter family of invertible maps $T_t:\R^d\to\R^d$ with $t\in [0,1]$, continuously-differentiable in time and space,  such that $\rho_t$ is the pushforward by $T_t$ of the Gaussian density with mean zero and covariance identity, i.e. $T_t \sharp N(0,\text{Id}) = \rho_t$ for all $t\in[0,1]$.
+\end{definition}
+
+Interpolable densities form a wide class, as discussed e.g. in~\citet{mikulincer2022probability}. These densities also are the ones that can be learned by score-based diffusion modeling discussed in Section~\ref{sec:linkgen}.  They are useful for our purpose because  of the following result showing that any interpolable density can be represented as an interpolant density:
+\begin{proposition}
+\label{th:complete:It}
+Let $\rho_t(x)$ be an interpolable density in the sense of Definition~\ref{def:interp}. Then 
+\begin{equation}
+    \label{eq:interp:exist}
+    I_t(x_0,x_1) = T_t \big(T^{-1}_0(x_0) \cos(\tfrac12 \pi t) + T^{-1}_1(x_1) \sin(\tfrac12 \pi t)\big)
+\end{equation}
+satisfies \eqref{eq:interp} and is such that the stochastic interpolant  defined in~\eqref{eq:stochinterpolant} satisfies $x_t\sim \rho_t$.
+\end{proposition}
+We stress that the interpolant in~\eqref{eq:interp:exist} is in general not the only one giving the interpolable density $\rho_t(x)$, and the actual value of the map $T_t$ plays no role in the results below.
+
+\begin{proof}
+First notice that 
+\begin{equation}
+    \label{eq:BC:interp}
+    I_{t=0}(x_0,x_1) = T_0(T^{-1}_0(x_0)) = x_0, \qquad I_{t=1}(x_0,x_1) = T_1(T_1^{-1}(x_0)) = x_1
+\end{equation}
+so that the boundary condition in~\eqref{eq:interp} are satisfied. Then observe that, by definition of $T_t$,
+\begin{equation}
+    \label{eq:BC:interp:2}
+    \begin{aligned}
+    & x_0 \sim \rho_0 \quad \Rightarrow \quad  T^{-1}_0(x_0) \sim N(0,\text{Id}), \\
+    & x_1 \sim \rho_1 \quad \Rightarrow \quad  T^{-1}_1(x_1) \sim N(0,\text{Id}),
+    \end{aligned}
+\end{equation}
+This implies that, if $x_0\sim\rho_0$, $x_1\sim\rho_1$, and they are independent,
+\begin{equation}
+    \label{eq:BC:interp:3}
+    T^{-1}_0(x_0) \cos(\tfrac12 \pi t) + T^{-1}_1(x_1) \sin(\tfrac12 \pi t)
+\end{equation}
+is a Gaussian random variable with mean zero and covariance
+\begin{equation}
+    \label{eq:BC:interp:4}
+    \text{Id} \cos^2(\tfrac12 \pi t) + \text{Id} \sin^2(\tfrac12 \pi t) = \text{Id},
+\end{equation}
+i.e. it is a sample from $N(0,\text{Id})$. By definition of $T_t$, this implies that 
+\begin{equation}
+    \label{eq:interp:exist:2}
+    x_t= I_t(x_0,x_1) = T_t \big(T^{-1}_0(x_0) \cos(\tfrac12 \pi t) + T^{-1}_1(x_1) \sin(\tfrac12 \pi t)\big)
+\end{equation}
+is a sample from $\rho_t$ if $x_0\sim\rho_0$, $x_1\sim\rho_1$, and they are independent.
+\end{proof}
+
+Proposition~\ref{th:complete:It} implies that:
+%
+\begin{proposition}
+\label{th:optimal:interpolant}
+Assume that (i) the optimal density function $\rho_t^*(x)$ minimizing~\eqref{eq:OT:BB:1} is interpolable and (ii) \eqref{eq:OT:BB:2} has classical solution. Consider the max-min problem 
+\begin{equation}
+    \label{eq:minmax:OT}
+    \max_{\hat I} \min_{\hat v} G(\hat v)
+\end{equation}
+where $G(\hat v)$ is the objective in~\eqref{eq:of} and the maximum is taken over  interpolants  satisfying~\eqref{eq:interp}. Then a maximizer of~\eqref{eq:minmax:OT} exists, and any maximizer $I_t^*(x_0,x_1)$  is such that the probability density function of $x^*_t = I_t^*(x_0,x_1)$, with $x_0\sim \rho_0$ and $x_1\sim \rho_1$ independent, is the optimal $\rho_t^*(x)$, the mimimizing velocity is $v_t^*(x) = \nabla \phi_t^*(x)$, and the pair $(\rho_t^*(x),\phi_t^*(x))$ satisfies~\eqref{eq:OT:BB:2}. 
+\end{proposition}
+%
+The proof of Proposition~\ref{th:optimal:interpolant} relies on the following simple reformulation of~\eqref{eq:OT:BB:1}:
+
+\begin{lemma}
+\label{th:OT:BB} The Benamou-Brenier minimization problem in~\eqref{eq:OT:BB:1} is equivalent to the min-max problem
+\begin{equation}
+    \label{eq:OT:BB:3}
+    \begin{aligned}
+    & \max_{\hat \rho, \hat \jmath} \min_{\hat v} \int_0^1 \int_{\R^d} \left(\tfrac12 | \hat v_t(x)|^2  \hat \rho_t(x) - \hat v_t(x) \cdot \hat \jmath_t(x)\right) dx dt \\
+    =& \min_{\hat v} \max_{\hat \rho, \hat \jmath}  \int_0^1 \int_{\R^d} \left(\tfrac12 | \hat v_t(x)|^2  \hat \rho_t(x) - \hat v_t(x) \cdot \hat \jmath_t(x)\right) dx dt\\
+    \text{subject to:} \quad &\partial_t\hat \rho_t + \nabla \cdot \hat \jmath_t = 0, \quad \hat \rho_{t=0} = \rho_0, \quad \hat \rho_{t=1} = \rho_1
+    \end{aligned}
+\end{equation}
+In particular, under the conditions on $\rho_0$ and $\rho_1$ such that~\eqref{eq:OT:BB:1} has a minimizer, the optimizer $(\rho^*_t,v^*_t,j^*_t)$ is unique and satisfies $v^*_t(x) = \nabla \phi^*_t(x)$, $j^*_t (x) = \nabla \phi^*_t(x) \rho^*_t(x)$ with $(\rho^*_t,\phi^*_t)$ solution to~\eqref{eq:OT:BB:2}.
+\end{lemma}
+
+\begin{proof}
+Since~\eqref{eq:OT:BB:3} is convex in $\hat v$ and concave in $(\hat \rho,\hat \jmath)$, the min-max and the max-min  are equivalent by von Neumann's minimax theorem. Considering the problem where we minimize over~$\hat v_t(x)$ first, the minimizer must satisfy:
+\begin{equation}
+    \label{eq:vt:BB}
+    \hat v_t(x) \hat \rho_t(x) = \hat \jmath_t(x)
+\end{equation}
+Since $\hat \rho_t(x) \ge 0$ and $\hat \jmath_t(x)$ have the same support by the constraint in~\eqref{eq:OT:BB:3}, the solution to this equation is unique on this support. Using \eqref{eq:vt:BB} in~\eqref{eq:OT:BB:3}, we can therefore rewrite the max-min problem as
+\begin{equation}
+    \label{eq:OT:BB:5}
+    \begin{aligned}
+    & \max_{\hat \rho} -\tfrac12 \int_0^1 \int_{\R^d} | \hat v_t(x)|^2  \hat \rho_t(x)  dx dt \\
+    \text{subject to:} \quad &\partial_t\hat \rho_t + \nabla \cdot \big(\hat v_t\rho_t\big) = 0, \quad \hat \rho_{t=0} = \rho_0, \quad \hat \rho_{t=1} = \rho_1
+    \end{aligned}
+\end{equation}
+This problem is equivalent to the Benamou-Brenier minimization problem in~\eqref{eq:OT:BB:1}. 
+
+To write the Euler-Lagrange equations for the optimizers of the min-max problem~\eqref{eq:OT:BB:3}, let us introduce the extended objective
+\begin{equation}
+    \label{eq:OT:BB:ext}
+    \begin{aligned}
+    & \int_0^1 \int_{\R^d} \left(\tfrac12 | \hat v_t(x)|^2  \hat \rho_t(x) - \hat v_t(x) \cdot \hat \jmath_t(x)\right) dx dt- \int_0^1 \int_{\R^d} \hat \phi_t(x) \big(\partial_t\hat \rho_t + \nabla \cdot \hat \jmath_t(x) \big) dx dt\\
+   & + \int_{\R^d} (\hat \phi_1(x) \rho_1 - \hat \phi_0(x)  \rho_0) dx
+    \end{aligned}
+\end{equation}
+where $\hat \phi_t:\R^d \to \R$ is a Lagrangian multiplier to be determined. The Euler-Lagrange equations can be obtained by taking the first variation of the objective~\eqref{eq:OT:BB:ext} over $\hat\phi$, $\hat\rho$, $\hat \jmath$, and $\hat v$, respectively. They read
+\begin{equation}
+    \label{eq:OT:BB:ext:EL}
+    \begin{aligned}
+    &0=\partial_t\rho^*_t + \nabla \cdot j^*_t, \quad \rho^*_{t=0} = \rho_0, \quad \rho^*_{t=1} = \rho_1\\
+    &0=\partial_t \phi^*_t + \tfrac12 |v^*_t|^2,\\
+    &0= -v^*_t + \nabla \phi^*_t,\\
+    &0= v^*_t \rho^*_t- j^*_t.
+    \end{aligned}
+\end{equation}
+These equations imply that $v^*_t(x) = \nabla \phi^*_t(x)$, $j^*_t(x) = v^*_t(x) \rho^*_t(x) = \nabla \phi^*_t(x) \rho^*_t(x)$, with $(\rho^*_t,\phi^*_t)$ solution to~\eqref{eq:OT:BB:2}, as stated in the lemma. Since the optimization problem in~\eqref{eq:OT:BB:3} is convex in $\hat v$ and concave in $(\hat\rho,\hat\jmath)$, its optimizer is unique and  solves these equations.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{th:optimal:interpolant}]
+We can reformulate the max-min problem~\eqref{eq:minmax:OT} as
+\begin{equation}
+    \label{eq:OT:BB:4}
+    \begin{aligned}
+    & \max_{\hat \rho, \hat \jmath} \min_{\hat v} \int_0^1 \int_{\R^d} \left(\tfrac12 | \hat v_t(x)|^2  \hat \rho_t(x) - \hat v_t(x) \cdot \hat \jmath_t(x)\right) dx dt
+    \end{aligned}
+\end{equation}
+where the maximization is taken over probability density functions $\hat \rho_t(x)$ and probability currents $\hat \jmath_t(x)$ as in~\eqref{eq:rhot} and \eqref{eq:jt} with $I_t$ replaced by $\hat I_t$, i.e. formally given in terms of the Dirac delta distribution as
+\begin{equation}
+    \label{eq:rhot:jt}
+    \begin{aligned}
+    \hat \rho_t(x) &= \int_{\R^d\times \R^d} \delta\big(x-\hat I_t(x_0,x_1)\big) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1\\
+    \hat \jmath_t(x) &= \int_{\R^d\times \R^d} \partial_t \hat I_t(x_0,x_1)\delta\big(x-\hat I_t(x_0,x_1)\big) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1
+    \end{aligned}
+\end{equation}
+Since this pair  automatically satisfies
+\begin{equation}
+    \label{eq:continuity:b}
+    \partial_t\hat \rho_t + \nabla \cdot \hat \jmath_t = 0, \quad \hat \rho_{t=0} = \rho_0, \quad \hat \rho_{t=1} = \rho_1,
+\end{equation}
+the max-min problem~\eqref{eq:OT:BB:4} is similar to the one considered in Lemma~\eqref{th:OT:BB}, except that the maximization is taken over probability density functions and associated currents that can be written as in~\eqref{eq:rhot:jt}. By Proposition~\ref{th:complete:It}, this class is large enough to represent $\rho_t^*(x)$ since we have assumed that $\rho_t^*(x)$ is an interpolable density, and the statement of the proposition follows.
+\end{proof}
+
+
+
+Since our primary aim here is to construct a map $T=X_{t=1}$ that pushes forward $\rho_0$ onto $\rho_1$, but not necessarily  to identify the optimal one, we can perform the maximization over $\hat I_t(x_0,x_1)$ in a restricted class (though of course the corresponding map is no longer optimal in that case). We investigate this option in numerical examples in Appendix~\ref{sec:exp:ot}, using interpolants of the type~\eqref{eq:lin:interp} and maximizing over the functions $a_t$ and $b_t$, subject to $a_0=b_1=1$, $a_1=b_0=0$. In Section~\ref{sec:general:interp} we also discussion generalizations of the interpolant that can render the optimization of the transport easier to perform. We leave the full investigation of the consequences of Proposition~\ref{th:optimal:interpolant} for future work. 
+
+
+\begin{remark}[Optimal interpolant for Gaussian densities] Note that if $\rho_0$ and $\rho_1$ are both Gaussian densities with respective mean $m_0\in \R^d$ and $m_1\in\R^d$ and the same covariance $C\in \R^d\times\R^d$, an interpolant of the type~\ref{eq:interp:exist} is
+\begin{equation}
+    \label{eq:opt:interp:G}
+    I_t(x_0,x_1) = \cos( \tfrac12 \pi t) (x_0-m_0) + \sin( \tfrac12 \pi t) (x_1-m_11) + (1-t) m_0 + t m_1,
+\end{equation}
+and a calculation similar to the one presented in Appendix~\ref{sec:Gauss:mixt} shows that the associated velocity field $v_t(x)$ is
+\begin{equation}
+    \label{eq:vt:opt:G}
+    v_t(x) = (m_1-m_0)
+\end{equation}
+This is the velocity giving the optimal transport map $X_t(x) = x+(m_1-m_0) t$.
+\end{remark}
+
+\begin{remark}[Rectifying the map] In \citep{liu2022,liu2022-ot}, where an approach similar to ours using the linear interpolant $x_t = x_0(1-t) +x_1 t$ is introduced, an alternative procedure is proposed to optimize the transport. Specifically, it is suggested to rectify the map  $T=X_{t=1}$ learned  by repeating the procedure using the new interpolant $x'_t = x_0 (1-t) + T(x_0) t$ with $x_0\sim\rho_0$. As shown in~\citep{liu2022-ot} iterating on this rectification step yields successive maps that are getting closer to optimality. The main drawback of this approach is that it requires each of these maps (including the first one) to be learned exactly, i.e. we must have $T\sharp\rho_0=\rho_1$ to use the interpolant $x'_t$ above. If the maps are not exact, which is unavoidable in practice, the procedure introduces a bias whose amplitude will grow with the iterations, leading to instability (as noted in~\cite{liu2022,liu2022-ot}).\end{remark}
+
+
+\subsection{Optimizing the base density} 
+
+While our construction allows one to connect any pair of densities $\rho_0$ and $\rho_1$, the typical situation of interest is when $\rho_1$ is a complex target density and we wish to construct a generative model for this density by transporting samples from a simple base density $\rho_0$. In this case it is natural to adjust parameters in $\rho_0$ to optimize the transport via maximization of $G(v) = \min_{\hat v} G(\hat v)$ over these parameters---indeed changing $\rho_0$ also  affects the stochastic interpolant $x_t$ defined in~\eqref{eq:stochinterpolant}, and hence both the interpolant density $\rho_t(x)$ and the velocity $v_t(x)$. For example we can take $\rho_0$ to be a Gaussian with mean $m\in\R^d$ and covariance $C\in \R^d\times \R^d$, and maximize $G(v) = \min_{\hat v} G(\hat v)$ over $m$ and $C$. This construction is tested in the numerical examples treated in Appendix~\ref{sec:exp:ot}. We also discuss how to generalize it in Section~\ref{sec:general:interp}.
+
+Optimizing $\rho_0$ only makes practical sense if we do so in a restricted class, like that of Gaussian densities that we just discussed. Still, we may wonder whether optimizing $\rho_0$ over all densities  would automatically give $\rho_0=\rho_1$ and $v_t = 0$. If the interpolant is fixed, the answer is no, in general. Indeed, even if we set $\rho_0=\rho_1$, the interpolant density will still evolve, i.e. $\rho_t \not = \rho_0$ except at $t=0,1$, in general. This indicates that optimizing the interpolant in concert with $\rho_0$ is necessary if we want to optimize the transport. 
+
+
+
+
+
+\section{Proof of Proposition~\ref{th:wass}}
+\label{sec:wass:a}
+
+To use the bound in~\eqref{eq:bound}, let us consider the evolution of
+\begin{equation}
+    \label{eq:dist}
+    Q_t = \int_{\R^d} |X_{t}(x) - \hat X_{t}(x)|^2 \rho_0(x) dx
+\end{equation}
+Using $\dot X_t(x) = v_t(X_t(x))$ and $\Dot {\hat X}_t(x) = \hat v_t(\hat X_t(x))$, we deduce
+\begin{equation}
+    \label{eq:Qt:eq}
+    \begin{aligned}
+    \dot Q_t & = 2 \int_{\R^d} (X_{t}(x) - \hat X_{t}(x)) \cdot (v_t(X_t(x))-\hat v_t(\hat X_t(x))) \rho_0(x) dx\\
+    & = 2 \int_{\R^d} (X_{t}(x) - \hat X_{t}(x)) \cdot (v_t(X_t(x))-\hat v_t( X_t(x))) \rho_0(x) dx\\
+    & + 2 \int_{\R^d} (X_{t}(x) - \hat X_{t}(x)) \cdot (\hat v_t(X_t(x))-\hat v_t(\hat X_t(x))) \rho_0(x) dx
+    \end{aligned}
+\end{equation}
+Now use
+\begin{equation}
+    \label{eq:ineq:1}
+    \begin{aligned}
+     2(X_{t} - \hat X_{t}) \cdot (v_t(X_t)-\hat v_t( X_t)) \le  |X_{t} - \hat X_{t}|^2 +|v_t(X_t)-\hat v_t( X_t)|^2
+    \end{aligned}
+\end{equation}
+and
+\begin{equation}
+    \label{eq:ineq:2}
+    \begin{aligned}
+      2(X_{t} - \hat X_{t}) \cdot (\hat v_t(X_t)-\hat v_t(\hat X_t)) \le 2 \hat K |X_t- \hat X_t|^2  
+    \end{aligned}
+\end{equation}
+to obtain
+\begin{equation}
+    \label{eq:Qt:eq:2}
+    \begin{aligned}
+    \dot Q_t & \le (1+2\hat K) Q_t + \int_{\R^d} |v_t(X_t(x))-\hat v_t(X_t(x))|^2 \rho_0(x) dx
+    \end{aligned}
+\end{equation}
+Therefore, by Gronwall's inequality and since $Q_0=0$ we deduce
+\begin{equation}
+    \label{eq:Qt:eq:3}
+    \begin{aligned}
+    Q_1 & \le e^{1+2\hat K} \int_0^1 \int_{\R^d} |v_t(X_t(x))-\hat v_t(X_t(x))|^2 \rho_0(x) dx dt = e^{1+2\hat K} H(\hat v). 
+    \end{aligned}
+\end{equation}
+Since $W_2^2(\rho_1,\hat \rho_1) \le  Q_1$ by~\eqref{eq:bound}, we are done.\hfill $\square$
+
+Note that the proposition suggests to regularize $G(\hat v)$ using e.g.
+\begin{equation}
+    \label{eq:of:reg}
+    \begin{aligned}
+    G_\lambda (\hat v) = G(\hat v) + \lambda \int_0^1 \int_{\R^d} \|\nabla \hat v_t(x)\|^2 \rho_t(x) dx dt = G(\hat v) + \lambda \E \Big [ \|\nabla \hat v_t(I_t(x_0,x_1)\|^2 \Big]
+    \end{aligned}
+\end{equation}
+with some small $\lambda >0$. In the numerical results presented in the paper no such regularization was included.
+
+\section{Proof of Proposition~\ref{th:sbgm} and link with score-based diffusion models}
+\label{sec:linkgen:a}
+
+Assume that the interpolant is of the type~\eqref{eq:lin:interp} so that $\partial_tI_t(x_0,x_1) = \dot a_t x_0 + \dot b_t x_1$.  For $t\in(0,1)$ let us write expression~\eqref{eq:jt:Dirac}  for the probability current as
+\begin{equation}
+    \label{eq:current:decomp}
+    \begin{aligned}
+    j_t(x) &= \int_{\R^d\times\R^d} (\dot a_t x_0 + \dot b_t x_1) \delta(x-a_t x_0 + b_t x_1) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1\\
+    &= \int_{\R^d\times\R^d} \left( \frac{\dot b_t}{b_t}(a_t x_0 + b_t x_1) + \Big(\dot a_t - \frac{\dot b_t}{b_t} a_t\Big) x_0 \right) \delta(x-a_t x_0 + b_t x_1) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1\\
+    & = \frac{\dot b_t}{b_t}x\rho_t(x) + \Big(\dot a_t - \frac{\dot b_t}{b_t} a_t\Big) \int_{\R^d\times\R^d} x_0  \delta(x-a_t x_0 + b_t x_1) \rho_0(x_0) \rho_1(x_1) dx_0 dx_1
+    \end{aligned}
+\end{equation}
+If $\rho_0(x_0) = (2\pi)^{-d/2} e^{-\frac12 |x_0|^2}$, we have the identity $x_0 \rho_0(x_0) = - \nabla_{x_0} \rho_0(x_0)$. Inserting this equality in the last integral in \eqref{eq:current:decomp} and integrating by part using \begin{equation}
+    \label{eq:Dirac:diff}
+    \nabla_{x_0} \delta(x-a_t x_0 + b_t x_1) = - a_t \nabla_x \delta(x-a_t x_0 + b_t x_1)
+\end{equation} 
+gives 
+\begin{equation}
+\label{eq:current:decomp2}
+j_t(x) = \frac{\dot b_t}{b_t}x\rho_t(x) - a_t\Big(\dot a_t - \frac{\dot b_t}{b_t} a_t\Big) \nabla \rho_t(x)
+\end{equation}
+This means that 
+\begin{equation}
+\label{eq:current:decomp3}
+v_t(x) = \frac{\dot b_t}{b_t}x - a_t\Big(\dot a_t - \frac{\dot b_t}{b_t} a_t\Big)  \nabla \log \rho_t(x)
+\end{equation}
+Solving this expression in $\nabla \log \rho_t(x)$ and specializing it to the trigonometric interpolant with $a_t$, $b_t$ given in~\eqref{eq:trig} gives the first equation in~\eqref{eq:v:score}. The second one can be obtained by taking the limit of this first equation using $v_{t=1}(x)=0$ from~\eqref{eq:vt01} and l'H\^opital's rule. \hfill$\square$
+
+Note that~\eqref{eq:current:decomp2} shows that, when the interpolant is of the type~\eqref{eq:lin:interp} and $\rho_0(x_0) = (2\pi)^{-d/2} e^{-\frac12 |x_0|^2}$, the continuity equation~\eqref{eq:continuity} can also be written as the diffusion equation
+\begin{equation}
+    \label{eq:diff}
+    \partial_t \rho_t(x) + \frac{\dot b_t}{b_t}\nabla\cdot (x \rho_t(x)) =  a_t\Big(\dot a_t - \frac{\dot b_t}{b_t} a_t\Big) \Delta \rho_t(x)
+\end{equation}
+Since we assume that $\dot a_t \le 0 $ and $\dot b_t\ge 0$ (see~\eqref{eq:abt}, the diffusion coefficient in this equation is negative
+\begin{equation}
+    \label{eq:diff2}
+    a_t\Big(\dot a_t - \frac{\dot b_t}{b_t} a_t \Big) \le 0
+\end{equation}
+This means that~\eqref{eq:diff} is well-posed backward in time, i.e. it corresponds to backward diffusion from $\rho_{t=1}=\rho_1$ to $\rho_{t=0} = \rho_0 = (2\pi)^{-d/2} e^{-\frac12 |x_0|^2}$. Therefore, reversing this backward diffusion, similar to what is done in score-based diffusion models, gives an SDE that transforms samples from $\rho_0$ to $\rho_1$. Interestingly, these forward and backward diffusion processes arise on the finite time interval~$t\in[0,1]$; notice however that both the drift and the diffusion coefficient are singular at $t=1$. This is unlike the velocity $v_t(x)$ which is finite at $t=0,1$ and is given by~\eqref{eq:vel:endpoint}.
+
+
+\section{Generalized interpolants}
+\label{sec:general:interp}
+
+Our construction  can be easily generalized in various ways, e.g. by making the interpolant depend on additional latent variables to be averaged upon. This enlarges the class of interpolant density we can construct, which may prove useful to get simpler (or more optimal) velocity fields in the continuity equation~\eqref{eq:continuity}. Let us consider one specific generalization of this type:
+
+
+\paragraph{Factorized interpolants.}
+Suppose that we decompose both $\rho_0$ and $\rho_1$ as 
+\begin{equation}
+    \label{eq:decomp}
+    \rho_0(x) = \sum_{k=1}^K p_k \rho^k_0(x),\qquad \rho_1(x) = \sum_{k=1}^K p_k \rho^k_1(x), 
+\end{equation}
+where $K\in \sN$, $\rho_0^k$ and $\rho_1^k$ are normalized PDF for each $k=1,\ldots, K$, and $p_k>0$ with $\sum_{k=1}^K p_k =1 $. We can then introduce $K$ interpolants $I^k_t(x_0,x_1)$ with $k=1,\ldots, K$, each satisfying~\eqref{eq:interp}, and define the stochastic interpolant
+\begin{equation}
+    \label{eq:stoch:interp:k}
+    x_t = I^k_t(x_0,x_1), \qquad k \sim p_k, \quad x_0 \sim \rho_0^k, \quad x_1\sim \rho_1^k
+\end{equation}
+This corresponds to splitting the samples from $\rho_0$ and $\rho_1$ into $K$ (soft) clusters, and only interpolating between  samples in cluster $k$ in $\rho_0$ and  samples in cluster $k$ in $\rho_1$. This clustering can either be done beforehand, based on some prior information we may have about $\rho_0$ and $\rho_1$, or be learned (more on this point below). 
+
+It is easy to see that the PDF $\rho_t$ of $x_t$ is formally given by
+\begin{equation}
+    \label{eq:rhot:k}
+    \rho_t(x) = \sum_{k=1}^K p_k \int_{\R^d\times \R^d} \delta(x- I_t^k(x_0,x_1)) \rho^k_0(x_0) \rho^k_1(x_1) dx_0 dx_1,
+\end{equation}
+and that this density satisfies the continuity equation~\eqref{eq:rhotfouriereq} for the current
+\begin{equation}
+    \label{eq:jt:k}
+    j_t(x) = \sum_{k=1}^K p_k \int_{\R^d\times \R^d} \partial_t I_t^k(x_0,x_1) \delta(x- I_t^k(x_0,x_1)) \rho^k_0(x_0) \rho^k_1(x_1) dx_0 dx_1,
+\end{equation}
+Therefore this equation can be written as~\eqref{eq:continuity} with the velocity $v_t(x)$ which is the unique minimizer of a generalization of the objective~\eqref{eq:of}. We state this as:
+
+\begin{proposition}
+\label{th:var:k}
+The stochastic interpolant $x_t$ defined in~\eqref{eq:stoch:interp:k} with $I^k_t(x_0,x_1)$ satisfying~\eqref{eq:interp} for each $k=1,\ldots,K$ has a probability density $\rho_t(x)$ that satisfies the continuity equation~\eqref{eq:continuity} with a velocity $v_t(x)$ which is the unique minimizer over $\hat v_t(x)$ of the objective
+\begin{equation}
+    \label{eq:G:k}
+    G_K(\hat v) = \sum_{k=1}^K p_k \int_0^1 \int_{\R^d\times \R^d} \big( |\hat v_t(I_t^k)|^2 - 2\partial_t I_t^k\cdot \hat v_t(I_t^k)) \big) \rho^k_0(x_0) \rho^k_1(x_1) dx_0 dx_1dt
+\end{equation}
+where we used the shorthand notations $I_t^k=I_t^k(x_0,x_1)$ and $\partial_t I_t^k=\partial_tI_t^k(x_0,x_1)$.
+In addition the minimum value of this objective is given by
+\begin{equation}
+\label{eq:minvalue:G:k}
+\begin{aligned}
+    G_K(v) &=  - \int_0^1 \int_{\R^d} |v_t(x)|^2 \rho_t(x) dx dt > - \infty
+    \end{aligned}
+\end{equation}
+and both these statements remain true if  $G(\hat v)$ is minimized over velocities that are gradient fields, in which case the minimizer is of the form $v_t(x)= \nabla \phi_t(x)$ for some potential $\phi_t:\R^d\to\R$ uniquely defined up to a constant.
+\end{proposition}
+
+We omit the proof of this proposition since it is similar to the one of Proposition~\ref{th:var}. The advantage of this construction is that it gives us the option to make the transport more optimal by maximizing $G_K(v)$ over $I_t^k$ and/or the partitioning used to define $\rho_0^k$, $\rho_1^k$, and $p_k$. For example, if we know that the target density $\rho_1$ has $K$ clusters with relative mass $p_k$, we can define $\rho_0$ as a Gaussian mixture with $K$ modes, set the weight of mode $k$ to $p_k$,  and maximize $G_K(v)= \min_{\hat v} G_K(\hat v)$ over the mean $m_k\in \R^d$ and and the covariance $C_k \in \R^d\times \R^d$ of each mode $k=1,\ldots,K$ in the mixture density~$\rho_0$. 
+
+
+
+
+\section{Experiments for Optimal Transport, parameterizing $I_t$, parameterizing $\rho_0$}
+\label{sec:exp:ot}
+As discussed in Section \ref{sec:stochinterp}, the minimizer of the objective in equation \eqref{eq:minvalue:G} can be maximized with respect to the interpolant $I_t$ as a route toward optimal transport. We motivate this by choosing a parametric class for the interpolant $I_t$ and demonstrating that the max-min optimization in equation \eqref{eq:minmax:OT} can give rise to velocity fields which are easier to learn, resulting in better likelihood estimation. The 2D checkerboard example is an appealing test case because the transport is nontrivial. In this case, we train the same flow as in Section \ref{sec:exp-2d}, with and without optimizing the interpolant. We choose a simple parametric class for the interpolant given by a Fourier series expansion
+\begin{align}
+    \hat I_t(x_0, x_1)= \hat a_t x_0 +  \hat b_t x_1
+\end{align}
+where parameters $\{\alpha, \beta\}_{m=1}^M$ define learnable $\hat{a}_t, \hat{b}_t$ via
+\begin{equation}
+    \hat a_t = \cos\big(\tfrac{1}{2}\pi t\big)  + \frac{1}{M}\sum_{m=1}^M \alpha_m \sin(m\pi t), \qquad \hat b_t = \sin\big(\tfrac{1}{2}\pi t\big) + \frac{1}{M} \sum_{m=1}^M \beta_m \sin(m\pi t).
+\end{equation}
+This is but one set of possible parameterizations. Another, for example, could be a rational quadratic spline, so that the endpoints for $\hat a_t$, $\hat b_t$ can be properly constrained as they are above in the Fourier expansion. In Figure \ref{fig:ot}, we plot the log likelihood, the learned interpolants $\hat a_t$, $\hat b_t$ compared to their initializations, as well as the path length as it evolves over training epochs. With the learned interpolants, the path length is reduced, and the resultant velocity field under the same number of training epochs endows a model with better likelihood estimation, as shown in the left plot of the figure. For the path optimality experiments, $M=7$ Fourier coefficients were used to parameterize the interpolant.  This suggests that minimizing the transport cost can create models which are, practically, easier to learn.
+%
+\begin{figure}[ht]
+\centering
+  \includegraphics[width=0.88\linewidth]{figs/ot-checker.pdf}
+  \caption{Comparison of characteristics and performance of the learned vs nonparametric interpolant on the checkerboard density estimation. Left: Comparison of the evolution of the log-likelihood. Middle: The initial versus learned interpolant terms $\hat a_t, \hat b_t$. Right: The path length of the learned vs nonparametric interpolant.}
+  \label{fig:ot}
+\end{figure}
+
+
+In addition to parameterizing the interpolant, one can also parameterize the base density $\rho_0$ in some simple parametric class. We show that including this in the min-max optimization given in equation \eqref{eq:minmax:OT} can further reduce the transport cost and improve the final log likelihood. The results are given in Figure \ref{fig:ot:It-and-rho0}. We train an interpolant just as described above, but also allow the base density $\rho_0$ to be parameterized as a Gaussian with mean $\hat \mu$ and covariance $\hat \Sigma$. The inclusion of the learnable base density results in a significantly reduced path length, thereby bringing the model closer to optimal transport.
+%
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{figs/checker-opt-it-and-base-v2.pdf}
+    \caption{Comparison of characteristics and performance of the learned vs nonparametric interpolant on the checkerboard density estimation, while also optimizing the base density $\hat\rho_0$. The parametric $\hat \rho_0$ is given as bivariate Gaussian $\mathcal N(\hat\mu, \hat \Sigma$). Left: Comparison of the evolution of the log-likelihood. Center left: The initial versus learned interpolant terms $\hat a_t, \hat b_t$. Center right: The learned covariance $\hat \Sigma$ in red compared to the original identity covariance matrix. Right: The path length of the learned vs nonparametric interpolant.}. 
+    \label{fig:ot:It-and-rho0}
+\end{figure}
+%
+
+
+\section{Implementation Details for Numerical Experiments}
+\label{sec:exp-details}
+\begin{table}[ht]
+\begin{tabular}{lccccc}
+\hline & POWER & GAS & HEPMASS & MINIBOONE & BSDS300 \\
+\hline Dimension & 6 & 8 & 21 & 43 & 63 \\
+\# Training point & $1,615,917$ & 852,174 & 315,123 & 29,556 & $1,000,000$ \\
+\hline Target batch size & 800 & 800 & 800 & 800 & 300 \\
+Base batch size & 150 & 150 & 150 & 150 & 200 \\
+Time batch size & 10 & 10 & 20 & 10 & 20 \\
+Training Steps & 10$^5$ & 10$^5$  & 10$^5$ & 10$^5$  & 10$^5$ \\
+Learning Rate (LR) & $0.003$ & $0.003$ & $0.003$ & $0.003$ & $0.002$ \\
+LR decay (4k epochs) & 0.8 & 0.8 & 0.8 & 0.8 & 0.8 \\
+Hidden layer width & 512 & 512 & 512 & 512 & 1024 \\
+\# Hidden layers & 4 & 5 & 4 & 4 & 5 \\
+Inner activation functions & ReLU & ReLU & ReLU & ReLU & ELU \\
+Beta $\alpha,\beta$, time samples & (1.0,0.5) & (1.0,0.5) & (1.0,0.5) & (1.0,1.0) & (1.0,0.7)   \\
+\hline
+\end{tabular}
+\caption{Hyperparameters and architecture for tabular datasets.}
+\label{tab:archs}
+\end{table}
+
+Let $\{x_0^i\}_{i=1}^N$ be $N$ samples from the base density $\rho_0$, $\{x_1^j\}_{i=1}^n$  $n$ samples from the target density $\rho_1$, and $\{t_k\}_{k=1}^K$  $K$ samples from the uniform density on $[0,1]$. Then an empirical estimate of the objective function in~\eqref{eq:of} is given by
+\begin{align}
+\label{eq:emp-obj}
+    G_{N,n,K}(\hat v)  = \frac{1}{KnN} \sum_{k=1}^K \sum_{j=1}^{n} \sum_{i=1}^N \big| \hat v_{t_k} \big(I_{t_k}(x_0^i,x_1^j))  \big|^2 - 2\partial_t I_{t_k}(x_0^i,x_1^j)\cdot \hat v_{t_k}(I_{t_k}(x_0^i,x_1^j)).
+\end{align}
+This calculation is parallelizable.
+
+
+The architectural information and hyperparameters of the models for the resulting likelihoods in Table \ref{tab:results}  is presented in Table \ref{tab:archs}. ReLU \citep{vinod2010} activations were used throughout, barring the BSDS300 dataset, where ELU \citep{djork2016} was used. Table formatting based on \citep{durkan2019}.
+
+In addition, reweighting of the uniform sampling of time values in the empirical calculation of \eqref{eq:emp-obj} was done using a Beta distribution under the heuristic that the flow should be well trained near the target. This is in line with the statements under Proposition \ref{th:var} that any weight $w(t)$ maintains the same minimizer.
+
+The details for the image datasets are provided in Table \ref{tab:archs:img}.  We built our models based off of the U-Net implementation provided by lucidrains public diffusion code, which we are grateful for \href{https://github.com/lucidrains/denoising-diffusion-pytorch}{https://github.com/lucidrains/denoising-diffusion-pytorch}. We use the sinusoidal time embedding, but otherwise use the default implementation other than changing the U-Net dimension multipliers, which are provided in the table. Like in the tabular case, we reweight the time sampling to be from a beta distribution. All models were implemented on a single A100 GPU.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lccc}
+\hline & CIFAR-10 & ImageNet 32$\times$32 & Flowers   \\
+\hline Dimension & 32$\times$32 & 32$\times$32 & 128$\times$128 \\
+
+\# Training point & $5\times 10^4$ & 1,281,167  & 315,123 \\
+\hline Batch Size & 400 & 512 & 50   \\
+Training Steps & 5$\times$10$^5$ & 6$\times$10$^5$  & 1.5 $\times$ 10$^5$ \\
+Hidden dim & 256 & 256 & 256 \\
+Learning Rate (LR) & $0.0001$ & $0.0002$ & $0.0002$ \\
+LR decay (1k epochs) & 0.985 & 0.985 & 0.985  \\
+U-Net dim mult & [1,2,2,2,2] & [1,2,2,2] & [1,1,2,3,4]   \\
+Beta $\alpha,\beta$, time samples & (1.0,0.75) & (1.0,0.75) & (1.0,0.75)   \\
+Learned $t$ sinusoidal embedding & Yes & Yes & Yes\\
+$\#$ GPUs & 1 & 1 & 1 \\
+\hline
+\end{tabular}
+\caption{Hyperparameters and architecture for image datasets.}
+\label{tab:archs:img}
+\end{table}
+
+\subsection{Details on Computational Efficiency and Demonstration of Convergence Guarantee}
+\label{sec:comp:converge}
+
+Below, we show that the results achieved in \ref{sec:experiments} are driven by a model that can train significantly more efficiently than the maximum likelihood approach to ODEs. Following that, we provide an illustration of the convergence requirements on the objective defined in \eqref{eq:minvalue:G:2}.
+%
+
+%
+\begin{wrapfigure}[13]{l}{0.45\textwidth}
+\centering
+\vspace{-1.0\intextsep}
+  \includegraphics[width=0.90\linewidth]{figs/timings-v2.pdf}
+   \caption{\textit{Left}: Training speed for ours vs. MLE ODE flows, with 400x speedup on the MiniBooNE. \textit{Right}: InterFlow shows more efficient likelihood ascent.}
+  \label{fig:timings}
+\end{wrapfigure}
+%
+We briefly describe the experimental setup for testing the computational efficiency of our model as compared to the FFJORD maximum likelihood learning method. We use the same network architectures for the interpolant flow and the FFJORD implementation, taking the architectures used in that paper. For the Gaussian case, this is a 3 layer neural network with hidden widths of 64 units; for the 43-dimensional MiniBooNE target, this is a 3 layer neural network with hidden widths of 860 units. 
+
+Figure \ref{fig:timings} shows a comparison of both the cost per training epoch and the convergence of the log likelihood across epochs. We take the architecture of the vector field as defined in the FFJORD paper for the 2-dimensional Gaussian and MiniBooNE, and use it to define the vector field for the interpolant flow. The left side of Figure \ref{fig:timings} shows that the cost per iteration is constant for the interpolant flow, while it grows for MLE based approaches as the ODE gets more complicated to solve. The speedup grows with dimension, 400x on MiniBooNE. 
+%
+\begin{wrapfigure}[16]{r}{0.40\textwidth}
+\centering
+\vspace{-1.5\intextsep}
+\includegraphics[width=0.66\linewidth]{figs/convergence-demo.pdf}
+\caption{Demonstration of the convergence diagnostic on POWER dataset. This is necessary but not sufficient for convergence. See Section \ref{sec:stochinterp} for definition of $\tilde G$.}
+\label{fig:converge}
+\end{wrapfigure}
+%
+
+The right side of Figure \ref{fig:timings} shows that, under equivalent conditions, the interpolant flow can converge faster in number of training steps, in addition to being cheaper per step. The extent of this benefit is dependent on both hyperparameters and the dataset, so a general statement about convergence speeds is difficult to make. For the sake of this comparison, we averaged over 5 trials for each model and dataset, with variance shown shaded around the curves.
+
+
+As described in Section \ref{th:var}, the minimum of $G(\hat v)$ is bounded by the square of the path taken by the map $X_t(x)$. The shifted value of the objective $\tilde G(\hat v)$ in \eqref{eq:minvalue:G:2} can be tracked to ensure that the model velocity $\hat v_t(x)$ meets the requirement of the objective. It must be the case that $\tilde G(\hat v) = 0$ if $\hat v_t(x)$ is taken to be the minimizer of $G(\hat v)$, so we can look for this signature during the training of the interpolant flow. Figure \ref{fig:converge} displays this phenomenon for an interpolant flow trained on the POWER dataset. Here, the shifted loss converges to the target $\tilde G(v) = 0$ and remains there throughout training. This suggests that the dynamics of the stochastic optimization of $G(\hat v)$ are dual to the squared path length of the map.
+
+
+\begin{figure}[ht]
+% \vspace{-\intextsep}
+\centering
+\includegraphics[scale=0.60]{figs/flowers-many-uncond.pdf}
+\caption{Uncurated samples from Oxford Flowers 128x128 model. }
+\label{fig:flowers-many}
+\end{figure}
+
+\begin{figure}[ht]
+% \vspace{-\intextsep}
+\centering
+\includegraphics[scale=0.50]{figs/image-net-many-4.pdf}
+\caption{Uncurated samples from ImageNet 32$\times$32 model. }
+\label{fig:image-net-many}
+\end{figure}
+
+\begin{figure}[ht]
+% \vspace{-\intextsep}
+\centering
+\includegraphics[scale=0.50]{figs/cifar-10-many-paper.pdf}
+\caption{Uncurated samples from CIFAR-10 model. }
+\label{fig:image-net-many}
+\end{figure}
+
+
+
+\end{document}

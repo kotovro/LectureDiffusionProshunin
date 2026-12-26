@@ -1,0 +1,129 @@
+\begin{tikzpicture}
+
+\definecolor{darkgray176}{RGB}{176,176,176}
+\definecolor{gray}{RGB}{128,128,128}
+
+\begin{axis}[
+    width=2.875cm,
+    height=3cm,
+    scale only axis,
+tick pos=both,
+title={Memorization Ratio},
+x grid style={darkgray176},
+xlabel={\(\displaystyle M/N\)},
+xmin=0.055, xmax=1.045,
+xtick style={color=black},
+xtick={0,0.2,0.4,0.6,0.8,1,1.2},
+xticklabels={
+  \(\displaystyle {0.0}\),
+  \(\displaystyle {0.2}\),
+  \(\displaystyle {0.4}\),
+  \(\displaystyle {0.6}\),
+  \(\displaystyle {0.8}\),
+  \(\displaystyle {1.0}\),
+  \(\displaystyle {1.2}\)
+},
+y grid style={darkgray176},
+ylabel={Ratio},
+ymin=-0.05, ymax=1.05,
+ytick style={color=black},
+ytick={-0.2,0,0.2,0.4,0.6,0.8,1,1.2},
+yticklabels={
+  \(\displaystyle {\ensuremath{-}0.2}\),
+  \(\displaystyle {0.0}\),
+  \(\displaystyle {0.2}\),
+  \(\displaystyle {0.4}\),
+  \(\displaystyle {0.6}\),
+  \(\displaystyle {0.8}\),
+  \(\displaystyle {1.0}\),
+  \(\displaystyle {1.2}\)
+}
+]
+\path [draw=blue, fill=blue, opacity=0.3]
+(axis cs:0.1,0)
+--(axis cs:0.1,0)
+--(axis cs:0.2,0)
+--(axis cs:0.3,0)
+--(axis cs:0.4,0)
+--(axis cs:0.5,0)
+--(axis cs:0.6,0)
+--(axis cs:0.64,0.0199999995529652)
+--(axis cs:0.68,0.0399999991059303)
+--(axis cs:0.7,0.0599999986588955)
+--(axis cs:0.72,0.0999999940395355)
+--(axis cs:0.73,0.140000000596046)
+--(axis cs:0.76,0.219999998807907)
+--(axis cs:0.79,0.379999995231628)
+--(axis cs:0.8,0.519999980926514)
+--(axis cs:0.82,0.639999985694885)
+--(axis cs:0.84,0.620000004768372)
+--(axis cs:0.85,0.740000009536743)
+--(axis cs:0.88,0.740000009536743)
+--(axis cs:0.9,0.740000009536743)
+--(axis cs:0.91,0.85999995470047)
+--(axis cs:0.92,0.919999957084656)
+--(axis cs:0.94,0.899999976158142)
+--(axis cs:0.96,1)
+--(axis cs:0.97,0.939999997615814)
+--(axis cs:1,1)
+--(axis cs:1,1)
+--(axis cs:1,1)
+--(axis cs:0.97,0.959999978542328)
+--(axis cs:0.96,1)
+--(axis cs:0.94,0.899999976158142)
+--(axis cs:0.92,0.919999957084656)
+--(axis cs:0.91,0.899999976158142)
+--(axis cs:0.9,0.799999952316284)
+--(axis cs:0.88,0.85999995470047)
+--(axis cs:0.85,0.740000009536743)
+--(axis cs:0.84,0.620000004768372)
+--(axis cs:0.82,0.719999969005585)
+--(axis cs:0.8,0.599999964237213)
+--(axis cs:0.79,0.539999961853027)
+--(axis cs:0.76,0.239999994635582)
+--(axis cs:0.73,0.179999992251396)
+--(axis cs:0.72,0.0999999940395355)
+--(axis cs:0.7,0.140000000596046)
+--(axis cs:0.68,0.0399999991059303)
+--(axis cs:0.64,0.0199999995529652)
+--(axis cs:0.6,0.0199999995529652)
+--(axis cs:0.5,0.0199999995529652)
+--(axis cs:0.4,0)
+--(axis cs:0.3,0)
+--(axis cs:0.2,0)
+--(axis cs:0.1,0)
+--cycle;
+
+\addplot [thick, blue, mark=*, mark size=1, mark options={solid}]
+table {%
+0.1 0
+0.2 0
+0.3 0
+0.4 0
+0.5 0.00666666636243463
+0.6 0.00666666636243463
+0.64 0.0199999995529652
+0.68 0.0399999991059303
+0.7 0.0999999940395355
+0.72 0.0999999940395355
+0.73 0.159999996423721
+0.76 0.233333334326744
+0.79 0.459999978542328
+0.8 0.560000002384186
+0.82 0.679999947547913
+0.84 0.620000004768372
+0.85 0.740000009536743
+0.88 0.799999952316284
+0.9 0.766666650772095
+0.91 0.879999995231628
+0.92 0.919999957084656
+0.94 0.899999976158142
+0.96 1
+0.97 0.949999988079071
+1 1
+};
+\fill [gray!50!white, opacity=0.3] (axis cs:0.6,-0.05) rectangle (axis cs:1,1.05);
+\end{axis}
+
+\end{tikzpicture}
+

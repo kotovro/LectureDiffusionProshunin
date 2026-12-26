@@ -1,0 +1,130 @@
+\begin{tikzpicture}
+
+    \definecolor{darkgray176}{RGB}{176,176,176}
+    \definecolor{goldenrod}{RGB}{218,165,32}
+    \definecolor{gray}{RGB}{128,128,128}
+    \definecolor{green}{RGB}{0,128,0}
+    
+    \begin{axis}[
+        width=5cm,
+        height=3cm,
+        scale only axis,
+    legend cell align={left},
+    legend style={
+      fill opacity=0.8,
+      draw opacity=1,
+      text opacity=1,
+      at={(0.0,0.02)},
+      anchor=south west,
+      draw=none,
+      scale=0.75,
+      font=\footnotesize
+    },
+    tick pos=both,
+    title={Test Loss, \(\displaystyle \psi=6.704\)},
+    x grid style={darkgray176},
+    xlabel={\(\displaystyle M/N\)},
+    xmin=-0.029, xmax=1.049,
+    xtick style={color=black},
+    xtick={-0.2,0,0.2,0.4,0.6,0.8,1,1.2},
+    xticklabels={
+      \(\displaystyle {\ensuremath{-}0.2}\),
+      \(\displaystyle {0.0}\),
+      \(\displaystyle {0.2}\),
+      \(\displaystyle {0.4}\),
+      \(\displaystyle {0.6}\),
+      \(\displaystyle {0.8}\),
+      \(\displaystyle {1.0}\),
+      \(\displaystyle {1.2}\)
+    },
+    y grid style={darkgray176},
+    ylabel={\(\displaystyle \mathcal{L}_{t}\)},
+    ymin=0, ymax=100,
+    ytick style={color=black},
+    ]
+    \addplot [thick, red]
+    table {%
+    0.02 316.628356933594
+    0.04 245.716262817383
+    0.06 99.0438232421875
+    0.08 92.5423583984375
+    0.1 80.3125381469727
+    0.12 86.7876052856445
+    0.14 68.0760345458984
+    0.16 82.4900817871094
+    0.18 73.6733551025391
+    0.2 71.4006881713867
+    0.22 64.0250778198242
+    0.24 65.5560989379883
+    0.26 61.4714813232422
+    0.28 62.3947525024414
+    0.3 62.441822052002
+    0.32 65.1530838012695
+    0.34 62.7442665100098
+    0.36 56.0199241638184
+    0.38 61.5885848999023
+    0.4 59.9716987609863
+    0.42 52.2216873168945
+    0.44 60.1818199157715
+    0.46 56.3050308227539
+    0.48 51.8107986450195
+    0.5 50.3637962341309
+    0.52 52.4514389038086
+    0.54 53.8685684204102
+    0.56 50.4419708251953
+    0.58 45.782341003418
+    0.6 48.4453964233398
+    0.62 45.7440605163574
+    0.64 47.8025894165039
+    0.66 45.7916374206543
+    0.68 44.9627571105957
+    0.7 43.2200546264648
+    0.72 43.4549942016602
+    0.74 44.1711235046387
+    0.76 46.4839172363281
+    0.78 43.658390045166
+    0.8 42.8034362792969
+    0.82 42.1383323669434
+    0.84 41.4754066467285
+    0.86 41.1378211975098
+    0.88 41.6982498168945
+    0.9 41.0512771606445
+    0.92 40.2810134887695
+    0.94 39.5459861755371
+    0.96 39.628963470459
+    0.98 39.4949684143066
+    1 39.4652366638184
+    };
+    \addlegendentry{$\sL_{t}(\denoiserpmem)$}
+    \addplot [thick, goldenrod, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    -0.029 39.4441986083985
+    1.049 39.4441986083985
+    };
+    \addlegendentry{$\sL_{t}(\denoisermem)$}
+    \addplot [thick, green, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    -0.029 0.449452310800552
+    1.049 0.449452310800552
+    };
+    \addlegendentry{$\sL_{t}(\denoisergen)$}
+    \addplot [thick, blue, mark=*, mark size=1, mark options={solid}]
+    table {%
+    0.1 5.42839956283569
+    0.2 0.456748485565186
+    0.3 0.466995030641556
+    0.4 0.475321739912033
+    0.5 0.481677114963531
+    0.6 0.635057508945465
+    0.7 0.966801583766937
+    0.8 1.15631520748138
+    0.9 3.40600347518921
+    1 39.4684562683105
+    };
+    \addlegendentry{$\sL_{t}(\denoiser_{\theta})$}
+    \fill [gray!50!white, opacity=0.3] (axis cs:0.5,0.323810038410463) rectangle (axis cs:1,439.484048695223);
+    \end{axis}
+    
+    \end{tikzpicture}
+    
+    

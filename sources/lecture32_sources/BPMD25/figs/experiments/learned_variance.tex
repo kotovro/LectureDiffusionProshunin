@@ -1,0 +1,75 @@
+\begin{tikzpicture}
+
+    \definecolor{darkgray176}{RGB}{176,176,176}
+    \definecolor{gray}{RGB}{128,128,128}
+    
+    \begin{axis}[
+    width=5cm,
+    height=3cm,
+    scale only axis,
+    tick pos=both,
+    title={Learned Variance},
+    x grid style={darkgray176},
+    xlabel={\(\displaystyle M/N\)},
+    xmin=0.055, xmax=1.045,
+    xtick style={color=black},
+    xtick={0,0.2,0.4,0.6,0.8,1,1.2},
+    xticklabels={
+      \(\displaystyle {0.0}\),
+      \(\displaystyle {0.2}\),
+      \(\displaystyle {0.4}\),
+      \(\displaystyle {0.6}\),
+      \(\displaystyle {0.8}\),
+      \(\displaystyle {1.0}\),
+      \(\displaystyle {1.2}\)
+    },
+    y grid style={darkgray176},
+    ylabel={\(\displaystyle \sigma^{2}\)},
+    ymin=-0.0442193857557533, ymax=0.928607118090594,
+    ytick style={color=black},
+    ytick={-0.2,0,0.2,0.4,0.6,0.8,1},
+    yticklabels={
+      \(\displaystyle {\ensuremath{-}0.2}\),
+      \(\displaystyle {0.0}\),
+      \(\displaystyle {0.2}\),
+      \(\displaystyle {0.4}\),
+      \(\displaystyle {0.6}\),
+      \(\displaystyle {0.8}\),
+      \(\displaystyle {1.0}\)
+    }
+    ]
+    \addplot [thick, blue, mark=*, mark size=1, mark options={solid}]
+    table {%
+    0.1 0.884387731552124
+    0.2 0.745699346065521
+    0.3 0.635148167610168
+    0.4 0.526133179664612
+    0.5 0.425619006156921
+    0.6 0.334497421979904
+    0.64 0.288249999284744
+    0.68 0.262623012065887
+    0.7 0.242677569389343
+    0.72 0.219632029533386
+    0.76 0.191179499030113
+    0.8 0.154407575726509
+    0.84 0.118640154600143
+    0.88 0.0879866108298302
+    0.9 0.074664905667305
+    0.92 0.0591967403888702
+    0.96 0.0306813102215528
+    1 7.82717057834503e-10
+    };
+    \addplot [thick, gray, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    0.6 -0.0442193857557533
+    0.6 0.928607118090595
+    };
+    \addplot [thick, gray, dash pattern=on 7.4pt off 3.2pt]
+    table {%
+    1 -0.0442193857557533
+    1 0.928607118090595
+    };
+    \end{axis}
+    
+    \end{tikzpicture}
+    

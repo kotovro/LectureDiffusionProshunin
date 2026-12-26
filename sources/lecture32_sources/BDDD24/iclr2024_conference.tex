@@ -1,0 +1,53 @@
+
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2024_conference,times}
+\usepackage{graphicx}
+
+\input{macros}
+
+\newcommand{\m}{\mb{m}}
+\newcommand{\Sig}{\mb{\Sigma}}
+\renewcommand{\A}{\mb{A}}
+\newcommand{\rmd}{\mathrm{d}}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+
+\title{Nearly $d$-Linear Convergence Bounds for\\
+Diffusion Models via Stochastic Localization}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+\author{Joe Benton\thanks{Department of Statistics, University of Oxford, \texttt{\{benton,doucet,deligian\}@stats.ox.ac.uk}},\; Valentin De Bortoli\thanks{CNRS, ENS Ulm, Paris, \texttt{valentin.debortoli@gmail.com}},\; Arnaud Doucet\footnotemark[1],\; George Deligiannidis\footnotemark[1]}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\input{content}
+
+\subsubsection*{Acknowledgments}
+
+\input{acknowledgments}
+
+\bibliography{bibliography}
+\bibliographystyle{iclr2024_conference}
+
+\newpage
+
+\appendix
+
+\input{appendix}
+
+\end{document}

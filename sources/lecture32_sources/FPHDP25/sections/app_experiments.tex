@@ -1,0 +1,280 @@
+\section{Experimental details} \label{app:experiment_details}
+
+In this section, we provide detailed descriptions of the experimental settings used in the paper.
+
+\subsection{2-dimensional circle example}\label{app:circle_details}
+
+The plots in \Cref{fig:2d_circle_smoothing} illustrate the trade-off that score-smoothing can provide for generalisation, to complement the theoretical results and discussion in \cref{sec:theory-manifold-adapted-smoothing}. We consider an empirical dataset of 12 uniformly spaced points on the unit circle, and generate samples using the smoothed score function with an isotropic Gaussian kernel. We use a variance exploding diffusion model with $T=9$ and a geometric noise schedule, an Euler-Maruyama discretisation with 100 steps, and 1000 samples in the smoothing evaluation. In \cref{fig:2d_circle_smoothing} we show how the resulting samples behave for different smoothing parameter $\sigma$. Too little smoothing generates only training data, while too much smoothing causes generated samples to move towards the centre of the circle. There is a good choice of smoothing that balances between the two, promoting generalisation along the manifold (a phenomenon noticed by \citet{scarvelis2023closedformdiffusionmodels}).
+
+To further illustrate this trade-off, we also plot how the population negative log-likelihood changes as the degree of smoothing increases, averaged over 1000 points on the true circular manifold. We recall that one can calculate the log-likelihood of a point by integrating the divergence of the probability-flow ODE drift function along the probability flow ODE trajectory \citep{chen18_neuralodes}. In our case, the drift of the probability flow ODE is a smoothed empirical score function.
+As we are considering isotropic Gaussian smoothing, the divergence and the kernel convolution can be interchanged, allowing us to compute the log-likelihood by integrating the smoothed divergence of the empirical score function. The resulting plot exhibits a U-shape, clearly demonstrating the generalisation trade-off that arises from varying the smoothing level.
+
+
+
+
+
+
+\subsection{Comparing Gaussian smoothing and KDE}
+\label{app:KDE_vs_smooth_experiments}
+We here describe the experimental setup used in \cref{sec:KDE_vs_smooth_experiments}.
+
+\paragraph{VAE}
+We train the VAE on 10,000 samples from the MNIST database.
+The VAE uses 16 initial feature channels, with scaling multiples of $(1,2,2,2)$ during downsampling, a convolutional kernel size of 3, a dropout rate of 0.1, and 4 groups for group normalisation. It maps into a 32-dimensional latent space. It is trained for 10,000 training steps with a batch size of 64, using the Adam optimiser \citep{kingma15_adam} with learning rate 1e-3 and default parameters 0.9, 0.999.
+
+\paragraph{Dataset construction} We use the remaining 60,000 points not used to train the VAE. The latent representations of the individual classes comprise lower-dimensional structures in the space, which we verify in \cref{fig:PCA_explained_variance}. To show this, for a particular class we map all points to the latent space. We then pick one of the latent points $z$, and look at its 50 closest neighbours $z_i$. We perform a PCA decomposition on the vectors $z - z_i$ to analyse their local structure. In \cref{fig:PCA_explained_variance} we plot the cumulative explained variance, and observe that most of the variance is captured by fewer than the full 32 dimensions, suggesting that the latent representations for a particular class lie on a lower-dimensional manifold within the latent space.
+
+We restrict to considering the digit 4, of which there are 5842 samples. We use these points to approximate the `true' manifold $\mathcal{M}$, and randomly choose 100 points for use as the empirical dataset.
+
+\paragraph{Experiment hyperparameters}
+We use a variance-exploding diffusion model with T = 9.0, a geometric noise schedule, and 100 generation steps with an Euler-Maruyama discretisation scheme. We generate 500 samples to calculate the $L_2$ distances reported in \cref{fig:mnist_KDE_smoothing_L2_4s}. For the isotropic Gaussian kernel, we used smoothing with standard deviations $\sigma \in \{0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1\}$, and we use 1000 smoothing samples at each generation step. For KDE, we use $\sigma \in \{0.006, 0.01, 0.014, 0.018, 0.022, 0.026\}$, which were chosen to induce comparable average distances to the dataset from the generated samples (plotted along the $x$-axis).
+
+To obtain the samples plotted in \cref{fig:mnist_KDE_smoothing_plots_4s}, we use Gaussian-smoothing with standard deviations $\sigma \in \{0.04, 0.05, 0.06, 0.07\}$, and KDE scales $\sigma \in \{0.015, 0.03, 0.045, 0.06\}$. These were selected to induce comparable lateral distances along the manifold, computed as $( d(x,\hat{\mu}_{data})^2 - d(x,\mathcal{M})^2)^{\frac{1}{2}}$ and averaged over 500 generated samples, which corresponds to inducing the same degree of `novelty' relative to the training set. We display the same plot showing more samples in \cref{fig:additional_plots_vae}.
+
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.28\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_pca_explained_variance_1s.pdf}
+        \caption{Digit 1}
+        \label{fig:mnist_pca_explained_variance_1s}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.28\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_pca_explained_variance_4s.pdf}
+        \caption{Digit 4}
+        \label{fig:mnist_pca_explained_variance_4s}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.28\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_pca_explained_variance_5s.pdf}
+        \caption{Digit 5}
+        \label{fig:mnist_pca_explained_variance_5s}
+    \end{subfigure}
+    \caption{Verifying that latent representations of a digit class lie on a lower-dimensional structure in the latent space, by performing a PCA decomposition on the differences between nearby points.}
+    \label{fig:PCA_explained_variance}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \vspace{-2em}
+        \includegraphics[width=\textwidth]{images/mnist_KDE_smoothing_plots_4s_2.pdf}
+        \caption{}
+        \label{fig:mnist_KDE_smoothing_plots_4s_2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_KDE_smoothing_plots_4s_3.pdf}
+        \caption{}
+        \label{fig:mnist_KDE_smoothing_plots_4s_3}
+    \end{subfigure}
+    \caption{Additional generations, as in \cref{fig:mnist_KDE_smoothing_plots_4s}.}
+    \label{fig:additional_plots_vae}
+\end{figure}
+
+
+\subsection{Synthetic image manifold}\label{app:synthetic_image}
+
+\begin{figure}[]
+    \noindent
+    \begin{minipage}[t]{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \begin{subfigure}[b]{0.45\linewidth}
+                \centering
+                \includegraphics[width=\textwidth]{images/eta_L2s_n24.pdf}
+                \caption{$N=24$}
+            \end{subfigure}%
+            \hfill
+            \begin{subfigure}[b]{0.45\linewidth}
+                \centering
+                \includegraphics[width=\textwidth]{images/eta_L2s_n40.pdf}
+                \caption{$N=40$}
+            \end{subfigure}
+            \caption{Additional plots demonstrating the effect of changing curvature on the manifold-adapted smoothing, as in \cref{fig:circle_images_curvature}. Different plots show different numbers of datapoints $N$ in the empirical dataset.}
+            \label{fig:eta_appendix_plots}
+        \end{figure}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.45\textwidth}
+        \begin{figure}[H]
+            \centering
+            \vspace{-2pt} %
+            \includegraphics[width=0.52\textwidth]{images/gaussian_bump_anisotropy.pdf}
+            \caption{Plot showing the average `anisotropy' of the generated samples, as a measure of the visual quality of samples. Values close to 1 indicate a spherically-symmetric generated sample, as would be the case on the true manifold.}
+            \label{fig:gaussian_bump_anisotropy}
+        \end{figure}
+    \end{minipage}
+    \vspace{-1em}
+\end{figure}
+
+
+\begin{figure}[]
+    \vspace{20pt}
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/bump_gaussian_samples.pdf}
+        \caption{Isotropic Gaussian smoothing, $\sigma = 2.6$}
+        \label{fig:one}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/bump_adapted_samples.pdf}
+        \caption{Adapted smoothing, $\sigma = 5.0$}
+        \label{fig:two}
+    \end{subfigure}
+    \caption{Samples generated using the Gaussian and manifold-adapted smoothing kernels. The manifold-adapted smoothing generates samples that are visually more `on-manifold', in that the samples appear more spherically symmetric. See also \Cref{fig:gaussian_bump_anisotropy} for a quantitative measure of the spherical symmetry of the samples.}
+    \label{fig:bump_generated_samples}
+\end{figure}
+
+We now describe the experimental setup used in \Cref{sec:synthetic image manifold}.
+
+\paragraph{Dataset generation} We construct the synthetic image dataset using a function $\phi : [0, 2\pi) \to \R^{\text{64} \times \text{64}}$ that maps an angle $\theta$ to an `image'. The `image' is constructed as the density of a $\eta^2$-variance Gaussian distribution centred on the point on the circle with radius 0.5 corresponding to the angle $\theta$ (where the overall image corresponds to $[-1,1]\times[-1,1]$). The density is scaled to take values between 0 and 1. The resulting manifold in image space therefore consists of a closed curve of `Gaussian bumps' that move around the 0.5-circle as $\theta$ moves from $0$ to $2\pi$. We provide a visualisation of traversing the manifold in \cref{fig:gaussian_bump_manifold}. For the experiment in \Cref{fig:synth_images_smoothing_comparison}, we use $\eta=0.2$, and use 16 equally spaced points along the curve as the training dataset.
+
+The manifold-adapted smoothing kernel is defined as follows. For a point $x$ in the generation procedure, the projection $\Pi_\mathcal{M}(x)$ onto the manifold is computed. 
+We define a shifted manifold as $\mathcal{M} + (x - \Pi_\mathcal{M}(x))$, which is a translated copy of the manifold that passes through $x$. Gaussian noise of standard deviation $\sigma$ is added to $x$, then we project onto this shifted manifold. All manifold projections are approximated by generating 1024 equally spaced points along the manifold and taking the closest one.
+
+\paragraph{Experiment hyperparameters} 
+We use a variance-exploding diffusion model with $T=9.0$, a geometric noise schedule, and 100 generation steps with an Euler-Maruyama discretisation scheme. For the isotropic Gaussian kernel, we used smoothing with standard deviations $\sigma \in \{1.0, 1.4, 1.8, 2.0, 2.2, 2.4, 2.6\}$. For the manifold-adapted smoothing, we used $\sigma \in \{1.6, 2.4, 3.2, 3.5, 3.8, 4.4, 5.0\}$. These values were chosen to induce comparable average distances to the training dataset in the generated samples (plotted along the $x$-axis).
+
+For the isotropic Gaussian smoothing, we took 50,000 kernel samples at each generation step in our kernel smoothing evaluation. For the manifold-adapted smoothing, we take 1000 smoothing samples at each generation step (note that this can be much lower than for Gaussian smoothing, as the manifold along which we smooth is only 1-dimensional). We generate 100 samples, and average the closest distances to the manifold and to the empirical dataset. As with the projections, the closest distance to the manifold is calculated by generating 1000 points on the manifold, and taking the minimum $L_2$ distance to these points.
+
+In the experiment in \Cref{fig:circle_images_curvature} in which we vary the parameter $\eta$, we use 32 equally spaced points along the curve. We run the manifold-adapted smoothing with smoothing levels $\sigma \in \{0.8, 1.2, 1.6, 1.75, 1.9, 2.2, 2.5\}$, and vary the parameter to take values $\eta \in \{0.1, 0.15, 0.2, 0.25\}$. In \Cref{fig:eta_appendix_plots} we provide additional results in which we repeat the same experiment, but now change the number of datapoints $N$ in the empirical dataset. In each plot, we see a similar effect to in \Cref{fig:circle_images_curvature}—for larger $\eta$, the manifold-adapted smoothing is able to effectively generate new samples close to the manifold, but this ability is lessened as $\eta$ decreases.
+
+\subsubsection{Additional plots}
+
+The results in \cref{fig:synth_images_smoothing_comparison} indicate that an adapted smoothing kernel can induce different structure in the generations compared to isotropic Gaussian smoothing—as the degree of smoothing increases, the generated samples deviate away from the training data for both kernels, but remain comparatively closer to the manifold structure when using the adapted smoothing kernel. We here include some additional plots that further elucidate this observed effect.
+
+\paragraph{Spread along the manifold}
+While the $L_2$ distances reported in \cref{fig:synth_images_smoothing_comparison} show that the generations have deviated away from the training data, it is not necessarily clear how the scale of such deviations corresponds to the degree of spreading along the manifold structure.
+We therefore also examine the extent to which the generated samples become spread along the manifold as the smoothing increases, to confirm that the generations do indeed deviate sufficiently far from the training points to reasonably be considered `novel'.
+
+In \cref{fig:gaussian_blob_histograms}, we plot histograms showing the projected $\theta$ values of the generations, in order to see how far the generated distribution has spread along the 1$d$ synthetic manifold. We provide histograms for three different smoothing values used in \cref{fig:synth_images_smoothing_comparison}, for both types of smoothing. For small smoothing levels, we recover only training points as expected, but as the smoothing increases we see that the generations do indeed deviate far from the training datapoints relative to the manifold structure, and spread out to fill the gaps in the manifold between the points in the training dataset.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_gaussian_smoothing_1_4.pdf}
+        \caption{Gaussian kernel, $\sigma=1.4$}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_gaussian_smoothing_2_2.pdf}
+        \caption{Gaussian kernel, $\sigma=2.2$}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_gaussian_smoothing_2_6.pdf}
+        \caption{Gaussian kernel, $\sigma=2.6$}
+    \end{subfigure}
+    
+    \vskip\baselineskip
+
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_adapted_smoothing_2_4.pdf}
+        \caption{Adapted kernel, $\sigma=2.4$}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_adapted_smoothing_3_8.pdf}
+        \caption{Adapted kernel, $\sigma=3.8$}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.32\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/histograms/histogram_adapted_smoothing_5_0.pdf}
+        \caption{Adapted kernel, $\sigma=5.0$}
+    \end{subfigure}
+
+    \caption{Plots showing the projected $\theta$ values for the generated samples, for different amounts of smoothing. As the smoothing increases, the generated samples spread along the manifold structure, and populate the space between the points in the training dataset (indicated by red vertical lines).}
+    \label{fig:gaussian_blob_histograms}
+\end{figure}
+
+
+
+\paragraph{Assessing the visual quality of samples}
+
+The plot in \cref{fig:synth_images_smoothing_comparison} reports the average $L_2$ distance from the manifold $\mathcal{M}$, relative to the average $L_2$ distance from the training dataset. It is clear that the Gaussian-smoothed samples deviate comparatively further from the manifold than the adaptive-smoothing samples according to this distance. We here additionally report an alternative measure of how `on-manifold' the generations are, related to the \textit{visual} properties of the generations.
+
+Note that samples from the true manifold consists of renormalised Gaussian density functions.
+Visually, being `on-manifold' therefore corresponds to the generated images being spherically symmetric. 
+In \Cref{fig:bump_generated_samples} we display generated samples for the isotropic Gaussian and manifold-adapted smoothing mechanisms (for the largest smoothing values that were used in \Cref{fig:synth_images_smoothing_comparison}), and see that the manifold-adapted smoothing generates samples appear visually more spherically symmetric. This property is however somewhat difficult to assess by eye, as any such changes can be subtle, so in \Cref{fig:gaussian_bump_anisotropy} we also quantitatively measure the spherical symmetry to assess this visual property.
+
+In order to do so, we report the `anisotropy' of the generated samples. Namely, we consider the renormalised generated samples as a probability density function on $[0,1] \times [0,1]$, and record the anisotropy of the corresponding distribution (that is, we compute the covariance matrix $\Sigma \in \mathbb{R}^2$, and report $\frac{\lambda_{max}}{\lambda_{min}}$ for eigenvalues $\lambda_{max}, \lambda_{min}$). Samples that are `on-manifold' will have values close to 1.0. In the computation, we set values less than 0.1 to zero, so that the noise in the generations do not impact the calculation.
+We report the results in \cref{fig:gaussian_bump_anisotropy}.
+
+The results are consistent with the pattern of $L_2$ distances reported in \cref{fig:synth_images_smoothing_comparison}—as the degree of smoothing increases and the generated samples deviate away from the training datapoints, the generations using the adapted smoothing have lower anisotropy and are therefore more `round' than those obtained from Gaussian smoothing. Indeed, we know from \citet{scarvelis2023closedformdiffusionmodels} that Gaussian smoothing will generate barycentres of training points, which will skew the generated samples away from being perfectly round; it appears that the manifold-adapted smoothing somewhat mitigates this effect by shaping the geometry of the generated samples towards a different interpolation.
+
+
+\subsection{MNIST manifold}
+\label{app:MNIST_compare_smoothing}
+
+We now provide the details for the experiment in \Cref{sec:image manifold}.
+
+\paragraph{Dataset generation}
+Similarly to the synthetic case, we construct a manifold by defining a curve ${\phi : [0,1] \to \R^{\text{32} \times \text{32}}}$ in pixel space, which interpolates between samples of the same digit from the MNIST dataset \citep{lecun2010mnist}. To obtain such an interpolation, we train a convolutional VAE \citep{kingma2022autoencodingvariationalbayes},
+We then choose three datapoints from the same digit class (in this case, the digit 4), and draw a triangle between their latent representations. We construct $\phi(t)$ by decoding this triangle, which results in a closed loop in pixel space. We use the decodings of 10 equidistant points along the latent triangular interpolation to define the training dataset.
+We emphasise that the VAE is only used to construct a manifold structure in pixel-space, and the actual diffusion procedure takes place directly in the pixel-space without any interaction with the VAE.
+
+\paragraph{Experiment hyperparameters}
+We use a variance-exploding diffusion model with $T=9.0$, a geometric noise schedule, and 100 generation steps with an Euler-Maruyama discretisation scheme. 
+We used smoothing with standard deviations $\sigma \in \{0.0, 0.3, 0.6, 0.8, 0.9, 1.0, 1.05, 1.1 \}$ for isotropic Gaussian smoothing, and $\sigma \in \{0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 4.0, 7.0\}$ for manifold-adapted smoothing (which again were chosen to induce similar distances from the data points in \cref{fig:mnist_L2_4s}).
+For the isotropic Gaussian smoothing, we took 50,000 kernel samples at each generation step in our kernel smoothing evaluation. For the manifold-adapted smoothing, we take 1000 smoothing samples at each generation step (this can be much lower than for Gaussian smoothing, as the manifold along which we smooth is only 1-dimensional). As before, we generate 100 samples, and report the average closest distances to the manifold and to the empirical dataset. The closest distance to the manifold is calculated by generating 1000 points on the manifold, and taking the minimum $L_2$ distance to these points.
+
+\paragraph{FID calculation}
+As we work with a 1-dimensional cuve in pixel space, neighbouring points in the empirical dataset look very similar. It is therefore difficult to visually judge the quality of obtained samples from both smoothing mechanisms, so we use FID \citep{heusel17_FID} as measure of similarity to the true manifold that also provides an indication of sample quality.
+To obtain the features used for the FID calculation, we train a convolutional classifier (using the 10,000 points also used to train the VAE).
+The model consists of two convolutional layers with 32 and 64 features respectively, followed by a fully connected hidden layer of size 128. The 128-dimensional feature vector is used for the FID calculation. It is trained for 5,000 steps using the Adam optimiser with a learning rate of 1e-3. We calculate the FID scores of the generated samples relative to the 1000 random samples from the manifold.
+
+
+\paragraph{Different manifolds}
+We also ran the same experiment with manifolds for different digits, and observe similar behaviour.
+Results for the curves for digits 2 and 7 are plotted in \cref{fig:alternative_mnist_curves}. The selected points were generally chosen to be the first three examples of that digit in the dataset (other than when these datapoints induced a poorly-decoded manifold, in which case we used the first that made the constructed manifold of good quality).
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.22\linewidth}
+        \vspace{-2em}
+        \includegraphics[width=\textwidth]{images/mnist_L2_2s.pdf}
+        \caption{$L_2$ distances, for curve in 2s class.}
+        \label{fig:mnist_L2_2s}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.22\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_fid_2s.pdf}
+        \caption{FID, for curve in 2s class.}
+        \label{fig:mnist_fid_2s}
+    \end{subfigure}
+    \hfill
+    \qquad
+    \hfill
+    \begin{subfigure}[b]{0.22\linewidth}
+        \vspace{-2em}
+        \includegraphics[width=\textwidth]{images/mnist_L2_7s.pdf}
+        \caption{$L_2$ distances, for curve in 7s class.}
+        \label{fig:mnist_L2_7s}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.22\linewidth}
+        \includegraphics[width=\textwidth]{images/mnist_fid_7s.pdf}
+        \caption{FID, for curve in 7s class.}
+        \label{fig:mnist_fid_7s}
+    \end{subfigure}
+    \caption{Comparison of Gaussian and manifold-adapted smoothing kernels, for alternative curves $\phi$ in the manifold of digits 2 and 7.}
+    \label{fig:alternative_mnist_curves}
+\end{figure}
+
+
+\paragraph{Licenses}
+
+\begin{itemize}
+    \item MNIST digits classification dataset \citep{lecun2010mnist}, CC BY-SA 3.0 License
+\end{itemize}

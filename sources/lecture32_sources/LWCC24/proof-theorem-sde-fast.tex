@@ -1,0 +1,157 @@
+\section{Analysis for the accelerated stochastic sampler (Theorems~\ref{thm:main-SDE-R})}
+\label{sec:analysis-stochastic-samplers-fast}
+
+The proof of Theorem~\ref{thm:main-SDE-R} follows similar structure as the proof of Theorem~\ref{thm:main-SDE}.  
+Throughout the proof, we shall employ the notation $\widehat{x}_t \coloneqq x_t / \sqrt{\alpha_t}$ as before. 
+
+
+
+
+
+\subsection{Proof of Theorem~\ref{thm:main-SDE-R}}
+\label{sec:pf-thm-sde-r}
+%
+
+\paragraph{Step 1: expressing the update rule in terms of a Jacobian matrix.}  
+%
+Let us recall the Jacobian matrix $J_t(x)=\frac{\partial g_t(x)}{\partial x}$ defined in \eqref{eq:Jacobian-Thm4}. 
+%
+In view of the expression \eqref{eq:Jt-x-expression-ij-23} as well as \eqref{eqn:Xt-X0} (i.e., $X_t-\sqrt{\overline{\alpha}_t}X_0 = \sqrt{1-\overline{\alpha}_t}\, \overline{W}_t$ with $ \overline{W}_t\sim \mathcal{N}(0,I_d)$), one can write
+%
+\begin{align}
+J_{t}(x) 
+%& =I_{d}+\frac{1}{1-\overline{\alpha}_{t}}\bigg\{\mathbb{E}\big[X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x\big]\Big(\mathbb{E}\big[X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\mid X_{t}=x\big]\Big)^{\top}\notag \\
+% & \qquad\qquad\qquad-\mathbb{E}\Big[\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)\big(X_{t}-\sqrt{\overline{\alpha}_{t}}X_{0}\big)^{\top}\mid X_{t}=x\Big]\bigg\}\label{eq:Jt-x-expression-ij-23} \\
+ & =I_{d}+\mathbb{E}\big[\overline{W}_{t}\mid X_{t}=x\big]\Big(\mathbb{E}\big[\overline{W}_{t}\mid X_{t}=x\big]\Big)^{\top}-\mathbb{E}\big[\overline{W}_{t}\overline{W}_{t}^{\top}\mid X_{t}=x\big]\nonumber \\
+%
+ & =I_{d}+\big(1-\overline{\alpha}_{t}\big)s_{t}^{\star}(x)s_{t}^{\star}(x)^{\top}-\mathbb{E}\big[\overline{W}_{t}\overline{W}_{t}^{\top}\mid X_{t}=x\big],\label{eq:Jt-x-expression-ij-1}
+\end{align}
+%
+where 
+% the second line results from \eqref{eqn:Xt-X0} (i.e., $X_t=\sqrt{\overline{\alpha}_t}X_0+ \sqrt{1-\overline{\alpha}_t}\, \overline{W}_t$ with $ \overline{W}_t\sim \mathcal{N}(0,I_d)$),  and 
+the last line makes use of the relation \eqref{eq:st-MMSE-expression}. 
+Additionally, 
+recall that (i) $v_t(x,z)$ (cf.~\eqref{eqn:training-variance}) is the MMSE estimator for estimating $\overline{W}_t\overline{W}_tz$ given $\sqrt{\overline{\alpha}_t}X_0+ \sqrt{1-\overline{\alpha}_t}\, \overline{W}_t=x$ and $Z_t=z$, and (ii) $Z_t$ is independent from $X_0$ and $\overline{W}_t$. Then this MMSE estimator admits the following expression \citep[Section~3.3.1]{hajek2015random}: 
+%
+\begin{equation}
+v_{t}(x,z)=\mathbb{E}\big[\overline{W}_{t}\overline{W}_{t}^{\top}z\mid X_{t}=x\big]=\mathbb{E}\big[\overline{W}_{t}\overline{W}_{t}^{\top}\mid X_{t}=x\big]z.
+	\label{eq:vt-explicit-expression}
+\end{equation}
+%
+As a result, the mapping introduced in \eqref{eqn:sde-sampling-R-Psi} can be alternatively expressed as: 
+%
+\begin{align}
+\Psi_{t}(x,z) & =\frac{1}{\sqrt{\alpha_{t}}}\Big(x+(1-\alpha_{t})s_{t}^{\star}(x)\Big)+\sigma_{t}\left\{ z-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}\left[z+(1-\overline{\alpha}_{t})s_{t}^{\star}(x)s_{t}^{\star}(x)^{\top}z-v_{t}(x,z)\right]\right\} \notag\\
+ & =\mu_{t}(x)+\sigma_{t}\bigg(I-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}J_{t}(x)\bigg)z,
+	\label{eqn:sde-sampling-R-Psi-proof}
+\end{align}
+%
+where we have also used the definition \eqref{eqn:nu-t-2} of $\mu_t(\cdot)$. 
+In comparison to the plain DDPM-type sampler (cf.~\eqref{eqn:sde-sampling}), 
+the key correction term is the second component on the right-hand side of \eqref{eqn:sde-sampling-R-Psi-proof}, 
+which adjusts the covariance of the additive Gaussian noise. 
+
+
+Equipped with the above expression \eqref{eqn:sde-sampling-R-Psi-proof}, 
+we can readily express the conditional distribution of $Y_{t-1}$ (cf.~\eqref{eqn:sde-sampling-R-Y}) given $Y_t$ such that: for any points $x_t,x_{t-1}\in \mathbb{R}^d$, 
+%
+\begin{align}
+p_{Y_{t-1}\mymid Y_{t}}(x_{t-1}\mymid x_{t}) & =\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}\big|\det\big(I-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}J_{t}(x_{t})\big)\big|} \notag\\
+ & \qquad\cdot\exp\Bigg(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\bigg\|\Big(I-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}J_{t}(x_{t})\Big)^{-1}\big(x_{t-1}-\mu_{t}(x_{t})\big)\bigg\|_{2}^{2}\Bigg).
+	\label{eq:p-Y-conditional-thm4}
+\end{align}
+%
+   
+
+\paragraph{Step 2: controlling the conditional distributions $p_{X_{t-1} \mymid X_t}$ and $p_{Y_{t-1} \mymid Y_t}$.} 
+%
+Akin to Step 2 in the proof of Theorem~\ref{thm:main-SDE}, 
+we need to look at the conditional distribution $p_{X_{t-1} \mymid X_t}$  when restricted to points from the following set:  
+%
+\begin{align}
+\label{eqn:eset-acclerated}
+	\mathcal{E} \defn \bigg\{(x_t, x_{t-1}) \mymid -\log p_{X_t}(x_t) \leq \frac{1}{2}c_6 d\log T, ~\|x_{t-1} - \widehat{x}_t\|_2 \leq c_3 \sqrt{d(1 - \alpha_t)\log T} \bigg\},
+\end{align}
+%
+with the numerical constants $c_3,c_6>0$ introduced in Lemma~\ref{lem:river}. 
+The following lemma, which is a counterpart of Lemma~\ref{lem:sde} for the accelerated sampler, characterizes $p_{X_{t-1} \mymid X_t}$ in a fairly tight manner over the set $\mathcal{E}$. 
+The proof is deferred to Appendix~\ref{sec:proof-lem:sde-R}. 
+% 
+\begin{lems}
+\label{lem:sde-R} 
+%
+There exists some large enough numerical constant $c_{\zeta}>0$ such that: 
+for every $(x_t, x_{t-1}) \in \mathcal{E}$,  
+%
+	\begin{align}
+		&p_{X_{t-1}\mymid X_{t}}(x_{t-1}\mymid x_{t})  =\frac{1}{\big(2\pi\frac{1-\alpha_{t}}{\alpha_{t}}\big)^{d/2}\big|\det\big(I-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}J_{t}(x_{t})\big)\big|} \notag\\
+ & \qquad\qquad\qquad\cdot\exp\bigg(-\frac{\alpha_{t}}{2(1-\alpha_{t})}\bigg\|\bigg(I-\frac{1-\alpha_{t}}{2(1-\overline{\alpha}_{t})}J_{t}(x_{t})\bigg)^{-1}\big(x_{t-1}-\mu_{t}(x_{t})\big)\bigg\|_{2}^{2}+\zeta_{t}(x_{t-1},x_{t})\bigg)		 
+		\label{eq:cond-dist-crude-fast}
+	\end{align}
+%
+holds for some residual term $\zeta_{t}(x_{t-1},x_t)$ obeying 
+%
+\begin{equation}
+	\big|\zeta_{t}(x_{t-1},x_t) \big|\leq c_{\zeta} \frac{d^{3}\log^{4.5}T}{T^{3/2}}. 
+	\label{eq:eq:cond-dist-crude-xit-fast}
+\end{equation}
+%
+Here, we recall the definition of $\mu_t(\cdot)$ (resp.~$J_t(\cdot)$) in \eqref{eqn:nu-t-2} (resp.~\eqref{eq:Jacobian-Thm4}).
+%
+\end{lems}
+
+
+
+Moving beyond the set $\mathcal{E}$, we are still in need of bounding the log density ratio $\log \frac{p_{X_{t-1} \mymid X_t}}{p_{Y_{t-1} \mymid Y_t}}$ for all pairs $(x_t,x_{t-1})$ outside $\mathcal{E}$,  
+in a way similar to Lemma~\ref{lem:sde-full} in  the proof of Theorem~\ref{thm:main-SDE}. 
+Our crude bound towards this end is stated as follows, whose proof is postponed to Appendix~\ref{sec:proof-lem:sde-R-full}.
+%
+\begin{lems}
+\label{lem:sde-R-full}
+For all $(x_t, x_{t-1}) \in \real^d \times \real^d$, we have
+\begin{align}
+\log \frac{p_{X_{t-1} \mymid X_t}(x_{t-1}\mymid x_t)}{p_{Y_{t-1} \mymid Y_t}(x_{t-1}\mymid x_t)} 
+%&\lesssim \mathsf{poly}(T)(\|\widehat{x}_t\|_2^2 + \|x_{t-1} - \widehat{x}_t\|_2^2) + \mathsf{poly}(T). 
+& \leq T^{c_{0}+2c_{R}+2}\left\{ \big\| x_{t-1}-\widehat{x}_{t}\big\|_{2}^{2}+\|x_{t}\|_{2}^{2}+1\right\},
+	\label{eq:SDE-ratio-crude-2}
+\end{align}
+%
+where $c_0$ is defined in \eqref{eqn:alpha-t}. 
+%
+\end{lems}
+
+
+
+
+
+\paragraph{Step 3: bounding the KL divergence of interest.}  
+%
+With Lemmas~\ref{lem:sde-R}-\ref{lem:sde-R-full} in place, 
+one can repeat the arguments in Step 3 in the proof of Theorem~\ref{thm:main-SDE} to arrive at
+%
+\[
+\mathbb{E}_{x_{t}\sim X_{t}}\Big[\mathsf{KL}\Big(p_{X_{t-1}\mymid X_{t}}(\cdot\mymid x_{t})\parallel p_{Y_{t-1}\mymid Y_{t}}(\cdot\mymid x_{t})\Big)\Big]\lesssim\left(\frac{d^{3}\log^{4.5}T}{T^{3/2}}\right)^{2}.
+\]
+%
+Substitution into \eqref{eqn:kl-decomp} and \eqref{eq:Pinsker-thm3} then yields
+%
+\[
+2\mathsf{TV}(p_{X_{1}},p_{Y_{1}})^{2}\leq\mathsf{KL}(p_{X_{1}}\parallel p_{Y_{1}})\lesssim\mathsf{KL}(p_{X_{T}}\parallel p_{Y_{T}})+\sum_{t\geq2}^{T}\frac{d^{6}\log^{9}T}{T^{3}}\asymp\frac{d^{6}\log^{9}T}{T^{2}},
+\]
+%
+where the last relation results from \eqref{eqn:KL-T-123}. This completes the proof of Theorem~\ref{thm:main-SDE-R}. 
+
+
+
+
+%Then, if we instead consider the approximation~\eqref{eq:cond-dist} concerning the original DDPM, 
+%the first term in \eqref{eqn:serenade} will be replaced by $O(d^3(\frac{1-\alpha_t}{\alpha_t-\overline{\alpha}_{t}})^{3/2}\log^3 T).$ As a consequence, we can derive 
+%\begin{align}
+%\mathsf{KL}(p_{X_1} \parallel p_{Y_1}) 
+%&\lesssim \mathsf{KL}(p_{X_T} \parallel p_{Y_T}) + \sum_{t\geq 2}^T d^6\Big(\frac{1-\alpha_t}{\alpha_t-\overline{\alpha}_{t}}\Big)^{3}\log^6 T \notag\\
+%&\lesssim \frac{d^6\log^9 T}{T},
+%\end{align}
+%which again leads to \eqref{eq:ratio-SDE-R}. 
+%
+%
+%This concludes the proof of Theorem~\ref{thm:main-SDE-R}

@@ -1,0 +1,2071 @@
+
+
+@inproceedings{Chen2022-wa,
+  title={Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions},
+  author={Chen, Sitan and Chewi, Sinho and Li, Jerry and Li, Yuanzhi and Salim, Adil and Zhang, Anru R},
+  booktitle={International Conference on Learning Representations},
+  year={2023}
+}
+
+@INPROCEEDINGS{Lee2023-iq,
+  title     = "Convergence of score-based generative modeling for general data
+               distributions",
+  booktitle = "Proceedings of The 34th International Conference on Algorithmic
+               Learning Theory",
+  author    = "Lee, Holden and Lu, Jianfeng and Tan, Yixin",
+  editor    = "Agrawal, Shipra and Orabona, Francesco",
+  abstract  = "Score-based generative modeling (SGM) has grown to be a hugely
+               successful method for learning to generate samples from complex
+               data distributions such as that of images and audio. It is based
+               on evolving an SDE that transforms white noise into a sample
+               from the learned distribution, using estimates of the
+               \textbackslashemphscore function, or gradient log-pdf. Previous
+               convergence analyses for these methods have suffered either from
+               strong assumptions on the data distribution or exponential
+               dependencies, and hence fail to give efficient guarantees for
+               the multimodal and non-smooth distributions that arise in
+               practice and for which good empirical performance is observed.
+               We consider a popular kind of SGM---denoising diffusion
+               models---and give polynomial convergence guarantees for general
+               data distributions, with no assumptions related to functional
+               inequalities or smoothness. Assuming $L^2$-accurate score
+               estimates, we obtain Wasserstein distance guarantees for
+               \textbackslashemphany distribution of bounded support or
+               sufficiently decaying tails, as well as TV guarantees for
+               distributions with further smoothness assumptions.",
+  publisher = "PMLR",
+  volume    =  201,
+  pages     = "946--985",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2023
+}
+
+@ARTICLE{Koehler2022-bf,
+  title         = "Statistical Efficiency of Score Matching: The View from
+                   Isoperimetry",
+  author        = "Koehler, Frederic and Heckett, Alexander and Risteski,
+                   Andrej",
+  abstract      = "Deep generative models parametrized up to a normalizing
+                   constant (e.g. energy-based models) are difficult to train
+                   by maximizing the likelihood of the data because the
+                   likelihood and/or gradients thereof cannot be explicitly or
+                   efficiently written down. Score matching is a training
+                   method, whereby instead of fitting the likelihood $\log
+                   p(x)$ for the training data, we instead fit the score
+                   function $\nabla_x \log p(x)$ -- obviating the need to
+                   evaluate the partition function. Though this estimator is
+                   known to be consistent, its unclear whether (and when) its
+                   statistical efficiency is comparable to that of maximum
+                   likelihood -- which is known to be (asymptotically) optimal.
+                   We initiate this line of inquiry in this paper, and show a
+                   tight connection between statistical efficiency of score
+                   matching and the isoperimetric properties of the
+                   distribution being estimated -- i.e. the
+                   Poincar\textbackslash'e, log-Sobolev and isoperimetric
+                   constant -- quantities which govern the mixing time of
+                   Markov processes like Langevin dynamics. Roughly, we show
+                   that the score matching estimator is statistically
+                   comparable to the maximum likelihood when the distribution
+                   has a small isoperimetric constant. Conversely, if the
+                   distribution has a large isoperimetric constant -- even for
+                   simple families of distributions like exponential families
+                   with rich enough sufficient statistics -- score matching
+                   will be substantially less efficient than maximum
+                   likelihood. We suitably formalize these results both in the
+                   finite sample regime, and in the asymptotic regime. Finally,
+                   we identify a direct parallel in the discrete setting, where
+                   we connect the statistical properties of pseudolikelihood
+                   estimation with approximate tensorization of entropy and the
+                   Glauber dynamics.",
+  month         =  oct,
+  year          =  2022,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2210.00726"
+}
+
+@ARTICLE{Wibisono2022-ha,
+  title         = "Convergence in {KL} divergence of the Inexact Langevin
+                   Algorithm with application to score-based generative models",
+  author        = "Wibisono, Andre and Yang, Kaylee Yingxi",
+  abstract      = "We study the Inexact Langevin Algorithm (ILA) for sampling
+                   using estimated score function when the target distribution
+                   satisfies log-Sobolev inequality (LSI), motivated by
+                   Score-based Generative Modeling (SGM). We prove a long-term
+                   convergence in Kullback-Leibler (KL) divergence under a
+                   sufficient assumption that the error of the score estimator
+                   has a bounded Moment Generating Function (MGF). Our
+                   assumption is weaker than $L^\infty$ (which is too strong to
+                   hold in practice) and stronger than $L^2$ error assumption,
+                   which we show not sufficient to guarantee convergence in
+                   general. Under the $L^\infty$ error assumption, we
+                   additionally prove convergence in R\textbackslash'enyi
+                   divergence, which is stronger than KL divergence. We then
+                   study how to get a provably accurate score estimator which
+                   satisfies bounded MGF assumption for LSI target
+                   distributions, by using an estimator based on kernel density
+                   estimation. Together with the convergence results, we yield
+                   the first end-to-end convergence guarantee for ILA in the
+                   population level. Last, we generalize our convergence
+                   analysis to SGM and derive a complexity guarantee in KL
+                   divergence for data satisfying LSI under MGF-accurate score
+                   estimator.",
+  month         =  nov,
+  year          =  2022,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2211.01512"
+}
+
+@article{Lee2022-yu,
+  title={Convergence for score-based generative modeling with polynomial complexity},
+  author={Lee, Holden and Lu, Jianfeng and Tan, Yixin},
+  journal={Advances in Neural Information Processing Systems},
+  volume={35},
+  pages={22870--22882},
+  year={2022}
+}
+
+
+@ARTICLE{Block2020-uw,
+  title         = "Generative Modeling with Denoising {Auto-Encoders} and
+                   Langevin Sampling",
+  author        = "Block, Adam and Mroueh, Youssef and Rakhlin, Alexander",
+  abstract      = "We study convergence of a generative modeling method that
+                   first estimates the score function of the distribution using
+                   Denoising Auto-Encoders (DAE) or Denoising Score Matching
+                   (DSM) and then employs Langevin diffusion for sampling. We
+                   show that both DAE and DSM provide estimates of the score of
+                   the Gaussian smoothed population density, allowing us to
+                   apply the machinery of Empirical Processes. We overcome the
+                   challenge of relying only on $L^2$ bounds on the score
+                   estimation error and provide finite-sample bounds in the
+                   Wasserstein distance between the law of the population
+                   distribution and the law of this sampling scheme. We then
+                   apply our results to the homotopy method of arXiv:1907.05600
+                   and provide theoretical justification for its empirical
+                   success.",
+  month         =  jan,
+  year          =  2020,
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML",
+  eprint        = "2002.00107"
+}
+
+@inproceedings{Oko2023-sa,
+  title={Diffusion models are minimax optimal distribution estimators},
+  author={Oko, Kazusato and Akiyama, Shunta and Suzuki, Taiji},
+  booktitle={International Conference on Machine Learning},
+  year={2023},
+}
+
+@inproceedings{Pidstrigach2022-qr,
+  title={Score-based generative models detect manifolds},
+  author={Pidstrigach, Jakiw},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2022}
+}
+
+@ARTICLE{Yi2023-sa,
+  title         = "On the generalization of diffusion model",
+  author        = "Yi, Mingyang and Sun, Jiacheng and Li, Zhenguo",
+  abstract      = "The diffusion probabilistic generative models are widely
+                   used to generate high-quality data. Though they can
+                   synthetic data that does not exist in the training set, the
+                   rationale behind such generalization is still unexplored. In
+                   this paper, we formally define the generalization of the
+                   generative model, which is measured by the mutual
+                   information between the generated data and the training set.
+                   The definition originates from the intuition that the model
+                   which generates data with less correlation to the training
+                   set exhibits better generalization ability. Meanwhile, we
+                   show that for the empirical optimal diffusion model, the
+                   data generated by a deterministic sampler are all highly
+                   related to the training set, thus poor generalization. This
+                   result contradicts the observation of the trained diffusion
+                   model's (approximating empirical optima) extrapolation
+                   ability (generating unseen data). To understand this
+                   contradiction, we empirically verify the difference between
+                   the sufficiently trained diffusion model and the empirical
+                   optima. We found, though obtained through sufficient
+                   training, there still exists a slight difference between
+                   them, which is critical to making the diffusion model
+                   generalizable. Moreover, we propose another training
+                   objective whose empirical optimal solution has no potential
+                   generalization problem. We empirically show that the
+                   proposed training objective returns a similar model to the
+                   original one, which further verifies the generalization
+                   ability of the trained diffusion model.",
+  month         =  may,
+  year          =  2023,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2305.14712"
+}
+
+@INPROCEEDINGS{Mironov2017-vf,
+  title           = "R{\'e}nyi Differential Privacy",
+  booktitle       = "2017 {IEEE} 30th Computer Security Foundations Symposium
+                     ({CSF})",
+  author          = "Mironov, Ilya",
+  publisher       = "IEEE",
+  month           =  aug,
+  year            =  2017,
+  conference      = "2017 IEEE 30th Computer Security Foundations Symposium
+                     (CSF)",
+  location        = "Santa Barbara, CA"
+}
+
+@ARTICLE{Dwork2014-jz,
+  title     = "The Algorithmic Foundations of Differential Privacy",
+  author    = "Dwork, Cynthia and Roth, Aaron",
+  journal   = "Foundations and Trends in Theoretical Computer Science",
+  publisher = "Now Publishers",
+  volume    =  9,
+  number    = "3--4",
+  pages     = "211--407",
+  year      =  2014,
+  keywords  = "Algorithmic game theory; Cryptography and information security;
+               Database theory; Design and analysis of algorithms"
+}
+
+@ARTICLE{Borovykh2023-kd,
+  title         = "Privacy Risk for anisotropic Langevin dynamics using
+                   relative entropy bounds",
+  author        = "Borovykh, Anastasia and Kantas, Nikolas and Parpas, Panos
+                   and Pavliotis, Greg",
+  abstract      = "The privacy preserving properties of Langevin dynamics with
+                   additive isotropic noise have been extensively studied.
+                   However, the isotropic noise assumption is very restrictive:
+                   (a) when adding noise to existing learning algorithms to
+                   preserve privacy and maintain the best possible accuracy one
+                   should take into account the relative magnitude of the
+                   outputs and their correlations; (b) popular algorithms such
+                   as stochastic gradient descent (and their continuous time
+                   limits) appear to possess anisotropic covariance properties.
+                   To study the privacy risks for the anisotropic noise case,
+                   one requires general results on the relative entropy between
+                   the laws of two Stochastic Differential Equations with
+                   different drifts and diffusion coefficients. Our main
+                   contribution is to establish such a bound using stability
+                   estimates for solutions to the Fokker-Planck equations via
+                   functional inequalities. With additional assumptions, the
+                   relative entropy bound implies an
+                   $(\epsilon,\delta)$-differential privacy bound. We discuss
+                   the practical implications of our bound related to privacy
+                   risk in different contexts.Finally, the benefits of
+                   anisotropic noise are illustrated using numerical results on
+                   optimising a quadratic loss or calibrating a neural network.",
+  month         =  feb,
+  year          =  2023,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2302.00766"
+}
+
+@ARTICLE{Ghalebikesabi2023-iw,
+  title         = "Differentially private diffusion models generate useful
+                   synthetic images",
+  author        = "Ghalebikesabi, Sahra and Berrada, Leonard and Gowal, Sven
+                   and Ktena, Ira and Stanforth, Robert and Hayes, Jamie and
+                   De, Soham and Smith, Samuel L and Wiles, Olivia and Balle,
+                   Borja",
+  abstract      = "The ability to generate privacy-preserving synthetic
+                   versions of sensitive image datasets could unlock numerous
+                   ML applications currently constrained by data availability.
+                   Due to their astonishing image generation quality, diffusion
+                   models are a prime candidate for generating high-quality
+                   synthetic data. However, recent studies have found that, by
+                   default, the outputs of some diffusion models do not
+                   preserve training data privacy. By privately fine-tuning
+                   ImageNet pre-trained diffusion models with more than 80M
+                   parameters, we obtain SOTA results on CIFAR-10 and
+                   Camelyon17 in terms of both FID and the accuracy of
+                   downstream classifiers trained on synthetic data. We
+                   decrease the SOTA FID on CIFAR-10 from 26.2 to 9.8, and
+                   increase the accuracy from 51.0\% to 88.0\%. On synthetic
+                   data from Camelyon17, we achieve a downstream accuracy of
+                   91.1\% which is close to the SOTA of 96.5\% when training on
+                   the real data. We leverage the ability of generative models
+                   to create infinite amounts of data to maximise the
+                   downstream prediction performance, and further show how to
+                   use synthetic data for hyperparameter tuning. Our results
+                   demonstrate that diffusion models fine-tuned with
+                   differential privacy can produce useful and provably private
+                   synthetic data, even in applications with significant
+                   distribution shift between the pre-training and fine-tuning
+                   distributions.",
+  month         =  feb,
+  year          =  2023,
+  copyright     = "http://creativecommons.org/licenses/by/4.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2302.13861"
+}
+
+@ARTICLE{Bousquet2002-ox,
+  title   = "Stability and Generalization",
+  author  = "Bousquet, Olivier and Elisseeff, Andre",
+  journal = "The Journal of Machine Learning Research",
+  volume  =  2,
+  pages   = "499--526",
+  year    =  2002
+}
+
+@INPROCEEDINGS{Farghly2021-xg,
+  title     = "Time-independent Generalization Bounds for {SGLD} in Non-convex
+               Settings",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Farghly, Tyler and Rebeschini, Patrick",
+  year      =  2021
+}
+
+@ARTICLE{Chen2021-yz,
+  title     = "Dimension-free log-Sobolev inequalities for mixture
+               distributions",
+  author    = "Chen, Hong-Bin and Chewi, Sinho and Niles-Weed, Jonathan",
+  journal   = "Journal of Functional Analysis",
+  publisher = "Elsevier BV",
+  volume    =  281,
+  number    =  11,
+  pages     = "109236",
+  month     =  dec,
+  year      =  2021,
+  language  = "en"
+}
+
+@BOOK{Bakry2014-ut,
+  title     = "Analysis and Geometry of Markov Diffusion Operators",
+  author    = "Bakry, Dominique and Gentil, Ivan and Ledoux, Michel",
+  publisher = "Springer International Publishing",
+  year      =  2014
+}
+
+@ARTICLE{Bousquet2019-ju,
+  title         = "Synthetic data generators: Sequential and private",
+  author        = "Bousquet, Olivier and Livni, Roi and Moran, Shay",
+  abstract      = "We study the sample complexity of private synthetic data
+                   generation over an unbounded sized class of statistical
+                   queries, and show that any class that is privately proper
+                   PAC learnable admits a private synthetic data generator
+                   (perhaps non-efficient). Previous work on synthetic data
+                   generators focused on the case that the query class
+                   $\mathcal\{D\}$ is finite and obtained sample complexity
+                   bounds that scale logarithmically with the size
+                   $|\mathcal\{D\}|$. Here we construct a private synthetic
+                   data generator whose sample complexity is independent of the
+                   domain size, and we replace finiteness with the assumption
+                   that $\mathcal\{D\}$ is privately PAC learnable (a formally
+                   weaker task, hence we obtain equivalence between the two
+                   tasks).",
+  month         =  feb,
+  year          =  2019,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "1902.03468"
+}
+
+@ARTICLE{Elkin-Koren2023-qp,
+  title         = "Can Copyright be Reduced to Privacy?",
+  author        = "Elkin-Koren, Niva and Hacohen, Uri and Livni, Roi and Moran,
+                   Shay",
+  abstract      = "There is an increasing concern that generative AI models may
+                   produce outputs that are remarkably similar to the
+                   copyrighted input content on which they are trained. This
+                   worry has escalated as the quality and complexity of
+                   generative models have immensely improved, and the
+                   availability of large datasets containing copyrighted
+                   material has increased. Researchers are actively exploring
+                   strategies to mitigate the risk of producing infringing
+                   samples, and a recent line of work suggests to employ
+                   techniques such as differential privacy and other forms of
+                   algorithmic stability to safeguard copyrighted content. In
+                   this work, we examine the question whether algorithmic
+                   stability techniques such as differential privacy are
+                   suitable to ensure the responsible use of generative models
+                   without inadvertently violating copyright laws. We argue
+                   that there are fundamental differences between privacy and
+                   copyright that should not be overlooked. In particular we
+                   highlight that although algorithmic stability may be
+                   perceived as a practical tool to detect copying, it does not
+                   necessarily equate to copyright protection. Therefore, if it
+                   is adopted as standard for copyright infringement, it may
+                   undermine copyright law intended purposes.",
+  month         =  may,
+  year          =  2023,
+  copyright     = "http://creativecommons.org/licenses/by-sa/4.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2305.14822"
+}
+
+@ARTICLE{Vyas2023-dz,
+  title         = "On provable copyright protection for generative models",
+  author        = "Vyas, Nikhil and Kakade, Sham and Barak, Boaz",
+  abstract      = "There is a growing concern that learned conditional
+                   generative models may output samples that are substantially
+                   similar to some copyrighted data $C$ that was in their
+                   training set. We give a formal definition of $\textit\{near
+                   access-freeness (NAF)\}$ and prove bounds on the probability
+                   that a model satisfying this definition outputs a sample
+                   similar to $C$, even if $C$ is included in its training set.
+                   Roughly speaking, a generative model $p$ is
+                   $\textit\{$k$-NAF\}$ if for every potentially copyrighted
+                   data $C$, the output of $p$ diverges by at most $k$-bits
+                   from the output of a model $q$ that $\textit\{did not access
+                   $C$ at all\}$. We also give generative model learning
+                   algorithms, which efficiently modify the original generative
+                   model learning algorithm in a black box manner, that output
+                   generative models with strong bounds on the probability of
+                   sampling protected content. Furthermore, we provide
+                   promising experiments for both language (transformers) and
+                   image (diffusion) generative models, showing minimal
+                   degradation in output quality while ensuring strong
+                   protections against sampling protected content.",
+  month         =  feb,
+  year          =  2023,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2302.10870"
+}
+
+@INPROCEEDINGS{Song2021-uf,
+  title     = "{Score-Based} Generative Modeling through Stochastic
+               Differential Equations",
+  booktitle = "9International Conference on Learning Representations",
+  author    = "Song, Yang and Sohl-Dickstein, Jascha and Kingma, Diederik P and
+               Kumar, Abhishek and Ermon, Stefano and Poole, Ben",
+  year      =  2021
+}
+
+@INPROCEEDINGS{Ho2020-pq,
+  title     = "Denoising Diffusion Probabilistic Models",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Ho, Jonathan and Jain, Ajay and Abbeel, Pieter",
+  year      =  2020
+}
+
+@inproceedings{De_Bortoli2021-vi,
+  title={Diffusion {S}chr{\"o}dinger bridge with applications to score-based generative modeling},
+  author={De Bortoli, Valentin and Thornton, James and Heng, Jeremy and Doucet, Arnaud},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2021}
+}
+
+
+@ARTICLE{Gretton2012-ek,
+  title    = "A Kernel {Two-Sample} Test",
+  author   = "Gretton, Arthur and Borgwardt, Karsten M and Rasch, Malte J and
+              Sch{\"o}lkopf, Bernhard and Smola, Alexander",
+  journal  = "Journal of Machine Learning Research",
+  volume   =  13,
+  number   =  25,
+  pages    = "723--773",
+  year     =  2012
+}
+
+@INPROCEEDINGS{Song2021-rf,
+  title     = "Maximum Likelihood Training of {Score-Based} Diffusion Models",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Song, Yang and Durkan, Conor and Murray, Iain and Ermon, Stefano",
+  year      =  2021
+}
+
+@inproceedings{Benton2023-ov,
+  title={Nearly $d$-linear convergence bounds for diffusion models via stochastic localization},
+  author={Benton, Joe and De Bortoli, Valentin and Doucet, Arnaud and Deligiannidis, George},
+  booktitle={International Conference on Learning Representations},
+  year={2024}
+}
+@ARTICLE{Golatkar2023-oq,
+  title         = "Training Data Protection with Compositional Diffusion Models",
+  author        = "Golatkar, Aditya and Achille, Alessandro and Swaminathan,
+                   Ashwin and Soatto, Stefano",
+  abstract      = "We introduce Compartmentalized Diffusion Models (CDM), a
+                   method to train different diffusion models (or prompts) on
+                   distinct data sources and arbitrarily compose them at
+                   inference time. The individual models can be trained in
+                   isolation, at different times, and on different
+                   distributions and domains and can be later composed to
+                   achieve performance comparable to a paragon model trained on
+                   all data simultaneously. Furthermore, each model only
+                   contains information about the subset of the data it was
+                   exposed to during training, enabling several forms of
+                   training data protection. In particular, CDMs are the first
+                   method to enable both selective forgetting and continual
+                   learning for large-scale diffusion models, as well as
+                   allowing serving customized models based on the user's
+                   access rights. CDMs also allow determining the importance of
+                   a subset of the data in generating particular samples.",
+  month         =  aug,
+  year          =  2023,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2308.01937"
+}
+
+@ARTICLE{Dwork2018-tr,
+  title         = "Privacy-preserving prediction",
+  author        = "Dwork, Cynthia and Feldman, Vitaly",
+  abstract      = "Ensuring differential privacy of models learned from
+                   sensitive user data is an important goal that has been
+                   studied extensively in recent years. It is now known that
+                   for some basic learning problems, especially those involving
+                   high-dimensional data, producing an accurate private model
+                   requires much more data than learning without privacy. At
+                   the same time, in many applications it is not necessary to
+                   expose the model itself. Instead users may be allowed to
+                   query the prediction model on their inputs only through an
+                   appropriate interface. Here we formulate the problem of
+                   ensuring privacy of individual predictions and investigate
+                   the overheads required to achieve it in several standard
+                   models of classification and regression. We first describe a
+                   simple baseline approach based on training several models on
+                   disjoint subsets of data and using standard private
+                   aggregation techniques to predict. We show that this
+                   approach has nearly optimal sample complexity for
+                   (realizable) PAC learning of any class of Boolean functions.
+                   At the same time, without strong assumptions on the data
+                   distribution, the aggregation step introduces a substantial
+                   overhead. We demonstrate that this overhead can be avoided
+                   for the well-studied class of thresholds on a line and for a
+                   number of standard settings of convex regression. The
+                   analysis of our algorithm for learning thresholds relies
+                   crucially on strong generalization guarantees that we
+                   establish for all differentially private prediction
+                   algorithms.",
+  month         =  mar,
+  year          =  2018,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "1803.10266"
+}
+
+@ARTICLE{Zhu2023-kk,
+  title         = "Uniform-in-time Wasserstein stability bounds for (noisy)
+                   stochastic gradient descent",
+  author        = "Zhu, Lingjiong and Gurbuzbalaban, Mert and Raj, Anant and
+                   Simsekli, Umut",
+  abstract      = "Algorithmic stability is an important notion that has proven
+                   powerful for deriving generalization bounds for practical
+                   algorithms. The last decade has witnessed an increasing
+                   number of stability bounds for different algorithms applied
+                   on different classes of loss functions. While these bounds
+                   have illuminated various properties of optimization
+                   algorithms, the analysis of each case typically required a
+                   different proof technique with significantly different
+                   mathematical tools. In this study, we make a novel
+                   connection between learning theory and applied probability
+                   and introduce a unified guideline for proving Wasserstein
+                   stability bounds for stochastic optimization algorithms. We
+                   illustrate our approach on stochastic gradient descent (SGD)
+                   and we obtain time-uniform stability bounds (i.e., the bound
+                   does not increase with the number of iterations) for
+                   strongly convex losses and non-convex losses with additive
+                   noise, where we recover similar results to the prior art or
+                   extend them to more general cases by using a single proof
+                   technique. Our approach is flexible and can be generalizable
+                   to other popular optimizers, as it mainly requires
+                   developing Lyapunov functions, which are often readily
+                   available in the literature. It also illustrates that
+                   ergodicity is an important component for obtaining
+                   time-uniform bounds -- which might not be achieved for
+                   convex or non-convex losses unless additional noise is
+                   injected to the iterates. Finally, we slightly stretch our
+                   analysis technique and prove time-uniform bounds for SGD
+                   under convex and non-convex losses (without additional
+                   additive noise), which, to our knowledge, is novel.",
+  month         =  may,
+  year          =  2023,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML",
+  eprint        = "2305.12056"
+}
+
+@INPROCEEDINGS{Hardt2016-ng,
+  title       = "Train faster, generalize better: Stability of stochastic
+                 gradient descent",
+  booktitle   = "International Conference on Machine Learning",
+  author      = "Hardt, Moritz and Recht, Ben and Singer, Yoram",
+  pages       = "1225--1234",
+  institution = "PMLR",
+  year        =  2016
+}
+
+@ARTICLE{Laurent2000-ym,
+  title   = "Adaptive estimation of a quadratic functional by model selection",
+  author  = "Laurent, Beatrice and Massart, Pascal",
+  journal = "Annals of Statistics",
+  year    =  2000
+}
+
+@ARTICLE{Kadkhodaie2023-fw,
+  title         = "Generalization in diffusion models arises from
+                   geometry-adaptive harmonic representation",
+  author        = "Kadkhodaie, Zahra and Guth, Florentin and Simoncelli, Eero P
+                   and Mallat, St{\'e}phane",
+  abstract      = "High-quality samples generated with score-based reverse
+                   diffusion algorithms provide evidence that deep neural
+                   networks (DNN) trained for denoising can learn
+                   high-dimensional densities, despite the curse of
+                   dimensionality. However, recent reports of memorization of
+                   the training set raise the question of whether these
+                   networks are learning the ``true'' continuous density of the
+                   data. Here, we show that two denoising DNNs trained on
+                   non-overlapping subsets of a dataset learn nearly the same
+                   score function, and thus the same density, with a
+                   surprisingly small number of training images. This strong
+                   generalization demonstrates an alignment of powerful
+                   inductive biases in the DNN architecture and/or training
+                   algorithm with properties of the data distribution. We
+                   analyze these, demonstrating that the denoiser performs a
+                   shrinkage operation in a basis adapted to the underlying
+                   image. Examination of these bases reveals oscillating
+                   harmonic structures along contours and in homogeneous image
+                   regions. We show that trained denoisers are inductively
+                   biased towards these geometry-adaptive harmonic
+                   representations by demonstrating that they arise even when
+                   the network is trained on image classes such as
+                   low-dimensional manifolds, for which the harmonic basis is
+                   suboptimal. Additionally, we show that the denoising
+                   performance of the networks is near-optimal when trained on
+                   regular image classes for which the optimal basis is known
+                   to be geometry-adaptive and harmonic.",
+  month         =  oct,
+  year          =  2023,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.CV",
+  eprint        = "2310.02557"
+}
+
+@ARTICLE{Kearns1999-jq,
+  title    = "Algorithmic stability and sanity-check bounds for leave-one-out
+              cross-validation",
+  author   = "Kearns, M and Ron, D",
+  abstract = "In this article we prove sanity-check bounds for the error of the
+              leave-one-out cross-validation estimate of the generalization
+              error: that is, bounds showing that the worst-case error of this
+              estimate is not much worse than that of the training error
+              estimate. The name sanity check refers to the fact that although
+              we often expect the leave-one-out estimate to perform
+              considerably better than the training error estimate, we are here
+              only seeking assurance that its performance will not be
+              considerably worse. Perhaps surprisingly, such assurance has been
+              given only for limited cases in the prior literature on
+              cross-validation. Any nontrivial bound on the error of
+              leave-one-out must rely on some notion of algorithmic stability.
+              Previous bounds relied on the rather strong notion of hypothesis
+              stability, whose application was primarily limited to
+              nearest-neighbor and other local algorithms. Here we introduce
+              the new and weaker notion of error stability and apply it to
+              obtain sanity-check bounds for leave-one-out for other classes of
+              learning algorithms, including training error minimization
+              procedures and Bayesian algorithms. We also provide lower bounds
+              demonstrating the necessity of some form of error stability for
+              proving bounds on the error of the leave-one-out estimate, and
+              the fact that for training error minimization algorithms, in the
+              worst case such bounds must still depend on the
+              Vapnik-Chervonenkis dimension of the hypothesis class.",
+  journal  = "Neural Computation",
+  volume   =  11,
+  number   =  6,
+  pages    = "1427--1453",
+  year     =  1999,
+  language = "en"
+}
+
+@ARTICLE{Devroye1979-du,
+  title     = "Distribution-free performance bounds for potential function
+               rules",
+  author    = "Devroye, L and Wagner, T",
+  abstract  = "In the discrimination problem the random variable
+               \textbackslashtheta , known to take values in \{1,
+               \textbackslashcdots ,M\} , is estimated from the random vector X
+               . All that is known about the joint distribution of (X,
+               \textbackslashtheta) is that which can be inferred from a sample
+               (X\_\{1\}, \textbackslashtheta\_\{1\}), \textbackslashcdots
+               ,(X\_\{n\}, \textbackslashtheta\_\{n\}) of size n drawn from
+               that distribution. A discrimination nde is any procedure which
+               determines a decision \textbackslashhat\{ \textbackslashtheta\}
+               for \textbackslashtheta from X and (X\_\{1\},
+               \textbackslashtheta\_\{1\}) , \textbackslashcdots , (X\_\{n\},
+               \textbackslashtheta\_\{n\}) . For rules which are determined by
+               potential functions it is shown that the mean-square difference
+               between the probability of error for the nde and its deleted
+               estimate is bounded by A/ \textbackslashsqrt\{n\} where A is an
+               explicitly given constant depending only on M and the potential
+               function. The O(n ^\{-1/2\}) behavior is shown to be the best
+               possible for one of the most commonly encountered rules of this
+               type.",
+  journal   = "IEEE Transactions on Information Theory",
+  publisher = "IEEE",
+  volume    =  25,
+  number    =  5,
+  pages     = "601--604",
+  month     =  sep,
+  year      =  1979
+}
+
+@ARTICLE{Weed2019-sn,
+  title     = "Sharp asymptotic and finite-sample rates of convergence of
+               empirical measures in Wasserstein distance",
+  author    = "Weed, Jonathan and Bach, Francis",
+  abstract  = "The Wasserstein distance between two probability measures on a
+               metric space is a measure of closeness with applications in
+               statistics, probability, and machine learning. In this work, we
+               consider the fundamental question of how quickly the empirical
+               measure obtained from $n$ independent samples from $\mu$
+               approaches $\mu$ in the Wasserstein distance of any order. We
+               prove sharp asymptotic and finite-sample results for this rate
+               of convergence for general measures on general compact metric
+               spaces. Our finite-sample results show the existence of
+               multi-scale behavior, where measures can exhibit radically
+               different rates of convergence as $n$ grows.",
+  journal   = "Bernoulli (Andover.)",
+  publisher = "Bernoulli Society for Mathematical Statistics and Probability",
+  volume    =  25,
+  number    = "4A",
+  pages     = "2620--2648",
+  month     =  nov,
+  year      =  2019,
+  language  = "en"
+}
+
+@ARTICLE{Hyvarinen2005-zz,
+  title    = "Estimation of {Non-Normalized} Statistical Models by Score
+              Matching",
+  author   = "Hyv{\"a}rinen, Aapo",
+  journal  = "Journal of Machine Learning Research",
+  volume   =  6,
+  number   =  24,
+  pages    = "695--709",
+  year     =  2005
+}
+
+@ARTICLE{Bolley2007-zx,
+  title     = "Quantitative concentration inequalities for empirical measures
+               on non-compact spaces",
+  author    = "Bolley, Fran{\c c}ois and Guillin, Arnaud and Villani,
+               C{\'e}dric",
+  journal   = "Probab. Theory Related Fields",
+  publisher = "Springer Science and Business Media LLC",
+  volume    =  137,
+  number    = "3-4",
+  pages     = "541--593",
+  month     =  mar,
+  year      =  2007,
+  language  = "en"
+}
+
+@ARTICLE{Fournier2015-sd,
+  title     = "On the rate of convergence in Wasserstein distance of the
+               empirical measure",
+  author    = "Fournier, Nicolas and Guillin, Arnaud",
+  journal   = "Probability Theory and Related Fields",
+  publisher = "Springer Science and Business Media LLC",
+  volume    =  162,
+  number    = "3-4",
+  pages     = "707--738",
+  month     =  aug,
+  year      =  2015,
+  language  = "en"
+}
+
+@BOOK{Bobkov2019-tx,
+  title     = "One-dimensional empirical measures, order statistics, and
+               kantorovich transport distances",
+  author    = "Bobkov, Sergey and Ledoux, Michel",
+  publisher = "American Mathematical Society",
+  series    = "Memoirs of the American Mathematical Society",
+  month     =  dec,
+  year      =  2019,
+  address   = "Providence, RI",
+  language  = "en"
+}
+
+@ARTICLE{Somepalli2023-gx,
+  title         = "Understanding and mitigating copying in diffusion models",
+  author        = "Somepalli, Gowthami and Singla, Vasu and Goldblum, Micah and
+                   Geiping, Jonas and Goldstein, Tom",
+  abstract      = "Images generated by diffusion models like Stable Diffusion
+                   are increasingly widespread. Recent works and even lawsuits
+                   have shown that these models are prone to replicating their
+                   training data, unbeknownst to the user. In this paper, we
+                   first analyze this memorization problem in text-to-image
+                   diffusion models. While it is widely believed that
+                   duplicated images in the training set are responsible for
+                   content replication at inference time, we observe that the
+                   text conditioning of the model plays a similarly important
+                   role. In fact, we see in our experiments that data
+                   replication often does not happen for unconditional models,
+                   while it is common in the text-conditional case. Motivated
+                   by our findings, we then propose several techniques for
+                   reducing data replication at both training and inference
+                   time by randomizing and augmenting image captions in the
+                   training set.",
+  month         =  may,
+  year          =  2023,
+  copyright     = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG",
+  eprint        = "2305.20086"
+}
+
+@inproceedings{Li2023-cf,
+  title={On the generalization properties of diffusion models},
+  author={Li, Puheng and Li, Zhong and Zhang, Huishuai and Bian, Jiang},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2023}
+}
+
+@INPROCEEDINGS{Radford2021-cb,
+  title     = "Learning Transferable Visual Models From Natural Language
+               Supervision",
+  booktitle = "International Conference on Machine Learning",
+  author    = "Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh,
+               Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish
+               and Askell, Amanda and Mishkin, Pamela and Clark, Jack and
+               Krueger, Gretchen and Sutskever, Ilya",
+  year      =  2021
+}
+
+@INPROCEEDINGS{Rombach2022-kn,
+  title           = "High-resolution image synthesis with latent diffusion
+                     models",
+  booktitle       = "Proceedings of the {IEEE/CVF} Conference on Computer
+                     Vision and Pattern Recognition ({CVPR})",
+  author          = "Rombach, Robin and Blattmann, Andreas and Lorenz, Dominik
+                     and Esser, Patrick and Ommer, Bjorn",
+  publisher       = "IEEE",
+  month           =  jun,
+  year            =  2022,
+  conference      = "2022 IEEE/CVF Conference on Computer Vision and Pattern
+                     Recognition (CVPR)",
+  location        = "New Orleans, LA, USA"
+}
+
+@INPROCEEDINGS{Saharia2022-zc,
+  title     = "Photorealistic {Text-to-Image} Diffusion Models with Deep
+               Language Understanding",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Saharia, Chitwan and Chan, William and Saxena, Saurabh and Li,
+               Lala and Whang, Jay and Denton, Emily L and Ghasemipour, Kamyar
+               and Gontijo Lopes, Raphael and Karagol Ayan, Burcu and Salimans,
+               Tim and Ho, Jonathan and Fleet, David J and Norouzi, Mohammad",
+  year      =  2022
+}
+
+@article{Ramesh2022-ac,
+  title={Hierarchical text-conditional image generation with clip latents},
+  author={Ramesh, Aditya and Dhariwal, Prafulla and Nichol, Alex and Chu, Casey and Chen, Mark},
+  journal={arXiv preprint arXiv:2204.06125},
+  year={2022}
+}
+
+
+@INPROCEEDINGS{Nichol2022-tr,
+  title     = "{GLIDE}: Towards Photorealistic Image Generation and Editing
+               with {Text-Guided} Diffusion Models",
+  booktitle = "International Conference on Machine
+               Learning",
+  author    = "Nichol, Alexander Quinn and Dhariwal, Prafulla and Ramesh,
+               Aditya and Shyam, Pranav and Mishkin, Pamela and Mcgrew, Bob and
+               Sutskever, Ilya and Chen, Mark",
+  year      =  2022
+}
+
+@INPROCEEDINGS{Dhariwal2021-yo,
+  title     = "Diffusion Models Beat {GANs} on Image Synthesis",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Dhariwal, Prafulla and Nichol, Alexander",
+  year      =  2021
+}
+
+@inproceedings{Kong2020-dy,
+  title={DiffWave: A Versatile Diffusion Model for Audio Synthesis},
+  author={Kong, Zhifeng and Ping, Wei and Huang, Jiaji and Zhao, Kexin and Catanzaro, Bryan},
+  booktitle={International Conference on Learning Representations},
+  year={2021},
+}
+
+@INPROCEEDINGS{Feng2021-gt,
+  title           = "When do {GANs} replicate? On the choice of dataset size",
+  booktitle       = "2021 {IEEE/CVF} International Conference on Computer
+                     Vision ({ICCV})",
+  author          = "Feng, Qianli and Guo, Chenqi and Benitez-Quiroz, Fabian
+                     and Martinez, Aleix",
+  publisher       = "IEEE",
+  month           =  oct,
+  year            =  2021,
+  conference      = "2021 IEEE/CVF International Conference on Computer Vision
+                     (ICCV)",
+  location        = "Montreal, QC, Canada"
+}
+
+@INPROCEEDINGS{Yoon2023-dq,
+  title     = "Diffusion Probabilistic Models Generalize when They Fail to
+               Memorize",
+  booktitle = "{ICML} 2023 Workshop on Structured Probabilistic Inference \&
+               Generative Modeling",
+  author    = "Yoon, Taeho and Choi, Joo Young and Kwon, Sehyun and Ryu, Ernest
+               K",
+  year      =  2023
+}
+
+@INPROCEEDINGS{Van_den_Burg2021-cn,
+  title     = "On Memorization in Probabilistic Deep Generative Models",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "van den Burg, Gerrit and Williams, Chris",
+  editor    = "Ranzato, M and Beygelzimer, A and Dauphin, Y and Liang, P S and
+               Vaughan, J Wortman",
+  publisher = "Curran Associates, Inc.",
+  volume    =  34,
+  pages     = "27916--27928",
+  year      =  2021
+}
+
+@INPROCEEDINGS{Bousquet2020-dj,
+  title     = "Synthetic Data Generators -- Sequential and Private",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Bousquet, Olivier and Livni, Roi and Moran, Shay",
+  editor    = "Larochelle, H and Ranzato, M and Hadsell, R and Balcan, M F and
+               Lin, H",
+  publisher = "Curran Associates, Inc.",
+  volume    =  33,
+  pages     = "7114--7124",
+  year      =  2020
+}
+
+@INPROCEEDINGS{Feldman2020-vo,
+  title     = "What Neural Networks Memorize and Why: Discovering the Long Tail
+               via Influence Estimation",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Feldman, Vitaly and Zhang, Chiyuan",
+  editor    = "Larochelle, H and Ranzato, M and Hadsell, R and Balcan, M F and
+               Lin, H",
+  publisher = "Curran Associates, Inc.",
+  volume    =  33,
+  pages     = "2881--2891",
+  year      =  2020
+}
+
+@INPROCEEDINGS{Feldman2020-en,
+  title     = "Does learning require memorization? a short tale about a long
+               tail",
+  booktitle = "Proceedings of the 52nd Annual {ACM} {SIGACT} Symposium on
+               Theory of Computing",
+  author    = "Feldman, Vitaly",
+  abstract  = "State-of-the-art results on image recognition tasks are achieved
+               using over-parameterized learning algorithms that (nearly)
+               perfectly fit the training set and are known to fit well even
+               random labels. This tendency to memorize seemingly useless
+               training data labels is not explained by existing theoretical
+               analyses. Memorization of the training data also presents
+               significant privacy risks when the training data contains
+               sensitive personal information and thus it is important to
+               understand whether such memorization is necessary for accurate
+               learning. We provide a simple conceptual explanation and a
+               theoretical model demonstrating that for natural data
+               distributions memorization of labels is necessary for achieving
+               close-to-optimal generalization error. The model is motivated
+               and supported by the results of several recent empirical works.
+               In our model, data is sampled from a mixture of subpopulations
+               and the frequencies of these subpopulations are chosen from some
+               prior. The model allows to quantify the effect of not fitting
+               the training data on the generalization performance of the
+               learned classifier and demonstrates that memorization is
+               necessary whenever frequencies are long-tailed. Image and text
+               data are known to follow such distributions and therefore our
+               results establish a formal link between these empirical
+               phenomena. Our results also have concrete implications for the
+               cost of ensuring differential privacy in learning.",
+  publisher = "Association for Computing Machinery",
+  pages     = "954--959",
+  series    = "STOC 2020",
+  month     =  jun,
+  year      =  2020,
+  address   = "New York, NY, USA",
+  keywords  = "Generalization, Interpolation, Long-tailed Distribution,
+               Overfitting, Privacy-preserving Learning",
+  location  = "Chicago, IL, USA"
+}
+
+@INPROCEEDINGS{Heusel2017-zv,
+  title     = "{GANs} Trained by a Two {Time-Scale} Update Rule Converge to a
+               Local Nash Equilibrium",
+  booktitle = "Advances in Neural Information Processing Systems",
+  author    = "Heusel, Martin and Ramsauer, Hubert and Unterthiner, Thomas and
+               Nessler, Bernhard and Hochreiter, Sepp",
+  editor    = "Guyon, I and Luxburg, U Von and Bengio, S and Wallach, H and
+               Fergus, R and Vishwanathan, S and Garnett, R",
+  publisher = "Curran Associates, Inc.",
+  volume    =  30,
+  year      =  2017
+}
+
+@INPROCEEDINGS{Karras2022-us,
+  title     = "Elucidating the design space of diffusion-based generative models",
+  author    = "Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli",
+  editor    = "{S. Koyejo and S. Mohamed and A. Agarwal and D. Belgrave and K.
+               Cho and A. Oh}",
+  booktitle = "Advances in Neural Information Processing Systems",
+  year      =  2022
+}
+
+@INPROCEEDINGS{Klochkov2021-kj,
+  title     = "Stability and Deviation Optimal Risk Bounds with Convergence Rate
+               {O}(1/n)",
+  author    = "Klochkov, Yegor and Zhivotovskiy, Nikita",
+  editor    = "Ranzato, M and Beygelzimer, A and Dauphin, Y and Liang, P S and
+               Vaughan, J Wortman",
+  booktitle = "Advances in Neural Information Processing Systems",
+  publisher = "Curran Associates, Inc.",
+  volume    =  34,
+  pages     = "5065--5076",
+  year      =  2021
+}
+
+@inproceedings{Shah2023-ka,
+  title={Learning mixtures of {G}aussians using the {DDPM} objective},
+  author={Shah, Kulin and Chen, Sitan and Klivans, Adam},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2023}
+}
+
+
+@ARTICLE{Zhang2021-ly,
+  title     = "Understanding deep learning (still) requires rethinking
+               generalization",
+  author    = "Zhang, Chiyuan and Bengio, Samy and Hardt, Moritz and Brain,
+               Google and Recht, Benjamin and Vinyals, Oriol",
+  journal   = "Communications of the ACM",
+  publisher = "ACM New York, NY, USA",
+  volume    =  64,
+  number    =  3,
+  pages     = "107--115",
+  year      =  2021
+}
+
+@ARTICLE{Bartlett2021-tf,
+  title   = "Deep learning: a statistical viewpoint",
+  author  = "Bartlett, Peter L and Montanari, Andrea and Rakhlin, Alexander",
+  journal = "Acta Numerica",
+  volume  =  30,
+  pages   = "87–201",
+  year    =  2021
+}
+
+@INPROCEEDINGS{Carlini2023-jj,
+  title     = "Extracting training data from diffusion models",
+  author    = "Carlini, Nicolas and Hayes, Jamie and Nasr, Milad and Jagielski,
+               Matthew and Sehwag, Vikash and Tramer, Florian and Balle, Borja
+               and Ippolito, Daphne and Wallace, Eric",
+  booktitle = "32nd USENIX Security Symposium (USENIX Security 23)",
+  pages     = "5253--5270",
+  year      =  2023
+}
+
+@ARTICLE{Gu2023-gf,
+  title         = "On Memorization in Diffusion Models",
+  author        = "Gu, Xiangming and Du, Chao and Pang, Tianyu and Li, Chongxuan
+                   and Lin, Min and Wang, Ye",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "Due to their capacity to generate novel and high-quality
+                   samples, diffusion models have attracted significant research
+                   interest in recent years. Notably, the typical training
+                   objective of diffusion models, i.e., denoising score
+                   matching, has a closed-form optimal solution that can only
+                   generate training data replicating samples. This indicates
+                   that a memorization behavior is theoretically expected, which
+                   contradicts the common generalization ability of
+                   state-of-the-art diffusion models, and thus calls for a
+                   deeper understanding. Looking into this, we first observe
+                   that memorization behaviors tend to occur on smaller-sized
+                   datasets, which motivates our definition of effective model
+                   memorization (EMM), a metric measuring the maximum size of
+                   training data at which a learned diffusion model approximates
+                   its theoretical optimum. Then, we quantify the impact of the
+                   influential factors on these memorization behaviors in terms
+                   of EMM, focusing primarily on data distribution, model
+                   configuration, and training procedure. Besides comprehensive
+                   empirical results identifying the influential factors, we
+                   surprisingly find that conditioning training data on
+                   uninformative random labels can significantly trigger the
+                   memorization in diffusion models. Our study holds practical
+                   significance for diffusion model users and offers clues to
+                   theoretical research in deep generative models. Code is
+                   available at https://github.com/sail-sg/DiffMemorize.",
+  month         =  oct,
+  year          =  2023,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@INPROCEEDINGS{Somepalli2023-bn,
+  title     = "Diffusion Art or Digital Forgery? Investigating Data Replication
+               in Diffusion Models",
+  author    = "Somepalli, Gowthami and Singla, Vasu and Goldblum, Micah and
+               Geiping, Jonas and Goldstein, Tom",
+  booktitle = "2023 IEEE/CVF Conference on Computer Vision and Pattern
+               Recognition (CVPR)",
+  publisher = "IEEE",
+  pages     = "6048--6058",
+  abstract  = "Cutting-edge diffusion models produce images with high quality
+               and customizability, enabling them to be used for commercial art
+               and graphic design purposes. But do diffusion models create
+               unique works of art, or are they replicating content directly
+               from their training sets? In this work, we study image retrieval
+               frameworks that enable us to compare generated images with
+               training samples and detect when content has been replicated.
+               Applying our frameworks to diffusion models trained on multiple
+               datasets including Oxford flowers, Celeb-A, ImageNet, and LAION,
+               we discuss how factors such as training set size impact rates of
+               content replication. We also identify cases where diffusion
+               models, including the popular Stable Diffusion model, blatantly
+               copy from their training data. Project page:
+               https://somepago.github.io/diffrep.html",
+  month     =  jun,
+  year      =  2023
+}
+
+@INPROCEEDINGS{Raginsky2017-hz,
+  title     = "Non-convex learning via Stochastic Gradient Langevin Dynamics: a
+               nonasymptotic analysis",
+  author    = "Raginsky, Maxim and Rakhlin, Alexander and Telgarsky, Matus",
+  editor    = "Kale, Satyen and Shamir, Ohad",
+  booktitle = "Proceedings of the 2017 Conference on Learning Theory",
+  publisher = "PMLR",
+  volume    =  65,
+  pages     = "1674--1703",
+  abstract  = "Stochastic Gradient Langevin Dynamics (SGLD) is a popular variant
+               of Stochastic Gradient Descent, where properly scaled isotropic
+               Gaussian noise is added to an unbiased estimate of the gradient
+               at each iteration. This modest change allows SGLD to escape local
+               minima and suffices to guarantee asymptotic convergence to global
+               minimizers for sufficiently regular non-convex objectives. The
+               present work provides a nonasymptotic analysis in the context of
+               non-convex learning problems, giving finite-time guarantees for
+               SGLD to find approximate minimizers of both empirical and
+               population risks. As in the asymptotic setting, our analysis
+               relates the discrete-time SGLD Markov chain to a continuous-time
+               diffusion process. A new tool that drives the results is the use
+               of weighted transportation cost inequalities to quantify the rate
+               of convergence of SGLD to a stationary distribution in the
+               Euclidean $2$-Wasserstein distance.",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2017
+}
+
+@INPROCEEDINGS{Charles2018-gl,
+  title     = "Stability and Generalization of Learning Algorithms that Converge
+               to Global Optima",
+  author    = "Charles, Zachary and Papailiopoulos, Dimitris",
+  editor    = "Dy, Jennifer and Krause, Andreas",
+  booktitle = "Proceedings of the 35th International Conference on Machine
+               Learning",
+  publisher = "PMLR",
+  volume    =  80,
+  pages     = "745--754",
+  abstract  = "We establish novel generalization bounds for learning algorithms
+               that converge to global minima. We derive black-box stability
+               results that only depend on the convergence of a learning
+               algorithm and the geometry around the minimizers of the empirical
+               risk function. The results are shown for non-convex loss
+               functions satisfying the Polyak-Lojasiewicz (PL) and the
+               quadratic growth (QG) conditions, which we show arise for 1-layer
+               neural networks with leaky ReLU activations and deep neural
+               networks with linear activations. We use our results to establish
+               the stability of first-order methods such as stochastic gradient
+               descent (SGD), gradient descent (GD), randomized coordinate
+               descent (RCD), and the stochastic variance reduced gradient
+               method (SVRG), in both the PL and the strongly convex setting.
+               Our results match or improve state-of-the-art generalization
+               bounds and can easily extend to similar optimization algorithms.
+               Finally, although our results imply comparable stability for SGD
+               and GD in the PL setting, we show that there exist simple
+               quadratic models with multiple local minima where SGD is stable
+               but GD is not.",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2018
+}
+
+@INPROCEEDINGS{Richards2021-br,
+  title     = "Stability \& Generalisation of Gradient Descent for Shallow
+               Neural Networks without the Neural Tangent Kernel",
+  author    = "Richards, Dominic and Kuzborskij, Ilja",
+  editor    = "Beygelzimer, A and Dauphin, Y and Liang, P and Vaughan, J Wortman",
+  booktitle = "Advances in Neural Information Processing Systems",
+  year      =  2021
+}
+
+@INPROCEEDINGS{Bassily2020-xq,
+  title     = "Stability of Stochastic Gradient Descent on Nonsmooth Convex
+               Losses",
+  author    = "Bassily, Raef and Feldman, Vitaly and Guzmán, Cristóbal and
+               Talwar, Kunal",
+  editor    = "Larochelle, H and Ranzato, M and Hadsell, R and Balcan, M F and
+               Lin, H",
+  booktitle = "Advances in Neural Information Processing Systems",
+  publisher = "Curran Associates, Inc.",
+  volume    =  33,
+  pages     = "4381--4391",
+  year      =  2020
+}
+
+@INPROCEEDINGS{Yang2022-eq,
+  title     = "Generalization and Memorization: The Bias Potential Model",
+  author    = "Yang, Hongkang and E, Weinan",
+  editor    = "Bruna, Joan and Hesthaven, Jan and Zdeborova, Lenka",
+  booktitle = "Proceedings of the 2nd Mathematical and Scientific Machine
+               Learning Conference",
+  publisher = "PMLR",
+  volume    =  145,
+  pages     = "1013--1043",
+  abstract  = "Models for learning probability distributions such as generative
+               models and density estimators be- have quite differently from
+               models for learning functions. One example is found in the memo-
+               rization phenomenon, namely the ultimate convergence to the
+               empirical distribution, that occurs in generative adversarial
+               networks (GANs). For this reason, the issue of generalization is
+               more subtle than that for supervised learning. For the bias
+               potential model, we show that dimension- independent
+               generalization accuracy is achievable if early stopping is
+               adopted, despite that in the long term, the model either
+               memorizes the samples or diverges.",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2022
+}
+
+@ARTICLE{De-Bortoli2022-tv,
+  title    = "Convergence of denoising diffusion models under the manifold
+              hypothesis",
+  author   = "De Bortoli, Valentin",
+  journal  = "Transactions on Machine Learning Research",
+  abstract = "Denoising diffusion models are a recent class of generative models
+              exhibiting state-of-the-art performance in image and audio
+              synthesis. Such models approximate the time-reversal of a forward
+              noising process from a target distribution to a reference density,
+              which is usually Gaussian. Despite their strong empirical results,
+              the theoretical analysis of such models remains limited. In
+              particular, all current approaches crucially assume that the
+              target density admits a density w.r.t. the Lebesgue measure. This
+              does not cover settings where the target distribution is supported
+              on a lower-dimensional manifold or is given by some empirical
+              distribution. In this paper, we bridge this gap by providing the
+              first convergence results for diffusion models in this more
+              general setting. In particular, we provide quantitative bounds on
+              the Wasserstein distance of order one between the target data
+              distribution and the generative distribution of the diffusion
+              model.",
+  year     =  2022
+}
+
+@article{Yang2022-hq,
+  title={A mathematical framework for learning probability distributions},
+  author={Yang, Hongkang},
+  journal={arXiv preprint arXiv:2212.11481},
+  year={2022}
+}
+
+@ARTICLE{Wang2024-jc,
+  title         = "Diffusion models learn low-dimensional distributions via
+                   subspace clustering",
+  author        = "Wang, Peng and Zhang, Huijie and Zhang, Zekai and Chen, Siyi
+                   and Ma, Yi and Qu, Qing",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "Recent empirical studies have demonstrated that diffusion
+                   models can effectively learn the image distribution and
+                   generate new samples. Remarkably, these models can achieve
+                   this even with a small number of training samples despite a
+                   large image dimension, circumventing the curse of
+                   dimensionality. In this work, we provide theoretical insights
+                   into this phenomenon by leveraging key empirical
+                   observations: (i) the low intrinsic dimensionality of image
+                   data, (ii) a union of manifold structure of image data, and
+                   (iii) the low-rank property of the denoising autoencoder in
+                   trained diffusion models. These observations motivate us to
+                   assume the underlying data distribution of image data as a
+                   mixture of low-rank Gaussians and to parameterize the
+                   denoising autoencoder as a low-rank model according to the
+                   score function of the assumed distribution. With these
+                   setups, we rigorously show that optimizing the training loss
+                   of diffusion models is equivalent to solving the canonical
+                   subspace clustering problem over the training samples. Based
+                   on this equivalence, we further show that the minimal number
+                   of samples required to learn the underlying distribution
+                   scales linearly with the intrinsic dimensions under the above
+                   data and model assumptions. This insight sheds light on why
+                   diffusion models can break the curse of dimensionality and
+                   exhibit the phase transition in learning distributions.
+                   Moreover, we empirically establish a correspondence between
+                   the subspaces and the semantic representations of image data,
+                   facilitating image editing. We validate these results with
+                   corroborated experimental results on both simulated
+                   distributions and image datasets.",
+  month         =  sep,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@INPROCEEDINGS{Pabbaraju2023-ar,
+  title     = "Provable benefits of score matching",
+  author    = "Pabbaraju, Chirag and Rohatgi, Dhruv and Sevekari, Anish Prasad
+               and Lee, Holden and Moitra, Ankur and Risteski, Andrej",
+  editor    = "Oh, A and Naumann, T and Globerson, A and Saenko, K and Hardt, M
+               and Levine, S",
+  booktitle = "Advances in Neural Information Processing Systems",
+  publisher = "Curran Associates, Inc.",
+  volume    =  36,
+  pages     = "61306--61326",
+  year      =  2023
+}
+
+@ARTICLE{Gatmiry2024-ds,
+  title         = "Learning mixtures of Gaussians using diffusion models",
+  author        = "Gatmiry, Khashayar and Kelner, Jonathan and Lee, Holden",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "We give a new algorithm for learning mixtures of $k$
+                   Gaussians (with identity covariance in $\mathbb{R}^n$) to TV
+                   error $\varepsilon$, with quasi-polynomial ($O(n^{\text{poly
+                   log}\left(\frac{n+k}{\varepsilon}\right)})$) time and sample
+                   complexity, under a minimum weight assumption. Unlike
+                   previous approaches, most of which are algebraic in nature,
+                   our approach is analytic and relies on the framework of
+                   diffusion models. Diffusion models are a modern paradigm for
+                   generative modeling, which typically rely on learning the
+                   score function (gradient log-pdf) along a process
+                   transforming a pure noise distribution, in our case a
+                   Gaussian, to the data distribution. Despite their dazzling
+                   performance in tasks such as image generation, there are few
+                   end-to-end theoretical guarantees that they can efficiently
+                   learn nontrivial families of distributions; we give some of
+                   the first such guarantees. We proceed by deriving
+                   higher-order Gaussian noise sensitivity bounds for the score
+                   functions for a Gaussian mixture to show that that they can
+                   be inductively learned using piecewise polynomial regression
+                   (up to poly-logarithmic degree), and combine this with known
+                   convergence results for diffusion models. Our results extend
+                   to continuous mixtures of Gaussians where the mixing
+                   distribution is supported on a union of $k$ balls of constant
+                   radius. In particular, this applies to the case of Gaussian
+                   convolutions of distributions on low-dimensional manifolds,
+                   or more generally sets with small covering number.",
+  month         =  apr,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@article{Chen2024-pf,
+  title={Learning general {G}aussian mixtures with efficient score matching},
+  author={Chen, Sitan and Kontonis, Vasilis and Shah, Kulin},
+  journal={arXiv preprint arXiv:2404.18893},
+  year={2024}
+}
+
+
+@INPROCEEDINGS{Chen2023-an,
+  title     = "Score Approximation, Estimation and Distribution Recovery of
+               Diffusion Models on Low-Dimensional Data",
+  author    = "Chen, Minshuo and Huang, Kaixuan and Zhao, Tuo and Wang, Mengdi",
+  editor    = "Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and
+               Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan",
+  booktitle = "Proceedings of the 40th International Conference on Machine
+               Learning",
+  publisher = "PMLR",
+  volume    =  202,
+  pages     = "4672--4712",
+  abstract  = "Diffusion models achieve state-of-the-art performance in various
+               generation tasks. However, their theoretical foundations fall far
+               behind. This paper studies score approximation, estimation, and
+               distribution recovery of diffusion models, when data are
+               supported on an unknown low-dimensional linear subspace. Our
+               result provides sample complexity bounds for distribution
+               estimation using diffusion models. We show that with a properly
+               chosen neural network architecture, the score function can be
+               both accurately approximated and efficiently estimated. Further,
+               the generated distribution based on the estimated score function
+               captures the data geometric structures and converges to a close
+               vicinity of the data distribution. The convergence rate depends
+               on subspace dimension, implying that diffusion models can
+               circumvent the curse of data ambient dimensionality.",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2023
+}
+
+@INPROCEEDINGS{Attia2022-ee,
+  title     = "Uniform Stability for First-Order Empirical Risk Minimization",
+  author    = "Attia, Amit and Koren, Tomer",
+  editor    = "Loh, Po-Ling and Raginsky, Maxim",
+  booktitle = "Proceedings of Thirty Fifth Conference on Learning Theory",
+  publisher = "PMLR",
+  volume    =  178,
+  pages     = "3313--3332",
+  abstract  = "We consider the problem of designing uniformly stable first-order
+               optimization algorithms for empirical risk minimization. Uniform
+               stability is often used to obtain generalization error bounds for
+               optimization algorithms, and we are interested in a general
+               approach to achieve it. For Euclidean geometry, we suggest a
+               black-box conversion which given a smooth optimization algorithm,
+               produces a uniformly stable version of the algorithm while
+               maintaining its convergence rate up to logarithmic factors. Using
+               this reduction we obtain a (nearly) optimal algorithm for smooth
+               optimization with convergence rate $\tildeO(1/T^2)$ and uniform
+               stability $O(T^2/n)$, resolving an open problem of Chen et al.
+               (2018); Attia and Koren (2021). For more general geometries, we
+               develop a variant of Mirror Descent for smooth optimization with
+               convergence rate $\tildeO(1/T)$ and uniform stability $O(T/n)$,
+               leaving open the question of devising a general conversion method
+               as in the Euclidean case.",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2022
+}
+
+@ARTICLE{Elisseeff2005-wx,
+  title   = "Stability of Randomized Learning Algorithms",
+  author  = "Elisseeff, Andre",
+  journal = "The Journal of Machine Learning Research",
+  volume  =  6,
+  pages   = "55--79",
+  year    =  2005
+}
+
+@ARTICLE{Eberle2016-te,
+  title    = "Reflection couplings and contraction rates for diffusions",
+  author   = "Eberle, Andreas",
+  journal  = "Probability Theory and Related Fields",
+  volume   =  166,
+  number   =  3,
+  pages    = "851--886",
+  abstract = "We consider contractivity for diffusion semigroups w.r.t.
+              Kantorovich ($$L\textasciicircum1$$Wasserstein) distances based on
+              appropriately chosen concave functions. These distances are
+              inbetween total variation and usual Wasserstein distances. It is
+              shown that by appropriate explicit choices of the underlying
+              distance, contractivity with rates of close to optimal order can
+              be obtained in several fundamental classes of examples where
+              contractivity w.r.t. standard Wasserstein distances fails.
+              Applications include overdamped Langevin diffusions with locally
+              non-convex potentials, products of these processes, and systems of
+              weakly interacting diffusions, both of mean-field and nearest
+              neighbour type.",
+  month    =  dec,
+  year     =  2016
+}
+
+@ARTICLE{Haussmann1986-hw,
+  title     = "Time Reversal of Diffusions",
+  author    = "Haussmann, U G and Pardoux, E",
+  journal   = "The Annals of Probability",
+  publisher = "Institute of Mathematical Statistics",
+  volume    =  14,
+  number    =  4,
+  pages     = "1188--1205",
+  year      =  1986,
+  keywords  = "diffusion process, Kolmogorov equation, Markov process,
+               Martingale problem, Time reversal"
+}
+
+@article{Potaptchik2024-ue,
+  title={Linear convergence of diffusion models under the manifold hypothesis},
+  author={Potaptchik, Peter and Azangulov, Iskander and Deligiannidis, George},
+  journal={arXiv preprint arXiv:2410.09046},
+  year={2024}
+}
+@ARTICLE{Cribari-Neto2000-qf,
+  title   = "A note on inverse moments of binomial variates",
+  author  = "Cribari-Neto, Francisco and Garcia, Nancy Lopes and Vasconcellos,
+             Klaus L P",
+  journal = "Brazilian Review of Econometrics",
+  volume  =  20,
+  number  =  2,
+  pages   = "269--277",
+  year    =  2000
+}
+
+@article{Azangulov2024-uf,
+  title={Convergence of diffusion models under the manifold hypothesis in high-dimensions},
+  author={Azangulov, Iskander and Deligiannidis, George and Rousseau, Judith},
+  journal={arXiv preprint arXiv:2409.18804},
+  year={2024}
+} 
+
+@INPROCEEDINGS{Tang2024-qk,
+  title     = "Adaptivity of Diffusion Models to Manifold Structures",
+  author    = "Tang, Rong and Yang, Yun",
+  booktitle = "International Conference on Artificial
+               Intelligence and Statistics",
+year=2024
+}
+
+@ARTICLE{Song2021-aj,
+  title   = "How to train your energy-based models",
+  author  = "Song, Yang and Kingma, Diederik P",
+  journal = "arXiv preprint arXiv:2101. 03288",
+  year    =  2021
+}
+
+@INPROCEEDINGS{Karras2024-cw,
+  title     = "Analyzing and Improving the Training Dynamics of Diffusion Models",
+  author    = "Karras, Tero and Aittala, Miika and Lehtinen, Jaakko and
+               Hellsten, Janne and Aila, Timo and Laine, Samuli",
+  booktitle = "Proceedings of the IEEE/CVF Conference on Computer Vision and
+               Pattern Recognition (CVPR)",
+  pages     = "24174--24184",
+  month     =  jun,
+  year      =  2024
+}
+
+@PHDTHESIS{Aamari2017-he,
+  title    = "Convergence Rates for Geometric Inference",
+  author   = "Aamari, Eddie",
+  month    =  sep,
+  year     =  2017,
+  keywords = "Non-asymptotic statistics ; geometric inference ; minimax rates ;
+              manifold learning ; Statistiques non-asymptotiques ; inférence
+              géométrique ; vitesses minimax ; apprentissage de variétés",
+  school   = "Université Paris-Saclay"
+}
+
+@ARTICLE{Aamari2019-gk,
+  title     = "Estimating the reach of a manifold",
+  author    = "Aamari, Eddie and Kim, Jisu and Chazal, Frédéric and Michel,
+               Bertrand and Rinaldo, Alessandro and Wasserman, Larry",
+  journal   = "Electronic Journal of Statistics",
+  publisher = "Institute of Mathematical Statistics and Bernoulli Society",
+  volume    =  13,
+  number    =  1,
+  pages     = "1359--1399",
+  year      =  2019,
+  keywords  = "Geometric inference, minimax risk, reach"
+}
+@ARTICLE{Majka2020-lp,
+  title     = "Nonasymptotic bounds for sampling algorithms without
+               log-concavity",
+  author    = "Majka, Mateusz B and Mijatovic, Aleksandar and Szpruch, Lukasz",
+  journal   = "Ann. Appl. Probab.",
+  publisher = "Institute of Mathematical Statistics",
+  volume    =  30,
+  number    =  4,
+  pages     = "1534--1581",
+  month     =  aug,
+  year      =  2020,
+  language  = "en"
+}
+
+@ARTICLE{Eberle2019-ai,
+  title     = "Quantitative contraction rates for {M}arkov chains on general state
+               spaces",
+  author    = "Eberle, Andreas and Majka, Mateusz B",
+  journal   = "Electronic Journal of Probability",
+  publisher = "Institute of Mathematical Statistics and Bernoulli Society",
+  volume    =  24,
+  pages     = "1--36",
+  abstract  = "We investigate the problem of quantifying contraction
+               coefficients of Markov transition kernels in Kantorovich ($L^1$
+               Wasserstein) distances. For diffusion processes, relatively
+               precise quantitative bounds on contraction rates have recently
+               been derived by combining appropriate couplings with carefully
+               designed Kantorovich distances. In this paper, we partially carry
+               over this approach from diffusions to Markov chains. We derive
+               quantitative lower bounds on contraction rates for Markov chains
+               on general state spaces that are powerful if the dynamics is
+               dominated by small local moves. For Markov chains on $\mathbb
+               R^d$ with isotropic transition kernels, the general bounds can be
+               used efficiently together with a coupling that combines maximal
+               and reflection coupling. The results are applied to Euler
+               discretizations of stochastic differential equations with
+               non-globally contractive drifts, and to the Metropolis adjusted
+               Langevin algorithm for sampling from a class of probability
+               measures on high dimensional state spaces that are not globally
+               log-concave.",
+  month     =  jan,
+  year      =  2019,
+  keywords  = "60J05; 60J22; 65C05; 65C30; 65C40; Couplings; Euler schemes;
+               Markov chains; Metropolis algorithm; quantitative bounds;
+               Wasserstein distances",
+  language  = "en"
+}
+
+@inproceedings{sohl2015deep,
+  title={Deep unsupervised learning using nonequilibrium thermodynamics},
+  author={Sohl-Dickstein, Jascha and Weiss, Eric and Maheswaranathan, Niru and Ganguli, Surya},
+  booktitle={International Conference on Machine Learning},
+  year={2015},
+}
+
+@inproceedings{esser2024scaling,
+  title={Scaling rectified flow transformers for high-resolution image synthesis},
+  author={Esser, Patrick and Kulal, Sumith and Blattmann, Andreas and Entezari, Rahim and M{\"u}ller, Jonas and Saini, Harry and Levi, Yam and Lorenz, Dominik and Sauer, Axel and Boesel, Frederic and others},
+  booktitle={Forty-first international conference on machine learning},
+  year={2024}
+}
+
+@article{watson2023novo,
+  title={De novo design of protein structure and function with {RFdiffusion}},
+  author={Watson, Joseph L and Juergens, David and Bennett, Nathaniel R and Trippe, Brian L and Yim, Jason and Eisenach, Helen E and Ahern, Woody and Borst, Andrew J and Ragotte, Robert J and Milles, Lukas F and others},
+  journal={Nature},
+  volume={620},
+  number={7976},
+  pages={1089--1100},
+  year={2023},
+  publisher={Nature Publishing Group UK London}
+}
+
+@BOOK{Wainwright2019-rz,
+  title     = "High-Dimensional Statistics: A Non-Asymptotic Viewpoint",
+  author    = "Wainwright, Martin J",
+  publisher = "Cambridge University Press",
+  series    = "Cambridge Series in Statistical and Probabilistic Mathematics",
+  year      =  2019
+}
+
+@ARTICLE{Dupuis2025-au,
+  title         = "Algorithm- and data-dependent generalization bounds for
+                   score-based generative models",
+  author        = "Dupuis, Benjamin and Shariatian, Dario and Haddouche, Maxime
+                   and Durmus, Alain and Simsekli, Umut",
+  journal       = "arXiv [stat.ML]",
+  abstract      = "Score-based generative models (SGMs) have emerged as one of
+                   the most popular classes of generative models. A substantial
+                   body of work now exists on the analysis of SGMs, focusing
+                   either on discretization aspects or on their statistical
+                   performance. In the latter case, bounds have been derived,
+                   under various metrics, between the true data distribution and
+                   the distribution induced by the SGM, often demonstrating
+                   polynomial convergence rates with respect to the number of
+                   training samples. However, these approaches adopt a largely
+                   approximation theory viewpoint, which tends to be overly
+                   pessimistic and relatively coarse. In particular, they fail
+                   to fully explain the empirical success of SGMs or capture the
+                   role of the optimization algorithm used in practice to train
+                   the score network. To support this observation, we first
+                   present simple experiments illustrating the concrete impact
+                   of optimization hyperparameters on the generalization ability
+                   of the generated distribution. Then, this paper aims to
+                   bridge this theoretical gap by providing the first
+                   algorithmic- and data-dependent generalization analysis for
+                   SGMs. In particular, we establish bounds that explicitly
+                   account for the optimization dynamics of the learning
+                   algorithm, offering new insights into the generalization
+                   behavior of SGMs. Our theoretical findings are supported by
+                   empirical results on several datasets.",
+  month         =  jun,
+  year          =  2025,
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML"
+}
+
+@INPROCEEDINGS{Williams2024-qj,
+  title     = "Score-Optimal Diffusion Schedules",
+  author    = "Williams, Christopher and Campbell, Andrew and Doucet, Arnaud and
+               Syed, Saifuddin",
+  booktitle = "The Thirty-eighth Annual Conference on Neural Information
+               Processing Systems",
+  year      =  2024
+}
+
+@ARTICLE{Dupuis2025-mq,
+  title         = "Understanding the Generalization Error of Markov algorithms
+                   through Poissonization",
+  author        = "Dupuis, Benjamin and Haddouche, Maxime and Deligiannidis,
+                   George and Simsekli, Umut",
+  journal       = "arXiv [stat.ML]",
+  abstract      = "Using continuous-time stochastic differential equation (SDE)
+                   proxies to stochastic optimization algorithms has proven
+                   fruitful for understanding their generalization abilities. A
+                   significant part of these approaches are based on the
+                   so-called ``entropy flows'', which greatly simplify the
+                   generalization analysis. Unfortunately, such well-structured
+                   entropy flows cannot be obtained for most discrete-time
+                   algorithms, and the existing SDE approaches remain limited to
+                   specific noise and algorithmic structures. We aim to
+                   alleviate this issue by introducing a generic framework for
+                   analyzing the generalization error of Markov algorithms
+                   through `Poissonization', a continuous-time approximation of
+                   discrete-time processes with formal approximation guarantees.
+                   Through this approach, we first develop a novel entropy flow,
+                   which directly leads to PAC-Bayesian generalization bounds.
+                   We then draw novel links to modified versions of the
+                   celebrated logarithmic Sobolev inequalities (LSI), identify
+                   cases where such LSIs are satisfied, and obtain improved
+                   bounds. Beyond its generality, our framework allows
+                   exploiting specific properties of learning algorithms. In
+                   particular, we incorporate the noise structure of different
+                   algorithm types - namely, those with additional noise
+                   injections (noisy) and those without (non-noisy) - through
+                   various technical tools. This illustrates the capacity of our
+                   methods to achieve known (yet, Poissonized) and new
+                   generalization bounds.",
+  month         =  feb,
+  year          =  2025,
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML"
+}
+
+@INPROCEEDINGS{Mou2018-bz,
+  title     = "Generalization bounds of sgld for non-convex learning: Two
+               theoretical viewpoints",
+  author    = "Mou, Wenlong and Wang, Liwei and Zhai, Xiyu and Zheng, Kai",
+  editor    = "{Bubeck, Sébastien and Perchet, Vianney and Rigollet, Philippe}",
+  booktitle = "Proceedings of the 31st Conference On Learning Theory",
+  publisher = "PMLR",
+  volume    =  75,
+  pages     = "605--638",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2018
+}
+
+
+@INPROCEEDINGS{Pensia2018-md,
+  title     = "Generalization Error Bounds for Noisy, Iterative Algorithms",
+  author    = "Pensia, Ankit and Jog, Varun and Loh, Po-Ling",
+  booktitle = "2018 IEEE International Symposium on Information Theory (ISIT)",
+  pages     = "546--550",
+  abstract  = "In statistical learning theory, generalization error is used to
+               quantify the degree to which a supervised machine learning
+               algorithm may overfit to training data. Recent work [Xu and
+               Raginsky (2017)] has established a bound on the generalization
+               error of empirical risk minimization based on the mutual
+               information I( S; W) between the algorithm input S and the
+               algorithm output W, when the loss function is sub-Gaussian. We
+               leverage these results to derive generalization error bounds for
+               a broad class of iterative algorithms that are characterized by
+               bounded, noisy updates with Markovian structure. Our bounds are
+               very general and are applicable to numerous settings of interest,
+               including stochastic gradient Langevin dynamics (SGLD) and
+               variants of the stochastic gradient Hamiltonian Monte Carlo
+               (SGHMC) algorithm. Furthermore, our error bounds hold for any
+               output function computed over the path of iterates, including the
+               last iterate of the algorithm or the average of subsets of
+               iterates, and also allow for non-uniform sampling of data in
+               successive updates of the algorithm.",
+  month     =  jun,
+  year      =  2018,
+  keywords  = "Iterative methods;Mutual information;Heuristic
+               algorithms;Training data;Gaussian noise;Machine learning
+               algorithms;generalization error;learning theory;stochastic
+               gradient descent;iterative algorithms;stability;mutual
+               information"
+}
+
+@inproceedings{NEURIPS2020_37693cfc,
+ author = {Simsekli, Umut and Sener, Ozan and Deligiannidis, George and Erdogdu, Murat A},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {H. Larochelle and M. Ranzato and R. Hadsell and M.F. Balcan and H. Lin},
+ pages = {5138--5151},
+ publisher = {Curran Associates, Inc.},
+ title = {Hausdorff Dimension, Heavy Tails, and Generalization in Neural Networks},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2020/file/37693cfc748049e45d87b8c7d8b9aacd-Paper.pdf},
+ volume = {33},
+ year = {2020}
+}
+
+@ARTICLE{Haddouche2024-de,
+  title         = "A {PAC}-Bayesian link between generalisation and flat minima",
+  author        = "Haddouche, Maxime and Viallard, Paul and Simsekli, Umut and
+                   Guedj, Benjamin",
+  editor        = "Kamath, Gautam and Loh, Po-Ling",
+  journal       = "arXiv [stat.ML]",
+  pages         = "481--511",
+  abstract      = "Modern machine learning usually involves predictors in the
+                   overparameterised setting (number of trained parameters
+                   greater than dataset size), and their training yields not
+                   only good performance on training data, but also good
+                   generalisation capacity. This phenomenon challenges many
+                   theoretical results, and remains an open problem. To reach a
+                   better understanding, we provide novel generalisation bounds
+                   involving gradient terms. To do so, we combine the PAC-Bayes
+                   toolbox with Poincaré and Log-Sobolev inequalities, avoiding
+                   an explicit dependency on the dimension of the predictor
+                   space. Our results highlight the positive influence of flat
+                   minima (being minima with a neighbourhood nearly minimising
+                   the learning problem as well) on generalisation performance,
+                   involving directly the benefits of the optimisation phase.",
+  series        = "Proceedings of Machine Learning Research",
+  month         =  feb,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML"
+}
+
+@INPROCEEDINGS{Neu2021-rh,
+  title     = "Information-Theoretic Generalization Bounds for Stochastic
+               Gradient Descent",
+  author    = "Neu, Gergely and Dziugaite, Gintare Karolina and Haghifam, Mahdi
+               and Roy, Daniel M",
+  booktitle = "Proceedings of Thirty Fourth Conference on Learning Theory",
+  publisher = "PMLR",
+  volume    =  134,
+  pages     = "3526--3545",
+  series    = "Proceedings of Machine Learning Research",
+  year      =  2021
+}
+
+@ARTICLE{Clerico2022-ij,
+  title         = "Generalisation under gradient descent via deterministic
+                   {PAC}-Bayes",
+  author        = "Clerico, Eugenio and Farghly, Tyler and Deligiannidis, George
+                   and Guedj, Benjamin and Doucet, Arnaud",
+  journal       = "arXiv [stat.ML]",
+  abstract      = "We establish disintegrated PAC-Bayesian generalisation bounds
+                   for models trained with gradient descent methods or
+                   continuous gradient flows. Contrary to standard practice in
+                   the PAC-Bayesian setting, our result applies to optimisation
+                   algorithms that are deterministic, without requiring any
+                   de-randomisation step. Our bounds are fully computable,
+                   depending on the density of the initial distribution and the
+                   Hessian of the training objective over the trajectory. We
+                   show that our framework can be applied to a variety of
+                   iterative optimisation algorithms, including stochastic
+                   gradient descent (SGD), momentum-based schemes, and damped
+                   Hamiltonian dynamics.",
+  month         =  sep,
+  year          =  2022,
+  archivePrefix = "arXiv",
+  primaryClass  = "stat.ML"
+}
+
+@ARTICLE{Srivastava2014-eh,
+  title   = "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
+  author  = "Srivastava, Nitish and Hinton, Geoffrey and Krizhevsky, Alex and
+             Sutskever, Ilya and Salakhutdinov, Ruslan",
+  journal = "Journal of Machine Learning Research",
+  volume  =  15,
+  number  =  56,
+  pages   = "1929--1958",
+  year    =  2014
+}
+
+@ARTICLE{Bishop1995-ww,
+  title   = "Training with Noise is Equivalent to Tikhonov Regularization",
+  author  = "Bishop, Chris M",
+  journal = "Neural Computation",
+  volume  =  7,
+  number  =  1,
+  pages   = "108--116",
+  year    =  1995
+}
+
+@ARTICLE{Sietsma1991-zo,
+  title    = "Creating artificial neural networks that generalize",
+  author   = "Sietsma, Jocelyn and Dow, Robert J F",
+  journal  = "Neural Networks",
+  volume   =  4,
+  number   =  1,
+  pages    = "67--79",
+  abstract = "We develop a technique to test the hypothesis that multilayered,
+              feed-forward networks with few units on the first hidden layer
+              generalize better than networks with many units in the first
+              layer. Large networks are trained to perform a classification task
+              and the redundant units are removed (“pruning”) to produce the
+              smallest network capable of performing the task. A technique for
+              inserting layers where pruning has introduced linear
+              inseparability is also described. Two tests of ability to
+              generalize are used—the ability to classify training inputs
+              corrupted by noise and the ability to classify new patterns from
+              each class. The hypothesis is found to be false for networks
+              trained with noisy inputs. Pruning to the minimum number of units
+              in the first layer produces networks which correctly classify the
+              training set but generalize poorly compared with larger networks.",
+  year     =  1991,
+  keywords = "Neural Networks, Back-propagation, Pattern recognition,
+              Generalization, Hidden units, Pruning"
+}
+
+@ARTICLE{Vary2024-ao,
+  title         = "Black-box uniform stability for non-Euclidean empirical risk
+                   minimization",
+  author        = "Vary, Simon and Martínez-Rubio, David and Rebeschini, Patrick",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "We study first-order algorithms that are uniformly stable for
+                   empirical risk minimization (ERM) problems that are convex
+                   and smooth with respect to $p$-norms, $p \geq 1$. We propose
+                   a black-box reduction method that, by employing properties of
+                   uniformly convex regularizers, turns an optimization
+                   algorithm for Hölder smooth convex losses into a uniformly
+                   stable learning algorithm with optimal statistical risk
+                   bounds on the excess risk, up to a constant factor depending
+                   on $p$. Achieving a black-box reduction for uniform stability
+                   was posed as an open question by (Attia and Koren, 2022),
+                   which had solved the Euclidean case $p=2$. We explore
+                   applications that leverage non-Euclidean geometry in
+                   addressing binary classification problems.",
+  month         =  dec,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@ARTICLE{Loaiza-Ganem2024-eu,
+  title         = "Deep generative models through the lens of the manifold
+                   hypothesis: A survey and new connections",
+  author        = "Loaiza-Ganem, Gabriel and Ross, Brendan Leigh and
+                   Hosseinzadeh, Rasa and Caterini, Anthony L and Cresswell,
+                   Jesse C",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "In recent years there has been increased interest in
+                   understanding the interplay between deep generative models
+                   (DGMs) and the manifold hypothesis. Research in this area
+                   focuses on understanding the reasons why commonly-used DGMs
+                   succeed or fail at learning distributions supported on
+                   unknown low-dimensional manifolds, as well as developing new
+                   models explicitly designed to account for manifold-supported
+                   data. This manifold lens provides both clarity as to why some
+                   DGMs (e.g. diffusion models and some generative adversarial
+                   networks) empirically surpass others (e.g. likelihood-based
+                   models such as variational autoencoders, normalizing flows,
+                   or energy-based models) at sample generation, and guidance
+                   for devising more performant DGMs. We carry out the first
+                   survey of DGMs viewed through this lens, making two novel
+                   contributions along the way. First, we formally establish
+                   that numerical instability of likelihoods in high ambient
+                   dimensions is unavoidable when modelling data with low
+                   intrinsic dimension. We then show that DGMs on learned
+                   representations of autoencoders can be interpreted as
+                   approximately minimizing Wasserstein distance: this result,
+                   which applies to latent diffusion models, helps justify their
+                   outstanding empirical results. The manifold lens provides a
+                   rich perspective from which to understand DGMs, and we aim to
+                   make this perspective more accessible and widespread.",
+  month         =  apr,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@ARTICLE{Huang2024-ky,
+  title         = "Denoising diffusion probabilistic models are optimally
+                   adaptive to unknown low dimensionality",
+  author        = "Huang, Zhihan and Wei, Yuting and Chen, Yuxin",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "The denoising diffusion probabilistic model (DDPM) has
+                   emerged as a mainstream generative model in generative AI.
+                   While sharp convergence guarantees have been established for
+                   the DDPM, the iteration complexity is, in general,
+                   proportional to the ambient data dimension, resulting in
+                   overly conservative theory that fails to explain its
+                   practical efficiency. This has motivated the recent work Li
+                   and Yan (2024a) to investigate how the DDPM can achieve
+                   sampling speed-ups through automatic exploitation of
+                   intrinsic low dimensionality of data. We strengthen this line
+                   of work by demonstrating, in some sense, optimal adaptivity
+                   to unknown low dimensionality. For a broad class of data
+                   distributions with intrinsic dimension $k$, we prove that the
+                   iteration complexity of the DDPM scales nearly linearly with
+                   $k$, which is optimal when using KL divergence to measure
+                   distributional discrepancy. Notably, our work is closely
+                   aligned with the independent concurrent work Potaptchik et
+                   al. (2024) -- posted two weeks prior to ours -- in
+                   establishing nearly linear-$k$ convergence guarantees for the
+                   DDPM.",
+  month         =  oct,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@ARTICLE{Wang1997-il,
+  title    = "Logarithmic Sobolev inequalities on noncompact Riemannian
+              manifolds",
+  author   = "Wang, Feng-Yu",
+  journal  = "Probability Theory and Related Fields",
+  volume   =  109,
+  number   =  3,
+  pages    = "417--424",
+  abstract = "This paper presents a dimension-free Harnack type inequality for
+              heat semigroups on manifolds, from which a dimension-free lower
+              bound is obtained for the logarithmic Sobolev constant on compact
+              manifolds and a new criterion is proved for the logarithmic
+              Sobolev inequalities (abbrev. LSI) on noncompact manifolds. As a
+              result, it is shown that LSI may hold even though the curvature of
+              the operator is negative everywhere.",
+  month    =  nov,
+  year     =  1997
+}
+
+@BOOK{Nesterov2018-yb,
+  title     = "Lectures on convex optimization",
+  author    = "Nesterov, Yurii",
+  publisher = "Springer International Publishing",
+  address   = "Cham, Switzerland",
+  edition   =  2,
+  abstract  = "This book provides a comprehensive, modern introduction to convex
+               optimization, a field that is becoming increasingly important in
+               applied mathematics, economics and finance, engineering, and
+               computer science, notably in data science and machine learning.",
+  series    = "Springer optimization and its applications",
+  month     =  dec,
+  year      =  2018,
+  language  = "en"
+}
+
+@ARTICLE{Kamb2024-ae,
+  title         = "An analytic theory of creativity in convolutional diffusion
+                   models",
+  author        = "Kamb, Mason and Ganguli, Surya",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "We obtain the first analytic, interpretable and predictive
+                   theory of creativity in convolutional diffusion models.
+                   Indeed, score-based diffusion models can generate highly
+                   creative images that lie far from their training data. But
+                   optimal score-matching theory suggests that these models
+                   should only be able to produce memorized training examples.
+                   To reconcile this theory-experiment gap, we identify two
+                   simple inductive biases, locality and equivariance, that: (1)
+                   induce a form of combinatorial creativity by preventing
+                   optimal score-matching; (2) result in a fully analytic,
+                   completely mechanistically interpretable, equivariant local
+                   score (ELS) machine that, (3) without any training can
+                   quantitatively predict the outputs of trained convolution
+                   only diffusion models (like ResNets and UNets) with high
+                   accuracy (median $r^2$ of $0.90, 0.91, 0.94$ on CIFAR10,
+                   FashionMNIST, and MNIST). Our ELS machine reveals a locally
+                   consistent patch mosaic model of creativity, in which
+                   diffusion models create exponentially many novel images by
+                   mixing and matching different local training set patches in
+                   different image locations. Our theory also partially predicts
+                   the outputs of pre-trained self-attention enabled UNets
+                   (median $r^2 \sim 0.75$ on CIFAR10), revealing an intriguing
+                   role for attention in carving out semantic coherence from
+                   local patch mosaics.",
+  month         =  dec,
+  year          =  2024,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}
+
+@ARTICLE{Beyler2025-tt,
+  title         = "Optimal denoising in score-based generative models: The role
+                   of data regularity",
+  author        = "Beyler, Eliot and Bach, Francis",
+  journal       = "arXiv [cs.LG]",
+  abstract      = "Score-based generative models achieve state-of-the-art
+                   sampling performance by denoising a distribution perturbed by
+                   Gaussian noise. In this paper, we focus on a single
+                   deterministic denoising step, and compare the optimal
+                   denoiser for the quadratic loss, we name ''full-denoising'',
+                   to the alternative ''half-denoising'' introduced by Hyvärinen
+                   (2024). We show that looking at the performances in term of
+                   distance between distribution tells a more nuanced story,
+                   with different assumptions on the data leading to very
+                   different conclusions. We prove that half-denoising is better
+                   than full-denoising for regular enough densities, while
+                   full-denoising is better for singular densities such as
+                   mixtures of Dirac measures or densities supported on a
+                   low-dimensional subspace. In the latter case, we prove that
+                   full-denoising can alleviate the curse of dimensionality
+                   under a linear manifold hypothesis.",
+  month         =  mar,
+  year          =  2025,
+  archivePrefix = "arXiv",
+  primaryClass  = "cs.LG"
+}

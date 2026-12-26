@@ -1,0 +1,386 @@
+\section{Equivalence of Diffusion Models and Stochastic Localization}
+\label{app:SLanddiffusions}
+
+Suppose that $(X_t)_{t \geq 0}$ follows the OU SDE defined in \eqref{eq:forwardOU}. Using the integration by parts formula for continuous semimartingales \citep{legall2016brownian},
+\begin{equation*}
+    \rmd(e^t X_t) = e^t X_t \rmd t + e^t \{-X_t \rmd t + \sqrt{2} \rmd B_t\} = \sqrt{2} e^t \rmd B_t.
+\end{equation*}
+By the Dubins--Schwarz theorem \citep[Theorem 5.13]{legall2016brownian}, there is a process $(\hat W_s)_{s \geq 0}$ such that
+\begin{equation*}
+    \hat W_{e^{2s} - 1} = \int_0^s \sqrt{2} e^r \rmd B_r
+\end{equation*}
+and $(\hat W_s)_{s \geq 0}$ is a standard Brownian motion with respect to the filtration $(\F_{\tau(s)})_{s \geq 0}$ where $\tau(s) = \frac{1}{2}\log(1 + s)$. Then, for all $s \in (0,\infty)$ we can write
+\begin{equation*}
+    e^{\tau(s)} X_{\tau(s)} = X_0 + \hat W_s.
+\end{equation*}
+If we set $U_0 = 0$ and
+\begin{equation*}
+    U_s := s e^{\tau(1/s)} X_{\tau(1/s)} = s X_0 + s \hat W_{1/s}
+\end{equation*}
+for $s \in (0,\infty)$, then we observe that $(U_s)_{s \geq 0}$ satisfies the definition of the stochastic localization process in \eqref{eq:SLprocess}, since the law of $(s \hat W_{1/s})_{s \geq 0}$ is the same as the law of $(W_s)_{s \geq 0}$. Thus the forward diffusion process and the stochastic localization process are equivalent under the chance of time variables $t(s) = \frac{1}{2} \log (1 + s^{-1})$.
+
+In addition, we see that conditioning on $U_s$ is equivalent to conditioning on $X_{t(s)}$ and thus $\mu_s$ and $q_{0|t}(\:\cdot\: | X_t)$ define the same distributions when $t = t(s)$. It follows that $\a_s(U_s)$ and $\m_t(X_t)$ have the same law and $\A_s(U_s)$ and $\Sig_t(X_t)$ have the same law when $t = t(s)$.
+
+\section{Proofs of Stochastic Localization Results}
+\label{app:proofofSLresults}
+
+Propositions \ref{prop:SLSDE} and \ref{prop:SLcovarianceasderivative} are well-known and we reproduce the proofs here for convenience. Proposition \ref{prop:SLSDE} can be found for example in \citet{eldan2013thin, alaoui2022information, alaoui2022sampling} and our proof of Proposition \ref{prop:SLcovarianceasderivative} is based on the argument on pages 8--9 of \citet{eldan2020taming}.
+
+\begin{proof}[Proof of Proposition \ref{prop:SLSDE}]
+From \eqref{eq:SLprocess}, we can deduce that
+\begin{equation*}
+    \mu_s(\rmd \x) = \frac{1}{Z_s} \myexp \Big\{ \x \cdot U_s - \frac{s}{2} \|\x\|^2 \Big\} p_{\data}(\rmd \x),
+\end{equation*}
+where $Z_s = \int_{\R^d} \exp{\x \cdot U_s - \frac{s}{2} \|\x\|^2} p_{\data}(\rmd \x)$ is the normalizing constant. Therefore,
+\begin{equation}
+\label{eq:logLs}
+    \rmd \log L_s(\x) = \x \cdot \rmd U_s - \frac{1}{2} \|\x\|^2 \rmd s - \rmd \log Z_s.
+\end{equation}
+Writing $h_s(\x) = \x \cdot U_s - \frac{s}{2} \|\x\|^2$ and using the definition of $U_s$ in \eqref{eq:SLprocess} plus $\rmd [W,W]_s = \rmd s$, we have $\rmd h_s(\x) = \x \cdot \rmd U_s - \frac{1}{2} \|\x\|^2 \rmd s$ and $\rmd [h(\x), h(\x)]_s = \|\x\|^2 \rmd s$. Since $h_s(\x)$ is a continuous semi-martingale and $\myexp$ is smooth, we may apply It\^o's lemma to $\exp{h_s(\x)}$ and integrate with respect to $p_{\data}(\x)$ to get
+\begin{align*}
+    \rmd Z_s & = \int_{\R^d} \Big(\rmd h_s(\x) + \frac{1}{2} \rmd [h(\x), h(\x)]_s \Big) e^{h_s(\x)} p_{\data}(\rmd \x) \\
+    & = \int_{\R^d} \x \cdot \rmd U_s e^{h_s(\x)} p_{\data}(\rmd \x) \\
+    & = Z_s (\a_s \cdot \rmd U_s).
+\end{align*}
+Then, via another application of It\^o's lemma, since $Z_s$ is continuous and $\log$ is smooth,
+\begin{align*}
+    \rmd \log Z_s & = \frac{\rmd Z_s}{Z_s} - \frac{1}{2} \frac{d [Z]_s}{Z_s^2} = \a_s \cdot \rmd U_s - \frac{1}{2} \|\a_s\|^2 \rmd s.
+\end{align*}
+Substituting this into \eqref{eq:logLs}, we see that
+\begin{align*}
+    \rmd \log L_s (\x) & = (\x - \a_s) \cdot (\rmd U_s - \a_s \rmd s) - \frac{1}{2} \|\x - \a_s\|^2 \rmd s \\
+    & = (\x - \a_s) \cdot \rmd W'_s - \frac{1}{2} \|\x - \a_s\|^2 \rmd s
+\end{align*}
+where we recall the definition of $(W'_s)_{s \geq 0}$ from \eqref{eq:reverseSLSDE}. The result then follows via a final application of It\^o's lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition \ref{prop:SLcovarianceasderivative}]
+First, using Proposition \ref{prop:SLSDE} we have
+\begin{align*}
+    \rmd \a_s & = \rmd \lr{\int_{\R^d} \x L_s(\x) p_{\data}(\rmd \x)} \\
+    & = \int_{\R^d} \x \rmd L_s(\x) p_{\data}(\rmd \x) \\
+    & = \int_{\R^d} \x \otimes (\x - \a_s) L_s(\x) \cdot \rmd W'_s \; p_{\data}(\rmd \x).
+\end{align*}
+This implies that
+\begin{align*}
+    \rmd \a_s & = \E[\mu_s]{\xi \otimes (\xi - \a_s)} \rmd W_s' = \A_s \cdot \rmd W_s'.
+\end{align*}
+It then follows from It\^o's isometry that
+\begin{equation*}
+    \frac{\rmd}{\rmd s} \E{\a_s^{\otimes 2}} = \E{\A_s^2}.
+\end{equation*}
+The result then follows from the fact that $\E{\A_s} = \E[\mu_s]{\xi^{\otimes 2}} - \E{\a_s^{\otimes 2}}$.
+\end{proof}
+
+\section{Adaptations Required to Handle a General Covariance of $p_{\data}$}
+\label{app:generalcovariance}
+
+We briefly outline the changes required in our proofs to handle a data distribution with a general covariance matrix. The main changes required are in the proofs of Lemmas \ref{lem:expectationbounds} and \ref{lem:E12bounds} and Proposition \ref{prop:convergenceforward}. In this section, we replace Assumption \ref{ass:secondmoment} with the following.
+
+\begin{assumption}
+\label{ass:generalcovariance}
+The data distribution $p_{\data}$ has finite second moments, with $M_2 := \E[p_{\data}]{\|X_0\|^2}$.
+\end{assumption}
+
+First, we note that the proofs of Lemmas \ref{lem:gradlogSDE}, \ref{lem:diffinequality} and \ref{lem:gradientformulae} go through unchanged, and so these results also hold in the more general setting. For Lemma \ref{lem:expectationbounds}, the proof of \eqref{eq:normgradientbound} can be adapted, replacing each time we use $\E{\|X_0\|^2} = d$ with $\E{\|X_0\|^2} = M_2$ and noting that since $X_0$ and $X_t - e^{-t} X_0$ are independent, we have $\E{\|X_t\|^2} = \E{\|(X_t - e^{-t} X_0)\ + e^{-t}X_0\|^2} = d \sigma_t^2 + e^{-2t} M_2$. We find that all instances of $M_2$ cancel in the final result and \eqref{eq:normgradientbound} holds unchanged. In addition, the proof of \eqref{eq:frobeniusnormbound} needs no alteration.
+
+The only change in the proof of Lemma \ref{lem:E12bounds} comes towards the end, when we assert that $\E{\Tr(\Sig_t)} = \E{\E{\|X_0\|^2 | X_t} - \| \E{X_0 | X_t} \|^2} \leq \E{\|X_0\|^2} = d$ for $t \in [1,T]$. Under Assumption \ref{ass:generalcovariance}, this becomes $\E{\Tr(\Sig_t)} \leq \E{\|X_0\|^2} = M_2$. Propagating this through the rest of the proof, we find that \eqref{eq:E2} should be replaced by
+\begin{equation}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(2)}_{t_k, s} \rmd s } \rmd t \lesssim \kappa M_2 + \kappa^2 d N.
+\end{equation}
+
+The final change that must be made is to Proposition \ref{prop:convergenceforward}, which must be replaced by the following more general version that can be proved along identical lines.
+
+\begin{proposition}
+\label{prop:generalconvergenceforward}
+Under Assumption \ref{ass:generalcovariance}, we have $\KL{q_T}{\pi_d} \lesssim (d + M_2) e^{-2T}$ for $T \geq 1$.
+\end{proposition}
+
+Putting all of these changes together, we arrive at the following more general version of Theorem \ref{thm:KLearlystoppedbound}.
+
+\begin{theorem}
+\label{thm:generalbound}
+Suppose that Assumptions \ref{ass:scoreapproximation} and \ref{ass:generalcovariance} hold, that $T \geq 1$, and that there is some $\kappa > 0$ such that for each $k = 0, \dots, N-1$ we have $\gamma_k \leq \kappa \min\{1, T-t_{k+1}\}$. Then,
+\begin{equation*}
+    \KL{q_{\delta}}{p_{t_N}} \lesssim \varepsilon^2_{\textup{score}} + \kappa^2 d N + \kappa d T + \kappa M_2 + (d + M_2) e^{-2T}.
+\end{equation*}
+\end{theorem}
+
+Theorem \ref{thm:generalbound} holds even in the case where the covariance is not strictly positive definite, and in the case where it is unknown to our diffusion model algorithm. Since we expect $M_2$ to scale linearly in $d$ in most cases, we consider this result to be in essentially the same spirit as Theorem \ref{thm:KLearlystoppedbound}.
+
+\section{Proof of Corollary \ref{cor:iterationcomplexity}}
+\label{app:corproof}
+
+\begin{proof}[Proof of Corollary \ref{cor:iterationcomplexity}]
+For convenience, we assume that $N$ is even. We take $t_0 = 0$, $t_{N/2} = T-1$, and $t_{N} = T-\delta$, and pick $t_1, \dots, t_{N-1}$ such that $t_0, \dots, t_{N/2}$ are linearly spaced on $[0,T-1]$ and $T - t_{N/2}, \dots, T - t_N$ are an exponentially decaying sequence from $1$ to $\delta$ (illustrated in Figure \ref{fig:stepsizes}).
+
+Then, $\gamma_k \leq \kappa \min \{1, T-t_{k+1}\}$ for each $k = 0, \dots, N-1$ if and only if $\kappa \geq (T-1)/(N/2)$ and $\kappa \geq (1/\delta)^{1/N} -  1$. The former is satisfied if we take $\kappa = \Omega \big(\frac{T}{N}\big)$ and the second is satisfied provided that $\kappa = \Omega \big(\frac{\log(1/\delta)}{N}\big)$, since $N \geq \log(1/\delta)$ and $e^x \leq 1 + (e-1)x$ for $x \leq 1$. Therefore, for some $\kappa = \Theta\big(\frac{T + \log(1/\delta)}{N}\big)$ we have $\gamma_k \leq \kappa \min\{1, T-t_{k+1}\}$ for each $k = 0, \dots, N-1$, proving the first part of Corollary \ref{cor:iterationcomplexity}.
+
+For the second part, suppose that we set $T = \frac{1}{2} \log \big( \frac{d}{\varepsilon_{\textup{score}}^2} \big)$ and $N = \Theta\big(\frac{d (T + \log(1/\delta))^2}{\varepsilon_\textup{score}^2}\big)$. Then, we have $\kappa^2 d N = O(\varepsilon_{\textup{score}}^2)$, $\kappa d T = O(\varepsilon_{\textup{score}}^2)$, and $d e^{-2T} = O(\varepsilon_{\textup{score}}^2)$. We may therefore apply Theorem \ref{thm:KLearlystoppedbound} to get that $\KL{q_{\delta}}{p_{t_N}} = O(\varepsilon_{\textup{score}}^2)$. The bound on the iteration complexity then follows since $T$ depends only logarithmically on $d$ and $\varepsilon_{\textup{score}}$.
+\end{proof}
+
+\section{Omitted Proofs from Section \ref{sec:mainproofs}}
+\label{app:proofssection}
+
+Here, we provide the proofs of Lemmas \ref{lem:gradlogSDE}, \ref{lem:diffinequality}, \ref{lem:gradientformulae}, \ref{lem:expectationbounds} and \ref{lem:E12bounds} which were omitted from Section \ref{sec:mainproofs}.
+
+\begin{proof}[Proof of Lemma \ref{lem:gradlogSDE}]
+Recall that the reverse process $(Y_t)_{t \in [0,T]}$ satisfies
+\begin{equation*}
+    \rmd Y_t = \{Y_t + 2 \nabla \log q_{T-t}(Y_t) \} \rmd t + \sqrt{2} \rmd B'_t.
+\end{equation*}
+Since $\nabla \log q_{T-t}(\x)$ is smooth for $t \in [0,T)$, by It\^o's lemma we can write 
+\begin{multline}
+\label{eq:gradlogito}
+    \rmd (\nabla \log q_{T-t}(Y_t)) =\lrcb{\nabla^2 \log q_{T-t}(X_t) \cdot \{Y_t + 2 \nabla \log q_{T-t}(Y_t)\} + \Delta (\nabla \log q_{T-t})(Y_t) } \rmd t \\ + \frac{\rmd (\nabla \log q_{T-t})(Y_t)}{\rmd t} \rmd t + \sqrt{2} \nabla^2 \log q_{T-t}(Y_t) \cdot \rmd B_t'.
+\end{multline}
+The Fokker--Planck equation for the forward process is
+\begin{equation*}
+    \rmd q_t(\x) = \{ - \nabla \cdot (- \x q_t(\x)) + \Delta q_t(\x) \} \rmd t,
+\end{equation*}
+from which we can deduce
+\begin{equation*}
+    \rmd (\log q_t) (\x) = \{ d + \x \cdot \nabla \log q_t(\x) + \Delta \log q_t(\x) + \|\nabla \log q_t(\x)\|^2 \} \rmd t.
+\end{equation*}
+It follows that
+\begin{multline*}
+    \frac{\rmd (\nabla \log q_{T-t})}{\rmd t}(\x) = - \{ \nabla \log q_{T-t}(\x) + \nabla^2 \log q_{T-t}(\x) \cdot \x + \nabla (\Delta \log q_{T-t}(\x)) \\ + 2 \nabla^2 \log q_{T-t}(\x) \cdot \nabla \log q_{T-t}(\x) \},
+\end{multline*}
+by interchanging the order of the derivative operators. Substituting this into (\ref{eq:gradlogito}) and simplifying, we obtain the desired result.
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:diffinequality}]
+First, expanding \eqref{eq:expectationderivative1} we get
+\begin{align*}
+    & \frac{\rmd}{\rmd t} \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} + 2 \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} \\ 
+    & \hspace{20mm} - 2 e^{-(t-s)} \frac{\rmd}{\rmd t} \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)} \\ 
+    & \hspace{40mm} - 2 e^{-(t-s)} \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)} \\
+    & \hspace{0mm} =  2 \E[Q]{\| \nabla^2 \log q_{T-t}(Y_t) \|^2_F}.
+\end{align*}
+Combined with \eqref{eq:expectationderivative2}, this shows that
+\begin{equation*}
+    \frac{\rmd}{\rmd t} \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} + 2 \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} = 2 \E[Q]{\| \nabla^2 \log q_{T-t}(Y_t) \|^2_F}.
+\end{equation*}
+Then,
+\begin{align*}
+    \frac{\rmd E_{s,t}}{\rmd t} & = \frac{\rmd}{\rmd t} \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} - 2 \frac{\rmd}{\rmd t} \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)} \\
+    & = 2 \E[Q]{\| \nabla^2 \log q_{T-t}(Y_t) \|^2_F} - 2 \E[Q]{\|\nabla \log q_{T-t}(Y_t)\|^2} \\
+    & \hspace{10mm} + 2 \E[Q]{\nabla \log q_{T-s}(Y_s) \cdot \nabla \log q_{T-t}(Y_t)}
+\end{align*}
+which rearranges to give \eqref{eq:lemdiffinequality}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:gradientformulae}]
+Part (i) is a classical result, sometimes known as Tweedie's formula \citep{robbins1956empirical}. Part (ii) has been established in previous works (see e.g. \citet[Lemma C.2]{debortoli2022convergence} or \citet[Lemma 4.13]{lee2023convergence}). We provide proofs of both results for reference.
+
+For (i), we have
+\begin{equation*}
+    \nabla \log q_t(\x_t) = \frac{1}{q_t(\x_t)} \int_{\R^d} \nabla \log q_{t | 0}(\x_t | \x_0) q_{0,t}(\x_0, \x_t) \rmd \x_0.
+\end{equation*}
+Since $q_{t|0}(\x_t | \x_0) = \N(\x_t; \x_0 e^{-t}, \sigma_t^2 I)$, it follows that $\nabla \log q_{t|0}(\x_t | \x_0) = -\sigma_t^{-2}(\x_t - \x_0 e^{-t})$. Therefore,
+\begin{align*}
+    \nabla \log q_{t}(\x_t) & = \E[q_{0 | t}(\cdot | \x_t)]{- \sigma_t^{-2}(\x_t - X_0 e^{-t})} \\
+    & = - \sigma_t^{-2} \x_t + e^{-t} \sigma_t^{-2} \m_t.
+\end{align*}
+
+For (ii), we can write
+\begin{align*}
+    & \hspace{5mm} \nabla^2 \log q_t(\x_t) \\
+    & = \frac{1}{q_t(\x_t)} \int_{\R^d} \nabla^2 \log q_{t | 0}(\x_t | \x_0) q_{0,t}(\x_0, \x_t) \rmd \x_0 \\
+    & \hspace{5mm} + \frac{1}{q_t(\x_t)} \int_{\R^d} (\nabla \log q_{t|0}(\x_t | \x_0)(\nabla \log q_{t|0}(\x_t | \x_0))^T q_{0,t}(\x_0, \x_t) \rmd \x_0 \\
+    & \hspace{5mm} - \frac{1}{q_t(\x_t^2)} \lr{\int_{\R^d} \nabla \log q_{t | 0}(\x_t | \x_0) q_{0,t}(\x_0, \x_t) \rmd \x_0}\lr{\int_{\R^d} \nabla \log q_{t | 0}(\x_t | \x_0) q_{0,t}(\x_0, \x_t) \rmd \x_0}^T \\
+    & = - \frac{1}{\sigma_t^2} I + \E[q_{0|t}(\cdot | \x_t)]{\sigma_t^{-4}(\x_t - X_0 e^{-t})(\x_t - X_0 e^{-t})^T} \\
+    & \hspace{5mm} - \E[q_{0|t}(\cdot | \x_t)]{- \sigma_t^2(\x_t - X_0 e^{-t})}\E[q_{0|t}(\cdot| \x_t)]{- \sigma_t^2(\x_t - X_0 e^{-t})}^T \\
+    & = - \sigma_t^{-2} I + \sigma_t^{-4} {\cov}_{q_{0|t}(\cdot | \x_t)}(\x_t - X_0 e^{-t}) \\
+    & = - \sigma_t^{-2} I + e^{-2t} \sigma_t^{-4} \Sig_t.
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:expectationbounds}]
+First, using the first part of Lemma \ref{lem:gradientformulae} and expanding, we see that
+\begin{align*}
+    \E[q_t]{\|\nabla \log q_t(X_t) \|^2} % & = \sigma_t^{-4} \E{\|\x_t - e^{-t} \m_t\|^2} \\
+    & = \sigma_t^{-4} \E{\|X_t\|^2} - 2 e^{-t} \sigma_t^{-4} \E{X_t \cdot \m_t} + e^{-2t} \sigma_t^{-4} \E{\|\m_t\|^2},
+\end{align*}
+where all expectations are with respect to $X_t \sim q_t$. Then, 
+\begin{equation*}
+    \E{X_t \cdot \m_t} = \E{ X_t \cdot \E{X_0|X_t}  } = \E{X_t \cdot X_0} = \E{ X_0 \cdot \E{X_t|X_0}  } =  e^{-t} \E{\|X_0\|^2} = d e^{-t}.
+\end{equation*}
+Also, $\Tr(\Sig_t) = \E{\|X_0\|^2 | \x_t} - \|\m_t\|^2$, so $\E{\|\m_t\|^2} = d - \E{\Tr(\Sig_t)}$. We conclude that
+\begin{align*}
+    \E[q_t]{\|\nabla \log q_t(X_t) \|^2} % & = d \sigma_t^{-4} - 2 e^{-2t} \sigma_t^{-4} + d e^{-2t} \sigma_t^{-4} - e^{-2t} \sigma_t^{-4} \E{\Tr(\Sig_t)} \\
+    & = d \sigma_t^{-2} - \dot \sigma_t \sigma_t^{-3} \E{\Tr(\Sig_t)},
+    % & \leq d \sigma_t^{-2},
+\end{align*}
+where we have used $\dot \sigma_t \sigma_t = e^{-2t}$. This implies that
+\begin{equation*}
+    \E[Q]{ \| \nabla \log q_{T-s}(Y_s) \|^2} \leq d \sigma_{T-s}^{-2}.
+\end{equation*}
+
+Second, using the second part of Lemma \ref{lem:gradientformulae} along with the definition $\|A\|_F^2 = \Tr(A^T A)$ and expanding, we see that
+\begin{equation*}
+    \E[q_t]{\|\nabla^2 \log q_t(X_t)\|^2_F} = d \sigma_t^{-4} - 2 \dot \sigma_t \sigma_t^{-5} \E{\Tr (\Sig_t)} + \dot \sigma_t^2 \sigma_t^{-6} \E{\Tr(\Sig_t^2)}.
+  \end{equation*}
+Taking traces in Lemma \ref{lem:keySLresult}, we get
+\begin{equation*}
+    \frac{\sigma_t^4}{2 e^{-2t}} \frac{\rmd}{\rmd t} \E{\Tr(\Sig_t)} =\frac{\sigma_t^4}{2 \dot \sigma_t \sigma_t} \frac{\rmd}{\rmd t} \E{\Tr(\Sig_t)} =\frac{\sigma_t^3}{2 \dot \sigma_t} \frac{\rmd}{\rmd t} \E{\Tr(\Sig_t)} = \E{\Tr(\Sig_t^2)},
+\end{equation*}
+and since $\E{\Tr(\Sig_t^2)} \geq 0$, it follows that $\frac{\rmd}{\rmd t} \E{\Tr(\Sig_t)} \geq 0$. Therefore,
+\begin{align*}
+    \E[q_t]{\|\nabla^2 \log q_t(X_t)\|^2_F} & = d \sigma_t^{-4} - 2 \dot \sigma_t \sigma_t^{-5} \E{\Tr (\Sig_t)} + \frac{1}{2} \dot \sigma_t \sigma_t^{-3} \frac{\rmd}{\rmd t} \E{\Tr(\Sig_t)} \\
+    & \leq d \sigma_t^{-4} + \frac{1}{2} \frac{\rmd}{\rmd t} \Big( \sigma_t^{-4} \E{\Tr(\Sig_t)} \Big),
+\end{align*}
+where we have used that $\sigma_t \dot{\sigma}_t \leq 1$. This implies that
+\begin{align*}
+    \E[Q]{ \|\nabla^2 \log q_{T-t} (Y_t) \|_F^2 } & \leq d \sigma_{T-t}^{-4} + \frac{1}{2} \frac{\rmd}{\rmd r} \big( \sigma_r^{-4} \E{\Tr(\Sig_r)} \big) |_{r = T-t} \\
+    & \leq d \sigma_{T-t}^{-4} - \frac{1}{2} \frac{\rmd}{\rmd r} \big( \sigma_{T-r}^{-4} \E{\Tr(\Sig_{T-r})} \big) |_{r = t}.
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:E12bounds}]
+First we control the error terms $E^{(1)}_{t_k, s}$. If $s, t \in [0, T-1]$ then $\sigma_{T-s}^2, \sigma_{T-t}^2 \geq 1/2$ and so $E^{(1)}_{s,t} \leq 10 d$. We therefore have
+\begin{align*}
+    \sum_{k=0}^{M-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(1)}_{t_k, s} \rmd s } \rmd t & \leq 5 d \sum_{k=0}^{M-1} \gamma_k^2 \\
+    & \lesssim \kappa d T,
+\end{align*}
+since we have assumed that $\gamma_k \leq \kappa$. This proves the first part of \eqref{eq:E1}.
+
+If $s,t \in [T-1, T-\delta]$ then $(T-s) / 2 \leq \sigma^2_{T-s} \leq 2 (T-s)$ and similarly for $t$. Therefore,
+\begin{align*}
+    \sum_{k=M}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(1)}_{t_k, s} \rmd s } \rmd t & \leq 12d \sum_{k=M}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t (T-s)^{-2} \rmd s } \\
+    & \leq 12d \sum_{k=M}^{N-1} \frac{\gamma_k^2}{(T-t_{k+1})^2} \\
+    & \lesssim \kappa^2 d N 
+\end{align*}
+since we have assumed that $\gamma_k \leq \kappa (T-t_{k+1})$. This proves the second part of \eqref{eq:E1}.
+
+Next, we control the error terms $E^{(2)}_{t_k, s}$. Note that $\sigma_{T-t}^{-4}$ is increasing in $t$ and $\E{\Tr(\Sigma_{T-t})}$ is decreasing in $t$ by Lemma \ref{lem:keySLresult}. Therefore,
+\begin{align*}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(2)}_{t_k, s} \rmd s } \rmd t & \leq \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \lr{\sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_k})} - \sigma_{T-t}^{-4} \E{\Tr(\Sig_{T-t})}} \rmd t \\
+    & \leq \sum_{k=0}^{N-1} \gamma_k \lr{\sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_k})} - \sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_{k+1}})}}.
+    % & \leq \gamma_0 \sigma_T^{-4} \E{\Tr(\Sig_T)} + \sum_{k=1}^{N-1} \E{\Tr(\Sig_{T-t_k})} \lr{\gamma_k \sigma_{T-t_k}^{-4} - \gamma_{k-1} \sigma_{T-t_{k-1}}^{-4}}.
+\end{align*}
+We split this sum into $k = 0, \dots, M-1$ and $k = M, \dots, N-1$. For $k = 0, \dots, M-1$, we have $\gamma_k \sigma_{T-t_k}^{-4} \leq 4 \gamma_k \leq 4 \kappa$ and so
+\begin{align*}
+    & \hspace{5mm} \sum_{k=0}^{M-1} \gamma_k \lr{\sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_k})} - \sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_{k+1}})}} \\
+    & \leq 4 \kappa  \sum_{k=0}^{N-1}  \lr{\E{\Tr(\Sig_{T-t_k})} - \E{\Tr(\Sig_{T-t_{k+1}})}} \\
+    & \leq 4 \kappa \E{\Tr (\Sig_{T})}.
+\end{align*}
+For $k = M, \dots, N-1$ we have $\gamma_k \sigma_{T-t_k}^{-4} \leq 4 \gamma_k / (T-t_k)^2 \leq 4 \kappa / (T-t_k)$ and so
+\begin{align*}
+     & \hspace{5mm} \sum_{k=M}^{N-1} \gamma_k \lr{\sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_k})} - \sigma_{T-t_k}^{-4} \E{\Tr(\Sig_{T-t_{k+1}})}} \\
+     & \leq 4 \kappa \sum_{k=M}^{N-1} \frac{1}{(T-t_k)} \lr{\E{\Tr(\Sig_{T-t_k})} - \E{\Tr(\Sig_{T-t_{k+1}})}} \\
+     & \leq 4 \kappa \E{\Tr(\Sig_1)} + 4 \kappa \sum_{k=M+1}^{N-1} \frac{\gamma_{k-1}}{(T - t_k)(T - t_{k-1})} \E{\Tr(\Sig_{T-t_k})} \\
+     & \leq 4 \kappa \E{\Tr(\Sig_1)} + 4 \kappa^2 \sum_{k=M+1}^{N-1} \frac{1}{(T - t_k)} \E{\Tr(\Sig_{T-t_k})}.
+\end{align*}
+We then have $\E{\Tr(\Sig_t)} = \E{\E{\|X_0\|^2 | X_t} - \| \E{X_0 | X_t} \|^2} \leq \E{\|X_0\|^2} = d$ for $t \in [1,T]$ and
+\begin{align*}
+    \E{\Tr(\Sig_t)} & = e^{2t} \E{\Tr(\cov(X_0 e^{-t} - X_t | X_t))} \\
+    & = e^{2t} \E{\E{\|X_0 e^{-t} - X_t \|^2 | X_t } - \|\E{X_0 e^{-t} - X_t | X_t }\|^2} \\
+    & \leq e^{2t} \E{\|X_0 e^{-t} - X_t \|^2} \\
+    &\leq d e^{2t} \sigma_t^2 \\
+    & \leq 16 d t
+\end{align*}
+for $t \in (0,1]$. Putting this together, we conclude that
+\begin{align*}
+    \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \lr{ \int_{t_k}^t E^{(2)}_{t_k, s} \rmd s } \rmd t & \leq 4 \kappa \E{\Tr (\Sig_{T})} + 4 \kappa \E{\Tr(\Sig_1)} \\
+    & \hspace{5mm} + 4 \kappa^2 \sum_{k=M+1}^{N-1} \frac{1}{(T - t_k)} \E{\Tr(\Sig_{T-t_k})} \\
+    & \lesssim \kappa d + \kappa^2 d N.
+\end{align*}
+This proves completes the proof of \eqref{eq:E2}.
+\end{proof}
+
+\section{Application of Girsanov's Theorem}
+\label{app:Girsanov}
+
+We now recall the proof of Proposition \ref{prop:Girsanov}. The following approximation argument is essentially identical to that of \citet[Section 5.2]{chen2023sampling} and we reproduce it here simply for clarity of presentation.
+
+The main ingredient in the proof will be Girsanov's theorem, which we recall below. The version we state can be obtained from Theorem 4.13 combined with Theorem 5.22 and Pages 136--139 in \citet{legall2016brownian}.
+
+\begin{proposition}[Girsanov's Theorem]
+\label{prop:standardGirsanov}
+Suppose that $(\Omega, \F, (\F_t)_{t \geq 0}, Q)$ is a filtered probability space and $(b_t)_{t \in [0,T]}$ is an adapted process on this space such that $\bb{E}_{Q}\big[\int_0^T \| b_s \|^2 \rmd s\big] < \infty$. Let $(B_t)_{t \geq 0}$ be a $Q$-Brownian motion and define $\cal{L}_t = \int_0^t b_s \rmd B_s$. Then, $\cal{L}$ is a square-integrable $Q$-martingale. Moreover, if we define
+\begin{equation*}
+    \cal{E}(\cal{L})_t = \exp{\int_0^t b_s \rmd B_s - \frac{1}{2} \int_0^t \|b_s\|^2 \rmd s}
+\end{equation*}
+for $t \in [0,T]$ and suppose that $\E[Q]{\cal{E}(\cal{L})_T} = 1$ then $\cal{E}(\cal{L})$ is a $Q$-martingale and so we may define a new measure $P = \cal{E}(\cal{L})_T Q$. Then, the process
+\begin{equation*}
+    \beta_t = B_t - \int_0^t b_s \rmd s
+\end{equation*}
+is a $P$-Brownian motion.
+\end{proposition}
+
+\begin{proof}[Proof of Proposition \ref{prop:Girsanov}]
+We will apply Girsanov's theorem on the interval $[0,t_N]$ in the case where $Q$ is the path measure of the solution to \eqref{eq:reverseSDE}, $(B'_t)_{t \geq 0}$ is our $Q$-Brownian motion, and
+\begin{equation*}
+    b_t = \sqrt{2} \lrcb{s_\theta(Y_{t_k}, T-t_k) - \nabla \log q_{T-t}(Y_t)}
+\end{equation*}
+for $t \in [t_k, t_{k+1}]$ and each $k = 0, \dots, N-1$. Note that $(b_t)_{t \in [0,t_N]}$ is an adapted process and we have
+\begin{equation*}
+    \E[Q]{\int_0^{t_N} \| b_s \|^2 \rmd s} = 2 \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t < \infty
+\end{equation*}
+by the assumptions of Proposition \ref{prop:Girsanov}. Therefore, if we define $\cal{L}_t = \int_0^t b_s \rmd B'_s$ as in Proposition \ref{prop:standardGirsanov} then $(\cal{E}(\cal{L})_t)_{t \in [0,T]}$ is a continuous local martingale \citep[Proposition 5.11]{legall2016brownian}. So, we can find an increasing sequence of stopping times $(T_n)_{n \geq 1}$ such that $T_n \rightarrow t_N$ almost surely and $(\cal{E}(\cal{L})_{t \wedge T_n})_{t \in [0,t_N]}$ is a continuous martingale for each $n$.
+
+Let us define $\cal{L}_t^n = \int_0^t b_s \ind_{[0,T_n]}(s) \rmd B_s'$ for all $t \in [0,t_N]$ and $n \geq 1$. Then we have $\cal{E}(\cal{L})_{t \wedge T_n} = \cal{E}(\cal{L}^n)_t$, so $\cal{E}(\cal{L}^n)$ is a continuous martingale, and it follows that $\E[Q]{\cal{E}(\cal{L}^n)_{t_N}} = 1$. Therefore, we may apply Girsanov's theorem (Proposition \ref{prop:standardGirsanov}) to $\cal{L}^n$ on the interval $[0,t_N]$. We deduce that we may define a new probability measure $P^n := \cal{E}(\cal{L}^n)_{t_N} Q$ and a new process
+\begin{equation*}
+    \beta^n_t = B_t' - \int_0^t b_s \ind_{[0,T_n]}(s) \rmd s
+\end{equation*}
+such that $(\beta^n_t)_{t \in [0,t_N]}$ is a $P^n$-Brownian motion.
+
+Since \eqref{eq:reverseSDE} holds almost surely under $Q$, we see that
+\begin{equation*}
+    \rmd Y_t = \{Y_t + 2 s_\theta(Y_{t_k}, T-t_k)\} \ind_{[0,T_n]}(t) \rmd t + \{Y_t + 2 \nabla \log q_{T-t}(Y_t) \} \ind_{[T_n, t_N]}(t) \rmd t + \sqrt{2} \rmd \beta^n_t.
+\end{equation*}
+In addition,
+\begin{align}
+    \KL{Q}{P^n} & = \E[Q]{\log \frac{\rmd Q}{\rmd P^n}} = - \E[Q]{\log \cal{E}(\cal{L}^n)_{t_N}} \nonumber \\
+    & = \E[Q]{ - \cal{L}_{T_n} + \frac{1}{2} \int_0^{T_n} \|b_s\|^2 \rmd s} \nonumber \\
+    & \leq \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t, \label{eq:KLQPnbound}
+\end{align}
+since $\cal{L}$ is a $Q$-martingale.
+
+Now, we consider coupling $P^n$ for each $n$ and $P^{q_T}$ by taking a fixed probability space and a single Brownian motion $(W_t)_{t \geq 0}$ on that space and defining the processes $(Y^n_t)_{t \in [0,t_N]}$ and $(Y_t)_{t \in [0,t_N]}$ via
+\begin{equation*}
+    \rmd Y^n_t = \{Y_t^n + 2 s_\theta(Y_{t_k}^n, T-t_k)\} \ind_{[0,T_n]}(t) \rmd t + \{Y_t^n + 2 \nabla \log q_{T-t}(Y_t^n) \} \ind_{[T_n, t_N]}(t) \rmd t + \sqrt{2} \rmd W_t
+\end{equation*}
+and
+\begin{equation*}
+    \rmd Y_t = \{Y_t + 2 s_\theta(Y_{t_k}, T-t_k)\} \rmd t + \sqrt{2} \rmd W_t,
+\end{equation*}
+and taking $X_0 \sim q_T$ and setting $X_0^n = X_0$ for each $n$. Then, the law of $Y^n$ is $P^n$ for each $n$ and the law of $Y$ is $P^{q_T}$.
+
+Fix $\varepsilon > 0$ and define $\pi_\varepsilon : \cal{C}([0,t_N]; \R^d) \rightarrow \cal{C}([0,t_N]; \R^d)$ by $\pi_\varepsilon(\omega)(t) = \omega(t \wedge (t_N - \varepsilon))$ for $t \in [0,t_N]$. Then, $\pi_\varepsilon(Y^n) \rightarrow \pi_\varepsilon(Y)$ uniformly over $[0,t_N]$ almost surely and hence $(\pi_\varepsilon)_\# P^n \rightarrow (\pi_\varepsilon)_\# P^{q_T}$ weakly \citep[Lemma 12]{chen2023sampling}. We then have that
+\begin{align}
+    \KL{(\pi_\varepsilon)_\# Q}{(\pi_\varepsilon)_\# P^{q_T}} & \leq \liminf_{n \rightarrow \infty} \KL{(\pi_\varepsilon)_\# Q}{(\pi_\varepsilon)_\# P^n} \nonumber \\
+    & \leq \liminf_{n \rightarrow \infty} \KL{Q}{P^n} \nonumber \\
+    & \leq \sum_{k=0}^{N-1} \int_{t_k}^{t_{k+1}} \E[Q]{\|\nabla \log q_{T-t}(Y_t) - s_\theta(Y_{t_k}, T-t_k)\|^2} \rmd t, \label{eq:KLboundepsilon}
+\end{align}
+where in the first line we have used the lower semicontinuity of the KL divergence \citep[Lemma 9.4.3]{ambrosio2005gradient}, in the second line we have used the data processing inequality, and in the third line we have used \eqref{eq:KLQPnbound}.
+
+Finally, letting $\varepsilon \rightarrow 0$ we have that $\pi_\varepsilon(\omega) \rightarrow \omega$ uniformly on $[0,T]$ \citep[Lemma 13]{chen2023sampling}, and hence $\KL{(\pi_\varepsilon)_\# Q}{(\pi_\varepsilon)_\# P^{q_T}} \rightarrow \KL{Q}{P^{q_T}}$ \citep[Corollary 9.4.6]{ambrosio2005gradient}. We therefore conclude by taking $\varepsilon \rightarrow 0$ in \eqref{eq:KLboundepsilon}.
+\end{proof}
+
+\section{Convergence of Forward Process}
+\label{app:convergenceforward}
+
+We show that the forward OU process converges exponentially in KL divergence under Assumption \ref{ass:secondmoment}. We note that the exponential convergence of the OU process under various metrics is well-established, and the particular result we prove here is very similar to Lemma 9 in \citet{chen2023improved}.
+
+\begin{proof}[Proof of Proposition \ref{prop:convergenceforward}]
+Since $q_{t|0}(\x_t | \x_0) = \N(\x_t ; \x_0 e^{-t}, \sigma_t^2 I_d)$, we have
+\begin{equation*}
+    \KL{q_{t | 0}(\:\cdot\: | \x_0)}{\pi_d} = \frac{1}{2} \lrcb{d \log \sigma_t^{-2} - d + d\sigma_t^2 + \|e^{-t}\x_0\|^2}.
+\end{equation*}
+By the convexity of the KL divergence,
+\begin{align*}
+    \KL{q_T}{\pi_d} & = \textup{KL} \Big( \int_{\R^d} q_{T|0}(\:\cdot\: | \x_0) p_{\data}(\rmd \x_0) \Big\| \pi_d \Big) \\
+    & \leq \int_{\R^d} \KL{q_{T | 0}(\:\cdot\: | \x_0)}{\pi_d} p_{\data}(\rmd \x_0) \\
+    & = \frac{1}{2} \lrcb{d \log \sigma_T^{-2} - d + d\sigma_T^2 + e^{-2T} \E[p_{\data}]{\|X_0\|^2}} \\
+    & = - d \log (1 - e^{-2T}) \\
+    & \lesssim d e^{-2T}
+\end{align*}
+for $T \geq 1$, where we have used that $\E[p_{\data}]{\|X_0\|^2} = d$ since $\cov(p_{\data}) = I_d$.
+\end{proof}
+
+\section{Linear Dependence on Data Dimension is Optimal}
+\label{app:linearoptimal}
+
+Suppose that we have a data distribution $p_\ast$ on $\R^d$ such that a diffusion model approximating $p_\ast$ using the exact scores, initialized from $q_T$ rather than $\pi_d$, and using a given sequence of discretization times $t_0, \dots, t_N$ has a KL error of $\varepsilon_\ast^2$. Then, if we consider approximating the product measure $p_\ast^{\otimes m}$ on $(\R^d)^m$, again using the exact score, initializing from $q_T^{\otimes m}$, and using the same sequence of discretization times, the reverse process will factorize across the $m$ copies of $\R^d$. Consequently, the total KL error will be $m \varepsilon_\ast^2$ by tensorization of the KL divergence. Thus the KL error of the diffusion model scales linearly in the data dimension in this case, demonstrating that the linear dependence of our KL bounds on $d$ is optimal.
